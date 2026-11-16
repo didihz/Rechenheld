@@ -93,15 +93,14 @@
         }
 
         .grid-cell {
-            background: #667eea;
-            border: 1px solid #5568d3;
+            background: #e5e7eb;
+            border: 1px solid #cbd5e1;
             border-radius: 2px;
             transition: all 0.3s ease;
         }
 
         .grid-cell:hover {
-            background: #764ba2;
-            transform: scale(1.1);
+            border-color: #f59e0b;
         }
 
         table {
@@ -343,7 +342,9 @@
         </div>
 
         <div class="info-box">
-            <p><strong>Bewege den Maus über die Quadrate!</strong></p>
+            <p><strong>Tippe Quadrate an und färbe sie!</strong></p>
+            <p id="gridCount" style="font-size:1.2em;font-weight:bold">0 von 100 gefärbt = 0 %</p>
+            <p><button onclick="document.querySelectorAll('#grid100 .grid-cell').forEach(c=>c.style.background='');_gridUpd()" style="padding:6px 14px;border-radius:8px;border:1px solid #999;background:#fff;cursor:pointer">Alles löschen</button></p>
             <p>• Wenn 1 Quadrat gefärbt ist = <strong>1 von 100</strong> = <strong>1%</strong></p>
             <p>• Wenn 50 Quadrate gefärbt sind = <strong>50 von 100</strong> = <strong>50%</strong></p>
             <p>• Wenn alle 100 Quadrate gefärbt sind = <strong>100 von 100</strong> = <strong>100%</strong></p>
@@ -451,9 +452,8 @@
 
         <div class="example">
             <strong>Visualisierung der Kommaverschiebung:</strong><br>
-            50% → 50,<strong>0</strong>% → 5,<strong>0</strong>% → <strong>0,50</strong><br>
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⬅️&nbsp;&nbsp;&nbsp;&nbsp;⬅️<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(2 Stellen nach links)
+            50 % &nbsp;→&nbsp; 50<strong>,</strong>0 &nbsp;→&nbsp; 5<strong>,</strong>00 &nbsp;→&nbsp; 0<strong>,</strong>50<br>
+            Das Komma wandert 2 Stellen nach links.
         </div>
 
         <!-- Übung 2 -->
@@ -623,11 +623,26 @@
     </div>
 
     <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
+function _gridUpd(){const n=[...document.querySelectorAll('#grid100 .grid-cell')].filter(c=>c.style.background).length;const e=document.getElementById('gridCount');if(e)e.textContent=n+' von 100 gefärbt = '+n+' %';}
+
         // 100er-Feld generieren
         const grid = document.getElementById('grid100');
         for (let i = 0; i < 100; i++) {
             const cell = document.createElement('div');
             cell.className = 'grid-cell';
+            cell.style.cursor='pointer';
+            cell.onclick = function(){ this.style.background = this.style.background ? '' : '#f59e0b'; _gridUpd(); };
             grid.appendChild(cell);
         }
 
@@ -733,7 +748,7 @@
                 return;
             }
             
-            const decimal = percent / 100;
+            const decimal = _r(percent / 100);
             const fraction = `${percent}/100`;
             
             let result = `

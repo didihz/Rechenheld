@@ -1051,6 +1051,17 @@
 </main>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 // ══════════════════════════════════════════
 // UTILITIES
 // ══════════════════════════════════════════
@@ -1105,14 +1116,14 @@ function drawNumberLine() {
 // IM ALLTAG
 // ══════════════════════════════════════════
 const signTasksData = [
-  { text: "Am Wochenende stiegen die Temperaturen auf ___ 36 °C.", answer: "+" },
-  { text: "Auf meinem Konto habe ich ___ 20 € Schulden.", answer: "-" },
-  { text: "Meine Oma hat mir 50 € überwiesen. Nun habe ich ___ 130 € Guthaben.", answer: "+" },
-  { text: "Im Winterschlussverkauf sank der Preis um ___ 40 €.", answer: "-" },
-  { text: "Das Taucher-U-Boot befindet sich in ___ 80 m Tiefe.", answer: "-" },
-  { text: "Der Bergsteiger ist auf ___ 2400 m Höhe.", answer: "+" },
-  { text: "Der Spieler hatte ___ 3 Minuten Strafzeit.", answer: "-" },
-  { text: "Beim Tauziehen gewann die rote Mannschaft ___ 3 Felder.", answer: "+" },
+  { text: "Heißer Sommertag: Das Thermometer zeigt ___ 36 °C.", answer: "+" },
+  { text: "Lea hat 20 € Schulden. Ihr Kontostand: ___ 20 €.", answer: "-" },
+  { text: "Tom hat 130 € Guthaben. Sein Kontostand: ___ 130 €.", answer: "+" },
+  { text: "Frostige Winternacht: Das Thermometer zeigt ___ 8 °C.", answer: "-" },
+  { text: "Ein U-Boot taucht 80 m unter dem Meeresspiegel. Höhe: ___ 80 m.", answer: "-" },
+  { text: "Eine Berghütte liegt 2400 m über dem Meeresspiegel. Höhe: ___ 2400 m.", answer: "+" },
+  { text: "Die Tiefgarage liegt 2 Etagen unter dem Erdgeschoss. Etage: ___ 2.", answer: "-" },
+  { text: "Die Wohnung liegt 3 Etagen über dem Erdgeschoss. Etage: ___ 3.", answer: "+" },
 ];
 let currentSignTasks = [];
 
@@ -1306,7 +1317,7 @@ function genOrder(){
   const c1=document.getElementById('order-source');
   const c2=document.getElementById('order-target');
   c1.innerHTML=''; c2.innerHTML='';
-  orderNums=[];
+  orderNums=[];orderSelected=[];
   while(orderNums.length<6){
     const n=rnd(-10,10)*0.5+(Math.random()<0.3?0.5:0);
     const nf=Math.round(n*10)/10;
@@ -1369,7 +1380,7 @@ function genCompare(){
     compareData.push({a,b,answer:sign});
     const div=document.createElement('div');
     div.className='calc-row';
-    div.innerHTML=`<span class="math">${a}</span> <input class="input-answer" id="cp${i}" placeholder="< > =" style="width:60px;"> <span class="math">${b}</span>`;
+    div.innerHTML=`<span class="math">${a}</span> <select class="input-answer" id="cp${i}" style="width:70px;"><option value="">?</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option><option value="=">=</option></select> <span class="math">${b}</span>`;
     c.appendChild(div);
   });
   hideFeedback('compare-feedback');
@@ -1423,13 +1434,13 @@ function genSimpleCalc(){
   c.innerHTML='';
   for(let k=0;k<6;k++){
     const a=rnd(-20,20);
-    const b=rnd(-20,20);
+    const b=rnd(1,20);
     const op=Math.random()<0.5?'+':'-';
     const ans=op==='+'?a+b:a-b;
     simpleCalcData.push({a,b,op,ans});
     const div=document.createElement('div');
     div.className='calc-row';
-    div.innerHTML=`<span class="math">${a} ${op} ${b} = </span><input class="input-answer" id="sc${k}" placeholder="?">`;
+    div.innerHTML=`<span class="math">${_de(a)} ${op==='-'?'−':'+'} ${b} = </span><input class="input-answer" id="sc${k}" placeholder="?">`;
     c.appendChild(div);
   }
   hideFeedback('simple-calc-feedback');
@@ -1483,19 +1494,19 @@ function checkBrackets(){
 
 const textTaskTemplates=[
   (a,b)=>({
-    text:`Ein Fahrstuhl startet im ${a}. Stockwerk und fährt ${b} Etagen nach unten.`,
+    text:`Ein Fahrstuhl startet in Etage ${a} und fährt ${b} Etagen nach unten. <strong>In welcher Etage ist er jetzt?</strong>`,
     ans: a-b,
-    hint:`${a} − ${b} = ${a-b}`
+    hint:`${a} − ${b} = ${_de(a-b)}`
   }),
   (a,b)=>({
-    text:`Mia hat ${a} € auf dem Konto. Sie hebt ${b} € ab.`,
-    ans: a-b,
-    hint:`${a} − ${b} = ${a-b}`
+    text:`Mia hat ${a*10} € auf dem Konto. Sie bezahlt ${b*10} € mit der Karte. <strong>Wie ist ihr Kontostand jetzt (in €)?</strong>`,
+    ans: (a-b)*10,
+    hint:`${a*10} − ${b*10} = ${_de((a-b)*10)}`
   }),
   (a,b)=>({
-    text:`Die Temperatur beträgt ${-b} °C. Bis zum Abend sinkt sie um ${a} Grad.`,
-    ans: -b-a,
-    hint:`${-b} − ${a} = ${-b-a}`
+    text:`Am Mittag sind es ${a} °C. Bis zur Nacht sinkt die Temperatur um ${b} Grad. <strong>Wie viel Grad sind es in der Nacht?</strong>`,
+    ans: a-b,
+    hint:`${a} − ${b} = ${_de(a-b)}`
   }),
 ];
 let textData=[];
@@ -1504,14 +1515,14 @@ function genTextTasks(){
   const c=document.getElementById('text-tasks');
   c.innerHTML='';
   textTaskTemplates.forEach((tmpl,k)=>{
-    const a=rnd(2,8), b=rnd(1,a);
+    const a=rnd(2,8), b=rnd(a+1,a+6);
     const t=tmpl(a,b);
     textData.push(t);
     const div=document.createElement('div');
     div.className='gen-task-box';
     div.innerHTML=`<div class="task-text">${t.text}</div>
-      <div class="calc-row"><span style="font-size:0.88rem;color:var(--text-soft);">Rechnung:</span>
-        <input class="input-answer" id="tt${k}" placeholder="= ?">
+      <div class="calc-row"><span style="font-size:0.88rem;color:var(--text-soft);">Ergebnis:</span>
+        <input class="input-answer" id="tt${k}" placeholder="?">
       </div>`;
     c.appendChild(div);
   });
@@ -1524,7 +1535,7 @@ function checkTextTasks(){
     if(parseFloat(inp.value)===t.ans){ inp.className='input-answer correct'; ok++; }
     else{ inp.className='input-answer wrong'; }
   });
-  const fb=ok===textData.length?'✓ Alle richtig!':'Noch nicht ganz. Hinweise: '+textData.map(t=>t.hint).join(' | ');
+  const fb=ok===textData.length?'✓ Alle richtig!':(_try('tt')<2?'Noch nicht ganz. Tipp: Rechne Startwert minus Änderung – das Ergebnis kann unter null liegen.':'Lösungen: '+textData.map(t=>t.hint).join(' | '));
   showFeedback('text-task-feedback',fb,ok===textData.length?'correct':'wrong');
 }
 
@@ -1571,12 +1582,12 @@ function genMult(){
     const a=(Math.random()<0.5?-1:1)*rnd(1,12);
     const b=(Math.random()<0.5?-1:1)*rnd(1,12);
     const dec=Math.random()<0.25;
-    const af=dec?a*0.5:a, bf=dec?0.5:b;
+    const af=dec?a*0.5:a, bf=dec?rndFrom([2,-2,4,-4,10,-10]):b;
     const ans=Math.round(af*bf*100)/100;
     multData.push({a:af,b:bf,ans});
     const div=document.createElement('div');
     div.className='calc-row';
-    div.innerHTML=`<span class="math">${af} · ${bf} = </span><input class="input-answer" id="mt${k}" placeholder="?">`;
+    div.innerHTML=`<span class="math">${_de(af)} · ${_pz(bf)} = </span><input class="input-answer" id="mt${k}" placeholder="?">`;
     c.appendChild(div);
   }
   hideFeedback('mult-feedback');
@@ -1603,7 +1614,7 @@ function genDiv(){
     divData.push({a,b,ans});
     const div=document.createElement('div');
     div.className='calc-row';
-    div.innerHTML=`<span class="math">${a} : ${b} = </span><input class="input-answer" id="dv${k}" placeholder="?">`;
+    div.innerHTML=`<span class="math">${_de(a)} : ${_pz(b)} = </span><input class="input-answer" id="dv${k}" placeholder="?">`;
     c.appendChild(div);
   }
   hideFeedback('div-feedback');
@@ -1624,10 +1635,10 @@ function genMixed(){
   const c=document.getElementById('mixed-tasks');
   c.innerHTML='';
   const ops=[
-    (a,b,sa,sb)=>({text:`${sa}${Math.abs(a)} · ${sb}${Math.abs(b)}`, ans:a*b}),
-    (a,b,sa,sb)=>({text:`${sa}${Math.abs(a)} + ${sb}${Math.abs(b)}`, ans:a+b}),
-    (a,b,sa,sb)=>({text:`${sa}${Math.abs(a)} − ${sb}${Math.abs(b)}`, ans:a-b}),
-    (a,b,sa,sb)=>({text:`${Math.abs(a*b)} : ${sb}${Math.abs(b)}`, ans:a}),
+    (a,b)=>({text:`${_pz(a)} · ${_pz(b)}`, ans:a*b}),
+    (a,b)=>({text:`${_pz(a)} + ${_pz(b)}`, ans:a+b}),
+    (a,b)=>({text:`${_pz(a)} − ${_pz(b)}`, ans:a-b}),
+    (a,b)=>({text:`${_pz(a*b)} : ${_pz(b)}`, ans:a}),
   ];
   for(let k=0;k<4;k++){
     const a=(Math.random()<0.5?-1:1)*rnd(2,12);
@@ -1768,14 +1779,14 @@ const gamePool=[
     const b=(Math.random()<0.5?-1:1)*rnd(1,15);
     const ans=a+b;
     const wrong=[ans+rnd(1,5),ans-rnd(1,5),ans+rnd(-8,-3)].map(x=>x===ans?ans+7:x);
-    return {q:`${a} + (${b})`, ans, opts:[...new Set([ans,...wrong])].sort(()=>Math.random()-0.5).slice(0,4)};
+    return {q:`${_de(a)} + ${_pz(b)}`, ans, opts:[...new Set([ans,...wrong])].sort(()=>Math.random()-0.5).slice(0,4)};
   }),
   ...Array.from({length:20},()=>{
     const a=(Math.random()<0.5?-1:1)*rnd(1,12);
     const b=(Math.random()<0.5?-1:1)*rnd(1,12);
     const ans=a*b;
     const wrong=[ans+rnd(2,8),ans-rnd(2,8),-ans];
-    return {q:`${a} · ${b}`, ans, opts:[...new Set([ans,...wrong])].sort(()=>Math.random()-0.5).slice(0,4)};
+    return {q:`${_de(a)} · ${_pz(b)}`, ans, opts:[...new Set([ans,...wrong])].sort(()=>Math.random()-0.5).slice(0,4)};
   }),
 ];
 let gameQuestions=[];

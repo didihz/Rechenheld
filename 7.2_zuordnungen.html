@@ -368,7 +368,7 @@
         <svg viewBox="0 0 200 180" width="180" style="display:block;margin:0 auto">
           <line x1="20" y1="160" x2="190" y2="160" stroke="#94a3b8" stroke-width="2"/>
           <line x1="20" y1="160" x2="20" y2="10" stroke="#94a3b8" stroke-width="2"/>
-          <path d="M 30 20 Q 60 30 80 60 Q 100 90 120 120 Q 150 145 180 155" stroke="#7c3aed" stroke-width="3" fill="none"/>
+          <polyline points="35.3,10.0 39.0,39.2 42.7,58.9 46.4,73.0 50.1,83.7 53.8,92.1 57.5,98.8 61.2,104.3 64.9,108.9 68.6,112.8 72.3,116.1 76.0,119.0 79.7,121.5 83.4,123.8 87.1,125.8 90.8,127.6 94.5,129.2 98.2,130.6 101.9,132.0 105.6,133.2 109.2,134.3 112.9,135.3 116.6,136.3 120.3,137.1 124.0,137.9 127.7,138.7 131.4,139.4 135.1,140.1 138.8,140.7 142.5,141.3 146.2,141.8 149.9,142.3 153.6,142.8 157.3,143.3 161.0,143.7 164.7,144.1 168.4,144.5 172.1,144.9 175.8,145.3 179.5,145.6 183.2,145.9" stroke="#7c3aed" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
           <text x="100" y="178" font-family="Nunito" font-size="11" fill="#64748b" text-anchor="middle">x</text>
           <text x="8" y="16" font-family="Nunito" font-size="11" fill="#64748b">y</text>
           <text x="100" y="195" font-family="Nunito" font-size="12" font-weight="800" fill="#7c3aed" text-anchor="middle">Graph B</text>
@@ -515,6 +515,17 @@
 </div>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 let totalPoints=0;
 function addPoints(n){ totalPoints=Math.min(totalPoints+n,100); document.getElementById('main-prog-bar').style.width=(totalPoints)+'%'; document.getElementById('main-stars').textContent='⭐ '+totalPoints; }
 function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
@@ -533,11 +544,11 @@ const blitzPool=[
   {t:'🏗️ Je mehr Maschinen, desto kürzer die Bauzeit.',ans:'anti'},
   {t:'📏 Je mehr Meter Stoff, desto teurer.',ans:'prop'},
   {t:'🍕 Je mehr Personen, desto kleiner das Stück Pizza.',ans:'anti'},
-  {t:'🎬 Je mehr Filme, desto höher die Gesamtspielzeit.',ans:'prop'},
+  {t:'🎬 Je mehr gleich lange Serienfolgen, desto länger die gesamte Zeit.',ans:'prop'},
   {t:'🏊 Je mehr Schwimmer teilen sich eine Bahn, desto weniger Platz hat jeder.',ans:'anti'},
   {t:'📦 Je mehr Pakete, desto mehr Liefergebühr (gleicher Preis pro Paket).',ans:'prop'},
   {t:'🔧 Je mehr Mechaniker, desto kürzer die Reparaturzeit.',ans:'anti'},
-  {t:'📐 Je größer der Maßstab, desto mehr cm entsprechen 1 km.',ans:'prop'},
+  {t:'🗺️ Je mehr cm auf der Karte, desto mehr km in Wirklichkeit.',ans:'prop'},
 ];
 let blitzIdx=0,blitzScore=0,blitzRunning=false,blitzCurrent=null;
 function startBlitz(){ blitzRunning=true; blitzScore=0; blitzIdx=0; updateBlitz(); }
@@ -656,34 +667,40 @@ let propLevel='easy', propAufgData=[];
 function setPropLevel(l,btn){ propLevel=l; document.querySelectorAll('#s-prop .level-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); initPropAufgaben(); }
 const propContexts={
   easy:[
-    {unit1:'Hefte',unit2:'€',k:1.5},{unit1:'kg Äpfel',unit2:'€',k:2.2},{unit1:'l Benzin',unit2:'€',k:1.8},
-    {unit1:'Brötchen',unit2:'€',k:0.6},{unit1:'km',unit2:'€ Fahrtkosten',k:0.3},
+    {t:'{a} Hefte kosten {y} €. Wie viel kosten {b} Hefte?',unit:'€',ks:[0.5,0.8,1.2,1.5],geld:1},
+    {t:'{a} kg Äpfel kosten {y} €. Wie viel kosten {b} kg?',unit:'€',ks:[2,2.5,3],geld:1},
+    {t:'{a} Brötchen kosten {y} €. Wie viel kosten {b} Brötchen?',unit:'€',ks:[0.4,0.5,0.6],geld:1},
+    {t:'{a} Liter Benzin kosten {y} €. Wie viel kosten {b} Liter?',unit:'€',ks:[1.6,1.8,2],geld:1},
   ],
   medium:[
-    {unit1:'m Stoff',unit2:'€',k:4.5},{unit1:'kg Mehl',unit2:'€',k:0.85},{unit1:'Stunden',unit2:'€ Lohn',k:13.5},
-    {unit1:'Seiten',unit2:'Minuten Lesezeit',k:2.5},{unit1:'Liter',unit2:'g CO₂',k:2650},
+    {t:'{a} m Stoff kosten {y} €. Wie viel kosten {b} m?',unit:'€',ks:[4.5,6.5,8],geld:1},
+    {t:'In {a} Stunden verdient Frau Kaya {y} €. Wie viel verdient sie in {b} Stunden?',unit:'€',ks:[13.5,14,15.5],geld:1},
+    {t:'Für {a} Seiten braucht Tom {y} Minuten. Wie lange braucht er für {b} Seiten?',unit:'Minuten',ks:[2,2.5,3]},
+    {t:'{a} kg Mehl kosten {y} €. Wie viel kosten {b} kg?',unit:'€',ks:[0.85,0.95,1.1],geld:1},
   ],
   hard:[
-    {unit1:'cm auf der Karte',unit2:'km in der Realität',k:5},{unit1:'Tage',unit2:'€ Miete',k:32.5},
-    {unit1:'m²',unit2:'€ Fliesen',k:23.8},{unit1:'kWh',unit2:'€ Stromkosten',k:0.38},
+    {t:'{a} cm auf der Karte sind {y} km in Wirklichkeit. Wie viele km sind {b} cm?',unit:'km',ks:[0.5,2.5,5]},
+    {t:'{a} m² Fliesen kosten {y} €. Wie viel kosten {b} m²?',unit:'€',ks:[19.9,23.8,27.5],geld:1},
+    {t:'{a} kWh Strom kosten {y} €. Wie viel kosten {b} kWh?',unit:'€',ks:[0.35,0.38,0.42],geld:1},
+    {t:'{a} Tage in der Ferienwohnung kosten {y} €. Wie viel kosten {b} Tage?',unit:'€',ks:[32.5,45,58.5],geld:1},
   ]
 };
+function _fmtY(v,geld){return geld?v.toFixed(2):String(_r(v));}
 function initPropAufgaben(){
   const ctxPool=propContexts[propLevel];
   propAufgData=[];
   for(let i=0;i<4;i++){
     const ctx=ctxPool[rnd(0,ctxPool.length-1)];
-    const k=ctx.k*(0.8+Math.random()*0.6);
-    const given=rnd(2,8), ask=rnd(2,12);
-    const givenY=parseFloat((given*k).toFixed(2));
-    const askY=parseFloat((ask*k).toFixed(2));
-    propAufgData.push({unit1:ctx.unit1,unit2:ctx.unit2,given,givenY,ask,askY,k:parseFloat(k.toFixed(2))});
+    const k=ctx.ks[rnd(0,ctx.ks.length-1)];
+    const given=rnd(2,8); let ask=rnd(2,12); if(ask===given)ask=given+1;
+    const givenY=_r(given*k), askY=_r(ask*k);
+    propAufgData.push({text:ctx.t.replace('{a}',given).replace('{y}',_fmtY(givenY,ctx.geld)).replace('{b}','<strong>'+ask+'</strong>'),unit2:ctx.unit,geld:ctx.geld,given,givenY,ask,askY,k});
   }
   const c=document.getElementById('prop-aufgaben-container');
   c.innerHTML=propAufgData.map((d,i)=>`
     <div class="aufgabe-box">
       <div class="aufgabe-nr">Aufgabe ${i+1}</div>
-      <div class="aufgabe-text">${d.given} ${d.unit1} entsprechen ${d.givenY} ${d.unit2}.<br>Wie viel ${d.unit2} entsprechen ${d.ask} ${d.unit1}?</div>
+      <div class="aufgabe-text">${d.text}</div>
       <div class="row"><label>Antwort:</label><input type="number" id="pa-${i}" step="0.01" style="width:100px"> ${d.unit2}</div>
     </div>`).join('');
   document.getElementById('prop-aufgaben-fb').style.display='none';
@@ -697,7 +714,7 @@ function checkPropAufgaben(){
   const fb=document.getElementById('prop-aufgaben-fb');
   if(correct===propAufgData.length){fb.className='feedback correct';fb.textContent=`✅ Alle ${correct} Dreisatz-Aufgaben richtig!`;addPoints(6);}
   else{
-    const sol=propAufgData.map((d,i)=>Math.abs(parseFloat(document.getElementById('pa-'+i).value)-d.askY)>=0.05?`A${i+1}: ${d.given}→${d.givenY}; 1→${d.k}; ${d.ask}→${d.askY}`:null).filter(Boolean);
+    const sol=_try('pa')<2?['Tipp: Rechne zuerst aus, wie viel es für 1 ist. Dann mal die gesuchte Menge.']:propAufgData.map((d,i)=>!(Math.abs(parseFloat(document.getElementById('pa-'+i).value)-d.askY)<0.05)?`A${i+1}: ${d.given} → ${_fmtY(d.givenY,d.geld)}; 1 → ${_fmtY(d.k,d.geld)}; ${d.ask} → ${_fmtY(d.askY,d.geld)}`:null).filter(Boolean);
     fb.className='feedback wrong';fb.innerHTML=`❌ ${correct}/${propAufgData.length} richtig.<br>${sol.join('<br>')}`;
   }
 }
@@ -746,35 +763,37 @@ let antiLevel='easy',antiAufgData=[];
 function setAntiLevel(l,btn){ antiLevel=l; document.querySelectorAll('#s-antiprop .level-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); initAntiAufgaben(); }
 const antiContexts={
   easy:[
-    {ctx:'👷 {x1} Arbeiter brauchen {y1} Stunden.',unit1:'Arbeiter',unit2:'Stunden'},
-    {ctx:'🚗 Bei {y1} km/h dauert die Fahrt {x1} Stunden.',unit1:'Stunden',unit2:'km/h'},
-    {ctx:'🍕 {x1} Personen bekommen je {y1} Stück Pizza.',unit1:'Personen',unit2:'Stück'},
+    {t:'👷 {x1} Arbeiter brauchen für eine Arbeit {y1} Stunden. Wie viele Stunden brauchen {x2} Arbeiter?',unit:'Stunden'},
+    {t:'🍕 Bei {x1} Kindern bekommt jedes {y1} Stücke Pizza. Wie viele Stücke bekommt jedes Kind, wenn es {x2} Kinder sind?',unit:'Stücke'},
+    {t:'🐴 Das Futter reicht für {x1} Pferde {y1} Tage. Wie viele Tage reicht es für {x2} Pferde?',unit:'Tage'},
   ],
   medium:[
-    {ctx:'🏗️ {x1} Maschinen brauchen {y1} Tage.',unit1:'Maschinen',unit2:'Tage'},
-    {ctx:'🔧 {x1} Mechaniker reparieren das Auto in {y1} Stunden.',unit1:'Mechaniker',unit2:'Stunden'},
-    {ctx:'🚜 {x1} Traktoren bearbeiten das Feld in {y1} Tagen.',unit1:'Traktoren',unit2:'Tagen'},
+    {t:'🏗️ {x1} Bagger brauchen für eine Baugrube {y1} Tage. Wie viele Tage brauchen {x2} Bagger?',unit:'Tage'},
+    {t:'🚜 {x1} Traktoren pflügen ein Feld in {y1} Stunden. Wie viele Stunden brauchen {x2} Traktoren?',unit:'Stunden'},
+    {t:'🚰 {x1} Pumpen füllen ein Becken in {y1} Stunden. Wie viele Stunden brauchen {x2} Pumpen?',unit:'Stunden'},
   ],
   hard:[
-    {ctx:'📦 {x1} Lieferanten brauchen {y1} Stunden für die gesamte Lieferung.',unit1:'Lieferanten',unit2:'Stunden'},
-    {ctx:'🏊 {x1} Pumpen leeren das Becken in {y1} Minuten.',unit1:'Pumpen',unit2:'Minuten'},
+    {t:'🚚 {x1} Lkw brauchen jeweils {y1} Fahrten, um den Sand abzuholen. Wie viele Fahrten braucht jeder Lkw, wenn es {x2} Lkw sind?',unit:'Fahrten'},
+    {t:'💶 Wenn Mia jeden Tag {x1} € ausgibt, reicht ihr Geld {y1} Tage. Wie viele Tage reicht es bei {x2} € pro Tag?',unit:'Tage'},
+    {t:'🏊 {x1} Pumpen leeren ein Becken in {y1} Minuten. Wie viele Minuten brauchen {x2} Pumpen?',unit:'Minuten'},
   ]
 };
 function initAntiAufgaben(){
   const ctxPool=antiContexts[antiLevel];
   antiAufgData=[];
-  for(let i=0;i<4;i++){
+  let guard=0;
+  while(antiAufgData.length<4&&guard++<500){
     const ctx=ctxPool[rnd(0,ctxPool.length-1)];
-    const x1=rnd(2,6); const y1=rnd(3,12); const total=x1*y1; const x2=rnd(2,12);
+    const x1=rnd(2,6), y1=rnd(3,12), total=x1*y1, x2=rnd(2,12);
     const y2=total/x2;
-    if(!Number.isInteger(y2)){ i--; continue; }
-    antiAufgData.push({ctx:ctx.ctx.replace('{x1}',x1).replace('{y1}',y1),unit1:ctx.unit1,unit2:ctx.unit2,x1,y1,x2,y2,total});
+    if(x2===x1||!Number.isInteger(y2)) continue;
+    antiAufgData.push({ctx:ctx.t.replace('{x1}',x1).replace('{y1}',y1).replace('{x2}','<strong>'+x2+'</strong>'),unit2:ctx.unit,x1,y1,x2,y2,total});
   }
   const c=document.getElementById('anti-aufgaben-container');
   c.innerHTML=antiAufgData.map((d,i)=>`
     <div class="aufgabe-box" style="border-color:#c4b5fd">
       <div class="aufgabe-nr" style="color:var(--accent2)">Aufgabe ${i+1}</div>
-      <div class="aufgabe-text">${d.ctx}<br>Wie viele ${d.unit2} brauchen <strong>${d.x2} ${d.unit1}</strong>?</div>
+      <div class="aufgabe-text">${d.ctx}</div>
       <div class="row"><label>Antwort:</label><input type="number" id="aa-${i}" style="width:100px"> ${d.unit2}</div>
     </div>`).join('');
   document.getElementById('anti-aufgaben-fb').style.display='none';
@@ -788,7 +807,7 @@ function checkAntiAufgaben(){
   const fb=document.getElementById('anti-aufgaben-fb');
   if(correct===antiAufgData.length){fb.className='feedback correct';fb.textContent=`✅ Alle ${correct} Aufgaben richtig!`;addPoints(6);}
   else{
-    const sol=antiAufgData.map((d,i)=>parseFloat(document.getElementById('aa-'+i).value)!==d.y2?`A${i+1}: ${d.x1}×${d.y1}=${d.total}; ${d.total}÷${d.x2}=${d.y2}`:null).filter(Boolean);
+    const sol=_try('aa')<2?['Tipp: Rechne zuerst, wie lange es mit 1 dauert (malnehmen). Dann durch die neue Anzahl teilen.']:antiAufgData.map((d,i)=>parseFloat(document.getElementById('aa-'+i).value)!==d.y2?`A${i+1}: ${d.x1} · ${d.y1} = ${d.total}; ${d.total} : ${d.x2} = ${d.y2}`:null).filter(Boolean);
     fb.className='feedback wrong';fb.innerHTML=`❌ ${correct}/${antiAufgData.length} richtig.<br>${sol.join('<br>')}`;
   }
 }
@@ -804,7 +823,7 @@ function initGemischt(){
       const ys=xs.map(x=>x*k);
       gemischtData.push({type:'prop',xs,ys,k,hideIdx,shown:ys[0]});
     } else {
-      const total=rnd(2,6)*rnd(2,6); const xs=[1,2,3,6]; const hideIdx=rnd(1,3);
+      const total=[6,12,18,24,30,36][rnd(0,5)]; const xs=[1,2,3,6]; const hideIdx=rnd(1,3);
       const ys=xs.map(x=>total/x);
       if(!Number.isInteger(ys[hideIdx])){gemischtData.push({type:'prop',xs:[1,2,3,4],ys:[3,6,9,12],k:3,hideIdx:2}); continue;}
       gemischtData.push({type:'anti',xs,ys,total,hideIdx});
@@ -845,9 +864,9 @@ function checkGemischt(){ const fb=document.getElementById('gemischt-fb'); fb.cl
 
 // ══ LÜCKENTEXT ══
 const lueckenTexte=[
-  { text:'Bei einer BLANK Zuordnung gilt: Je mehr von x, desto mehr von y. Der Graph ist eine BLANK durch den BLANK.', blanks:['proportionalen','Gerade','Ursprung'], opts:['proportionalen','antiproportionalen','Parabel','Gerade','Hyperbel','Nullpunkt','Ursprung'] },
-  { text:'Bei einer BLANK Zuordnung bleibt das BLANK der beiden Größen immer gleich. Der Graph ist eine BLANK.', blanks:['antiproportionalen','Produkt','Hyperbel'], opts:['proportionalen','antiproportionalen','Quotient','Produkt','Hyperbel','Gerade','Kurve'] },
-  { text:'Der BLANK gibt an, wie viel y pro x beträgt. Er bleibt bei proportionalen Zuordnungen immer BLANK. Man berechnet ihn durch y BLANK x.', blanks:['Proportionalitätsfaktor','gleich','÷'], opts:['Faktor','Proportionalitätsfaktor','verschieden','gleich','·','÷','+'] },
+  { text:'Bei einer BLANK Zuordnung gilt: Je mehr von x, desto mehr von y. Der Graph ist eine BLANK durch den BLANK.', blanks:['proportionalen','Gerade','Ursprung'], opts:['proportionalen','antiproportionalen','Parabel','Gerade','Hyperbel','Rand','Ursprung'] },
+  { text:'Bei einer BLANK Zuordnung bleibt das BLANK der beiden Größen immer gleich. Der Graph ist eine BLANK.', blanks:['antiproportionalen','Produkt','Hyperbel'], opts:['proportionalen','antiproportionalen','Quotient','Produkt','Hyperbel','Gerade','Kreis'] },
+  { text:'Der BLANK gibt an, wie viel y pro x beträgt. Er bleibt bei proportionalen Zuordnungen immer BLANK. Man berechnet ihn durch y BLANK x.', blanks:['Proportionalitätsfaktor','gleich','÷'], opts:['Summand','Proportionalitätsfaktor','verschieden','gleich','·','÷','+'] },
 ];
 let lueckenData=null;
 function initLuecken(){
@@ -882,7 +901,7 @@ const quizPool={
     {q:'3 Hefte kosten 4,50 €. Was kostet 1 Heft?',opts:['1,50 €','3,00 €','1,20 €','2,25 €'],ans:0,tip:'4,50 ÷ 3 = 1,50 €'},
     {q:'5 Liter Benzin kosten 9 €. Was kosten 8 Liter?',opts:['14 €','14,40 €','13,50 €','16 €'],ans:1,tip:'1 L = 1,80 €; 8 × 1,80 = 14,40 €'},
     {q:'Was ist der Proportionalitätsfaktor k bei: 4 kg = 12 €?',opts:['4','3','12','1,5'],ans:1,tip:'k = y ÷ x = 12 ÷ 4 = 3'},
-    {q:'Welche Zuordnung ist ANTIPROPORTIONAL?',opts:['Preis pro kg Äpfel','Arbeiter und benötigte Zeit','Strecke und Fahrkosten','Seiten und Lesezeit'],ans:1,tip:'Mehr Arbeiter → weniger Zeit → antiproportional!'},
+    {q:'Welche Zuordnung ist ANTIPROPORTIONAL?',opts:['Menge Äpfel und Preis','Anzahl Arbeiter und benötigte Zeit','Strecke und Fahrkosten','Seiten und Lesezeit'],ans:1,tip:'Mehr Arbeiter → weniger Zeit → antiproportional!'},
   ],
   medium:[
     {q:'4 Arbeiter brauchen 6 Stunden. Wie lange brauchen 8 Arbeiter?',opts:['12 Stunden','3 Stunden','4 Stunden','24 Stunden'],ans:1,tip:'4×6=24; 24÷8=3 Stunden. Mehr Arbeiter → weniger Zeit.'},
@@ -895,14 +914,14 @@ const quizPool={
   hard:[
     {q:'Bei einer antiproportionalen Zuordnung gilt x·y = 36. Was ist y, wenn x = 9?',opts:['4','324','27','45'],ans:0,tip:'y = 36 ÷ 9 = 4'},
     {q:'Ein Pkw fährt mit 100 km/h 3 Stunden. Wie lange bei 150 km/h?',opts:['4,5 h','2 h','3,5 h','1,5 h'],ans:1,tip:'100·3=300 km; 300÷150=2 h'},
-    {q:'Tabelle: x: 3, 6, 9. y: 8, 4, ?. Welcher Wert fehlt und welcher Typ?',opts:['8/3 – antiproportional','2,66... – proportional','3 – antiproportional','2 – antiproportional'],ans:0,tip:'k = 3·8=24; y=24÷9=8/3 ≈ 2,67 – antiproportional!'},
+    {q:'Tabelle: x: 2, 4, 8. y: 12, 6, ?. Welcher Wert fehlt und welcher Typ?',opts:['3 – antiproportional','24 – proportional','3 – proportional','0 – antiproportional'],ans:0,tip:'x·y = 2·12 = 24, also antiproportional. 24 : 8 = 3'},
     {q:'Ein Maßstab ist 1:50000. Wie weit sind 4 cm auf der Karte in der Realität?',opts:['200 m','2 km','50 km','4 km'],ans:1,tip:'4 cm × 50000 = 200000 cm = 2 km – proportional!'},
     {q:'Was passiert bei einer proportionalen Zuordnung, wenn x mit 3 multipliziert wird?',opts:['y wird 9-mal größer','y wird halbiert','y wird 3-mal größer','y bleibt gleich'],ans:2,tip:'Proportional: y = k·x → wenn x·3, dann y·3.'},
     {q:'Welche Aussage ist FALSCH?',opts:['Proportionale Zuordnungen haben k = y÷x','Bei Antiproportional ist der Graph eine Gerade','Das Produkt x·y bleibt bei Antiproportional konstant','Proportionale Graphen gehen durch (0,0)'],ans:1,tip:'Antiproportionale Zuordnungen haben einen hyperbolischen Graphen, keine Gerade!'},
   ]
 };
 function startQuiz(){
-  quizData=[...quizPool[quizLevel]].sort(()=>Math.random()-0.5).slice(0,6);
+  quizData=[...quizPool[quizLevel]].sort(()=>Math.random()-0.5).slice(0,6).map(_shq);
   quizIdx=0;quizScore=0;quizAnswered=false;
   document.getElementById('quiz-main').style.display='block';
   document.getElementById('quiz-result').style.display='none';

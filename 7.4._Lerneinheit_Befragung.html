@@ -383,7 +383,7 @@
                 </div>
             </div>
             <div class="card">
-                <h3 class="card-title"><span class="icon">✏️</span>Übung: Berechne den Prozentwert</h3>
+                <h3 class="card-title"><span class="icon">✏️</span>Übung: Berechne die Prozentzahl</h3>
                 <div class="quiz-question" id="quiz-percent-1">
                     <div class="question-text">Relative Häufigkeit = 0,65. Prozent = 0,65 × 100 = ?</div>
                     <div class="answer-input">
@@ -401,7 +401,7 @@
                     <div class="feedback" id="feedback-percent-2"></div>
                 </div>
                 <div class="quiz-question" id="quiz-percent-3">
-                    <div class="question-text"><strong>Komplett-Aufgabe:</strong> 14 von 20 Personen nutzen TikTok. Berechne den Prozentwert! (14 ÷ 20 × 100)</div>
+                    <div class="question-text"><strong>Komplett-Aufgabe:</strong> 14 von 20 Personen nutzen TikTok. Wie viel Prozent sind das? (14 ÷ 20 × 100)</div>
                     <div class="answer-input">
                         <input type="number" id="answer-percent-3" placeholder="Ergebnis"><span>%</span>
                         <button class="btn btn-primary btn-small" onclick="checkPercentQuiz(3,70)">Prüfen</button>
@@ -463,7 +463,7 @@
                     <tbody>
                         <tr><td><strong>Säulendiagramm</strong></td><td>Vergleich von Kategorien (Summe = 100%)</td><td>Altersverteilung</td></tr>
                         <tr><td><strong>Kreisdiagramm</strong></td><td>Anteile eines Ganzen zeigen</td><td>Hauptgerät</td></tr>
-                        <tr><td><strong>Balkendiagramm</strong></td><td>Mehrfachnennungen (Summe kann >100%)</td><td>Welche Apps?</td></tr>
+                        <tr><td><strong>Balkendiagramm</strong></td><td>Auch bei Mehrfachnennungen (Summe kann >100% sein – dann kein Kreisdiagramm!)</td><td>Welche Apps?</td></tr>
                     </tbody>
                 </table>
                 <h3 style="margin-top:2rem;margin-bottom:1rem;">Beispiel: Geräte-Nutzung</h3>
@@ -501,7 +501,7 @@
                             <option value="kreis">Kreisdiagramm</option>
                             <option value="balken">Balkendiagramm</option>
                         </select>
-                        <button class="btn btn-primary btn-small" onclick="checkChartQuiz(2,['balken'])">Prüfen</button>
+                        <button class="btn btn-primary btn-small" onclick="checkChartQuiz(2,['balken','saeulen'])">Prüfen</button>
                     </div>
                     <div class="feedback" id="feedback-chart-2"></div>
                 </div>
@@ -558,7 +558,7 @@
                     <div class="feedback" id="feedback-final-4"></div>
                 </div>
                 <div class="quiz-question" id="quiz-final-5">
-                    <div class="question-text"><strong>5.</strong> Was muss die Summe aller Prozentwerte bei Einfachauswahl ergeben?</div>
+                    <div class="question-text"><strong>5.</strong> Was muss die Summe aller Prozentzahlen bei Einfachauswahl ergeben?</div>
                     <div class="answer-input">
                         <input type="number" id="answer-final-5" placeholder="Summe"><span>%</span>
                         <button class="btn btn-primary btn-small" onclick="checkFinalQuiz(5,100)">Prüfen</button>
@@ -590,6 +590,17 @@
     </main>
 
     <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
         const rawData = [
             {nr:1,alter:"12-13",geraet:"Smartphone",instagram:"Ja",tiktok:"Ja",youtube:"Ja",whatsapp:"Ja",zufriedenheit:3,stunden:4},
             {nr:2,alter:"14-15",geraet:"Smartphone",instagram:"Ja",tiktok:"Ja",youtube:"Ja",whatsapp:"Ja",zufriedenheit:4,stunden:5},
@@ -646,21 +657,21 @@
             const f=document.getElementById('feedback-data-'+n);
             const q=document.getElementById('quiz-data-'+n);
             if(a===c){f.textContent="✓ Richtig!";f.className="feedback show correct";q.classList.add('correct');}
-            else{f.textContent="✗ Falsch. Richtig: "+c;f.className="feedback show incorrect";q.classList.add('incorrect');}
+            else{f.textContent=_try(f.id)<2?"✗ Noch nicht. Prüfe noch einmal.":"✗ Falsch. Richtig: "+c;f.className="feedback show incorrect";q.classList.add('incorrect');}
         }
         function checkFreqQuiz(n,c){
             let a=document.getElementById('answer-freq-'+n).value.replace(',','.');a=parseFloat(a);
             const f=document.getElementById('feedback-freq-'+n);
             const q=document.getElementById('quiz-freq-'+n);
             if(Math.abs(a-c)<0.01){f.textContent="✓ Richtig!";f.className="feedback show correct";q.classList.add('correct');}
-            else{f.textContent="✗ Falsch. Richtig: "+c.toFixed(2).replace('.',',');f.className="feedback show incorrect";q.classList.add('incorrect');}
+            else{f.textContent=_try(f.id)<2?"✗ Noch nicht. Prüfe noch einmal.":"✗ Falsch. Richtig: "+c.toFixed(2).replace('.',',');f.className="feedback show incorrect";q.classList.add('incorrect');}
         }
         function checkPercentQuiz(n,c){
             const a=parseFloat(document.getElementById('answer-percent-'+n).value);
             const f=document.getElementById('feedback-percent-'+n);
             const q=document.getElementById('quiz-percent-'+n);
             if(Math.abs(a-c)<0.5){f.textContent="✓ Richtig!";f.className="feedback show correct";q.classList.add('correct');}
-            else{f.textContent="✗ Falsch. Richtig: "+c+"%";f.className="feedback show incorrect";q.classList.add('incorrect');}
+            else{f.textContent=_try(f.id)<2?"✗ Noch nicht. Prüfe noch einmal.":"✗ Falsch. Richtig: "+c+"%";f.className="feedback show incorrect";q.classList.add('incorrect');}
         }
         function checkAvgQuiz(n,c){
             const inp=document.getElementById('answer-avg-'+n);
@@ -668,7 +679,7 @@
             const q=document.getElementById('quiz-avg-'+n);
             let a=parseFloat(inp.value.replace(',','.'));
             if(Math.abs(a-c)<0.1){f.textContent="✓ Richtig!";f.className="feedback show correct";q.classList.add('correct');}
-            else{f.textContent="✗ Falsch. Richtig: "+c.toString().replace('.',',');f.className="feedback show incorrect";q.classList.add('incorrect');}
+            else{f.textContent=_try(f.id)<2?"✗ Noch nicht. Prüfe noch einmal.":"✗ Falsch. Richtig: "+c.toString().replace('.',',');f.className="feedback show incorrect";q.classList.add('incorrect');}
         }
         function checkChartQuiz(n,c){
             const a=document.getElementById('answer-chart-'+n).value;
@@ -686,7 +697,7 @@
             else if(n===2){a=parseFloat(inp.value.replace(',','.'));ok=Math.abs(a-c)<0.01;}
             else{a=parseFloat(inp.value);ok=Math.abs(a-c)<0.5;}
             if(ok){f.textContent="✓ Richtig!";f.className="feedback show correct";q.classList.add('correct');q.classList.remove('incorrect');}
-            else{let cs=typeof c==='number'?c.toString().replace('.',','):c;f.textContent="✗ Falsch. Richtig: "+cs;f.className="feedback show incorrect";q.classList.add('incorrect');q.classList.remove('correct');}
+            else{let cs=typeof c==='number'?c.toString().replace('.',','):c;f.textContent=_try(f.id)<2?"✗ Noch nicht. Prüfe noch einmal.":"✗ Falsch. Richtig: "+cs;f.className="feedback show incorrect";q.classList.add('incorrect');q.classList.remove('correct');}
         }
         function showFinalResult(){
             let corr=0;

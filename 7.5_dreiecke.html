@@ -245,14 +245,14 @@
       🔤 Seiten: a, b, c (Kleinbuchstaben)<br>
       📍 Ecken: A, B, C (Großbuchstaben) – Ecke A liegt gegenüber Seite a<br>
       📐 Winkel: α (Alpha) an Ecke A, β (Beta) an Ecke B, γ (Gamma) an Ecke C<br>
-      📏 Höhe h<sub>a</sub> = senkrechter Abstand von Ecke A zur Grundseite a
+      📏 Höhe h<sub>c</sub> = senkrechter Abstand von Ecke C zur Grundseite c
     </div>
     <div style="display:flex;justify-content:center;margin:18px 0">
       <svg viewBox="0 0 300 210" width="280" xmlns="http://www.w3.org/2000/svg">
         <polygon points="150,18 28,188 272,188" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
         <line x1="150" y1="18" x2="150" y2="188" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5,4"/>
         <rect x="143" y="181" width="12" height="12" fill="none" stroke="#1d4ed8" stroke-width="1.5"/>
-        <text x="156" y="155" font-family="Nunito,sans-serif" font-size="13" fill="#1d4ed8" font-weight="800">h</text>
+        <text x="156" y="155" font-family="Nunito,sans-serif" font-size="13" fill="#1d4ed8" font-weight="800">h<tspan font-size="9" dy="3">c</tspan></text>
         <text x="78" y="112" font-family="Nunito,sans-serif" font-size="15" fill="#b45309" font-weight="900">b</text>
         <text x="213" y="112" font-family="Nunito,sans-serif" font-size="15" fill="#b45309" font-weight="900">a</text>
         <text x="146" y="206" font-family="Nunito,sans-serif" font-size="15" fill="#b45309" font-weight="900">c</text>
@@ -285,9 +285,9 @@
     <div class="beispiel-box">
       <div class="bsp-title">Beispiel</div>
       <div class="bsp-content">
-        a = 6 cm, b = 5 cm, c = 4 cm, h<sub>a</sub> = 3 cm<br>
-        Umfang: U = 6 + 5 + 4 = <strong>15 cm</strong><br>
-        Fläche: A = ½ · 6 · 3 = <strong>9 cm²</strong>
+        a = 5 cm, b = 5 cm, c = 6 cm, h<sub>c</sub> = 4 cm<br>
+        Umfang: U = 5 + 5 + 6 = <strong>16 cm</strong><br>
+        Fläche: A = ½ · 6 · 4 = <strong>12 cm²</strong>
       </div>
     </div>
   </div>
@@ -360,8 +360,8 @@
       </div>
       <div class="dreieck-karte">
         <svg viewBox="0 0 110 90" width="90">
-          <polygon points="4,82 106,82 18,28" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-          <text x="12" y="74" font-family="Nunito,sans-serif" font-size="10" fill="#dc2626" font-weight="800">&gt;90°</text>
+          <polygon points="34,82 106,82 6,36" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="40" y="76" font-family="Nunito,sans-serif" font-size="10" fill="#dc2626" font-weight="800">&gt;90°</text>
         </svg>
         <div class="dk-name">Stumpfwinkliges △</div>
         <div class="dk-info">Ein Winkel größer als 90°</div>
@@ -597,6 +597,17 @@
 </div>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 'use strict';
 
 // ═══ GLOBALS ═══
@@ -806,7 +817,7 @@ function checkWinkel() {
         : null;
     }).filter(Boolean);
     fb.className = 'feedback wrong';
-    fb.innerHTML = '❌ ' + correct + '/' + winkelData.length + ' richtig.<br>' + sol.join('<br>');
+    fb.innerHTML = '❌ ' + correct + '/' + winkelData.length + ' richtig.<br>' + (_try('wi') < 2 ? 'Tipp: Alle drei Winkel zusammen ergeben 180°. Ziehe die beiden bekannten Winkel von 180° ab.' : sol.join('<br>'));
   }
 }
 
@@ -871,7 +882,7 @@ function initFlaeche() {
       if (i < 3) {
         flaecheData.push({ type: 'A', g, h, ans: g * h / 2, label: 'g = ' + g + ' cm, h = ' + h + ' cm' });
       } else {
-        const b = rnd(3, 10), c = rnd(3, 10);
+        const b = rnd(Math.max(3, g - 8), g + 4), c = rnd(Math.max(Math.abs(g - b) + 1, 3), Math.min(g + b - 1, 26));
         flaecheData.push({ type: 'U', a: g, b, c, ans: g + b + c, label: 'a = ' + g + ' cm, b = ' + b + ' cm, c = ' + c + ' cm' });
       }
     }
@@ -884,7 +895,7 @@ function initFlaeche() {
       if (mode === 'A') {
         flaecheData.push({ type: 'A', g, h, ans: A, label: 'g = ' + g + ' cm, h = ' + h + ' cm' });
       } else if (mode === 'U') {
-        const b = rnd(3, 14), c = rnd(3, 14);
+        const b = rnd(3, 14), c = rnd(Math.max(Math.abs(g - b) + 1, 3), Math.min(g + b - 1, 20));
         flaecheData.push({ type: 'U', a: g, b, c, ans: g + b + c, label: 'a = ' + g + ' cm, b = ' + b + ' cm, c = ' + c + ' cm' });
       } else {
         // h aus A und g
@@ -954,7 +965,7 @@ function checkFlaeche() {
       return null;
     }).filter(Boolean);
     fb.className = 'feedback wrong';
-    fb.innerHTML = '❌ ' + correct + '/' + flaecheData.length + ' richtig.<br>' + sol.join('<br>');
+    fb.innerHTML = '❌ ' + correct + '/' + flaecheData.length + ' richtig.<br>' + (_try('fl') < 2 ? 'Tipp: A = ½ · g · h &nbsp;|&nbsp; U = a + b + c &nbsp;|&nbsp; h = 2 · A : g' : sol.join('<br>'));
   }
 }
 
@@ -1057,7 +1068,7 @@ const QUIZ_POOL = {
     { q: 'Wie viel Grad haben alle Innenwinkel eines Dreiecks zusammen?', opts: ['90°', '180°', '360°', '270°'], ans: 1, tip: 'Die Innenwinkelsumme beträgt immer 180°!' },
     { q: 'Wie lautet die Formel für den Flächeninhalt eines Dreiecks?', opts: ['A = g · h', 'A = ½ · g · h', 'A = 2 · g · h', 'A = (g + h) / 2'], ans: 1, tip: 'A = ½ · g · h (halb mal Grundlinie mal Höhe)' },
     { q: 'α = 60°, β = 80°. Wie groß ist γ?', opts: ['40°', '50°', '140°', '20°'], ans: 0, tip: '180° − 60° − 80° = 40°' },
-    { q: 'Umfang eines Dreiecks mit a=3, b=4, c=5?', opts: ['12 cm', '15 cm', '20 cm', '10 cm'], ans: 0, tip: 'U = 3+4+5 = 12 cm' },
+    { q: 'Umfang eines Dreiecks mit a = 3 cm, b = 4 cm, c = 5 cm?', opts: ['12 cm', '15 cm', '20 cm', '10 cm'], ans: 0, tip: 'U = 3+4+5 = 12 cm' },
     { q: 'Welches Dreieck hat alle Winkel gleich groß?', opts: ['Gleichschenkliges △', 'Rechtwinkliges △', 'Gleichseitiges △', 'Stumpfwinkliges △'], ans: 2, tip: 'Gleichseitig = alle Seiten und alle Winkel gleich (60° je)' },
     { q: 'Wie heißt die Seite gegenüber dem 90°-Winkel?', opts: ['Grundseite', 'Kathete', 'Höhe', 'Hypotenuse'], ans: 3, tip: 'Die längste Seite im rechtwinkligen Dreieck heißt Hypotenuse.' },
   ],
@@ -1090,7 +1101,7 @@ function setQuizLevel(l, btn) {
   document.getElementById('quiz-next-btn').style.display = 'none';
 }
 function startQuiz() {
-  quizData = [...QUIZ_POOL[quizLevel]].sort(() => Math.random() - 0.5).slice(0, 6);
+  quizData = [...QUIZ_POOL[quizLevel]].sort(() => Math.random() - 0.5).slice(0, 6).map(_shq);
   quizIdx = 0; quizScore = 0; quizAnswered = false;
   document.getElementById('quiz-main').style.display = 'block';
   document.getElementById('quiz-result').style.display = 'none';

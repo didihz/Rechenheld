@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daten &amp; Zufall 7.5</title>
+<title>Daten &amp; Zufall 7.6</title>
 <style>
 :root{--p:#16a34a;--g:#16a34a;--r:#dc2626;--o:#ea580c;--y:#ca8a04;--pu:#7c3aed}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -63,7 +63,7 @@ hr{border:none;border-top:1px solid #e2e8f0;margin:13px 0}
 <header>
   <span style="font-size:1.8rem">🎲</span>
   <div>
-    <h1>Daten &amp; Zufall – Klasse 7.5</h1>
+    <h1>7.6 Daten &amp; Zufall</h1>
     <p>Statistik · Häufigkeit · Wahrscheinlichkeit</p>
   </div>
 </header>
@@ -207,7 +207,7 @@ hr{border:none;border-top:1px solid #e2e8f0;margin:13px 0}
 <div id="blitz" class="sec">
   <div class="card">
     <h2>⚡ Blitz – Begriffe &amp; Formeln</h2>
-    <p style="color:#64748b;font-size:.85rem;margin-bottom:9px">Ein Begriff blitzt auf – merke ihn dir und tippe ihn ein!</p>
+    <p style="color:#64748b;font-size:.85rem;margin-bottom:9px">Ein Begriff blitzt kurz auf. Tippe danach die passende Erklärung an!</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:9px">
       <span style="font-size:.85rem;color:#475569">⏱ Zeit:</span>
       <select id="fsp">
@@ -220,11 +220,9 @@ hr{border:none;border-top:1px solid #e2e8f0;margin:13px 0}
     <div class="flash-box" id="fdis">Drücke START ▶</div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
       <button class="btn bp" onclick="fStart()">▶ START</button>
-      <input type="text" id="fa" placeholder="Eingabe..." disabled
-        onkeydown="if(event.key==='Enter')fChk()"
-        style="width:200px">
-      <button class="btn bg" id="fck" onclick="fChk()" disabled>OK ✅</button>
+      
     </div>
+    <div id="fopts" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div>
     <div id="ffb" style="font-size:.85rem;margin-top:4px"></div>
     <div class="sb" style="margin-top:9px">Richtig: <strong id="fsc">0</strong> / <span id="ftc">0</span></div>
   </div>
@@ -259,7 +257,7 @@ hr{border:none;border-top:1px solid #e2e8f0;margin:13px 0}
 
     <hr>
 
-    <h3><span class="lv l3">★★★ Schwer</span> – Relative Häufigkeit &amp; Erwartungswert</h3>
+    <h3><span class="lv l3">★★★ Schwer</span> – Relative Häufigkeit &amp; erwartete Häufigkeit</h3>
     <div id="ue3"></div>
     <div id="ue3tipp" class="tip" style="display:none">💡 Tipp: Rel. Häufigkeit h = Anzahl ÷ Gesamtzahl. Erwartete Häufigkeit = n · P(A). Ergebnis als Dezimalzahl (z.B. 0,40).</div>
     <div id="ue3fb"></div>
@@ -273,6 +271,17 @@ hr{border:none;border-top:1px solid #e2e8f0;margin:13px 0}
 </div>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 // ── HILFSFUNKTIONEN ──────────────────────────────────────────────────
 function show(id,btn){
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
@@ -335,17 +344,17 @@ const UT_T=[
   {
     q:a=>`Daten: ${a.vals.join(', ')}. Mittelwert = ?`,
     a:a=>{const s=a.vals.reduce((x,y)=>x+y,0);return Math.round(s/a.vals.length*100)/100},
-    g:()=>{const v=[rnd(1,5),rnd(2,6),rnd(3,7),rnd(4,8),rnd(5,9)];return{vals:v.sort((a,b)=>a-b)}},
+    g:()=>{let v;do{v=[rnd(1,5),rnd(2,6),rnd(3,7),rnd(4,8),rnd(5,9)];}while(v.reduce((a,b)=>a+b,0)%5!==0);return{vals:v.sort((a,b)=>a-b)}},
     hint:a=>{const s=a.vals.reduce((x,y)=>x+y,0);return`(${a.vals.join('+')})/5 = ${s}/5`}
   },
   {
-    q:a=>`${a.k} von ${a.n} SuS wählen Fußball. Rel. Häufigkeit in % = ?`,
+    q:a=>`${a.k} von ${a.n} Kindern wählen Fußball. Rel. Häufigkeit in % = ?`,
     a:a=>Math.round(a.k/a.n*100),
-    g:()=>{const n=rnd(3,6)*5;const k=rnd(1,n-1);return{n,k}},
+    g:()=>{const n=[10,20,25,50][rnd(0,3)];const k=rnd(1,n-1);return{n,k}},
     hint:a=>`${a.k}/${a.n} × 100 = ${Math.round(a.k/a.n*100)} %`
   },
   {
-    q:a=>`P(A) = ${a.p}/6. P(Ā) = ? (als Bruch: schreibe Zähler)`,
+    q:a=>`P(A) = ${a.p}/6. Dann ist P(Ā) = ? /6 (schreibe nur den Zähler)`,
     a:a=>6-a.p,
     g:()=>{return{p:rnd(1,5)}},
     hint:a=>`P(Ā) = 1 − ${a.p}/6 = ${6-a.p}/6`
@@ -380,7 +389,7 @@ function chkUT(){
     const inp=$('uri-'+i),fb=$('urf-'+i);
     const userVal=parseFloat(inp.value);
     if(Math.abs(userVal-ans)<0.01){fb.innerHTML=' <span style="color:green">✓</span>';inp.style.borderColor='green';}
-    else{fb.innerHTML=` <span style="color:red">✗ (${ans}${utHints[i]?' · '+utHints[i]:''})</span>`;inp.style.borderColor='red';}
+    else{fb.innerHTML=_try('ut'+i)<2?' <span style="color:red">✗ rechne noch einmal</span>':` <span style="color:red">✗ (${ans}${utHints[i]?' · '+utHints[i]:''})</span>`;inp.style.borderColor='red';}
   });
 }
 
@@ -403,7 +412,7 @@ const QB={
     {q:'P(Ā) wenn P(A) = 0,3?',o:['0,3','0,7','1,3','3'],a:1},
   ],
   3:[
-    {q:'30 SuS, 12 haben Note 2. Rel. Häufigkeit?',o:['12 %','30 %','40 %','25 %'],a:2},
+    {q:'30 Kinder, 12 haben Note 2. Rel. Häufigkeit?',o:['12 %','30 %','40 %','25 %'],a:2},
     {q:'Würfel 300×. Erwartete Häufigkeit der 1?',o:['1','50','100','300'],a:1},
     {q:'Daten: 1,3,5,5,5,7,9,11. Mittelwert und Median?',o:['MW=5; Med=5,75','MW=5,75; Med=5','MW=5; Med=5','MW=5,75; Med=5,75'],a:1},
     {q:'Zwei Würfel: P(Augensumme = 2)?',o:['1/6','1/12','1/36','1/18'],a:2},
@@ -431,7 +440,7 @@ function renderQ(){
     </div>`;
     return;
   }
-  const it=b[qi];qans=false;
+  const it=b[qi];qans=false;(function(){const idx=it.o.map((_,i)=>i).sort(()=>Math.random()-0.5);const o=idx.map(i=>it.o[i]);it.a=idx.indexOf(it.a);it.o=o;})();
   const opts=it.o.map((o,i)=>`<button class="qopt" id="qo-${i}" onclick="ansQ(${i})">${o}</button>`).join('');
   $('qc').innerHTML=`<p style="font-weight:700;margin-bottom:9px;font-size:.92rem">${qi+1}. ${it.q}</p><div style="display:flex;flex-wrap:wrap">${opts}</div><div id="qfb"></div><button class="btn bp" id="qnxt" onclick="nxtQ()" style="margin-top:9px;display:none">Weiter →</button>`;
 }
@@ -457,43 +466,43 @@ function nxtQ(){
 
 // ── BLITZ ────────────────────────────────────────────────────────────
 const FP=[
-  'P(A) = günstig/möglich',
-  'Abs. Häufigkeit nᵢ',
-  'Rel. Häufigkeit hᵢ = nᵢ/n',
-  'Σhᵢ = 1',
-  'Median = mittlerer Wert',
-  'Mittelwert x̄',
-  'P(Ā) = 1 − P(A)',
-  'Sicheres Ereignis: P=1',
-  'Unmögliches Ereignis: P=0',
-  'Gesetz der großen Zahlen',
-  'Laplace: alle gleich wahrsch.',
-  'P(6 beim Würfel) = 1/6',
-  'P(Kopf beim Münzwurf) = 1/2',
+  {w:'Absolute Häufigkeit',m:'Wie oft ein Wert vorkommt'},
+  {w:'Relative Häufigkeit',m:'Anteil: Anzahl geteilt durch Gesamtzahl'},
+  {w:'Mittelwert',m:'Alle Werte addieren, durch die Anzahl teilen'},
+  {w:'Median',m:'Der mittlere Wert der sortierten Liste'},
+  {w:'Sicheres Ereignis',m:'Wahrscheinlichkeit 1 (100 %)'},
+  {w:'Unmögliches Ereignis',m:'Wahrscheinlichkeit 0'},
+  {w:'Laplace-Experiment',m:'Alle Ergebnisse sind gleich wahrscheinlich'},
+  {w:'Wahrscheinlichkeit',m:'Günstige geteilt durch mögliche Ergebnisse'},
+  {w:'Gegenereignis',m:'Alles, was nicht zum Ereignis gehört'},
+  {w:'Gesetz der großen Zahlen',m:'Viele Versuche: Häufigkeit nähert sich der Wahrscheinlichkeit'},
+  {w:'P(6 beim Würfel)',m:'1/6'},
+  {w:'P(Kopf beim Münzwurf)',m:'1/2'},
 ];
-let fItem='',fAct=false,fS=0,fT=0;
+let fItem=null,fAct=false,fS=0,fT=0;
 function fStart(){
   fItem=FP[Math.floor(Math.random()*FP.length)];
   const sp=+$('fsp').value;
-  $('fdis').textContent=fItem;
-  $('fa').value='';$('fa').disabled=true;$('fck').disabled=true;$('ffb').textContent='';fAct=false;
+  $('fdis').textContent=fItem.w;
+  $('fopts').innerHTML='';$('ffb').textContent='';fAct=false;
   setTimeout(()=>{
-    $('fdis').textContent='???';
-    $('fa').disabled=false;$('fck').disabled=false;$('fa').focus();fAct=true;
+    $('fdis').textContent='Was bedeutet das?';
+    const others=FP.filter(x=>x!==fItem).sort(()=>Math.random()-0.5).slice(0,2);
+    const opts=[fItem,...others].sort(()=>Math.random()-0.5);
+    $('fopts').innerHTML=opts.map((o,i)=>`<button class="btn bo" style="text-align:left" onclick="fChk(${FP.indexOf(o)})">${o.m}</button>`).join('');
+    fAct=true;
   },sp);
 }
-function fChk(){
+function fChk(k){
   if(!fAct)return;
-  const ans=$('fa').value.trim();
-  const ok=ans.toLowerCase()===fItem.toLowerCase();
+  const ok=FP[k]===fItem;
   fT++;$('ftc').textContent=fT;
-  if(ok){fS++;$('ffb').innerHTML=`<span style="color:green">✓ Richtig! "${fItem}"</span>`;}
-  else{$('ffb').innerHTML=`<span style="color:red">✗ Es war: "${fItem}"</span>`;}
+  if(ok){fS++;$('ffb').innerHTML=`<span style="color:green">✓ Richtig! ${fItem.w}: ${fItem.m}</span>`;}
+  else{$('ffb').innerHTML=`<span style="color:red">✗ ${fItem.w}: ${fItem.m}</span>`;}
   $('fsc').textContent=fS;
-  $('fa').disabled=true;$('fck').disabled=true;fAct=false;
+  $('fopts').innerHTML='';fAct=false;
   $('fdis').textContent='Drücke START ▶';
 }
-
 // ──── INTERACTIVE AUFGABEN ────────────────────────────────────────────
 function toggleTipp(id){const el=$(id);el.style.display=el.style.display==='block'?'none':'block';}
 // Level 1: Mittelwert & Median
@@ -502,7 +511,7 @@ function genUE1(){
   const box=$('ue1');box.innerHTML='';ans1.length=0;
   for(let i=0;i<5;i++){
     const n=(i<3)?5:7;
-    const vals=Array.from({length:n},()=>rnd(1,15));
+    let vals;do{vals=Array.from({length:n},()=>rnd(1,15));}while(vals.reduce((a,b)=>a+b,0)%n!==0);
     const sorted=[...vals].sort((a,b)=>a-b);
     const sum=sorted.reduce((a,b)=>a+b,0);
     const mw=sum/n;
@@ -556,16 +565,16 @@ function checkUE2(){
   });
   $('ue2fb').innerHTML=sc===tot?'<div class="fb fb-ok">✓ Alle richtig! Klasse!</div>':'<div class="fb fb-err">'+sc+' von '+tot+' richtig.</div>';
 }
-// Level 3: Relative Häufigkeit & Erwartungswert
+// Level 3: Relative Häufigkeit & erwartete Häufigkeit
 const ans3=[];
 function genUE3(){
   const box=$('ue3');box.innerHTML='';ans3.length=0;
   const t3=[
     ()=>{const n=rnd(3,8)*10;const k=rnd(1,Math.floor(n/10))*10;const h=k/n;ans3.push({v:parseFloat(h.toFixed(2)),tol:0.02});return`<div class="ue-block"><div class="ue-row"><b>1.</b>&nbsp;Von ${n} Schülern wählen ${k} Sport. Rel. Häufigkeit =&nbsp;<input id="u3_0" type="number" step="0.01" style="width:65px"><span id="u3s_0" class="eg" style="display:none;margin-left:8px;padding:3px 8px">✓ h = ${k}/${n} = ${h.toFixed(2)}</span></div></div>`;},
-    ()=>{const n=rnd(2,6)*100;const exp=Math.round(n/6);ans3.push({v:exp,tol:1});return`<div class="ue-block"><div class="ue-row"><b>2.</b>&nbsp;Würfel wird ${n}× geworfen. Erw. Häufigkeit für Zahl 1:&nbsp;<input id="u3_1" type="number" style="width:65px"><span id="u3s_1" class="eg" style="display:none;margin-left:8px;padding:3px 8px">✓ E ≈ ${exp}</span></div></div>`;},
+    ()=>{const n=rnd(2,10)*60;const exp=Math.round(n/6);ans3.push({v:exp,tol:0.5});return`<div class="ue-block"><div class="ue-row"><b>2.</b>&nbsp;Würfel wird ${n}× geworfen. Erw. Häufigkeit für Zahl 1:&nbsp;<input id="u3_1" type="number" style="width:65px"><span id="u3s_1" class="eg" style="display:none;margin-left:8px;padding:3px 8px">✓ ${n} : 6 = ${exp}</span></div></div>`;},
     ()=>{const total=rnd(20,50);const abs=rnd(5,total-5);const h=abs/total;ans3.push({v:parseFloat(h.toFixed(2)),tol:0.02});return`<div class="ue-block"><div class="ue-row"><b>3.</b>&nbsp;Abs. Häufigkeit: ${abs} von ${total} → rel. Häufigkeit =&nbsp;<input id="u3_2" type="number" step="0.01" style="width:65px"><span id="u3s_2" class="eg" style="display:none;margin-left:8px;padding:3px 8px">✓ h ≈ ${h.toFixed(2)}</span></div></div>`;},
     ()=>{const n=rnd(2,6)*100;const exp=n/2;ans3.push({v:exp,tol:0.5});return`<div class="ue-block"><div class="ue-row"><b>4.</b>&nbsp;Münzwurf: ${n} Würfe. Erw. Häufigkeit "Kopf":&nbsp;<input id="u3_3" type="number" style="width:65px"><span id="u3s_3" class="eg" style="display:none;margin-left:8px;padding:3px 8px">✓ E = ${n} · ½ = ${exp}</span></div></div>`;},
-    ()=>{const n=rnd(3,8)*100;const fav=rnd(1,3);const exp=Math.round(n*fav/8);ans3.push({v:exp,tol:1});return`<div class="ue-block"><div class="ue-row"><b>5.</b>&nbsp;Glücksrad (8 Felder, ${fav} rot): ${n} Drehungen. Erw. Anzahl rot:&nbsp;<input id="u3_4" type="number" style="width:65px"><span id="u3s_4" class="eg" style="display:none;margin-left:8px;padding:3px 8px">✓ E = ${n} · ${fav}/8 = ${exp}</span></div></div>`;}
+    ()=>{const n=rnd(2,8)*80;const fav=rnd(1,3);const exp=Math.round(n*fav/8);ans3.push({v:exp,tol:0.5});return`<div class="ue-block"><div class="ue-row"><b>5.</b>&nbsp;Glücksrad (8 Felder, ${fav} rot): ${n} Drehungen. Erw. Anzahl rot:&nbsp;<input id="u3_4" type="number" style="width:65px"><span id="u3s_4" class="eg" style="display:none;margin-left:8px;padding:3px 8px">✓ E = ${n} · ${fav}/8 = ${exp}</span></div></div>`;}
   ];
   box.innerHTML=t3.map(t=>t()).join('');
 }

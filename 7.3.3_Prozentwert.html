@@ -115,6 +115,17 @@
 <p class="footer" id="foot"></p>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 const AUF = [
   { text: "Ein Baby-Eichhörnchen hat 400 Nüsse vergraben und 25% davon nicht wiedergefunden. Wie viele Nüsse blieben unentdeckt?",
     G: 400, p: 25, W: 100, col1: "%", col2: "Anzahl Nüsse",
@@ -329,7 +340,8 @@ function renderTable(card, a){
 function checkId(){
   const ok = gesucht==='W' && gegeben.includes('G') && gegeben.includes('p') && gegeben.length===2;
   if(ok){ phase='calc'; render(); }
-  else{
+  else{if(_try('id'+idx)<2){document.getElementById('id-err').innerHTML='<div class="alert red">Noch nicht. Tipp: Die Zahl mit dem %-Zeichen ist p. Das Ganze ist G. Was noch fehlt, ist gesucht.</div>';return;}
+
     document.getElementById('id-err').innerHTML =
       `<div class="alert red">Nicht ganz richtig. Hinweis: Gegeben sind <strong>G</strong> (Grundwert) und <strong>p</strong> (Prozentsatz) – gesucht ist <strong>W</strong> (der Prozentwert).</div>`;
   }
@@ -394,6 +406,7 @@ function checkTable(){
     }
     if(!okPP) msgs.push(`Zeile 3, Spalte %: Hier steht <strong>${a.p}</strong> (der Prozentsatz aus der Aufgabe).`);
     if(!okW)  msgs.push(`Zeile 3, Spalte Wert: Hier steht <strong>${a.W}</strong> (= ${step} · ${a.p}).`);
+if(_try('tb'+idx)<2){msgs=msgs.map(m=>m.split(':')[0]+': Dieses Feld stimmt noch nicht.');msgs.push('Tipp: Teile zuerst durch 100 (das ist 1 %). Nimm dann mal den Prozentsatz.');}
     resDiv.innerHTML = `<div class="alert red" style="margin-top:12px">
       ${msgs.map(m=>`<div style="margin-bottom:4px">🔸 ${m}</div>`).join('')}
     </div>`;

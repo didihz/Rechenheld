@@ -541,6 +541,17 @@
 </div>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 // ══════════════════════════
 // CORE STATE
 // ══════════════════════════
@@ -577,9 +588,9 @@ function go(i){
 const scanData = [
   { s:'Von den insgesamt 450 Schülern einer Schule sind 54 % im Sportverein . Das sind 243 Schüler .', c:{2:'g',3:'g',8:'p',9:'p',13:'w',14:'w',15:'w'},
     e:'„insgesamt 450" → G | „54 %" → p | „Das sind 243" → W' },
-  { s:'Ein Paar Sandalen kostet im Sonderangebot 19,50 € . Das sind 65 % des ursprünglichen Preises . Wie hoch war der ursprüngliche Preis ?', c:{6:'w',7:'w',9:'w',10:'w',11:'p',12:'p',14:'g',17:'q',18:'q',22:'g'},
+  { s:'Ein Paar Sandalen kostet im Sonderangebot 19,50 € . Das sind 65 % des ursprünglichen Preises . Wie hoch war der ursprüngliche Preis ?', c:{6:'w',7:'w',9:'w',10:'w',11:'p',12:'p',14:'g',17:'q',18:'q',21:'g'},
     e:'„19,50 € / Das sind" → W | „65 %" → p | „ursprünglich" → G-Signal | „Wie hoch war?" → G gesucht' },
-  { s:'Von 120 kg Äpfeln hat Herr Siebert 114 kg verkauft . Wie viel Prozent der Gesamtmenge hat er verkauft ?', c:{1:'g',2:'g',6:'w',7:'w',10:'q',11:'q',12:'q',14:'g'},
+  { s:'Von 120 kg Äpfeln hat Herr Siebert 114 kg verkauft . Wie viel Prozent der Gesamtmenge hat er verkauft ?', c:{1:'g',2:'g',7:'w',8:'w',11:'q',12:'q',13:'q',15:'g'},
     e:'„120 kg" → G | „114 kg" → W | „Gesamtmenge" → G-Signal | „Wie viel Prozent?" → p gesucht' }
 ];
 
@@ -796,7 +807,7 @@ const textData = [
   { t:'Von den <strong>450 Schülern</strong> einer Schule sind <strong>54 %</strong> im Sportverein. Wie viele Schüler sind das?', v:['450 Schüler','54 %'], z:['G','p','W'], c:{'450 Schüler':'G','54 %':'p'}, g:'W', e:'G=450 (insgesamt), p=54 %, gesucht: W' },
   { t:'Sandalen kosten im Angebot <strong>19,50 €</strong>. Das sind <strong>65 %</strong> des ursprünglichen Preises. Wie hoch war der Originalpreis?', v:['19,50 €','65 %'], z:['G','p','W'], c:{'19,50 €':'W','65 %':'p'}, g:'G', e:'W=19,50 € (das sind), p=65 %, gesucht: G (ursprünglich)' },
   { t:'Von <strong>120 kg Äpfeln</strong> wurden <strong>114 kg</strong> verkauft. Wie viel Prozent der Gesamtmenge?', v:['120 kg','114 kg'], z:['G','p','W'], c:{'120 kg':'G','114 kg':'W'}, g:'p', e:'G=120 kg (Gesamtmenge), W=114 kg, gesucht: p' },
-  { t:'Eine Lieferung: <strong>2000 Umschläge</strong>. Davon <strong>60 %</strong> weiß. Wie viele weiße?', v:['2000 Stück','60 %'], z:['G','p','W'], c:{'2000 Stück':'G','60 %':'p'}, g:'W', e:'G=2000 (alle), p=60 %, gesucht: W' },
+  { t:'Eine Lieferung: <strong>2000 Umschläge</strong>. Davon <strong>60 %</strong> weiß. Wie viele weiße?', v:['2000 Umschläge','60 %'], z:['G','p','W'], c:{'2000 Umschläge':'G','60 %':'p'}, g:'W', e:'G=2000 (alle), p=60 %, gesucht: W' },
   { t:'<strong>15 % Rabatt</strong> auf einen Schrank, das sind <strong>135 €</strong>. Wie teuer war der Schrank?', v:['15 %','135 €'], z:['G','p','W'], c:{'15 %':'p','135 €':'W'}, g:'G', e:'p=15 %, W=135 € (das sind), gesucht: G (vor Rabatt)' },
   { t:'In einer Klasse mit <strong>25 Schülern</strong> haben <strong>21</strong> die Hausaufgaben gemacht. Wie viel Prozent?', v:['25 Schüler','21 Schüler'], z:['G','p','W'], c:{'25 Schüler':'G','21 Schüler':'W'}, g:'p', e:'G=25 (ganze Klasse), W=21 (davon), gesucht: p' },
 ];

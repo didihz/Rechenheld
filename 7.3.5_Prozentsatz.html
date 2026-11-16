@@ -93,6 +93,17 @@
 <p class="footer" id="foot"></p>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('header,h1,nav,.header,.app-header')))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 // Dreisatz Prozentsatz:
 // Spalten: Anzahl | %
 // Zeile 1: G     | 100%   ← vorausgefüllt (G ist gegeben)
@@ -106,18 +117,18 @@ const AUF = [
     G:25, W:21, p:84, col1:"Anzahl Schüler", col2:"%", einheit:"%" },
   { text:"Ein Mädchen erhält bei der Klassensprecherwahl 13 von 20 Stimmen. Wie viel Prozent bekommt sie?",
     G:20, W:13, p:65, col1:"Anzahl Stimmen", col2:"%", einheit:"%" },
-  { text:"Fabian wiegt 80 kg. Nach einer Krankheit wiegt er 78 kg. Wie viel Prozent seines ursprünglichen Gewichts hat er noch?",
-    G:80, W:78, p:97.5, col1:"Gewicht (kg)", col2:"%", einheit:"%" },
+  { text:"Ein Fahrrad kostete 80 €. Im Angebot kostet es noch 60 €. Wie viel Prozent des alten Preises sind das?",
+    G:80, W:60, p:75, col1:"Preis (€)", col2:"%", einheit:"%" },
   { text:"In einer Klasse sind 17 Jungen und 8 Mädchen. Wie viel Prozent der Schüler sind Jungen?",
     G:25, W:17, p:68, col1:"Anzahl Schüler", col2:"%", einheit:"%" },
   { text:"Von 400 Teilnehmern eines Marathons kommen 320 ins Ziel. Wie viel Prozent schaffen es?",
     G:400, W:320, p:80, col1:"Anzahl Teilnehmer", col2:"%", einheit:"%" },
-  { text:"Ein Schüler löst 18 von 24 Aufgaben richtig. Wie viel Prozent hat er richtig?",
-    G:24, W:18, p:75, col1:"Anzahl Aufgaben", col2:"%", einheit:"%" },
-  { text:"In einem Zug sitzen 180 Fahrgäste. 45 davon haben kein Ticket. Wie viel Prozent haben kein Ticket?",
-    G:180, W:45, p:25, col1:"Anzahl Fahrgäste", col2:"%", einheit:"%" },
-  { text:"Eine Mannschaft hat 30 Spiele gespielt und 24 gewonnen. Wie viel Prozent hat sie gewonnen?",
-    G:30, W:24, p:80, col1:"Anzahl Spiele", col2:"%", einheit:"%" },
+  { text:"Ein Schüler löst 15 von 20 Aufgaben richtig. Wie viel Prozent hat er richtig?",
+    G:20, W:15, p:75, col1:"Anzahl Aufgaben", col2:"%", einheit:"%" },
+  { text:"In einem Zug sitzen 200 Fahrgäste. 50 davon haben ein Fahrrad dabei. Wie viel Prozent sind das?",
+    G:200, W:50, p:25, col1:"Anzahl Fahrgäste", col2:"%", einheit:"%" },
+  { text:"Eine Mannschaft hat 25 Spiele gespielt und 20 gewonnen. Wie viel Prozent hat sie gewonnen?",
+    G:25, W:20, p:80, col1:"Anzahl Spiele", col2:"%", einheit:"%" },
   { text:"Von 500 befragten Schülern gehen 350 gerne zur Schule. Wie viel Prozent sind das?",
     G:500, W:350, p:70, col1:"Anzahl Schüler", col2:"%", einheit:"%" }
 ];
@@ -285,7 +296,8 @@ function addArrow(tbody, leftTxt, rightTxt){
 function checkId(){
   const ok=gesucht==='p'&&gegeben.includes('G')&&gegeben.includes('W')&&gegeben.length===2;
   if(ok){ phase='calc'; render(); }
-  else{
+  else{if(_try('id'+idx)<2){document.getElementById('id-err').innerHTML='<div class="alert red">Noch nicht. Tipp: Das Ganze ist G. Der Teil ist W. Was noch fehlt, ist gesucht.</div>';return;}
+
     document.getElementById('id-err').innerHTML=
       `<div class="alert red">Nicht ganz richtig. Hinweis: Gegeben sind <strong>G</strong> (Grundwert) und <strong>W</strong> (Prozentwert) – gesucht ist <strong>p</strong> (der Prozentsatz).</div>`;
   }
@@ -342,6 +354,7 @@ function checkTable(){
     if(!okB1) msgs.push(`Zeile 2, Spalte %: Hier steht <strong>${stepDisp}</strong> (= 100 ÷ ${a.G}).`);
     if(!okA2) msgs.push(`Zeile 3, Spalte Anzahl: Hier steht <strong>${a.W}</strong> (der Prozentwert aus der Aufgabe).`);
     if(!okB2) msgs.push(`Zeile 3, Spalte %: Hier steht <strong>${a.p}</strong> (= ${stepDisp} · ${a.W}).`);
+if(_try('tb'+idx)<2){msgs=msgs.map(m=>m.split(':')[0]+': Dieses Feld stimmt noch nicht.');msgs.push('Tipp: Teile 100 durch den Grundwert (so viel Prozent ist 1 Stück). Nimm dann mal den Prozentwert.');}
     resDiv.innerHTML=`<div class="alert red" style="margin-top:12px">
       ${msgs.map(m=>`<div style="margin-bottom:4px">🔸 ${m}</div>`).join('')}
     </div>`;
