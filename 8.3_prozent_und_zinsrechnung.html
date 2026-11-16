@@ -185,7 +185,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="badge be">Was bedeutet Prozent?</div>
   <h3>Prozent = „von Hundert"</h3>
   <p><strong>Prozent</strong> bedeutet immer <em>Teile von 100</em>. Das Zeichen <strong>%</strong> steht für „geteilt durch 100".</p>
-  <div class="info">🍕 <strong>Vorstellung:</strong> Ein Kuchen wird in 100 gleiche Stücke geteilt. 25 % = 25 Stücke davon.</div>
+  <div class="info">🍰 <strong>Vorstellung:</strong> Ein Kuchen wird in 100 gleiche Stücke geteilt. 25 % = 25 Stücke davon.</div>
 
   <div style="margin:1rem 0">
     <div class="pbar-label">Visualisierung: Wie viel Prozent vom Ganzen?</div>
@@ -299,8 +299,8 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
       <span style="display:flex;align-items:center;gap:.3rem"><span style="display:inline-block;width:12px;height:12px;background:var(--am);border-radius:2px"></span>Zinsen (Z)</span>
     </div>
     <div style="margin-top:.5rem;display:flex;gap:.75rem;flex-wrap:wrap">
-      <label style="font-size:.82rem">K (€): <input type="number" id="zk-inp" value="440" style="width:80px;border:1px solid var(--border);border-radius:6px;padding:.2rem .4rem;font-size:.88rem" oninput="updateZins()"></label>
-      <label style="font-size:.82rem">p% (%): <input type="number" id="zp-inp" value="0.8" step="0.1" style="width:70px;border:1px solid var(--border);border-radius:6px;padding:.2rem .4rem;font-size:.88rem" oninput="updateZins()"></label>
+      <label style="font-size:.82rem">K (€): <input type="text" inputmode="decimal" id="zk-inp" value="440" style="width:80px;border:1px solid var(--border);border-radius:6px;padding:.2rem .4rem;font-size:.88rem" oninput="updateZins()"></label>
+      <label style="font-size:.82rem">p% (%): <input type="text" inputmode="decimal" id="zp-inp" value="0.8" step="0.1" style="width:70px;border:1px solid var(--border);border-radius:6px;padding:.2rem .4rem;font-size:.88rem" oninput="updateZins()"></label>
     </div>
   </div>
 
@@ -410,12 +410,12 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="badge be">Aufgaben aus der Arbeit</div>
   <h3>Kopfrechnen-Aufgaben – trage die Ergebnisse ein</h3>
   <div class="kopf-grid" id="kopf-grid">
-    <div class="kopf-card"><div class="kopf-q">50 % von 600 g</div><input class="kopf-inp" data-ans="300" placeholder="?" type="number"></div>
-    <div class="kopf-card"><div class="kopf-q">10 % von 250 km</div><input class="kopf-inp" data-ans="25" placeholder="?" type="number"></div>
-    <div class="kopf-card"><div class="kopf-q">1 % von 750 €</div><input class="kopf-inp" data-ans="7.5" placeholder="?" type="number" step="0.1"></div>
-    <div class="kopf-card"><div class="kopf-q">25 % von 400 m</div><input class="kopf-inp" data-ans="100" placeholder="?" type="number"></div>
-    <div class="kopf-card"><div class="kopf-q">23 % von 100 €</div><input class="kopf-inp" data-ans="23" placeholder="?" type="number"></div>
-    <div class="kopf-card"><div class="kopf-q">6 % von 200 cm</div><input class="kopf-inp" data-ans="12" placeholder="?" type="number"></div>
+    <div class="kopf-card"><div class="kopf-q">50 % von 600 g</div><input class="kopf-inp" data-ans="300" placeholder="?" type="text" inputmode="decimal"></div>
+    <div class="kopf-card"><div class="kopf-q">10 % von 250 km</div><input class="kopf-inp" data-ans="25" placeholder="?" type="text" inputmode="decimal"></div>
+    <div class="kopf-card"><div class="kopf-q">1 % von 750 €</div><input class="kopf-inp" data-ans="7.5" placeholder="?" type="text" inputmode="decimal" step="0.1"></div>
+    <div class="kopf-card"><div class="kopf-q">25 % von 400 m</div><input class="kopf-inp" data-ans="100" placeholder="?" type="text" inputmode="decimal"></div>
+    <div class="kopf-card"><div class="kopf-q">23 % von 100 €</div><input class="kopf-inp" data-ans="23" placeholder="?" type="text" inputmode="decimal"></div>
+    <div class="kopf-card"><div class="kopf-q">6 % von 200 cm</div><input class="kopf-inp" data-ans="12" placeholder="?" type="text" inputmode="decimal"></div>
   </div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem">
     <button class="btn" onclick="checkKopf()">✓ Prüfen</button>
@@ -434,7 +434,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="gen-area">
     <div class="gen-eq" id="kopf-gen-q">–</div>
     <div class="fill-row">
-      Ergebnis: <input class="gen-ans" type="number" step="0.01" id="kopf-gen-inp" placeholder="?">
+      Ergebnis: <input class="gen-ans" type="text" inputmode="decimal" step="0.01" id="kopf-gen-inp" placeholder="?">
       <button class="btn" onclick="checkKopfGen()">Prüfen</button>
     </div>
     <div class="fb" id="kopf-gen-fb"></div>
@@ -505,7 +505,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="gen-area">
     <div class="gen-eq" id="tab-gen-q">–</div>
     <div class="fill-row" id="tab-gen-inputs">
-      Ergebnis: <input class="gen-ans" type="number" step="0.01" id="tab-gen-inp" placeholder="?">
+      Ergebnis: <input class="gen-ans" type="text" inputmode="decimal" step="0.01" id="tab-gen-inp" placeholder="?">
       <span id="tab-gen-unit"></span>
       <button class="btn" onclick="checkTabGen()">Prüfen</button>
     </div>
@@ -584,8 +584,8 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
       <tr>
         <td>299 €</td>
         <td>25 %</td>
-        <td><input class="fi" data-ans="74.75" id="sa7-rabatt" placeholder="? €" type="number" step="0.01"> €</td>
-        <td><input class="fi fi-wide" data-ans="224.25" id="sa7-neu" placeholder="? €" type="number" step="0.01"> €</td>
+        <td><input class="fi" data-ans="74.75" id="sa7-rabatt" placeholder="? €" type="text" inputmode="decimal" step="0.01"> €</td>
+        <td><input class="fi fi-wide" data-ans="224.25" id="sa7-neu" placeholder="? €" type="text" inputmode="decimal" step="0.01"> €</td>
       </tr>
     </tbody>
   </table>
@@ -599,15 +599,15 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
 
 <div class="card">
   <div class="badge bt">Aufgabe 8</div>
-  <h3>Mehrwertsteuer – Julia's iPad</h3>
-  <div class="sach-box">Julia möchte sich ein neues iPad kaufen. Der Nettopreis beträgt <strong>399 €</strong>. Hinzu kommen noch <strong>19 % Mehrwertsteuer</strong>.<br>Wie viel muss Julia insgesamt zahlen?</div>
+  <h3>Mehrwertsteuer – Julias Tablet</h3>
+  <div class="sach-box">Julia möchte sich ein neues Tablet kaufen. Der Nettopreis beträgt <strong>399 €</strong>. Hinzu kommen noch <strong>19 % Mehrwertsteuer</strong>.<br>Wie viel muss Julia insgesamt zahlen?</div>
   <div class="fill-row">
     <span style="font-weight:700;font-family:'Nunito',sans-serif">MwSt =</span>
-    <input class="fi fi-wide" data-ans="75.81" id="sa8-mwst" placeholder="? €" type="number" step="0.01"> €
+    <input class="fi fi-wide" data-ans="75.81" id="sa8-mwst" placeholder="? €" type="text" inputmode="decimal" step="0.01"> €
   </div>
   <div class="fill-row">
     <span style="font-weight:700;font-family:'Nunito',sans-serif">Gesamtpreis =</span>
-    <input class="fi fi-wide" data-ans="474.81" id="sa8-ges" placeholder="? €" type="number" step="0.01"> €
+    <input class="fi fi-wide" data-ans="474.81" id="sa8-ges" placeholder="? €" type="text" inputmode="decimal" step="0.01"> €
   </div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
     <button class="btn" onclick="checkSA8()">✓ Prüfen</button>
@@ -629,7 +629,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="gen-area">
     <div id="sach-gen-text" style="font-size:.93rem;line-height:1.7;margin-bottom:.75rem">–</div>
     <div class="fill-row">
-      Ergebnis: <input class="gen-ans" type="number" step="0.01" id="sach-gen-inp" placeholder="?">
+      Ergebnis: <input class="gen-ans" type="text" inputmode="decimal" step="0.01" id="sach-gen-inp" placeholder="?">
       <span id="sach-gen-unit"></span>
       <button class="btn" onclick="checkSachGen()">Prüfen</button>
     </div>
@@ -652,11 +652,11 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
 
 <div class="card">
   <div class="badge bp">Aufgabe aus der Arbeit</div>
-  <h3>Zinsen berechnen – Pascal's Sparkonto</h3>
+  <h3>Zinsen berechnen – Pascals Sparkonto</h3>
   <div class="sach-box">Pascal hat <strong>440 €</strong> auf seinem Sparkonto. Die Bank zahlt <strong>0,8 % Zinsen</strong>.<br>Wie viel Zinsen erhält er nach einem Jahr?</div>
   <div class="fill-row">
     <span style="font-weight:700;font-family:'Nunito',sans-serif">Zinsen Z =</span>
-    <input class="fi fi-wide" data-ans="3.52" id="zins1-ans" placeholder="? €" type="number" step="0.01"> €
+    <input class="fi fi-wide" data-ans="3.52" id="zins1-ans" placeholder="? €" type="text" inputmode="decimal" step="0.01"> €
   </div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
     <button class="btn" onclick="checkSA('zins1-ans', 3.52, 'Z = 440 · 0,008 = 3,52 €', 'zins1-fb')">✓ Prüfen</button>
@@ -669,17 +669,17 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
 <div class="card">
   <div class="badge bb">Aufgabe aus der Arbeit</div>
   <h3>Kapital berechnen – Herr Aslan</h3>
-  <div class="sach-box">Herr Aslan muss nach einem Jahr <strong>300 € Zinsen</strong> bezahlen. Der Zinssatz beträgt <strong>2,8 %</strong>.<br>Wie hoch war sein Kapital? (Runde auf 2 Dezimalstellen)</div>
+  <div class="sach-box">Herr Aslan muss nach einem Jahr <strong>300 € Zinsen</strong> bezahlen. Der Zinssatz beträgt <strong>2,8 %</strong>.<br>Wie viel Geld hat er geliehen (Kapital)? (Runde auf 2 Stellen nach dem Komma.)</div>
   <div class="fill-row">
     <span style="font-weight:700;font-family:'Nunito',sans-serif">Kapital K =</span>
-    <input class="fi fi-xl" data-ans="10714.29" id="zins2-ans" placeholder="? €" type="number" step="0.01"> €
+    <input class="fi fi-xl" data-ans="10714.29" id="zins2-ans" placeholder="? €" type="text" inputmode="decimal" step="0.01"> €
   </div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
-    <button class="btn" onclick="checkSA('zins2-ans', 10714.29, 'K = 300 ÷ 0,028 = 10.714,29 €', 'zins2-fb')">✓ Prüfen</button>
+    <button class="btn" onclick="checkSA('zins2-ans', 10714.29, 'K = 300 ÷ 0,028 = 10 714,29 €', 'zins2-fb')">✓ Prüfen</button>
     <button class="btn-out btn" onclick="showSAHint('zins2-hint')">Hinweis</button>
   </div>
   <div class="fb" id="zins2-fb"></div>
-  <div class="tip" id="zins2-hint" style="display:none">💡 Z = 300 €, p = 2,8 % = 0,028<br>K = Z ÷ p% = 300 ÷ 0,028 ≈ 10.714,29 €</div>
+  <div class="tip" id="zins2-hint" style="display:none">💡 Z = 300 €, p = 2,8 % = 0,028<br>K = Z ÷ p% = 300 ÷ 0,028 ≈ 10 714,29 €</div>
 </div>
 
 <div class="card">
@@ -688,11 +688,11 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="sach-box">Natalia bringt <strong>500 €</strong> zur Bank. Nach einem Jahr hat sie mit Zinsen schon <strong>516 €</strong>.<br>Zu welchem Zinssatz hat sie ihr Geld angelegt?</div>
   <div class="fill-row">
     <span style="font-weight:700;font-family:'Nunito',sans-serif">Zinsen Z =</span>
-    <input class="fi fi-wide" data-ans="16" id="zins3-z" placeholder="? €" type="number"> €
+    <input class="fi fi-wide" data-ans="16" id="zins3-z" placeholder="? €" type="text" inputmode="decimal"> €
   </div>
   <div class="fill-row">
     <span style="font-weight:700;font-family:'Nunito',sans-serif">Zinssatz p =</span>
-    <input class="fi fi-wide" data-ans="3.2" id="zins3-p" placeholder="? %" type="number" step="0.1"> %
+    <input class="fi fi-wide" data-ans="3.2" id="zins3-p" placeholder="? %" type="text" inputmode="decimal" step="0.1"> %
   </div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
     <button class="btn" onclick="checkZins3()">✓ Prüfen</button>
@@ -713,7 +713,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="gen-area">
     <div id="zins-gen-text" style="font-size:.93rem;line-height:1.7;margin-bottom:.75rem">–</div>
     <div class="fill-row">
-      Ergebnis: <input class="gen-ans" type="number" step="0.01" id="zins-gen-inp" placeholder="?">
+      Ergebnis: <input class="gen-ans" type="text" inputmode="decimal" step="0.01" id="zins-gen-inp" placeholder="?">
       <span id="zins-gen-unit"></span>
       <button class="btn" onclick="checkZinsGen()">Prüfen</button>
     </div>
@@ -784,6 +784,17 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
 </section>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 // ═══ NAVIGATION ═══
 const SECS=['lernen','formeln','kopfrechnen','tabelle','sachaufgaben','zinsrechnung','quiz','blitz'];
 function show(id){
@@ -893,14 +904,14 @@ function genKopf(){
   const unit=units[rnd(0,units.length-1)];
   let q,ans;
   if(kopfLevel===0){
-    const pcts=[1,5,10,20,25,50,75];
+    const pcts=[1,10,20,25,50];
     const p=pcts[rnd(0,pcts.length-1)];
     const g=rnd(1,20)*100;
     ans=Math.round(g*p/100*100)/100;
     q=`${p} % von ${g} ${unit}`;
   } else {
-    const p=rnd(1,40);
-    const g=rnd(5,50)*10;
+    const p=[2,3,4,5,15,30,40,60,75,90][rnd(0,9)];
+const g=rnd(1,10)*100;
     ans=Math.round(g*p/100*100)/100;
     q=`${p} % von ${g} ${unit}`;
   }
@@ -947,35 +958,31 @@ function showTabSol(){const s=document.getElementById('tab-sol');s.style.display
 let tabLevel=0,tabAns=0,tabUnit='';
 function setTabLvl(l,el){tabLevel=l;document.querySelectorAll('#tabelle .lvl-tab').forEach((t,i)=>t.classList.toggle('active',i===l));genTab();}
 function genTab(){
-  document.getElementById('tab-gen-inp').value='';
-  document.getElementById('tab-gen-fb').className='fb';
-  document.getElementById('tab-gen-sol').style.display='none';
-  const units=['€','kg','m','l'];
-  const unit=units[rnd(0,units.length-1)];
-  tabUnit=unit;
-  if(tabLevel===0){
-    const g=rnd(5,50)*20,p=rnd(5,45);
-    const w=Math.round(g*p/100*100)/100;
-    document.getElementById('tab-gen-q').innerHTML=`G = ${g} ${unit} &nbsp;|&nbsp; p = ${p} %<br><strong>Berechne W (Prozentwert)</strong>`;
-    document.getElementById('tab-gen-unit').textContent=unit;
-    tabAns=w;
-    document.getElementById('tab-gen-sol').textContent=`W = ${g} · ${p/100} = ${w} ${unit}`;
-  } else if(tabLevel===1){
-    const w=rnd(10,200),p=rnd(5,40);
-    const g=Math.round(w/p*100*100)/100;
-    document.getElementById('tab-gen-q').innerHTML=`W = ${w} ${unit} &nbsp;|&nbsp; p = ${p} %<br><strong>Berechne G (Grundwert)</strong>`;
-    document.getElementById('tab-gen-unit').textContent=unit;
-    tabAns=g;
-    document.getElementById('tab-gen-sol').textContent=`G = ${w} ÷ ${p/100} = ${g} ${unit}`;
-  } else {
-    const g=rnd(10,100)*10,w=rnd(1,g-1);
-    const p=Math.round(w/g*10000)/100;
-    document.getElementById('tab-gen-q').innerHTML=`G = ${g} ${unit} &nbsp;|&nbsp; W = ${w} ${unit}<br><strong>Berechne p% (Prozentsatz)</strong>`;
-    document.getElementById('tab-gen-unit').textContent='%';
-    tabUnit='%';
-    tabAns=p;
-    document.getElementById('tab-gen-sol').textContent=`p = ${w} ÷ ${g} = ${p/100} = ${p} %`;
-  }
+document.getElementById('tab-gen-inp').value='';
+document.getElementById('tab-gen-fb').className='fb';
+document.getElementById('tab-gen-sol').style.display='none';
+const units=['€','kg','m','l'];
+const unit=units[rnd(0,units.length-1)];
+tabUnit=unit;
+const g=rnd(5,50)*20,p=[5,10,15,20,25,30,35,40,45,60,75][rnd(0,10)];
+const w=_r(g*p/100);
+if(tabLevel===0){
+document.getElementById('tab-gen-q').innerHTML=`G = ${g} ${unit} &nbsp;|&nbsp; p = ${p} %<br><strong>Berechne W (Prozentwert)</strong>`;
+document.getElementById('tab-gen-unit').textContent=unit;
+tabAns=w;
+document.getElementById('tab-gen-sol').textContent=`W = ${g} · ${_r(p/100)} = ${w} ${unit}`;
+} else if(tabLevel===1){
+document.getElementById('tab-gen-q').innerHTML=`W = ${w} ${unit} &nbsp;|&nbsp; p = ${p} %<br><strong>Berechne G (Grundwert)</strong>`;
+document.getElementById('tab-gen-unit').textContent=unit;
+tabAns=g;
+document.getElementById('tab-gen-sol').textContent=`G = ${w} ÷ ${_r(p/100)} = ${g} ${unit}`;
+} else {
+document.getElementById('tab-gen-q').innerHTML=`G = ${g} ${unit} &nbsp;|&nbsp; W = ${w} ${unit}<br><strong>Berechne p% (Prozentsatz)</strong>`;
+document.getElementById('tab-gen-unit').textContent='%';
+tabUnit='%';
+tabAns=p;
+document.getElementById('tab-gen-sol').textContent=`p = ${w} ÷ ${g} = ${_r(p/100)} = ${p} %`;
+}
 }
 function checkTabGen(){
   const v=parseFloat(document.getElementById('tab-gen-inp').value);
@@ -992,7 +999,7 @@ function checkSA(id,ans,sol,fbId){
   const v=parseFloat(inp.value);
   const fb=document.getElementById(fbId);
   if(Math.abs(v-ans)<0.06){inp.classList.add('ok');fb.className='fb ok';fb.textContent='✅ Richtig! '+sol;}
-  else if(inp.value.trim()){inp.classList.add('no');fb.className='fb no';fb.textContent='❌ Nicht ganz. Tipp: '+sol;}
+  else if(inp.value.trim()){inp.classList.add('no');fb.className='fb no';fb.textContent=_try(id)<2?'❌ Noch nicht. Prüfe deine Rechnung oder öffne den Hinweis – dann noch einmal.':'❌ Nicht ganz. Lösung: '+sol;}
 }
 function showSAHint(id){const el=document.getElementById(id);el.style.display=el.style.display==='block'?'none':'block';}
 function checkSA7(){
@@ -1030,44 +1037,49 @@ const SACH_CTX=[
   {name:'Produkt',G_range:[50,300],unit:'€'},
 ];
 function genSach(){
-  document.getElementById('sach-gen-inp').value='';
-  document.getElementById('sach-gen-fb').className='fb';
-  document.getElementById('sach-gen-sol').style.display='none';
-  const ctx=SACH_CTX[rnd(0,SACH_CTX.length-1)];
-  const unit=ctx.unit;
-  sachGenUnit=unit;
-  document.getElementById('sach-gen-unit').textContent=unit;
-  if(sachLevel===0){
-    const g=rnd(ctx.G_range[0],ctx.G_range[1]),p=rnd(10,50);
-    const w=Math.round(g*p/100*100)/100;
-    sachAns=w;
-    document.getElementById('sach-gen-text').innerHTML=`Der Grundwert beträgt <strong>${g} ${unit}</strong>. Davon sind <strong>${p} %</strong> gesucht.<br><strong>Berechne den Prozentwert W.</strong>`;
-    document.getElementById('sach-gen-sol').textContent=`W = ${g} · ${p/100} = ${w} ${unit}`;
-  } else if(sachLevel===1){
-    const p=rnd(10,80);
-    const w=rnd(20,200);
-    const g=Math.round(w/(p/100)*100)/100;
-    sachAns=g;
-    document.getElementById('sach-gen-text').innerHTML=`<strong>${p} %</strong> entsprechen <strong>${w} ${unit}</strong>.<br><strong>Berechne den Grundwert G.</strong>`;
-    document.getElementById('sach-gen-sol').textContent=`G = ${w} ÷ ${p/100} = ${g} ${unit}`;
-  } else if(sachLevel===2){
-    const g=rnd(ctx.G_range[0],ctx.G_range[1]),w=rnd(5,Math.floor(g*0.8));
-    const p=Math.round(w/g*10000)/100;
-    sachAns=p;
-    sachGenUnit='%';
-    document.getElementById('sach-gen-unit').textContent='%';
-    document.getElementById('sach-gen-text').innerHTML=`Von <strong>${g} ${unit}</strong> sind <strong>${w} ${unit}</strong> gemeint.<br><strong>Wie viel Prozent sind das?</strong>`;
-    document.getElementById('sach-gen-sol').textContent=`p = ${w} ÷ ${g} · 100 = ${p} %`;
-  } else {
-    const galt=rnd(10,50)*10,p=rnd(5,40);
-    const sign=rnd(0,1);
-    const diff=Math.round(galt*p/100*100)/100;
-    const gneu=sign?Math.round((galt+diff)*100)/100:Math.round((galt-diff)*100)/100;
-    sachAns=gneu;sachGenUnit='€';
-    document.getElementById('sach-gen-unit').textContent='€';
-    document.getElementById('sach-gen-text').innerHTML=`Ein Artikel kostet <strong>${galt} €</strong>. Der Preis wird um <strong>${p} %</strong> ${sign?'erhöht':'gesenkt'}.<br><strong>Wie viel kostet er jetzt?</strong>`;
-    document.getElementById('sach-gen-sol').textContent=`${sign?'Aufschlag':'Rabatt'} = ${diff} € → neuer Preis = ${gneu} €`;
-  }
+document.getElementById('sach-gen-inp').value='';
+document.getElementById('sach-gen-fb').className='fb';
+document.getElementById('sach-gen-sol').style.display='none';
+const g=rnd(5,40)*20,p=[5,10,15,20,25,30,40,50,60,75][rnd(0,9)],w=g*p/100;
+const C=[
+{unit:'Kinder',
+ W:`An einer Schule sind <strong>${g} Kinder</strong>. <strong>${p} %</strong> kommen mit dem Bus.<br><strong>Wie viele Kinder kommen mit dem Bus?</strong>`,
+ G:`<strong>${p} %</strong> der Kinder einer Schule kommen mit dem Bus. Das sind <strong>${w} Kinder</strong>.<br><strong>Wie viele Kinder hat die Schule?</strong>`,
+ P:`Von <strong>${g} Kindern</strong> einer Schule kommen <strong>${w}</strong> mit dem Bus.<br><strong>Wie viel Prozent sind das?</strong>`},
+{unit:'Plätze',
+ W:`Ein Kino hat <strong>${g} Plätze</strong>. <strong>${p} %</strong> sind besetzt.<br><strong>Wie viele Plätze sind besetzt?</strong>`,
+ G:`In einem Kino sind <strong>${w} Plätze</strong> besetzt. Das sind <strong>${p} %</strong> aller Plätze.<br><strong>Wie viele Plätze hat das Kino?</strong>`,
+ P:`Ein Kino hat <strong>${g} Plätze</strong>. <strong>${w}</strong> sind besetzt.<br><strong>Wie viel Prozent sind das?</strong>`},
+{unit:'€',
+ W:`Ein Fahrrad kostet <strong>${g} €</strong>. Lena hat schon <strong>${p} %</strong> davon gespart.<br><strong>Wie viel Euro hat sie gespart?</strong>`,
+ G:`Lena hat <strong>${w} €</strong> gespart. Das sind <strong>${p} %</strong> vom Preis ihres Fahrrads.<br><strong>Wie viel kostet das Fahrrad?</strong>`,
+ P:`Ein Fahrrad kostet <strong>${g} €</strong>. Lena hat schon <strong>${w} €</strong> gespart.<br><strong>Wie viel Prozent vom Preis sind das?</strong>`},
+];
+const ctx=C[rnd(0,C.length-1)];
+let unit=ctx.unit;
+if(sachLevel===0){
+sachAns=w;
+document.getElementById('sach-gen-text').innerHTML=ctx.W;
+document.getElementById('sach-gen-sol').textContent=`G = ${g}, p = ${p} % → W = ${g} · ${_r(p/100)} = ${w} ${unit}`;
+} else if(sachLevel===1){
+sachAns=g;
+document.getElementById('sach-gen-text').innerHTML=ctx.G;
+document.getElementById('sach-gen-sol').textContent=`W = ${w}, p = ${p} % → G = ${w} ÷ ${_r(p/100)} = ${g} ${unit}`;
+} else if(sachLevel===2){
+sachAns=p;unit='%';
+document.getElementById('sach-gen-text').innerHTML=ctx.P;
+document.getElementById('sach-gen-sol').textContent=`W = ${w}, G = ${g} → p = ${w} ÷ ${g} = ${_r(p/100)} = ${p} %`;
+} else {
+const galt=rnd(4,40)*10,pp=[5,10,15,20,25,30,40][rnd(0,6)];
+const sign=rnd(0,1);
+const diff=_r(galt*pp/100);
+const gneu=_r(sign?galt+diff:galt-diff);
+sachAns=gneu;unit='€';
+document.getElementById('sach-gen-text').innerHTML=`${sign?'Eine Jacke':'Ein Paar Schuhe'} kostet <strong>${galt} €</strong>. Der Preis wird um <strong>${pp} %</strong> ${sign?'erhöht':'gesenkt'}.<br><strong>Wie hoch ist der neue Preis?</strong>`;
+document.getElementById('sach-gen-sol').textContent=`${sign?'Aufschlag':'Rabatt'} = ${galt} · ${_r(pp/100)} = ${diff} € → neuer Preis = ${galt} ${sign?'+':'−'} ${diff} = ${gneu} €`;
+}
+sachGenUnit=unit;
+document.getElementById('sach-gen-unit').textContent=unit;
 }
 function checkSachGen(){
   const v=parseFloat(document.getElementById('sach-gen-inp').value);
@@ -1095,34 +1107,30 @@ function checkZins3(){
 let zinsLevel=0,zinsAns=0,zinsUnit='';
 function setZinsLvl(l,el){zinsLevel=l;document.querySelectorAll('#zinsrechnung .lvl-tab').forEach((t,i)=>t.classList.toggle('active',i===l));genZins();}
 function genZins(){
-  document.getElementById('zins-gen-inp').value='';
-  document.getElementById('zins-gen-fb').className='fb';
-  document.getElementById('zins-gen-sol').style.display='none';
-  const names=['Lena','Jonas','Maria','Ahmed','Sophie','Tim'];
-  const name=names[rnd(0,names.length-1)];
-  if(zinsLevel===0){
-    const k=rnd(1,50)*100,p=(rnd(1,30)/10);
-    const z=Math.round(k*p/100*100)/100;
-    zinsAns=z;zinsUnit='€';
-    document.getElementById('zins-gen-unit').textContent='€';
-    document.getElementById('zins-gen-text').innerHTML=`${name} legt <strong>${k} €</strong> bei der Bank an. Der Zinssatz beträgt <strong>${p} %</strong>.<br><strong>Wie viel Zinsen erhält ${name} nach einem Jahr?</strong>`;
-    document.getElementById('zins-gen-sol').textContent=`Z = ${k} · ${p/100} = ${z} €`;
-  } else if(zinsLevel===1){
-    const z=rnd(5,50)*10,p=(rnd(1,20)/10);
-    const k=Math.round(z/(p/100)*100)/100;
-    zinsAns=k;zinsUnit='€';
-    document.getElementById('zins-gen-unit').textContent='€';
-    document.getElementById('zins-gen-text').innerHTML=`${name} zahlt nach einem Jahr <strong>${z} € Zinsen</strong>. Der Zinssatz beträgt <strong>${p} %</strong>.<br><strong>Wie hoch ist das Kapital?</strong>`;
-    document.getElementById('zins-gen-sol').textContent=`K = ${z} ÷ ${p/100} = ${k} €`;
-  } else {
-    const k=rnd(5,50)*100,endK=k+rnd(k/100,k/10);
-    const z=endK-k;
-    const p=Math.round(z/k*10000)/100;
-    zinsAns=p;zinsUnit='%';
-    document.getElementById('zins-gen-unit').textContent='%';
-    document.getElementById('zins-gen-text').innerHTML=`${name} legt <strong>${k} €</strong> bei der Bank an. Nach einem Jahr hat ${name} <strong>${endK} €</strong>.<br><strong>Wie hoch ist der Zinssatz?</strong>`;
-    document.getElementById('zins-gen-sol').textContent=`Z = ${z} €; p = ${z} ÷ ${k} · 100 = ${p} %`;
-  }
+document.getElementById('zins-gen-inp').value='';
+document.getElementById('zins-gen-fb').className='fb';
+document.getElementById('zins-gen-sol').style.display='none';
+const names=['Lena','Jonas','Maria','Ahmed','Sophie','Tim'];
+const name=names[rnd(0,names.length-1)];
+const k=rnd(2,50)*100,p=rnd(2,8)/2;
+const z=_r(k*p/100);
+if(zinsLevel===0){
+zinsAns=z;zinsUnit='€';
+document.getElementById('zins-gen-unit').textContent='€';
+document.getElementById('zins-gen-text').innerHTML=`${name} legt <strong>${k} €</strong> bei der Bank an. Der Zinssatz beträgt <strong>${p} %</strong>.<br><strong>Wie viel Zinsen bekommt ${name} nach einem Jahr?</strong>`;
+document.getElementById('zins-gen-sol').textContent=`Z = ${k} · ${_r(p/100)} = ${z} €`;
+} else if(zinsLevel===1){
+zinsAns=k;zinsUnit='€';
+document.getElementById('zins-gen-unit').textContent='€';
+document.getElementById('zins-gen-text').innerHTML=`${name} bekommt nach einem Jahr <strong>${z} € Zinsen</strong>. Der Zinssatz beträgt <strong>${p} %</strong>.<br><strong>Wie viel Geld (Kapital) hat ${name} angelegt?</strong>`;
+document.getElementById('zins-gen-sol').textContent=`K = ${z} ÷ ${_r(p/100)} = ${k} €`;
+} else {
+const endK=_r(k+z);
+zinsAns=p;zinsUnit='%';
+document.getElementById('zins-gen-unit').textContent='%';
+document.getElementById('zins-gen-text').innerHTML=`${name} legt <strong>${k} €</strong> bei der Bank an. Nach einem Jahr sind es <strong>${endK} €</strong>.<br><strong>Wie hoch ist der Zinssatz?</strong>`;
+document.getElementById('zins-gen-sol').textContent=`Z = ${endK} − ${k} = ${z} €; p = ${z} ÷ ${k} = ${_r(p/100)} = ${p} %`;
+}
 }
 function checkZinsGen(){
   const v=parseFloat(document.getElementById('zins-gen-inp').value);
@@ -1135,7 +1143,7 @@ function showZinsGenSol(){const s=document.getElementById('zins-gen-sol');s.styl
 // ═══ QUIZ ═══
 const QDATA=[
   [
-    {q:'Was bedeutet p% = 25 % als Dezimalzahl?',opts:['25','2,5','0,25','0,025'],ans:2,expl:'25 % = 25 ÷ 100 = 0,25 ✓'},
+    {q:'Wie schreibt man 25 % als Dezimalzahl?',opts:['25','2,5','0,25','0,025'],ans:2,expl:'25 % = 25 ÷ 100 = 0,25 ✓'},
     {q:'Berechne: 50 % von 600 g',opts:['30 g','60 g','300 g','6 g'],ans:2,expl:'50 % = ÷ 2 → 600 ÷ 2 = 300 g ✓'},
     {q:'Wie lautet die Formel für den Prozentwert?',opts:['W = G ÷ p%','W = G · p%','W = p% ÷ G','W = G + p%'],ans:1,expl:'W = G · p% (p% als Dezimalzahl) ✓'},
     {q:'Berechne: 10 % von 250 km',opts:['250 km','2,5 km','25 km','2500 km'],ans:2,expl:'10 % = ÷ 10 → 250 ÷ 10 = 25 km ✓'},
@@ -1149,13 +1157,13 @@ const QDATA=[
     {q:'Das Kino ist zu 70 % besetzt mit 357 Personen. Wie groß ist das Kino?',opts:['510','357','250','700'],ans:0,expl:'G = 357 ÷ 0,70 = 510 Zuschauer ✓'},
     {q:'Sabine bekommt 180 €. Sie spart 40 %. Wie viel spart sie?',opts:['40 €','108 €','72 €','80 €'],ans:2,expl:'W = 180 · 0,40 = 72 € ✓'},
     {q:'Welche Formel gibt den Grundwert?',opts:['G = W · p%','G = W ÷ p%','G = p% ÷ W','G = W + p%'],ans:1,expl:'G = W ÷ p% ✓'},
-    {q:'Pascal hat 440 € bei 0,8 % Zinsen. Was sind seine Jahresziinsen?',opts:['44 €','3,52 €','0,8 €','8 €'],ans:1,expl:'Z = 440 · 0,008 = 3,52 € ✓'},
-    {q:'iPad kostet 399 € + 19 % MwSt. Was kostet er insgesamt?',opts:['418 €','474,81 €','399 €','75,81 €'],ans:1,expl:'MwSt = 399·0,19=75,81€ → Gesamt = 474,81 € ✓'},
-    {q:'Alte Preis 299 €, 25 % Rabatt. Was ist der Rabatt?',opts:['25 €','50 €','74,75 €','100 €'],ans:2,expl:'Rabatt = 299 · 0,25 = 74,75 € ✓'},
+    {q:'Pascal hat 440 € bei 0,8 % Zinsen. Wie viel Zinsen bekommt er im Jahr?',opts:['44 €','3,52 €','0,8 €','8 €'],ans:1,expl:'Z = 440 · 0,008 = 3,52 € ✓'},
+    {q:'Ein Tablet kostet 399 € + 19 % MwSt. Was kostet es insgesamt?',opts:['418 €','474,81 €','399 €','75,81 €'],ans:1,expl:'MwSt = 399·0,19=75,81€ → Gesamt = 474,81 € ✓'},
+    {q:'Alter Preis 299 €, 25 % Rabatt. Wie hoch ist der Rabatt?',opts:['25 €','50 €','74,75 €','100 €'],ans:2,expl:'Rabatt = 299 · 0,25 = 74,75 € ✓'},
     {q:'Wie lautet die Zinsformel (1 Jahr)?',opts:['Z = K + p%','Z = K · p%','Z = p% ÷ K','Z = K ÷ p%'],ans:1,expl:'Z = K · p% (p% als Dezimalzahl) ✓'},
   ],
   [
-    {q:'Herr Aslan zahlt 300 € Zinsen bei 2,8 %. Wie hoch ist sein Kapital?',opts:['8.400 €','10.714,29 €','300 €','840 €'],ans:1,expl:'K = 300 ÷ 0,028 ≈ 10.714,29 € ✓'},
+    {q:'Herr Aslan zahlt 300 € Zinsen bei 2,8 %. Wie hoch ist sein Kapital?',opts:['8.400 €','10 714,29 €','300 €','840 €'],ans:1,expl:'K = 300 ÷ 0,028 ≈ 10 714,29 € ✓'},
     {q:'Natalia legt 500 € an und hat nach 1 Jahr 516 €. Wie hoch ist der Zinssatz?',opts:['3,2 %','1,6 %','2 %','16 %'],ans:0,expl:'Z=16€; p=16÷500=0,032=3,2 % ✓'},
     {q:'Neuer Preis nach 25 % Rabatt auf 299 €?',opts:['299 €','224,25 €','74,75 €','200 €'],ans:1,expl:'Rabatt=74,75€ → 299−74,75=224,25 € ✓'},
     {q:'W = 288 m und G = 960 m. Wie viel Prozent?',opts:['28,8 %','30 %','3 %','32 %'],ans:1,expl:'p = 288÷960 = 0,3 = 30 % ✓'},
@@ -1181,7 +1189,7 @@ function renderQ(){
     </div>`;
     return;
   }
-  const q=data[qIdx];
+  const q=_shq(data[qIdx]);
   document.getElementById('q-q').textContent=q.q;
   document.getElementById('q-counter').textContent=`Frage ${qIdx+1} / ${data.length}`;
   document.getElementById('q-score').textContent=`${qScore} Punkte`;

@@ -266,40 +266,25 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
       Das Steigungsdreieck zeigt anschaulich, wie steil eine Gerade ist.
     </p>
     <div style="text-align:center;margin:10px 0;">
-      <svg viewBox="0 0 340 220" width="100%" style="max-width:320px;display:block;margin:0 auto;">
+      <svg viewBox="0 0 310 222" width="100%" style="max-width:340px;display:block;margin:0 auto;" role="img" aria-label="Gerade y = 2x + 1 mit Steigungsdreieck: 1 nach rechts, 2 nach oben">
         <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-          <path d="M2 1L8 5L2 9" fill="none" stroke="#059669" stroke-width="1.5"/></marker></defs>
-        <!-- Grid light -->
-        <g stroke="#e5e7eb" stroke-width="0.5">
-          <line x1="40" y1="20" x2="40" y2="200"/><line x1="100" y1="20" x2="100" y2="200"/>
-          <line x1="160" y1="20" x2="160" y2="200"/><line x1="220" y1="20" x2="220" y2="200"/>
-          <line x1="280" y1="20" x2="280" y2="200"/><line x1="340" y1="20" x2="340" y2="200"/>
-          <line x1="30" y1="200" x2="340" y2="200"/><line x1="30" y1="140" x2="340" y2="140"/>
-          <line x1="30" y1="80" x2="340" y2="80"/>
-        </g>
-        <!-- axes -->
-        <line x1="40" y1="200" x2="320" y2="200" stroke="#374151" stroke-width="1.5" marker-end="url(#ar)"/>
-        <line x1="40" y1="200" x2="40" y2="30" stroke="#374151" stroke-width="1.5" marker-end="url(#ar)"/>
-        <!-- Graph y=1.5x+1 (start x=0 → y=1, so pixel: x=40, y=200-30=170) -->
-        <line x1="40" y1="170" x2="260" y2="50" stroke="#059669" stroke-width="2.5"/>
-        <!-- Steigungsdreieck -->
-        <line x1="100" y1="140" x2="160" y2="140" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,2"/>
-        <line x1="160" y1="140" x2="160" y2="80" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
-        <line x1="100" y1="140" x2="160" y2="80" stroke="transparent"/>
-        <!-- labels -->
-        <text x="130" y="158" font-family="Nunito" font-size="12" fill="#1e40af" text-anchor="middle">Δx = 1</text>
-        <text x="178" y="114" font-family="Nunito" font-size="12" fill="#dc2626">Δy = m</text>
-        <text x="50" y="198" font-family="Nunito" font-size="10" fill="#374151">0</text>
-        <text x="94" y="198" font-family="Nunito" font-size="10" fill="#374151">1</text>
-        <text x="154" y="198" font-family="Nunito" font-size="10" fill="#374151">2</text>
-        <text x="214" y="198" font-family="Nunito" font-size="10" fill="#374151">3</text>
-        <text x="314" y="198" font-family="Nunito" font-size="10" fill="#374151">x</text>
-        <text x="30" y="143" font-family="Nunito" font-size="10" fill="#374151">1</text>
-        <text x="30" y="83" font-family="Nunito" font-size="10" fill="#374151">2</text>
-        <text x="30" y="31" font-family="Nunito" font-size="10" fill="#374151">y</text>
-        <text x="47" y="168" font-family="Nunito" font-size="10" fill="#374151">n</text>
-        <!-- n dot -->
-        <circle cx="40" cy="170" r="4" fill="#059669"/>
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#374151" stroke-width="1.5"/></marker></defs>
+        <g stroke="#e5e7eb" stroke-width="1"><line x1="40" y1="20" x2="40" y2="200"/><line x1="80" y1="20" x2="80" y2="200"/><line x1="120" y1="20" x2="120" y2="200"/><line x1="160" y1="20" x2="160" y2="200"/><line x1="200" y1="20" x2="200" y2="200"/><line x1="240" y1="20" x2="240" y2="200"/><line x1="280" y1="20" x2="280" y2="200"/><line x1="40" y1="40" x2="290" y2="40"/><line x1="40" y1="80" x2="290" y2="80"/><line x1="40" y1="120" x2="290" y2="120"/><line x1="40" y1="160" x2="290" y2="160"/><line x1="40" y1="200" x2="290" y2="200"/></g>
+        <line x1="40" y1="200" x2="298" y2="200" stroke="#374151" stroke-width="1.5" marker-end="url(#ar)"/>
+        <line x1="40" y1="200" x2="40" y2="12" stroke="#374151" stroke-width="1.5" marker-end="url(#ar)"/>
+        <text x="80" y="214" text-anchor="middle" font-family="Nunito" font-size="11" fill="#374151">1</text><text x="120" y="214" text-anchor="middle" font-family="Nunito" font-size="11" fill="#374151">2</text><text x="160" y="214" text-anchor="middle" font-family="Nunito" font-size="11" fill="#374151">3</text><text x="200" y="214" text-anchor="middle" font-family="Nunito" font-size="11" fill="#374151">4</text><text x="240" y="214" text-anchor="middle" font-family="Nunito" font-size="11" fill="#374151">5</text><text x="32" y="164" text-anchor="end" font-family="Nunito" font-size="11" fill="#374151">1</text><text x="32" y="124" text-anchor="end" font-family="Nunito" font-size="11" fill="#374151">2</text><text x="32" y="84" text-anchor="end" font-family="Nunito" font-size="11" fill="#374151">3</text><text x="32" y="44" text-anchor="end" font-family="Nunito" font-size="11" fill="#374151">4</text>
+        <text x="300" y="194" font-family="Nunito" font-size="12" font-weight="700" fill="#374151">x</text>
+        <text x="48" y="18" font-family="Nunito" font-size="12" font-weight="700" fill="#374151">y</text>
+        <!-- Gerade y = 2x + 1: durch (0|1) und (1|3) -->
+        <line x1="40" y1="160" x2="113" y2="14" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Steigungsdreieck: 1 nach rechts, 2 nach oben -->
+        <line x1="40" y1="160" x2="80" y2="160" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5,3"/>
+        <line x1="80" y1="160" x2="80" y2="80" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3"/>
+        <circle cx="40" cy="160" r="4.5" fill="#059669"/><circle cx="80" cy="80" r="4" fill="#059669"/>
+        <text x="60" y="176" text-anchor="middle" font-family="Nunito" font-size="12" font-weight="700" fill="#1e40af">Δx = 1</text>
+        <text x="88" y="124" font-family="Nunito" font-size="12" font-weight="700" fill="#dc2626">Δy = 2, das ist m</text>
+        <text x="130" y="52" font-family="Nunito" font-size="14" font-weight="700" fill="#047857">y = 2x + 1</text>
+        <text x="130" y="70" font-family="Nunito" font-size="11" fill="#374151">Start bei n = 1 auf der y-Achse</text>
       </svg>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
@@ -582,7 +567,7 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
 
   <div class="card">
     <h2>🔗 Steigung & n aus Gleichung ablesen</h2>
-    <p style="font-size:.82rem;color:var(--muted);margin-bottom:9px;">Ordne die Gleichungen den richtigen m- und n-Werten zu.</p>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:9px;">Ordne jeder Gleichung die richtige Steigung m zu.</p>
     <div id="mn-match-area"></div>
     <button class="btn btn-o btn-sm" onclick="loadMNMatch()" style="margin-top:8px;">🔄 Neu laden</button>
   </div>
@@ -641,9 +626,12 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
     <div style="margin-bottom:12px;">
       <h3 style="color:var(--pri-d);">🥾 Selmas Wanderung</h3>
       <p style="font-size:.88rem;line-height:1.65;margin-bottom:8px;">
-        Ein Graph beschreibt Selmas Wanderung: Die y-Achse zeigt die Strecke in km, die x-Achse die Zeit in Stunden.
-        Selma startete um <strong>8 Uhr</strong>. Wanderte <strong>4 Stunden</strong> lang und legte <strong>12 km</strong> zurück.
-        Sie machte <strong>2 Pausen</strong>, die zusammen <strong>30 Minuten</strong> dauerten.
+        Der Graph zeigt Selmas Wanderung. Nach rechts: die Uhrzeit. Nach oben: die Strecke in km.
+        <strong>Lies die Antworten am Graphen ab.</strong>
+      </p>
+      <svg viewBox="0 0 460 290" style="width:100%;max-width:520px;display:block;margin:8px 0;" role="img" aria-label="Graph zu Selmas Wanderung: Uhrzeit nach rechts, Strecke in Kilometern nach oben"><line x1="50" y1="22" x2="50" y2="250" stroke="#9ca3af" stroke-width="1"/><text x="50" y="268" text-anchor="middle" font-size="12" fill="#374151">8 Uhr</text><line x1="74" y1="22" x2="74" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="98" y1="22" x2="98" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="122" y1="22" x2="122" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="146" y1="22" x2="146" y2="250" stroke="#9ca3af" stroke-width="1"/><text x="146" y="268" text-anchor="middle" font-size="12" fill="#374151">9 Uhr</text><line x1="170" y1="22" x2="170" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="194" y1="22" x2="194" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="218" y1="22" x2="218" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="242" y1="22" x2="242" y2="250" stroke="#9ca3af" stroke-width="1"/><text x="242" y="268" text-anchor="middle" font-size="12" fill="#374151">10 Uhr</text><line x1="266" y1="22" x2="266" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="290" y1="22" x2="290" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="314" y1="22" x2="314" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="338" y1="22" x2="338" y2="250" stroke="#9ca3af" stroke-width="1"/><text x="338" y="268" text-anchor="middle" font-size="12" fill="#374151">11 Uhr</text><line x1="362" y1="22" x2="362" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="386" y1="22" x2="386" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="410" y1="22" x2="410" y2="250" stroke="#e5e7eb" stroke-width="0.7"/><line x1="434" y1="22" x2="434" y2="250" stroke="#9ca3af" stroke-width="1"/><text x="434" y="268" text-anchor="middle" font-size="12" fill="#374151">12 Uhr</text><line x1="50" y1="250" x2="434" y2="250" stroke="#9ca3af" stroke-width="1"/><text x="42" y="254" text-anchor="end" font-size="12" fill="#374151">0</text><line x1="50" y1="231" x2="434" y2="231" stroke="#e5e7eb" stroke-width="0.7"/><line x1="50" y1="212" x2="434" y2="212" stroke="#9ca3af" stroke-width="1"/><text x="42" y="216" text-anchor="end" font-size="12" fill="#374151">2</text><line x1="50" y1="193" x2="434" y2="193" stroke="#e5e7eb" stroke-width="0.7"/><line x1="50" y1="174" x2="434" y2="174" stroke="#9ca3af" stroke-width="1"/><text x="42" y="178" text-anchor="end" font-size="12" fill="#374151">4</text><line x1="50" y1="155" x2="434" y2="155" stroke="#e5e7eb" stroke-width="0.7"/><line x1="50" y1="136" x2="434" y2="136" stroke="#9ca3af" stroke-width="1"/><text x="42" y="140" text-anchor="end" font-size="12" fill="#374151">6</text><line x1="50" y1="117" x2="434" y2="117" stroke="#e5e7eb" stroke-width="0.7"/><line x1="50" y1="98" x2="434" y2="98" stroke="#9ca3af" stroke-width="1"/><text x="42" y="102" text-anchor="end" font-size="12" fill="#374151">8</text><line x1="50" y1="79" x2="434" y2="79" stroke="#e5e7eb" stroke-width="0.7"/><line x1="50" y1="60" x2="434" y2="60" stroke="#9ca3af" stroke-width="1"/><text x="42" y="64" text-anchor="end" font-size="12" fill="#374151">10</text><line x1="50" y1="41" x2="434" y2="41" stroke="#e5e7eb" stroke-width="0.7"/><line x1="50" y1="22" x2="434" y2="22" stroke="#9ca3af" stroke-width="1"/><text x="42" y="26" text-anchor="end" font-size="12" fill="#374151">12</text><line x1="50" y1="250" x2="444" y2="250" stroke="#374151" stroke-width="1.5"/><line x1="50" y1="250" x2="50" y2="14" stroke="#374151" stroke-width="1.5"/><text x="56" y="16" font-size="12" font-weight="700" fill="#374151">Strecke in km</text><text x="444" y="286" text-anchor="end" font-size="12" font-weight="700" fill="#374151">Uhrzeit</text><polyline points="50,250 194,155 218,155 314,79 338,79 434,22" fill="none" stroke="#059669" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="250" r="3.5" fill="#059669"/><circle cx="194" cy="155" r="3.5" fill="#059669"/><circle cx="218" cy="155" r="3.5" fill="#059669"/><circle cx="314" cy="79" r="3.5" fill="#059669"/><circle cx="338" cy="79" r="3.5" fill="#059669"/><circle cx="434" cy="22" r="3.5" fill="#059669"/></svg>
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:8px;">
+        Tipp: Ein Kästchen nach rechts sind 15 Minuten. Bei einer Pause bleibt die Strecke gleich. Der Graph ist dann waagerecht.
       </p>
       <div style="padding:10px;background:#f0fdf4;border-radius:8px;font-size:.85rem;margin-bottom:10px;">
         <p style="font-weight:600;margin-bottom:6px;">Beantworte die Fragen:</p>
@@ -656,7 +644,7 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
         </div>
         <div class="fb" id="fb-w1"></div>
         <div class="irow">
-          <span style="font-size:.87rem;flex:1">Wie viele km legte sie zurück?</span>
+          <span style="font-size:.87rem;flex:1">Wie viele km legte sie insgesamt zurück?</span>
           <input class="inp" id="w2" type="text" placeholder="km" style="width:90px">
           <button class="btn btn-p btn-sm" onclick="checkW('w2','12','fb-w2')">✓</button>
         </div>
@@ -668,7 +656,7 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
         </div>
         <div class="fb" id="fb-w3"></div>
         <div class="irow">
-          <span style="font-size:.87rem;flex:1">Wie viele Minuten Pausen gesamt?</span>
+          <span style="font-size:.87rem;flex:1">Wie viele Minuten dauerten die Pausen zusammen?</span>
           <input class="inp" id="w4" type="text" placeholder="min" style="width:90px">
           <button class="btn btn-p btn-sm" onclick="checkW('w4','30','fb-w4')">✓</button>
         </div>
@@ -711,8 +699,8 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
         <div style="margin-top:8px;">
           <p style="font-size:.87rem;margin-bottom:6px;">Liegt P(3|−1) auf y = −2x + 5?</p>
           <div style="display:flex;gap:8px;">
-            <button class="btn btn-p btn-sm" onclick="chkPointBtn(true, false, 'fb-dm3')">Ja</button>
-            <button class="btn btn-o btn-sm" onclick="chkPointBtn(false, false, 'fb-dm3')">Nein</button>
+            <button class="btn btn-p btn-sm" onclick="chkPointBtn(true, true, 'fb-dm3')">Ja</button>
+            <button class="btn btn-o btn-sm" onclick="chkPointBtn(false, true, 'fb-dm3')">Nein</button>
           </div>
           <div class="fb" id="fb-dm3"></div>
         </div>
@@ -722,7 +710,7 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
     <div id="diff-h" style="display:none;">
       <p style="font-size:.92rem;line-height:1.65;">
         <strong>Aufgabe:</strong> Gegeben ist die Funktion y = 2x + 5.<br>
-        a) Lies ab: Welchen y-Wert hat der Punkt mit x = 4?<br>
+        a) Berechne: Welchen y-Wert hat der Punkt mit x = 4?<br>
         b) Für welchen x-Wert gilt y = 0? (Nullstelle berechnen)
       </p>
       <button class="hint-btn" onclick="toggleHint('h3')">💡 Hinweis</button>
@@ -769,14 +757,36 @@ canvas{border:1px solid var(--border2);border-radius:var(--rs);background:#fff;d
 </div><!-- /cnt -->
 
 <script>
+// ── Gemeinsame Helfer (Korrektur November 2026) ──
+const deNum=v=>String(v).replace('.',',');
+function rdNum(id){const e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.').replace('−','-')):NaN}
+function unitOf(id){const e=document.getElementById(id);if(!e)return '';const ok=t=>t&&t.length<=8&&!/[?=]|z\.B/.test(t)&&!/^in /.test(t);
+  const nx=e.nextElementSibling;if(nx&&nx.tagName==='SPAN'&&ok(nx.textContent.trim()))return nx.textContent.trim();
+  const ph=(e.getAttribute('placeholder')||'').trim();return ok(ph)&&!/^[a-zA-Z]'? ?=?$/.test(ph)?ph:''}
+const _tries={};
+// 1. Fehlversuch: nur ein Tipp. Ab dem 2. Fehlversuch wird die Lösung gezeigt.
+function numFeedback(id,cor,fbId,tol,unit){
+  const v=rdNum(id);const u=(unit===undefined?unitOf(id):unit);const us=u?' '+u:'';
+  const shown=deNum(Math.round(cor*100)/100);
+  if(isNaN(v)){showFB(fbId,'Bitte gib zuerst eine Zahl ein.',false);return false}
+  if(Math.abs(v-cor)<=tol+1e-9){showFB(fbId,'✅ Richtig! '+shown+us,true);return true}
+  _tries[id]=(_tries[id]||0)+1;
+  if(_tries[id]<2)showFB(fbId,'❌ Noch nicht richtig. Prüfe deinen Rechenweg oder nimm den Hinweis. Versuche es dann noch einmal.',false);
+  else showFB(fbId,'❌ Noch nicht richtig. Die Lösung ist '+shown+us+'.',false);
+  return false;
+}
+// Dezimalkomma statt Punkt in allen angezeigten Texten (Eingabefelder und Rechenlogik bleiben unberührt)
+function fixNode(n){if(n.nodeType===3){const t=n.nodeValue.replace(/(\d)\.(\d)/g,'$1,$2');if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(n.tagName))n.childNodes.forEach(fixNode)}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fixNode))).observe(document.body,{childList:true,subtree:true});
 // ── helpers ──
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function showFB(id,msg,ok){const e=document.getElementById(id);if(!e)return;e.textContent=msg;e.className='fb show '+(ok?'ok':'err')}
 function hideFB(id){const e=document.getElementById(id);if(e)e.className='fb'}
 function showSec(id,btn){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));document.getElementById('sec-'+id).classList.add('active');btn.classList.add('active')}
 function toggleHint(id){document.getElementById(id).classList.toggle('show')}
-function checkTask(id,cor,fbId,tol){const v=parseFloat(document.getElementById(id).value);if(Math.abs(v-cor)<=tol)showFB(fbId,`✅ Richtig!`,true);else showFB(fbId,`❌ Nicht ganz. Das Ergebnis ist ${cor}`,false)}
-
+function checkTask(id,cor,fbId,tol){numFeedback(id,cor,fbId,tol,'')}
+const mx=m=>m===1?'x':m===-1?'−x':`${m}x`;
+const sg=n=>n<0?`− ${Math.abs(n)}`:`+ ${n}`;   // Vorzeichen sauber schreiben: + 3 oder − 3
 // ── LERNEN: example switcher ──
 function showEx(t,btn){
   ['pos','neg','null'].forEach(k=>{const e=document.getElementById('ex-'+k);if(e)e.style.display=k===t?'block':'none'});
@@ -897,8 +907,8 @@ function checkPoint(){
   const y=parseFloat(document.getElementById('pt-y').value);
   if([m,n,x,y].some(isNaN)){showFB('fb-pt','Bitte alle Felder ausfüllen!',false);return}
   const calc=m*x+n;
-  if(Math.abs(calc-y)<0.01) showFB('fb-pt',`✅ Ja! ${m}·${x}+${n} = ${calc} = ${y} ✓`,true);
-  else showFB('fb-pt',`❌ Nein! ${m}·${x}+${n} = ${calc.toFixed(2)} ≠ ${y}`,false);
+  if(Math.abs(calc-y)<0.01) showFB('fb-pt',`✅ Ja! ${m} · (${x}) ${sg(n)}  = ${calc} = ${y} ✓`,true);
+  else showFB('fb-pt',`❌ Nein! ${m} · (${x}) ${sg(n)}  = ${calc.toFixed(2)} ≠ ${y}`,false);
 }
 
 // ── WERTETABELLE ──
@@ -939,14 +949,14 @@ function resetWT(){wtFn.xs.forEach((_,i)=>{const e=document.getElementById(`wt-$
 
 // Missing coords
 function loadMissingCoord(){
-  const fns=[{m:2,n:2,label:'y=2x+2'},{m:5,n:-1,label:'y=5x-1'},{m:3,n:-1,label:'y=3x-1'},{m:-1,n:4,label:'y=-x+4'}];
+  const fns=[{m:2,n:2},{m:5,n:-1},{m:3,n:-1},{m:-1,n:4}];
   const fn=fns[Math.floor(Math.random()*fns.length)];
   const id='mc'+Date.now();
   const tasks=[
     {x:7,y:null},{x:-3,y:null},{x:null,y:fn.m*2+fn.n},{x:null,y:fn.m*(-1)+fn.n}
   ].map(t=>t.y===null?{x:t.x,y:fn.m*t.x+fn.n,given:'x',computed:'y'}:{x:(t.y-fn.n)/fn.m,y:t.y,given:'y',computed:'x'});
 
-  let html=`<p style="font-size:.88rem;margin-bottom:9px;"><strong>Funktion: ${fn.label}</strong></p>`;
+  let html=`<p style="font-size:.88rem;margin-bottom:9px;"><strong>Funktion: ${fmtFn(fn.m,fn.n)}</strong></p>`;
   tasks.forEach((t,i)=>{
     const qid=`mc-${id}-${i}`;
     const cor=t.computed==='y'?t.y:t.x;
@@ -963,8 +973,9 @@ function checkCloze(ids,fbId){
   let c=0;
   ids.forEach(id=>{
     const el=document.getElementById(id);
-    const v=el.value.trim().toLowerCase().replace(/\s+/g,'');
-    const a=el.dataset.a.toLowerCase().replace(/\s+/g,'');
+    const nz=t=>t.trim().toLowerCase().replace(/\s+/g,'').replace(/[·*⋅]/g,'').replace(/−/g,'-').replace(/,/g,'.');
+    const v=nz(el.value);
+    const a=nz(el.dataset.a);
     el.classList.remove('ok','err');
     if(v===a){el.classList.add('ok');c++}else if(v)el.classList.add('err');
   });
@@ -976,7 +987,7 @@ function resetCloze(ids,fbId){ids.forEach(id=>{const e=document.getElementById(i
 const rfData=[
   {s:'Bei y = 3x + 2 ist die Steigung m = 3.',ok:true},
   {s:'Bei y = −x + 1 fällt der Graph von links nach rechts.',ok:true},
-  {s:'Jede lineare Funktion ist eine Gerade.',ok:true},
+  {s:'Der Graph jeder linearen Funktion ist eine Gerade.',ok:true},
   {s:'Bei y = 5x − 1 liegt der Punkt P(0|−1) auf dem Graphen.',ok:true},
   {s:'Die Steigung m gibt an, wo die Gerade die y-Achse schneidet.',ok:false},
   {s:'Bei m = 0 ist der Graph eine waagerechte Gerade.',ok:true},
@@ -1005,7 +1016,7 @@ function chkRF(i,c,ok){
 
 // ── QUIZ ──
 const qData=[
-  {q:'Wie lautet die allgemeine Gleichung einer linearen Funktion?',o:['y=ax+b','y=mx+n','y=kx+d','f(x)=m·n+x'],c:1},
+  {q:'Wie lautet die allgemeine Gleichung einer linearen Funktion?',o:['y = m + x + n','y = m · x + n','y = x² + n','y = m : x + n'],c:1},
   {q:'Was beschreibt die Steigung m einer linearen Funktion?',o:['Den y-Achsenabschnitt','Wie steil die Gerade ist','Den x-Achsenabschnitt','Den Ursprung'],c:1},
   {q:'Bei y = 3x + 2: Was ist n (y-Achsenabschnitt)?',o:['3','x','2','6'],c:2},
   {q:'Der Graph von y = −2x + 4 …',o:['steigt von links nach rechts','ist waagerecht','fällt von links nach rechts','ist senkrecht'],c:2},
@@ -1017,7 +1028,7 @@ const qData=[
   {q:'Was ist eine Funktion?',o:['Jedem x genau ein y','Jedem y genau ein x','Mehrere y für ein x','Ein Kreis im KS'],c:0},
 ];
 let qi=0,qsc=0;
-function initQ(){qi=0;qsc=0;loadQ()}
+function initQ(){qData.forEach(q=>{const cor=q.o[q.c];q.o.sort(()=>Math.random()-.5);q.c=q.o.indexOf(cor)});qi=0;qsc=0;loadQ()}
 function loadQ(){
   if(qi>=qData.length){document.getElementById('q-area').style.display='none';document.getElementById('q-res').style.display='block';const p=Math.round(qsc/qData.length*100);document.getElementById('q-emoji').textContent=p===100?'🎉':p>=70?'👍':'📚';document.getElementById('q-fin').textContent=`${qsc}/${qData.length} Punkte (${p}%)`;return}
   const q=qData[qi];
@@ -1044,7 +1055,7 @@ const mcData=[
   {s:'Bei m=0 ist der Graph eine senkrechte Linie.',ok:false},
   {s:'Jeder Punkt auf y=3x−1 erfüllt die Gleichung.',ok:true},
   {s:'Die Steigung m gibt an, wie steil eine Gerade ist.',ok:true},
-  {s:'Eine Funktion ist kein Kreis, weil x mehrere y-Werte hätte.',ok:true},
+  {s:'Ein Kreis ist kein Funktionsgraph, weil zu einem x-Wert zwei y-Werte gehören.',ok:true},
 ];
 function loadMC(){
   const area=document.getElementById('mc-area');
@@ -1131,7 +1142,7 @@ function genBlitzItem(diff='e'){
   const x=xs[Math.floor(Math.random()*xs.length)];
   const y=fn.m*x+fn.n;
   const wrong=[y+1,y-1,y+2,y-2,y+fn.m,y-fn.m].filter(v=>v!==y);
-  return{q:`y = ${fn.m}x + ${fn.n} bei x = ${x}`,a:String(y),w:wrong.slice(0,3).map(String)};
+  return{q:`${fmtFn(fn.m,fn.n)} bei x = ${x}`,a:String(y),w:wrong.slice(0,3).map(String)};
 }
 let bsS=0,bsR=0,bsT=0,bDiff='e';
 function startBlitz(){
@@ -1209,9 +1220,8 @@ function showDiff(l,btn){
   btn.parentElement.querySelectorAll('.dtab').forEach(b=>b.classList.remove('a-easy','a-med','a-hard'));
   btn.classList.add(l==='e'?'a-easy':l==='m'?'a-med':'a-hard');
 }
-function checkW(id,cor,fbId){const v=document.getElementById(id).value.trim();if(v===cor)showFB(fbId,'✅ Richtig!',true);else showFB(fbId,`❌ Die Antwort ist ${cor}.`,false)}
-function chkPointBtn(chosen,correct,fbId){showFB(fbId,chosen===correct?'✅ Richtig!':'❌ Falsch! Setze x=3 in y=−2x+5 ein: −2·3+5=−1≠−1… Warte: −2·3+5=−6+5=−1=−1 ✓ → Ja, P liegt auf dem Graphen!',chosen===correct)}
-
+function checkW(id,cor,fbId){numFeedback(id,parseFloat(cor),fbId,0)}
+function chkPointBtn(chosen,correct,fbId){showFB(fbId,chosen===correct?'✅ Richtig! −2 · 3 + 5 = −6 + 5 = −1. Der Punkt liegt auf dem Graphen.':'❌ Noch nicht. Setze x = 3 ein: −2 · 3 + 5 = ? Vergleiche das Ergebnis mit y = −1.',chosen===correct)}
 // ── GENERATOR ──
 let gDiff='e';
 function setGD(d,btn){gDiff=d;btn.parentElement.querySelectorAll('.dtab').forEach(b=>b.classList.remove('a-easy','a-med','a-hard'));btn.classList.add(d==='e'?'a-easy':d==='m'?'a-med':'a-hard')}
@@ -1220,7 +1230,7 @@ function rndFn(){
   const ns=gDiff==='e'?[0,1,2,3,-1]:gDiff==='m'?[-2,-3,4,5,-1]:[-5,-7,3,8,-4];
   return{m:ms[Math.floor(Math.random()*ms.length)],n:ns[Math.floor(Math.random()*ns.length)]};
 }
-function fmtFn(m,n){const ms=m===1?'':m===-1?'-':`${m}`;const ns=n>=0?`+ ${n}`:n===0?'':`− ${Math.abs(n)}`;return `y = ${ms}x ${ns}`.trim()}
+function fmtFn(m,n){const ms=m===1?'':m===-1?'−':String(m).replace('-','−');const ns=n===0?'':n>0?` + ${n}`:` − ${Math.abs(n)}`;return `y = ${ms}x${ns}`}
 function genTask(type){
   if(type==='all')type=['wert','mn','punkt','nullst'][Math.floor(Math.random()*4)];
   const{m,n}=rndFn();
@@ -1235,7 +1245,7 @@ function genTask(type){
       <div class="irow"><span style="font-size:.87rem;">y =</span><input class="inp" id="${id}" type="number" step="0.5" style="width:80px"><button class="btn btn-p btn-sm" onclick="checkTask('${id}',${y},'fb-${id}',0)">✓</button></div>
       <div class="fb" id="fb-${id}"></div>
       <button class="btn btn-sm" style="margin-top:7px;background:#f0fdf4;color:var(--muted);border:1px solid var(--border);" onclick="document.getElementById('sol-${id}').style.display='block';this.style.display='none'">Lösung</button>
-      <div id="sol-${id}" style="display:none;font-size:.82rem;margin-top:6px;padding:8px;background:var(--pri-l);border-radius:8px;color:var(--pri-d);">y = ${m}·(${x}) + ${n} = ${m*x} + ${n} = <strong>${y}</strong></div></div>`;
+      <div id="sol-${id}" style="display:none;font-size:.82rem;margin-top:6px;padding:8px;background:var(--pri-l);border-radius:8px;color:var(--pri-d);">y = ${m} · (${x}) ${sg(n)} = ${m*x} ${sg(n)} = <strong>${y}</strong></div></div>`;
   }else if(type==='mn'){
     html=`<div class="card" style="border-left:4px solid var(--blue);">
       <div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:6px;">STEIGUNG & Y-ACHSENABSCHNITT</div>
@@ -1252,8 +1262,8 @@ function genTask(type){
       <div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:6px;">PUNKT PRÜFEN</div>
       <p style="font-size:.9rem;margin-bottom:9px;">Liegt P(${x} | ${useY}) auf dem Graphen <strong>${fmtFn(m,n)}</strong>?</p>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-p btn-sm" onclick="showFB('fb-${id}',${correct}?'✅ Ja! ${m}·${x}+${n}=${y}=${useY} ✓':'❌ Nein! ${m}·${x}+${n}=${y}≠${useY}',${correct})">Ja</button>
-        <button class="btn btn-o btn-sm" onclick="showFB('fb-${id}',${!correct}?'✅ Richtig! ${m}·${x}+${n}=${y}≠${useY}':'❌ Nein! Der Punkt liegt auf dem Graphen.',${!correct})">Nein</button>
+        <button class="btn btn-p btn-sm" onclick="showFB('fb-${id}',${correct}?'✅ Ja! ${m} · (${x}) ${sg(n)} = ${y} ✓':'❌ Nein! ${m} · (${x}) ${sg(n)} = ${y} ≠ ${useY}',${correct})">Ja</button>
+        <button class="btn btn-o btn-sm" onclick="showFB('fb-${id}',${!correct}?'✅ Richtig! ${m} · (${x}) ${sg(n)} = ${y} ≠ ${useY}':'❌ Nein! Der Punkt liegt auf dem Graphen.',${!correct})">Nein</button>
       </div>
       <div class="fb" id="fb-${id}"></div></div>`;
   }else{
@@ -1264,7 +1274,7 @@ function genTask(type){
       <div class="irow"><span style="font-size:.87rem;">x =</span><input class="inp" id="${id}" type="number" step="0.5" style="width:80px"><button class="btn btn-p btn-sm" onclick="checkTask('${id}',${Math.round(xNull*100)/100},'fb-${id}',0.05)">✓</button></div>
       <div class="fb" id="fb-${id}"></div>
       <button class="btn btn-sm" style="margin-top:7px;background:#fef2f2;color:var(--muted);border:1px solid var(--border);" onclick="document.getElementById('sol-${id}').style.display='block';this.style.display='none'">Lösung</button>
-      <div id="sol-${id}" style="display:none;font-size:.82rem;margin-top:6px;padding:8px;background:var(--red-l);border-radius:8px;color:#991b1b;">0 = ${m}x + ${n} → ${m}x = ${-n} → x = ${Math.round(xNull*100)/100}</div></div>`;
+      <div id="sol-${id}" style="display:none;font-size:.82rem;margin-top:6px;padding:8px;background:var(--red-l);border-radius:8px;color:#991b1b;">0 = ${mx(m)} ${sg(n)} → ${mx(m)} = ${-n} → x = ${Math.round(xNull*100)/100}</div></div>`;
   }
   document.getElementById('gen-out').innerHTML=html;
 }

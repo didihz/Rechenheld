@@ -284,28 +284,27 @@ body { font-family: 'Nunito Sans', system-ui, sans-serif; background: var(--bg);
 
     <!-- Interactive Circle SVG -->
     <div class="svg-wrap">
-      <svg viewBox="0 0 340 300" width="100%" style="max-width:340px;display:block;margin:0 auto;">
-        <!-- Circle -->
+      <svg viewBox="0 0 340 300" width="100%" style="max-width:340px;display:block;margin:0 auto;" role="img" aria-label="Kreis mit Mittelpunkt M, Radius r, Durchmesser d, einer Sehne und einem Kreisbogen">
         <circle cx="170" cy="155" r="110" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
-        <!-- Center dot -->
-        <circle cx="170" cy="155" r="4" fill="#7c3aed"/>
-        <!-- Radius line -->
-        <line x1="170" y1="155" x2="280" y2="155" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,3"/>
-        <!-- Diameter line -->
-        <line x1="60" y1="155" x2="280" y2="155" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4,3" opacity=".6"/>
-        <!-- Chord -->
-        <line x1="100" y1="80" x2="240" y2="240" stroke="#d97706" stroke-width="2" stroke-dasharray="5,3"/>
-        <!-- Arc highlight -->
-        <path d="M280,155 A110,110 0 0,1 170,265" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
-        <!-- Labels -->
-        <text x="228" y="145" font-family="Nunito" font-size="13" font-weight="700" fill="#5b21b6">r</text>
-        <text x="175" y="168" font-family="Nunito" font-size="11" fill="#5b21b6">M</text>
-        <text x="96"  y="165" font-family="Nunito" font-size="12" fill="#0f766e">d</text>
-        <text x="152" y="248" font-family="Nunito" font-size="12" fill="#b91c1c" font-weight="700">Bogen</text>
-        <text x="186" y="212" font-family="Nunito" font-size="12" fill="#b45309">Sehne</text>
-        <!-- Umfang label -->
-        <text x="275" y="230" font-family="Nunito" font-size="11" fill="#7c3aed">U</text>
-        <path d="M265 225 A96,96 0 0 1 253 232" fill="none" stroke="#7c3aed" stroke-width="1" marker-end="none"/>
+        <!-- Durchmesser: von Rand zu Rand durch M -->
+        <line x1="60" y1="155" x2="280" y2="155" stroke="#0d9488" stroke-width="2.5"/>
+        <circle cx="60" cy="155" r="3" fill="#0d9488"/><circle cx="280" cy="155" r="3" fill="#0d9488"/>
+        <!-- Radius: von M zum Rand -->
+        <line x1="170" y1="155" x2="240.7" y2="70.7" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+        <circle cx="240.7" cy="70.7" r="3" fill="#7c3aed"/>
+        <!-- Sehne: verbindet zwei Punkte der Kreislinie, geht hier nicht durch M -->
+        <line x1="66.6" y1="192.6" x2="225" y2="250.3" stroke="#d97706" stroke-width="2.5" stroke-dasharray="5,3"/>
+        <circle cx="66.6" cy="192.6" r="3" fill="#d97706"/><circle cx="225" cy="250.3" r="3" fill="#d97706"/>
+        <!-- Kreisbogen: ein Stück der Kreislinie -->
+        <path d="M225,250.3 A110,110 0 0,0 278.3,174.1" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+        <!-- Mittelpunkt -->
+        <circle cx="170" cy="155" r="4.5" fill="#7c3aed"/>
+        <text x="158" y="148" font-family="Nunito" font-size="13" font-weight="700" fill="#5b21b6">M</text>
+        <text x="192" y="106" font-family="Nunito" font-size="14" font-weight="700" fill="#5b21b6">r</text>
+        <text x="100" y="149" font-family="Nunito" font-size="14" font-weight="700" fill="#0f766e">d</text>
+        <text x="128" y="207" font-family="Nunito" font-size="13" font-weight="700" fill="#b45309">Sehne</text>
+        <text x="266" y="238" font-family="Nunito" font-size="13" font-weight="700" fill="#b91c1c">Bogen</text>
+        <text x="170" y="34" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="#7c3aed">U = die ganze Kreislinie</text>
       </svg>
     </div>
 
@@ -390,7 +389,7 @@ body { font-family: 'Nunito Sans', system-ui, sans-serif; background: var(--bg);
       <div class="steps">
         <div class="step"><span class="step-n">1</span><div>Formel umstellen: <strong>U = 2 · π · r &nbsp;→&nbsp; r = U ÷ (2 · π)</strong></div></div>
         <div class="step"><span class="step-n">2</span><div>Einsetzen: <strong>r = 37,70 ÷ (2 · π)</strong></div></div>
-        <div class="step"><span class="step-n">3</span><div>Berechnen: <strong>r ≈ 6,0 m</strong> ✓</div></div>
+        <div class="step"><span class="step-n">3</span><div>Berechnen: <strong>r ≈ 6,00 m</strong> ✓</div></div>
       </div>
     </div>
   </div>
@@ -451,7 +450,7 @@ body { font-family: 'Nunito Sans', system-ui, sans-serif; background: var(--bg);
       <div style="padding:11px;background:#faf5ff;border-radius:8px;border-left:3px solid var(--primary);font-size:.85rem;"><strong>Umfang U</strong><br><span style="color:var(--muted)">Länge der Kreislinie</span></div>
       <div style="padding:11px;background:#f0fdf4;border-radius:8px;border-left:3px solid var(--green);font-size:.85rem;"><strong>Flächeninhalt A</strong><br><span style="color:var(--muted)">Fläche innerhalb des Kreises</span></div>
       <div style="padding:11px;background:#fef2f2;border-radius:8px;border-left:3px solid var(--red);font-size:.85rem;"><strong>Kreisbogen</strong><br><span style="color:var(--muted)">Teilstück der Kreislinie</span></div>
-      <div style="padding:11px;background:#fffbeb;border-radius:8px;border-left:3px solid var(--amber);font-size:.85rem;"><strong>Sehne</strong><br><span style="color:var(--muted)">Gerade zwischen zwei Kreispunkten</span></div>
+      <div style="padding:11px;background:#fffbeb;border-radius:8px;border-left:3px solid var(--amber);font-size:.85rem;"><strong>Sehne</strong><br><span style="color:var(--muted)">Strecke zwischen zwei Punkten auf der Kreislinie</span></div>
       <div style="padding:11px;background:#f0fdfa;border-radius:8px;border-left:3px solid var(--teal);font-size:.85rem;"><strong>π (Pi)</strong><br><span style="color:var(--muted)">Konstante ≈ 3,14159</span></div>
     </div>
   </div>
@@ -790,13 +789,20 @@ body { font-family: 'Nunito Sans', system-ui, sans-serif; background: var(--bg);
 
     <!-- Mini SVG Sportplatz -->
     <div class="svg-wrap">
-      <svg viewBox="0 0 340 160" width="100%" style="max-width:340px;display:block;margin:0 auto;">
-        <rect x="80" y="25" width="180" height="110" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
-        <path d="M80,25 A55,55 0 0,0 80,135" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
-        <path d="M260,25 A55,55 0 0,1 260,135" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
-        <text x="170" y="85" text-anchor="middle" font-family="Nunito" font-size="12" fill="#065f46" font-weight="700">100 m × 70 m</text>
-        <text x="40"  y="82" text-anchor="middle" font-family="Nunito" font-size="11" fill="#1e40af">r=35m</text>
-        <text x="300" y="82" text-anchor="middle" font-family="Nunito" font-size="11" fill="#1e40af">r=35m</text>
+      <svg viewBox="0 0 340 200" width="100%" style="max-width:340px;display:block;margin:0 auto;" role="img" aria-label="Sportplatz: Rechteck 100 m mal 70 m, links und rechts je ein Halbkreis mit Radius 35 m">
+        <path d="M80,40 A63,63 0 0,0 80,166" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        <path d="M260,40 A63,63 0 0,1 260,166" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        <rect x="80" y="40" width="180" height="126" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+        <!-- Maße -->
+        <line x1="80" y1="24" x2="260" y2="24" stroke="#065f46" stroke-width="1.2"/><line x1="80" y1="19" x2="80" y2="29" stroke="#065f46" stroke-width="1.2"/><line x1="260" y1="19" x2="260" y2="29" stroke="#065f46" stroke-width="1.2"/>
+        <text x="170" y="17" text-anchor="middle" font-family="Nunito" font-size="12" fill="#065f46" font-weight="700">100 m</text>
+        <line x1="170" y1="40" x2="170" y2="166" stroke="#065f46" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="176" y="107" font-family="Nunito" font-size="12" fill="#065f46" font-weight="700">70 m</text>
+        <line x1="80" y1="103" x2="17" y2="103" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="50" y="96" text-anchor="middle" font-family="Nunito" font-size="11" fill="#1e40af" font-weight="700">r = 35 m</text>
+        <line x1="260" y1="103" x2="323" y2="103" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="290" y="96" text-anchor="middle" font-family="Nunito" font-size="11" fill="#1e40af" font-weight="700">r = 35 m</text>
+        <text x="170" y="190" text-anchor="middle" font-family="Nunito" font-size="11" fill="#374151">Rechteck und zwei Halbkreise</text>
       </svg>
     </div>
 
@@ -823,7 +829,7 @@ body { font-family: 'Nunito Sans', system-ui, sans-serif; background: var(--bg);
       <div class="irow">
         <input class="inp" id="sp-a" type="number" step="0.01" placeholder="m²">
         <span style="font-size:.88rem;">m²</span>
-        <button class="btn btn-primary btn-sm" onclick="checkTask('sp-a',10849.56,'fb-sp-a',2)">Prüfen</button>
+        <button class="btn btn-primary btn-sm" onclick="checkTask('sp-a',10848.45,'fb-sp-a',2)">Prüfen</button>
       </div>
       <button class="hint-btn" onclick="toggleHint('hsp-a')">💡 Hinweis</button>
       <div class="hint-box" id="hsp-a">A = Rechteck + Kreisfläche = (100·70) + π·35²</div>
@@ -881,6 +887,27 @@ body { font-family: 'Nunito Sans', system-ui, sans-serif; background: var(--bg);
 </div><!-- /content -->
 
 <script>
+// ── Gemeinsame Helfer (Korrektur November 2026) ──
+const deNum=v=>String(v).replace('.',',');
+function rdNum(id){const e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.').replace('−','-')):NaN}
+function unitOf(id){const e=document.getElementById(id);if(!e)return '';const ok=t=>t&&t.length<=8&&!/[?=]|z\.B/.test(t)&&!/^in /.test(t);
+  const nx=e.nextElementSibling;if(nx&&nx.tagName==='SPAN'&&ok(nx.textContent.trim()))return nx.textContent.trim();
+  const ph=(e.getAttribute('placeholder')||'').trim();return ok(ph)&&!/^[a-zA-Z]'? ?=?$/.test(ph)?ph:''}
+const _tries={};
+// 1. Fehlversuch: nur ein Tipp. Ab dem 2. Fehlversuch wird die Lösung gezeigt.
+function numFeedback(id,cor,fbId,tol,unit){
+  const v=rdNum(id);const u=(unit===undefined?unitOf(id):unit);const us=u?' '+u:'';
+  const shown=deNum(Math.round(cor*100)/100);
+  if(isNaN(v)){showFB(fbId,'Bitte gib zuerst eine Zahl ein.',false);return false}
+  if(Math.abs(v-cor)<=tol+1e-9){showFB(fbId,'✅ Richtig! '+shown+us,true);return true}
+  _tries[id]=(_tries[id]||0)+1;
+  if(_tries[id]<2)showFB(fbId,'❌ Noch nicht richtig. Prüfe deinen Rechenweg oder nimm den Hinweis. Versuche es dann noch einmal.',false);
+  else showFB(fbId,'❌ Noch nicht richtig. Die Lösung ist '+shown+us+'.',false);
+  return false;
+}
+// Dezimalkomma statt Punkt in allen angezeigten Texten (Eingabefelder und Rechenlogik bleiben unberührt)
+function fixNode(n){if(n.nodeType===3){const t=n.nodeValue.replace(/(\d)\.(\d)/g,'$1,$2');if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(n.tagName))n.childNodes.forEach(fixNode)}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fixNode))).observe(document.body,{childList:true,subtree:true});
 const PI = Math.PI;
 const r2 = v => Math.round(v*100)/100;
 
@@ -963,15 +990,27 @@ function checkTabelle() {
 }
 
 // ── LÜCKENTEXT ──
+// Formeln dürfen verschieden getippt werden: * oder x statt ·, pi statt π, ^2 statt ²
+const nzF = v => v.trim().toLowerCase().replace(/\s+/g,'').replace(/[*x×⋅]/g,'·').replace(/pi/g,'π').replace(/\^2/g,'²').replace(/−/g,'-');
+const CLOZE_ALT = {
+  l4: ['U = π · d','π · d','U = d · π','d · π','U = 2 · π · r','2 · π · r','U = 2πr','2πr','U = πd','πd'],
+  l5: ['Kreisflächen','Kreise'],
+  l8: ['G · h','h · G','π · r² · h','πr²h','Gh'],
+  l9: ['2G + M','2 · G + M','M + 2G','M + 2 · G','G + G + M'],
+  rw1: ['6²','6 · 6']
+};
 function checkCloze(ids, fbId) {
   let c=0;
   ids.forEach(id => {
     const el = document.getElementById(id);
-    const v = el.value.trim().toLowerCase();
-    const a = el.dataset.a.toLowerCase();
+    const raw = el.value.trim(), ans = el.dataset.a.trim();
+    let ok;
+    if (CLOZE_ALT[id]) ok = CLOZE_ALT[id].map(nzF).includes(nzF(raw));
+    else if (/^-?[\d.,]+$/.test(ans)) ok = /^-?[\d.,]+$/.test(raw) && Math.abs(parseFloat(raw.replace(',','.')) - parseFloat(ans.replace(',','.'))) <= 0.06;
+    else ok = raw.toLowerCase() === ans.toLowerCase();
     el.classList.remove('ok','err');
-    if (v===a) { el.classList.add('ok'); c++; }
-    else if (v) el.classList.add('err');
+    if (ok) { el.classList.add('ok'); c++; }
+    else if (raw) el.classList.add('err');
   });
   showFB(fbId, c===ids.length ? `✅ Perfekt! Alle ${ids.length} Lücken richtig!` : `${c} von ${ids.length} richtig.`, c===ids.length);
 }
@@ -1029,7 +1068,7 @@ const qData = [
   { q:'Zwei Halbkreise (r=35 m) ergeben zusammen welchen Umfang?', o:['70π m','35π m','2·35 m','140 m'], c:0 },
 ];
 let qi=0, qsc=0;
-function initQ() { qi=0; qsc=0; loadQ(); }
+function initQ() { qData.forEach(q=>{const cor=q.o[q.c];q.o.sort(()=>Math.random()-.5);q.c=q.o.indexOf(cor)}); qi=0; qsc=0; loadQ(); }
 function loadQ() {
   if (qi>=qData.length) {
     document.getElementById('q-area').style.display='none';
@@ -1074,7 +1113,7 @@ function restartQ() { document.getElementById('q-area').style.display='block'; d
 const mcStatements = [
   { s:'U = 2 · π · r ist die Formel für den Umfang.', ok:true },
   { s:'Bei r = 7 cm ist A ≈ 153,94 cm².', ok:true },
-  { s:'Der Mantelfläche-Formel lautet M = 2 · G · h.', ok:false },
+  { s:'Die Formel für die Mantelfläche lautet M = 2 · G · h.', ok:false },
   { s:'Volumen und Oberfläche haben immer dieselbe Einheit.', ok:false },
   { s:'Bei d = 36 dm ist r = 18 dm.', ok:true },
   { s:'Die Formel A = π · r² berechnet den Umfang.', ok:false },
@@ -1189,13 +1228,13 @@ function loadFM() {
 // ── BLITZ ──
 const blPool = [
   { q:'U = ? (r=7)', a:'43,98', w:['14','154','22'] },
-  { q:'A = ? (r=5)', a:'78,54', w:['31,42','25π','15,71'] },
+  { q:'A = ? (r=5)', a:'78,54', w:['31,42','25','15,71'] },
   { q:'d = ? (r=9)', a:'18', w:['9','81','4,5'] },
   { q:'r = ? (d=24)', a:'12', w:['6','48','24'] },
   { q:'V = ? (r=3,h=10)', a:'282,74', w:['90','94,25','30π'] },
   { q:'G = ? (r=6)', a:'113,10', w:['37,70','36','6π'] },
   { q:'M = ? (r=4,h=5)', a:'125,66', w:['20π','40','80'] },
-  { q:'U = ? (d=10)', a:'31,42', w:['20','100','10π'] },
+  { q:'U = ? (d=10)', a:'31,42', w:['20','100','15,71'] },
   { q:'A = ? (r=10)', a:'314,16', w:['62,83','100','1000'] },
   { q:'r = ? (d=14)', a:'7', w:['14','28','3,5'] },
 ];
@@ -1261,22 +1300,15 @@ function showTask(lv, btn) {
   btn.classList.add('active');
 }
 function toggleHint(id) { document.getElementById(id).classList.toggle('show'); }
-function checkTask(id, correct, fbId, tol) {
-  const v=parseFloat(document.getElementById(id).value);
-  if(Math.abs(v-correct)<=tol) showFB(fbId,`✅ Richtig! Ergebnis: ≈ ${r2(correct)}`,true);
-  else showFB(fbId,`❌ Nicht ganz. Das Ergebnis ist ca. ${r2(correct)}. Schau dir den Hinweis an!`,false);
-}
+function checkTask(id, correct, fbId, tol) { numFeedback(id, correct, fbId, tol); }
 let figSelected=new Set();
 function checkFig(btn, fig) {
-  figSelected.add(fig);
   btn.classList.toggle('sel');
-  if(figSelected.has('Rechteck')&&figSelected.has('Kreis')) {
-    showFB('fb-fig','✅ Genau! Ein Rechteck und zwei Halbkreise (= ein ganzer Kreis).',true);
-  } else if(figSelected.has('Dreieck')) {
-    showFB('fb-fig','❌ Dreiecke sind nicht dabei. Schau genauer hin!',false);
-  }
+  if(btn.classList.contains('sel')) figSelected.add(fig); else figSelected.delete(fig);
+  if(figSelected.has('Dreieck')) showFB('fb-fig','❌ Ein Dreieck ist nicht dabei. Schau genauer hin!',false);
+  else if(figSelected.has('Rechteck')&&figSelected.has('Kreis')) showFB('fb-fig','✅ Genau! Ein Rechteck und zwei Halbkreise (zusammen ein ganzer Kreis).',true);
+  else document.getElementById('fb-fig').classList.remove('show');
 }
-
 // ── GENERATOR ──
 let gDiff='e';
 function setGD(d,btn) {
@@ -1331,13 +1363,15 @@ function genTask(type) {
         G ≈ ${G} cm² &nbsp;|&nbsp; M ≈ ${M} cm² &nbsp;|&nbsp; O ≈ ${O} cm² &nbsp;|&nbsp; V ≈ ${V} cm³
       </div></div>`;
   } else {
-    const r=Math.round((Math.random()*15+3)*10)/10;
-    const ctx=['Riesenrad','Münze','Brunnen','Drehscheibe','Kreisel','Kreisverkehr'];
-    const name=ctx[Math.floor(Math.random()*ctx.length)];
+    // Gegenstand mit passendem Artikel und einer Größe, die es wirklich gibt
+    const ctx=[['Ein Riesenrad',20,35],['Ein runder Brunnen',1.5,4],['Eine Drehscheibe auf dem Spielplatz',0.8,1.6],['Ein Kreisverkehr',8,20],['Ein rundes Trampolin',1.5,2.5],['Ein rundes Blumenbeet',1,3.5]];
+    const pick=ctx[Math.floor(Math.random()*ctx.length)];
+    const name=pick[0];
+    const r=Math.round((pick[1]+Math.random()*(pick[2]-pick[1]))*10)/10;
     const u=r2(2*PI*r), a=r2(PI*r*r);
     html=`<div class="card" style="border-left:4px solid var(--amber);">
       <div style="font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:7px;">SACHAUFGABE</div>
-      <p style="font-size:.92rem;margin-bottom:10px;line-height:1.6;">Ein ${name} hat einen Radius von <strong>${r} m</strong>.<br>
+      <p style="font-size:.92rem;margin-bottom:10px;line-height:1.6;">${name} hat einen Radius von <strong>${r} m</strong>.<br>
         a) Berechne den Umfang.<br>b) Berechne die Fläche.</p>
       <div class="irow"><span style="font-size:.88rem;">a) U =</span><input class="inp" id="${id}-wu" type="number" step="0.01" placeholder="m"><span>m</span>
         <button class="btn btn-primary btn-sm" onclick="checkTask('${id}-wu',${u},'fb-${id}-wu',0.1)">✓</button></div>
@@ -1372,7 +1406,7 @@ function genSheet() {
     } else {
       const u=r2(2*PI*r);
       html+=`<div style="padding:11px;background:#fffbeb;border-radius:8px;border-left:3px solid var(--amber);">
-        <strong>Aufgabe ${i}:</strong> Ein Brunnen hat d = ${r*2} m. Wie lang ist der Rand?
+        <strong>Aufgabe ${i}:</strong> Ein Brunnen hat d = ${r2(r*2)} m. Wie lang ist der Rand?
         <span style="float:right;font-size:.78rem;color:var(--muted);">U≈${u} m</span></div>`;
     }
   }

@@ -168,7 +168,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="badge bo">Was ist ein Prisma?</div>
   <h3>Das Prisma – ein besonderer Körper</h3>
   <p>Ein <strong>Prisma</strong> ist ein Körper mit zwei <strong>deckungsgleichen (kongruenten) und parallelen Grundflächen</strong>. Die Seitenflächen (Mantelfläche) bestehen aus <strong>Rechtecken</strong>.</p>
-  <div class="info">🏠 <strong>Alltag:</strong> Ein Toblerone-Karton, ein Zelt, eine Treppe – das alles sind Prismen!</div>
+  <div class="info">🏠 <strong>Alltag:</strong> Eine dreieckige Schokoladen-Schachtel, ein Zelt, ein Schuhkarton – das alles sind Prismen!</div>
   <div style="display:grid;gap:.5rem;margin:.75rem 0">
     <div class="fbox fo"><div class="ft">Grundfläche G</div>Die obere und untere Fläche – immer das gleiche Vieleck.</div>
     <div class="fbox ft-te"><div class="ft">Mantelfläche M</div>Alle Seitenflächen zusammen – bestehen aus Rechtecken.</div>
@@ -184,14 +184,11 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
     <div class="prism-card sel" onclick="showPrism(0,this)">
       <svg width="120" height="90" viewBox="0 0 120 90">
         <!-- Dreiecksprisma -->
-        <polygon points="30,75 90,75 60,75" fill="none"/>
-        <polygon points="20,70 70,70 45,30" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
-        <polygon points="70,70 100,55 75,15 45,30" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8"/>
-        <polygon points="20,70 70,70 100,55 50,55" fill="#fcd9b5" stroke="#ea580c" stroke-width="1.8"/>
-        <line x1="45" y1="30" x2="75" y2="15" stroke="#ea580c" stroke-width="1.8"/>
-        <line x1="20" y1="70" x2="50" y2="55" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="3,2"/>
-        <line x1="50" y1="55" x2="75" y2="15" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="3,2"/>
-        <line x1="50" y1="55" x2="100" y2="55" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="3,2"/>
+        <polygon points="65,72 95,57 70,17 40,32" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="15,72 65,72 40,32" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/>
+        <line x1="15" y1="72" x2="45" y2="57" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <line x1="45" y1="57" x2="95" y2="57" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <line x1="45" y1="57" x2="70" y2="17" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
       </svg>
       <h4>Dreiecksprisma</h4>
       <p>5 Flächen, 9 Kanten, 6 Ecken</p>
@@ -212,14 +209,14 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
     <div class="prism-card" onclick="showPrism(2,this)">
       <svg width="120" height="90" viewBox="0 0 120 90">
         <!-- Fünfecksprisma -->
-        <polygon points="20,70 35,45 60,30 85,45 80,70" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
-        <polygon points="80,70 110,55 105,30 75,15 50,15 35,45 60,30 85,45" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
-        <line x1="60" y1="30" x2="50" y2="15" stroke="#ea580c" stroke-width="1.5"/>
-        <line x1="85" y1="45" x2="75" y2="15" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,2"/>
-        <line x1="80" y1="70" x2="110" y2="55" stroke="#ea580c" stroke-width="1.5"/>
-        <line x1="20" y1="70" x2="50" y2="55" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,2"/>
-        <line x1="50" y1="55" x2="105" y2="30" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,2"/>
-        <line x1="50" y1="55" x2="75" y2="15" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <polygon points="58,72 88,57 88,31 58,46" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="58,46 88,31 68,15 38,30" fill="#fcd9b5" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="18,72 58,72 58,46 38,30 18,46" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/>
+        <line x1="18" y1="72" x2="48" y2="57" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <line x1="48" y1="57" x2="88" y2="57" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <line x1="48" y1="57" x2="48" y2="31" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <line x1="18" y1="46" x2="48" y2="31" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <line x1="48" y1="31" x2="68" y2="15" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3,2"/>
       </svg>
       <h4>Fünfecksprisma</h4>
       <p>7 Flächen, 15 Kanten, 10 Ecken</p>
@@ -286,30 +283,30 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
         <tr>
           <td>Dreiecksprisma</td>
           <td>Dreieck</td>
-          <td><input class="inp" data-ans="5" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="9" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="6" type="number" placeholder="?"></td>
+          <td><input class="inp" data-ans="5" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="9" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="6" type="text" inputmode="decimal" placeholder="?"></td>
         </tr>
         <tr>
           <td>Quader</td>
           <td>Rechteck</td>
-          <td><input class="inp" data-ans="6" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="12" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="8" type="number" placeholder="?"></td>
+          <td><input class="inp" data-ans="6" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="12" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="8" type="text" inputmode="decimal" placeholder="?"></td>
         </tr>
         <tr>
           <td>Fünfecksprisma</td>
           <td>Fünfeck</td>
-          <td><input class="inp" data-ans="7" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="15" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="10" type="number" placeholder="?"></td>
+          <td><input class="inp" data-ans="7" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="15" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="10" type="text" inputmode="decimal" placeholder="?"></td>
         </tr>
         <tr>
           <td>Sechsecksprisma</td>
           <td>Sechseck</td>
-          <td><input class="inp" data-ans="8" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="18" type="number" placeholder="?"></td>
-          <td><input class="inp" data-ans="12" type="number" placeholder="?"></td>
+          <td><input class="inp" data-ans="8" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="18" type="text" inputmode="decimal" placeholder="?"></td>
+          <td><input class="inp" data-ans="12" type="text" inputmode="decimal" placeholder="?"></td>
         </tr>
       </tbody>
     </table>
@@ -337,9 +334,9 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="gen-area">
     <div id="bt-gen-q" style="font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;color:var(--ord);margin-bottom:.6rem">–</div>
     <div class="fill-row">
-      Flächen: <input class="inp" type="number" id="bt-gen-f" placeholder="?">
-      Kanten: <input class="inp" type="number" id="bt-gen-k" placeholder="?">
-      Ecken: <input class="inp" type="number" id="bt-gen-e" placeholder="?">
+      Flächen: <input class="inp" type="text" inputmode="decimal" id="bt-gen-f" placeholder="?">
+      Kanten: <input class="inp" type="text" inputmode="decimal" id="bt-gen-k" placeholder="?">
+      Ecken: <input class="inp" type="text" inputmode="decimal" id="bt-gen-e" placeholder="?">
       <button class="btn" onclick="checkBTGen()">Prüfen</button>
     </div>
     <div class="fb" id="bt-gen-fb"></div>
@@ -512,7 +509,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="gen-area">
     <div id="o-gen-q" style="font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;color:var(--ord);margin-bottom:.75rem;line-height:1.7">–</div>
     <div class="fill-row" id="o-gen-inputs">
-      Ergebnis O = <input class="inp inp-wide" type="number" step="0.1" id="o-gen-inp" placeholder="?">
+      Ergebnis O = <input class="inp inp-wide" type="text" inputmode="decimal" step="0.1" id="o-gen-inp" placeholder="?">
       <span id="o-gen-unit">m²</span>
       <button class="btn" onclick="checkOGen()">Prüfen</button>
     </div>
@@ -627,7 +624,7 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="gen-area">
     <div id="v-gen-q" style="font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;color:var(--ord);margin-bottom:.75rem;line-height:1.8">–</div>
     <div class="fill-row">
-      Ergebnis V = <input class="inp inp-wide" type="number" step="0.1" id="v-gen-inp" placeholder="?">
+      Ergebnis V = <input class="inp inp-wide" type="text" inputmode="decimal" step="0.1" id="v-gen-inp" placeholder="?">
       <span id="v-gen-unit">m³</span>
       <button class="btn" onclick="checkVGen()">Prüfen</button>
     </div>
@@ -698,6 +695,17 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
 </section>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
 // ═══ NAVIGATION ═══
 const SECS=['lernen','bauteile','wahrf','definition','oberflaeche','volumen','quiz','blitz'];
 function show(id){
@@ -767,10 +775,10 @@ function checkBTGen(){
 // ═══ MATCH ═══
 const MATCH_DATA=[
   {term:'Grundfläche G',expl:'Ober- und Unterseite (gleich)'},
-  {term:'Mantelfläche M',expl:'M = u · h_k'},
+  {term:'Mantelfläche M',expl:'M = u · hₖ'},
   {term:'Oberfläche O',expl:'O = 2G + M'},
-  {term:'Volumen V',expl:'V = G · h_k'},
-  {term:'Körperhöhe h_k',expl:'Abstand der Grundflächen'},
+  {term:'Volumen V',expl:'V = G · hₖ'},
+  {term:'Körperhöhe hₖ',expl:'Abstand der Grundflächen'},
   {term:'kongruent',expl:'Deckungsgleich'},
 ];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -848,7 +856,7 @@ function resetWF(){
 // WF2 Extra
 const WF_EXTRA=[
   {text:'Der Quader ist ein spezielles Prisma mit Rechtecken als Grundflächen.',ans:true},
-  {text:'Das Volumen eines Prismas berechnet man mit V = G · u.',ans:false,expl:'Falsch! V = G · h_k (nicht Umfang u, sondern Körperhöhe h_k)'},
+  {text:'Das Volumen eines Prismas berechnet man mit V = G · u.',ans:false,expl:'Falsch! V = G · hₖ (nicht Umfang u, sondern Körperhöhe hₖ)'},
   {text:'Die Formel für die Oberfläche lautet: O = 2·G + M',ans:true},
   {text:'Mantelfläche M bedeutet die Grundfläche des Prismas.',ans:false,expl:'Falsch! M sind alle Seitenflächen, G ist die Grundfläche.'},
   {text:'Für ein n-eckiges Prisma gilt: Flächen = n + 2',ans:true},
@@ -944,25 +952,24 @@ function genO(){
   if(oLevel===0){
     const G=rnd(5,30),u=rnd(6,20),hk=rnd(4,15);
     const M=u*hk,O=2*G+M;
-    ans=O;q=`G = ${G} ${unit}², u = ${u} ${unit}, h_k = ${hk} ${unit}<br>Berechne die <strong>Oberfläche O</strong>.`;
+    ans=O;q=`G = ${G} ${unit}², u = ${u} ${unit}, h<sub>k</sub> = ${hk} ${unit}<br>Berechne die <strong>Oberfläche O</strong>.`;
     document.getElementById('o-gen-sol').textContent=`M=${u}·${hk}=${M} ${unit}² | O=2·${G}+${M}=${O} ${unit}²`;
     document.getElementById('o-gen-unit').textContent=unit+'²';
   } else if(oLevel===1){
     const a=rnd(3,10),b=rnd(3,10),hk=rnd(5,20);
     const G=a*b,u=2*(a+b),M=u*hk,O=2*G+M;
-    ans=O;q=`Quader: a=${a} ${unit}, b=${b} ${unit}, h_k=${hk} ${unit}<br>Berechne <strong>O</strong> (zuerst G und u berechnen!).`;
+    ans=O;q=`Quader: a=${a} ${unit}, b=${b} ${unit}, h<sub>k</sub>=${hk} ${unit}<br>Berechne <strong>O</strong> (zuerst G und u berechnen!).`;
     document.getElementById('o-gen-sol').textContent=`G=${a}·${b}=${G} | u=2·(${a}+${b})=${u} | M=${u}·${hk}=${M} | O=2·${G}+${M}=${O} ${unit}²`;
     document.getElementById('o-gen-unit').textContent=unit+'²';
   } else {
-    const a=rnd(3,10),b=rnd(3,10),c=rnd(3,10),hk=rnd(5,15);
-    const G=a*b,u=2*(a+b),M=u*hk,O=2*G+M,V=G*hk;
-    ans=V;q=`Quader: a=${a} ${unit}, b=${b} ${unit}, c=${c} ${unit} (Höhe h_k=${c})<br>Berechne <strong>O und V</strong>. Gib V ein.`;
-    const G2=a*b,u2=2*(a+b),M2=u2*c,O2=2*G2+M2,V2=G2*c;
-    document.getElementById('o-gen-sol').textContent=`G=${a}·${b}=${G2} | u=${u2} | M=${u2}·${c}=${M2} | O=2·${G2}+${M2}=${O2} ${unit}² | V=${G2}·${c}=${V2} ${unit}³`;
-    document.getElementById('o-gen-unit').textContent=unit+'³';
-    oGenAns=V2;
-    document.getElementById('o-gen-q').innerHTML=q;return;
-  }
+    const a=rnd(3,10),b=rnd(3,10),c=rnd(3,10);
+const G2=a*b,u2=2*(a+b),M2=u2*c,O2=2*G2+M2,V2=G2*c;
+q=`Quader: Länge a = ${a} ${unit}, Breite b = ${b} ${unit}, Höhe h<sub>k</sub> = ${c} ${unit}<br>Berechne der Reihe nach <strong>G, u, M und O</strong>. Gib O ein. <em>Zusatz: Wie groß ist V?</em>`;
+document.getElementById('o-gen-sol').textContent=`G=${a}·${b}=${G2} ${unit}² | u=2·(${a}+${b})=${u2} ${unit} | M=${u2}·${c}=${M2} ${unit}² | O=2·${G2}+${M2}=${O2} ${unit}² | Zusatz: V=${G2}·${c}=${V2} ${unit}³`;
+document.getElementById('o-gen-unit').textContent=unit+'²';
+oGenAns=O2;
+document.getElementById('o-gen-q').innerHTML=q;return;
+}
   oGenAns=ans;
   document.getElementById('o-gen-q').innerHTML=q;
 }
@@ -996,19 +1003,19 @@ function genV(){
     const a=rnd(2,10),b=rnd(2,10),hk=rnd(3,15);
     const G=a*b,V=G*hk;
     vGenAns=V;document.getElementById('v-gen-unit').textContent=unit+'³';
-    document.getElementById('v-gen-q').innerHTML=`Quader: a=${a} ${unit}, b=${b} ${unit}, h_k=${hk} ${unit}<br>Berechne das <strong>Volumen V</strong>.`;
+    document.getElementById('v-gen-q').innerHTML=`Quader: a=${a} ${unit}, b=${b} ${unit}, h<sub>k</sub>=${hk} ${unit}<br>Berechne das <strong>Volumen V</strong>.`;
     document.getElementById('v-gen-sol').textContent=`G=${a}·${b}=${G} ${unit}² | V=${G}·${hk}=${V} ${unit}³`;
   } else if(vLevel===1){
     const g=rnd(4,12),h=rnd(2,8),hk=rnd(4,15);
     const G=Math.round(g*h/2*10)/10,V=Math.round(G*hk*10)/10;
     vGenAns=V;document.getElementById('v-gen-unit').textContent=unit+'³';
-    document.getElementById('v-gen-q').innerHTML=`Dreiecksprisma: Grundseite g=${g} ${unit}, Dreieckshöhe h_a=${h} ${unit}, Körperhöhe h_k=${hk} ${unit}<br>Berechne <strong>V</strong>.`;
+    document.getElementById('v-gen-q').innerHTML=`Dreiecksprisma: Grundseite g=${g} ${unit}, Dreieckshöhe h_a=${h} ${unit}, Körperhöhe h<sub>k</sub>=${hk} ${unit}<br>Berechne <strong>V</strong>.`;
     document.getElementById('v-gen-sol').textContent=`G=(${g}·${h})/2=${G} ${unit}² | V=${G}·${hk}=${V} ${unit}³`;
   } else {
     const a=rnd(3,8),b=rnd(3,8),hk=rnd(4,12);
     const G=a*b,u=2*(a+b),M=u*hk,O=2*G+M,V=G*hk;
     vGenAns=V;document.getElementById('v-gen-unit').textContent=unit+'³';
-    document.getElementById('v-gen-q').innerHTML=`Quader: a=${a} ${unit}, b=${b} ${unit}, h_k=${hk} ${unit}<br>Berechne <strong>G, M, O und V</strong>. Gib V ein.`;
+    document.getElementById('v-gen-q').innerHTML=`Quader: a=${a} ${unit}, b=${b} ${unit}, h<sub>k</sub>=${hk} ${unit}<br>Berechne <strong>G, M, O und V</strong>. Gib V ein.`;
     document.getElementById('v-gen-sol').textContent=`G=${G} ${unit}² | u=${u} ${unit} | M=${u}·${hk}=${M} ${unit}² | O=2·${G}+${M}=${O} ${unit}² | V=${G}·${hk}=${V} ${unit}³`;
   }
 }
@@ -1026,30 +1033,30 @@ const QDATA=[
     {q:'Was ist ein Prisma?',opts:['Körper mit Kreisflächen','Körper mit zwei deckungsgleichen, parallelen Grundflächen','Ein Körper mit 6 gleichen Seiten','Ein Körper mit einer Spitze'],ans:1,expl:'Prisma = Körper mit 2 kongruenten, parallelen Grundflächen ✓'},
     {q:'Wie viele Flächen hat ein Dreiecksprisma?',opts:['3','4','5','6'],ans:2,expl:'Dreiecksprisma: 2 Dreiecke + 3 Rechtecke = 5 Flächen ✓'},
     {q:'Was bedeutet Mantelfläche M?',opts:['Die Grundfläche','Alle Seitenflächen zusammen','Das Volumen','Die Körperhöhe'],ans:1,expl:'M = alle Seitenflächen (Rechtecke) zusammen ✓'},
-    {q:'Wie lautet die Formel für die Mantelfläche?',opts:['M = G · h_k','M = u · h_k','M = 2G + u','M = G · u'],ans:1,expl:'M = u · h_k (Umfang × Körperhöhe) ✓'},
-    {q:'Wie lautet die Volumenformel für alle Prismen?',opts:['V = u · h_k','V = O · G','V = G · h_k','V = 2G + M'],ans:2,expl:'V = G · h_k (Grundfläche × Körperhöhe) ✓'},
+    {q:'Wie lautet die Formel für die Mantelfläche?',opts:['M = G · hₖ','M = u · hₖ','M = 2G + u','M = G · u'],ans:1,expl:'M = u · hₖ (Umfang × Körperhöhe) ✓'},
+    {q:'Wie lautet die Volumenformel für alle Prismen?',opts:['V = u · hₖ','V = O · G','V = G · hₖ','V = 2G + M'],ans:2,expl:'V = G · hₖ (Grundfläche × Körperhöhe) ✓'},
     {q:'Wie viele Kanten hat ein Quader?',opts:['8','10','12','6'],ans:2,expl:'Quader = Vierecksprisma: 3·4 = 12 Kanten ✓'},
-    {q:'Was bedeutet h_k beim Prisma?',opts:['Grundfläche','Mantelfläche','Körperhöhe','Umfang'],ans:2,expl:'h_k = Körperhöhe = senkrechter Abstand der Grundflächen ✓'},
+    {q:'Was bedeutet hₖ beim Prisma?',opts:['Grundfläche','Mantelfläche','Körperhöhe','Umfang'],ans:2,expl:'hₖ = Körperhöhe = senkrechter Abstand der Grundflächen ✓'},
     {q:'Welche Form haben die Seitenflächen (Mantel) eines geraden Prismas?',opts:['Dreiecke','Kreise','Fünfecke','Rechtecke'],ans:3,expl:'Die Mantelfläche besteht immer aus Rechtecken ✓'},
   ],
   [
-    {q:'Berechne M: u = 10 m, h_k = 6 m',opts:['16 m²','60 m²','100 m²','600 m²'],ans:1,expl:'M = 10 · 6 = 60 m² ✓'},
+    {q:'Berechne M: u = 10 m, hₖ = 6 m',opts:['16 m²','60 m²','100 m²','600 m²'],ans:1,expl:'M = 10 · 6 = 60 m² ✓'},
     {q:'Berechne O: G = 12 m², M = 72 m²',opts:['84 m²','96 m²','24 m²','60 m²'],ans:1,expl:'O = 2·12 + 72 = 24 + 72 = 96 m² ✓'},
-    {q:'Berechne V: G = 24 m², h_k = 5 m',opts:['29 m³','120 m³','48 m³','240 m³'],ans:1,expl:'V = 24 · 5 = 120 m³ ✓'},
+    {q:'Berechne V: G = 24 m², hₖ = 5 m',opts:['29 m³','120 m³','48 m³','240 m³'],ans:1,expl:'V = 24 · 5 = 120 m³ ✓'},
     {q:'Ein Fünfecksprisma – wie viele Kanten?',opts:['10','12','15','20'],ans:2,expl:'Kanten = 3·n = 3·5 = 15 ✓'},
-    {q:'Berechne O: G = 25 m², u = 12 m, h_k = 20 m',opts:['240 m²','290 m²','300 m²','265 m²'],ans:1,expl:'M=12·20=240 m² | O=2·25+240=290 m² ✓'},
-    {q:'Welche Aussage ist FALSCH?',opts:['V = G · h_k','O = 2G + M','M = u · h_k','V = O · G'],ans:3,expl:'V = G · h_k, NICHT V = O · G ✓'},
-    {q:'Quader: a=5m, b=4m, h_k=3m. Wie groß ist G?',opts:['12 m²','15 m²','20 m²','60 m²'],ans:2,expl:'G = 5·4 = 20 m² ✓'},
+    {q:'Berechne O: G = 25 m², u = 12 m, hₖ = 20 m',opts:['240 m²','290 m²','300 m²','265 m²'],ans:1,expl:'M=12·20=240 m² | O=2·25+240=290 m² ✓'},
+    {q:'Welche Aussage ist FALSCH?',opts:['V = G · hₖ','O = 2G + M','M = u · hₖ','V = O · G'],ans:3,expl:'V = G · hₖ, NICHT V = O · G ✓'},
+    {q:'Quader: a=5m, b=4m, hₖ=3m. Wie groß ist G?',opts:['12 m²','15 m²','20 m²','60 m²'],ans:2,expl:'G = 5·4 = 20 m² ✓'},
     {q:'Wie viele Flächen hat ein n-Eck-Prisma?',opts:['n','2n','n+2','3n'],ans:2,expl:'Flächen = n+2 (2 Grundflächen + n Seitenflächen) ✓'},
   ],
   [
-    {q:'Quader a=6m, b=4m, hk=5m. Berechne O.',opts:['96 m²','148 m²','120 m²','24 m²'],ans:1,expl:'G=24,u=20,M=100 | O=2·24+100=148 m² ✓'},
-    {q:'Dreieck: g=6m, h_a=4m, hk=10m. Berechne V.',opts:['240 m³','60 m³','120 m³','30 m³'],ans:2,expl:'G=(6·4)/2=12 m² | V=12·10=120 m³ ✓'},
+    {q:'Quader a=6m, b=4m, hₖ = 5m. Berechne O.',opts:['96 m²','148 m²','120 m²','24 m²'],ans:1,expl:'G=24,u=20,M=100 | O=2·24+100=148 m² ✓'},
+    {q:'Dreieck: g=6m, h_a=4m, hₖ = 10m. Berechne V.',opts:['240 m³','60 m³','120 m³','30 m³'],ans:2,expl:'G=(6·4)/2=12 m² | V=12·10=120 m³ ✓'},
     {q:'Welche Einheit hat das Volumen?',opts:['m²','m³','cm²','dm'],ans:1,expl:'Volumen wird in m³ (Kubikmeter) gemessen ✓'},
     {q:'Was ist kongruent?',opts:['Gleich groß aber verschieden geformt','Deckungsgleich (gleich groß UND gleich geformt)','Parallel','Senkrecht'],ans:1,expl:'Kongruent = deckungsgleich ✓'},
-    {q:'Prisma G=30m², u=18m, hk=8m. Berechne M.',opts:['144 m²','240 m²','540 m²','48 m²'],ans:0,expl:'M = 18·8 = 144 m² ✓'},
-    {q:'Ein Hausquerschnitt ist ein Fünfeck (G=20m²). Länge=12m. Berechne V.',opts:['240 m³','60 m³','32 m³','20 m³'],ans:0,expl:'V = G·hk = 20·12 = 240 m³ ✓'},
-    {q:'Quader mit Volumen 360 m³, G=30m². Wie hoch ist h_k?',opts:['12 m','30 m','6 m','18 m'],ans:0,expl:'V=G·hk → hk = 360÷30 = 12 m ✓'},
+    {q:'Prisma G=30m², u=18m, hₖ = 8m. Berechne M.',opts:['144 m²','240 m²','540 m²','48 m²'],ans:0,expl:'M = 18·8 = 144 m² ✓'},
+    {q:'Ein Hausquerschnitt ist ein Fünfeck (G=20m²). Länge=12m. Berechne V.',opts:['240 m³','60 m³','32 m³','20 m³'],ans:0,expl:'V = G·hₖ = 20·12 = 240 m³ ✓'},
+    {q:'Quader mit Volumen 360 m³, G=30m². Wie hoch ist hₖ?',opts:['12 m','30 m','6 m','18 m'],ans:0,expl:'V=G·hₖ → hₖ = 360÷30 = 12 m ✓'},
     {q:'Was beschreibt die Oberfläche O eines Prismas?',opts:['Nur die Grundfläche','Nur die Seitenflächen','Die gesamte Außenfläche (2G+M)','Das Volumen'],ans:2,expl:'O = gesamte Außenfläche = 2·Grundfläche + Mantelfläche ✓'},
   ]
 ];
@@ -1068,7 +1075,7 @@ function renderQ(){
       <button class="btn" style="margin-top:1rem" onclick="qIdx=0;qScore=0;renderQ()">Nochmal 🔄</button>
     </div>`;return;
   }
-  const q=data[qIdx];
+  const q=_shq(data[qIdx]);
   document.getElementById('q-q').textContent=q.q;
   document.getElementById('q-counter').textContent=`Frage ${qIdx+1} / ${data.length}`;
   document.getElementById('q-score').textContent=`${qScore} Punkte`;
@@ -1095,10 +1102,10 @@ function nextQ(){qIdx++;renderQ();}
 // ═══ BLITZ ═══
 const BLITZ=[
   {word:'O = 2G + M',opts:['Formel für Oberfläche','Formel für Volumen','Formel für Mantelfläche','Formel für Grundfläche'],ans:0},
-  {word:'V = G · h_k',opts:['Formel für Volumen','Formel für Oberfläche','Formel für Mantelfläche','Umfangsformel'],ans:0},
-  {word:'M = u · h_k',opts:['Formel für Mantelfläche','Formel für Oberfläche','Formel für Volumen','Formel für Grundfläche'],ans:0},
+  {word:'V = G · hₖ',opts:['Formel für Volumen','Formel für Oberfläche','Formel für Mantelfläche','Umfangsformel'],ans:0},
+  {word:'M = u · hₖ',opts:['Formel für Mantelfläche','Formel für Oberfläche','Formel für Volumen','Formel für Grundfläche'],ans:0},
   {word:'Grundfläche G',opts:['Ober- und Unterseite des Prismas','Alle Seitenflächen','Körperhöhe','Umfang'],ans:0},
-  {word:'Körperhöhe h_k',opts:['Abstand zwischen den Grundflächen','Die Seitenfläche','Die Oberfläche','Umfang der Grundfläche'],ans:0},
+  {word:'Körperhöhe hₖ',opts:['Abstand zwischen den Grundflächen','Die Seitenfläche','Die Oberfläche','Umfang der Grundfläche'],ans:0},
   {word:'kongruent',opts:['Deckungsgleich','Parallel','Senkrecht','Ähnlich'],ans:0},
   {word:'Dreiecksprisma',opts:['5 Flächen, 9 Kanten, 6 Ecken','6 Flächen, 12 Kanten, 8 Ecken','7 Flächen, 15 Kanten, 10 Ecken','4 Flächen, 6 Kanten, 4 Ecken'],ans:0},
   {word:'Quader',opts:['6 Flächen, 12 Kanten, 8 Ecken','5 Flächen, 9 Kanten, 6 Ecken','8 Flächen, 18 Kanten, 12 Ecken','6 Flächen, 10 Kanten, 6 Ecken'],ans:0},

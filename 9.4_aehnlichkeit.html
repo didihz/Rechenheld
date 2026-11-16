@@ -174,7 +174,7 @@ canvas{border-radius:var(--rs);display:block;max-width:100%;background:#fff}
     </p>
 
     <!-- Interactive similarity canvas -->
-    <canvas id="cv-sim" width="560" height="200" style="width:100%;border:1px solid var(--border2)"></canvas>
+    <canvas id="cv-sim" width="560" height="250" style="width:100%;border:1px solid var(--border2)"></canvas>
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;">
       <span class="pill pill-o">Gleiche Form ✓</span>
       <span class="pill pill-b">Gleiche Winkel ✓</span>
@@ -345,7 +345,7 @@ canvas{border-radius:var(--rs);display:block;max-width:100%;background:#fff}
   <!-- Tabelle aus Aufgabe 8 -->
   <div class="card">
     <h2>📋 Tabelle vervollständigen (Maßstab & Längen)</h2>
-    <p style="font-size:.84rem;color:var(--muted);margin-bottom:9px;">Ergänze die fehlenden Werte. Runde auf 2 Stellen nach dem Komma.</p>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:9px;">Ergänze die fehlenden Werte. Achte auf die Einheiten: 1 m = 100 cm.</p>
     <div style="overflow-x:auto;">
       <table class="tbl">
         <tr>
@@ -354,23 +354,23 @@ canvas{border-radius:var(--rs);display:block;max-width:100%;background:#fff}
         <tr>
           <td><strong>Maßstab</strong></td>
           <td>1 : 2</td>
-          <td><input type="text" id="tb-mb" placeholder="?"></td>
+          <td>1 : 10</td>
           <td>2 : 1</td>
-          <td><input type="text" id="tb-md" placeholder="?"></td>
+          <td><input type="text" id="tb-md" placeholder="1 : ?"></td>
         </tr>
         <tr>
           <td><strong>Länge Zeichnung</strong></td>
           <td>4 cm</td>
-          <td><input type="text" id="tb-zb" placeholder="?"></td>
+          <td><input type="text" inputmode="decimal" id="tb-zb" placeholder="?"> cm</td>
           <td>2 cm</td>
-          <td>4 m</td>
+          <td>4 cm</td>
         </tr>
         <tr>
           <td><strong>Länge Wirklichkeit</strong></td>
-          <td><input type="text" id="tb-wa" placeholder="?"></td>
+          <td><input type="text" inputmode="decimal" id="tb-wa" placeholder="?"> cm</td>
           <td>2 m</td>
-          <td>4 cm</td>
-          <td><input type="text" id="tb-wd" placeholder="?"></td>
+          <td><input type="text" inputmode="decimal" id="tb-wc" placeholder="?"> cm</td>
+          <td>4 m</td>
         </tr>
       </table>
     </div>
@@ -467,7 +467,7 @@ canvas{border-radius:var(--rs);display:block;max-width:100%;background:#fff}
           <button class="btn btn-p btn-sm" onclick="checkKarte('k3',3.675,'fb-k3',0.01)">Prüfen</button>
         </div>
         <button class="hint-btn" onclick="toggleHint('hk3')">💡 Hinweis</button>
-        <div class="hint-box" id="hk3">W = 14,7 · 25 000 = 367 500 cm = 3,675 km</div>
+        <div class="hint-box" id="hk3">W = 14,7 · 25 000 = ? cm. Rechne dann in km um: 100 000 cm = 1 km.</div>
         <div class="fb" id="fb-k3"></div>
       </div>
     </div>
@@ -710,7 +710,7 @@ canvas{border-radius:var(--rs);display:block;max-width:100%;background:#fff}
         <strong>Wie groß ist das Zimmer in Wirklichkeit (in m × m)?</strong>
       </p>
       <button class="hint-btn" onclick="toggleHint('h2')">💡 Hinweis</button>
-      <div class="hint-box" id="h2">W = Z · 100. Dann: cm → m (÷ 100). Also 4,5 · 100 ÷ 100 = 4,5 m</div>
+      <div class="hint-box" id="h2">W = Z · 100. Rechne dann cm in m um (÷ 100).</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:9px;">
         <div class="irow">
           <span style="font-size:.87rem;width:90px;">Länge =</span>
@@ -738,7 +738,7 @@ canvas{border-radius:var(--rs);display:block;max-width:100%;background:#fff}
         Wie weit sind sie auf dieser Karte?
       </p>
       <button class="hint-btn" onclick="toggleHint('h3')">💡 Hinweis</button>
-      <div class="hint-box" id="h3">W = 7,4 · 50 000 = 370 000 cm = 3,7 km. Für Karte: 12 km = 1 200 000 cm ÷ 50 000 = 24 cm</div>
+      <div class="hint-box" id="h3">W = 7,4 · 50 000 = ? cm. Rechne dann in km um (÷ 100 000). Für die Karte: 12 km in cm umrechnen, dann ÷ 50 000.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:9px;">
         <div class="irow">
           <span style="font-size:.87rem;">7,4 cm → W =</span>
@@ -829,13 +829,34 @@ canvas{border-radius:var(--rs);display:block;max-width:100%;background:#fff}
 </div><!-- /cnt -->
 
 <script>
+// ── Gemeinsame Helfer (Korrektur November 2026) ──
+const deNum=v=>String(v).replace('.',',');
+function rdNum(id){const e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.').replace('−','-')):NaN}
+function unitOf(id){const e=document.getElementById(id);if(!e)return '';const ok=t=>t&&t.length<=8&&!/[?=]|z\.B/.test(t)&&!/^in /.test(t);
+  const nx=e.nextElementSibling;if(nx&&nx.tagName==='SPAN'&&ok(nx.textContent.trim()))return nx.textContent.trim();
+  const ph=(e.getAttribute('placeholder')||'').trim();return ok(ph)&&!/^[a-zA-Z]'? ?=?$/.test(ph)?ph:''}
+const _tries={};
+// 1. Fehlversuch: nur ein Tipp. Ab dem 2. Fehlversuch wird die Lösung gezeigt.
+function numFeedback(id,cor,fbId,tol,unit){
+  const v=rdNum(id);const u=(unit===undefined?unitOf(id):unit);const us=u?' '+u:'';
+  const shown=deNum(Math.round(cor*100)/100);
+  if(isNaN(v)){showFB(fbId,'Bitte gib zuerst eine Zahl ein.',false);return false}
+  if(Math.abs(v-cor)<=tol+1e-9){showFB(fbId,'✅ Richtig! '+shown+us,true);return true}
+  _tries[id]=(_tries[id]||0)+1;
+  if(_tries[id]<2)showFB(fbId,'❌ Noch nicht richtig. Prüfe deinen Rechenweg oder nimm den Hinweis. Versuche es dann noch einmal.',false);
+  else showFB(fbId,'❌ Noch nicht richtig. Die Lösung ist '+shown+us+'.',false);
+  return false;
+}
+// Dezimalkomma statt Punkt in allen angezeigten Texten (Eingabefelder und Rechenlogik bleiben unberührt)
+function fixNode(n){if(n.nodeType===3){const t=n.nodeValue.replace(/(\d)\.(\d)/g,'$1,$2');if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(n.tagName))n.childNodes.forEach(fixNode)}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fixNode))).observe(document.body,{childList:true,subtree:true});
 // ── helpers ──
 const r2=v=>Math.round(v*100)/100;
 function showFB(id,msg,ok){const e=document.getElementById(id);if(!e)return;e.textContent=msg;e.className='fb show '+(ok?'ok':'err')}
 function hideFB(id){const e=document.getElementById(id);if(e)e.className='fb'}
 function showSec(id,btn){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));document.getElementById('sec-'+id).classList.add('active');btn.classList.add('active')}
 function toggleHint(id){document.getElementById(id).classList.toggle('show')}
-function checkTask(id,cor,fbId,tol){const v=parseFloat(document.getElementById(id).value);if(Math.abs(v-cor)<=tol)showFB(fbId,`✅ Richtig! Ergebnis: ${cor}`,true);else showFB(fbId,`❌ Nicht ganz. Das Ergebnis ist ${cor}.`,false)}
+function checkTask(id,cor,fbId,tol){numFeedback(id,cor,fbId,tol)}
 function checkKarte(id,cor,fbId,tol){checkTask(id,cor,fbId,tol)}
 
 // ── CANVAS similarity demo ──
@@ -843,20 +864,28 @@ function drawSimCanvas(){
   const cv=document.getElementById('cv-sim');if(!cv)return;
   const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;
   ctx.clearRect(0,0,W,H);
-  // Original triangle
-  ctx.fillStyle='#fff7ed';ctx.strokeStyle='#ea580c';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(60,160);ctx.lineTo(160,60);ctx.lineTo(200,160);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ea580c';ctx.font='bold 12px Nunito';ctx.textAlign='center';
-  ctx.fillText('Original',130,185);ctx.fillText('k=1',130,200);
-  // Bigger triangle (k=2)
-  ctx.fillStyle='#dbeafe';ctx.strokeStyle='#2563eb';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(260,170);ctx.lineTo(460,30);ctx.lineTo(540,170);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#2563eb';ctx.fillText('Vergrößert (k=2)',400,195);
-  // Labels
-  ctx.fillStyle='#6b7280';ctx.font='11px Nunito Sans';ctx.textAlign='left';
-  ctx.fillText('Alle Winkel gleich ✓',20,220);
-  ctx.fillText('Seiten doppelt so lang ✓',200,220);
+  // Dreieck mit den Seiten 3 cm, 4 cm, 5 cm (20 px = 1 cm) und sein Bild mit k = 2
+  function tri(P,k,fill,stroke,names){
+    const cx=(P[0][0]+P[1][0]+P[2][0])/3, cy=(P[0][1]+P[1][1]+P[2][1])/3;
+    ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=2.5;ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);ctx.lineTo(P[1][0],P[1][1]);ctx.lineTo(P[2][0],P[2][1]);ctx.closePath();ctx.fill();ctx.stroke();
+    // gleiche Winkel: gleiche Bögen in beiden Dreiecken
+    const cols=['#dc2626','#059669','#7c3aed'];
+    P.forEach((p,i)=>{const u=P[(i+1)%3],w=P[(i+2)%3];const a1=Math.atan2(u[1]-p[1],u[0]-p[0]),a2=Math.atan2(w[1]-p[1],w[0]-p[0]);
+      let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+      ctx.beginPath();ctx.strokeStyle=cols[i];ctx.lineWidth=2.5;ctx.arc(p[0],p[1],16,a1,a1+d,d<0);ctx.stroke()});
+    // Seitenlängen außen an die Seiten schreiben
+    ctx.fillStyle='#374151';ctx.font='bold 13px Nunito, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    [[0,1,5],[1,2,3],[2,0,4]].forEach(([i,j,len])=>{const mx=(P[i][0]+P[j][0])/2,my=(P[i][1]+P[j][1])/2;const dx=mx-cx,dy=my-cy,dl=Math.hypot(dx,dy)||1;
+      ctx.fillText(String(len*k).replace('.',',')+' cm',mx+dx/dl*22,my+dy/dl*14)});
+    ctx.fillStyle=stroke;ctx.font='bold 13px Nunito, sans-serif';ctx.fillText(names,(P[0][0]+P[1][0])/2,P[0][1]+36);
+  }
+  tri([[40,170],[140,170],[104,122]],1,'#fff7ed','#ea580c','Original');
+  tri([[250,190],[450,190],[378,94]],2,'#dbeafe','#2563eb','Bild mit k = 2');
+  ctx.fillStyle='#374151';ctx.font='13px Nunito Sans, sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('Alle Winkel bleiben gleich. Alle Seiten sind doppelt so lang.',20,22);
 }
+
 
 // ── LEARN example switcher ──
 function showEx(t,btn){
@@ -889,30 +918,24 @@ function calcAllSeiten(){
   hideFB('fb-ms');
 }
 
-// ── TABELLE (Aufgabe 8) ──
-// a) M=1:2, Z=4cm, W=? → W=8cm
-// b) M=1:10, Z=?, W=2m=200cm → Z=20cm
-// c) M=2:1, Z=2cm, W=? → W=1cm (already given)
-// d) M=?, Z=4m=400cm, W=? We use 1:1 as example, but the original is 4m Zeichnung. Let's use M=1:1, W=4m
-// Looking at the original table: d) Maßstab=?, Länge Zeichnung=4m, Länge Wirklichkeit=? 
-// From context: b) M=1:10 (Z=? when W=2m; Z=20cm). d) M=1:1 when Z=4m; W=4m
-const tblAnswers={
-  'tb-mb':'1:10','tb-md':'1:1',
-  'tb-zb':'20 cm','tb-wa':'8 cm','tb-wd':'4 m'
-};
+// ── TABELLE ──
+// a) 1:2,  Z = 4 cm          → W = 8 cm
+// b) 1:10, W = 2 m = 200 cm  → Z = 20 cm
+// c) 2:1,  Z = 2 cm          → W = 1 cm
+// d) Z = 4 cm, W = 4 m = 400 cm → Maßstab 1:100
+const tblAnswers={'tb-wa':8,'tb-zb':20,'tb-wc':1,'tb-md':'1:100'};
 function checkTabelle(){
   let c=0,t=0;
   Object.entries(tblAnswers).forEach(([id,ans])=>{
     const el=document.getElementById(id);if(!el)return;
     el.classList.remove('ok','err');
-    const v=el.value.trim().toLowerCase().replace(/\s+/g,'');
-    const a=ans.toLowerCase().replace(/\s+/g,'');
+    const raw=el.value.trim().toLowerCase().replace(/\s+/g,'');
     t++;
-    if(v===a){el.classList.add('ok');c++}else if(v)el.classList.add('err');
+    const ok=typeof ans==='number'?Math.abs(parseFloat(raw.replace(',','.').replace(/cm$/,''))-ans)<0.01:raw===ans;
+    if(ok){el.classList.add('ok');c++}else if(raw)el.classList.add('err');
   });
-  showFB('fb-tab',c===t?'✅ Alle Werte richtig!':`${c} von ${t} Werten korrekt.`,c===t);
+  showFB('fb-tab',c===t?'✅ Alle Werte richtig!':`${c} von ${t} Werten korrekt. Tipp: Rechne zuerst alles in cm um.`,c===t);
 }
-
 // ── MASSSTAB RECHNER ──
 function showMsMode(m,btn){
   ['w2r','r2w','findM'].forEach(k=>{const e=document.getElementById('ms-'+k);if(e)e.style.display=k===m?'block':'none'});
@@ -937,7 +960,8 @@ function calcMasstab(mode){
     const w=parseFloat(document.getElementById('ms-w').value);
     if(isNaN(z)||isNaN(w)){document.getElementById('ms-out-findM').innerHTML='Bitte Werte eingeben!';return}
     const n=r2(w/z);
-    document.getElementById('ms-out-findM').innerHTML=`<span style="color:#c4b5fd">Maßstab = ${z} : ${w} = 1 : ${n}</span>\n<span style="color:#34d399">Maßstab: 1 : ${n}</span>`;
+    const ms=n>=1?`1 : ${n}`:`${r2(z/w)} : 1`;   // Vergrößerung als 2 : 1 schreiben, nicht als 1 : 0,5
+    document.getElementById('ms-out-findM').innerHTML=`<span style="color:#c4b5fd">Maßstab = ${z} : ${w} = ${ms}</span>\n<span style="color:#34d399">Maßstab: ${ms}</span>`;
   }
 }
 
@@ -951,7 +975,7 @@ function calcVerh(){
   const a10=Math.round(a*10),b10=Math.round(b*10);
   const g=gcd(a10,b10);
   const ra=a10/g,rb=b10/g;
-  out.innerHTML=`<span style="color:#c4b5fd">a = ${a} cm, b = ${b} cm</span>\nVerhältnis: ${a}:${b} = <span style="color:#34d399">${ra}:${rb}</span> (gekürzt)\nAls Bruch: ${a}/${b} = <span style="color:#34d399">${r2(a/b)}</span>`;
+  out.innerHTML=`<span style="color:#c4b5fd">a = ${a} cm, b = ${b} cm</span>\nVerhältnis: ${a}:${b} = <span style="color:#34d399">${ra}:${rb}</span> (gekürzt)\nAls Dezimalzahl: ${a} : ${b} = <span style="color:#34d399">${r2(a/b)}</span>`;
 }
 function loadVerhTasks(){
   const pairs=[[6,9],[8,12],[15,10],[4,6],[12,8],[9,15],[20,16],[14,21]].sort(()=>Math.random()-.5).slice(0,4);
@@ -973,16 +997,17 @@ function loadVerhTasks(){
   });
 }
 function chkVt(id,cor,fbId){
-  const v=document.getElementById(id).value.trim().replace(/\s+/g,'');
-  showFB(fbId,v===cor?`✅ Richtig! ${cor}`:`❌ Das Verhältnis ist ${cor}`,v===cor);
+  const v=document.getElementById(id).value.trim().replace(/\s+/g,'');const ok=v===cor;
+  if(!ok)_tries[id]=(_tries[id]||0)+1;
+  showFB(fbId,ok?`✅ Richtig! ${cor}`:_tries[id]<2?'❌ Noch nicht richtig. Hast du so weit wie möglich gekürzt? Schreibe so: 2:3':`❌ Noch nicht richtig. Das Verhältnis ist ${cor}.`,ok);
 }
 function checkVerh9(vId,vCor,bId,bCor,fbId){
   const v=document.getElementById(vId).value.trim().replace(/\s+/g,'');
   const b=document.getElementById(bId).value.trim().replace(/\s+/g,'');
   const ok=(v===vCor)&&(b===bCor);
-  showFB(fbId,ok?`✅ Richtig! ${vCor} und ${bCor}`:`❌ Verhältnis: ${vCor}, Bruch: ${bCor}`,ok);
+  if(!ok)_tries[vId]=(_tries[vId]||0)+1;
+  showFB(fbId,ok?`✅ Richtig! ${vCor} und ${bCor}`:_tries[vId]<2?'❌ Noch nicht richtig. Kürze mit dem größten gemeinsamen Teiler. Schreibe so: 2:3 und 2/3':`❌ Noch nicht richtig. Verhältnis: ${vCor}, Bruch: ${bCor}`,ok);
 }
-
 // Similar figures
 const simFigsPool=[
   {name:'Quadrate',desc:'Zwei Quadrate (Seiten 2 cm und 4 cm)',similar:true},
@@ -991,8 +1016,8 @@ const simFigsPool=[
   {name:'Kreise',desc:'Zwei Kreise verschiedener Größe',similar:true},
   {name:'Dreiecke A',desc:'Gleichseitiges Dreieck (Seite 3) und (Seite 6)',similar:true},
   {name:'Dreiecke B',desc:'Dreieck mit Winkeln 60°,80°,40° und 60°,70°,50°',similar:false},
-  {name:'Trapeze',desc:'Trapez mit Seiten 4,2,3,2 und 8,4,6,4',similar:true},
-  {name:'L-Form',desc:'L-Form 3×4 und L-Form 3×5',similar:false},
+  {name:'Rechtecke C',desc:'Rechteck 3×5 und 9×15',similar:true},
+  {name:'Rechteck und Quadrat',desc:'Rechteck 2×4 und Quadrat 4×4',similar:false},
 ];
 let simSelected=new Set();
 let currentFigs=[];
@@ -1015,26 +1040,27 @@ function loadSimFigures(){
 function checkSimFigures(){
   const grid=document.getElementById('sim-figures').querySelector('div');
   if(!grid)return;
-  let c=0,t=currentFigs.filter(f=>f.similar).length;
+  let c=0,falsch=0;const t=currentFigs.filter(f=>f.similar).length;
   currentFigs.forEach((f,i)=>{
     const el=grid.children[i];
-    el.classList.remove('sel');
-    if(simSelected.has(i)&&f.similar){el.classList.add('done');c++}
-    else if(simSelected.has(i)&&!f.similar){el.classList.add('bad');setTimeout(()=>{el.classList.remove('bad')},600)}
-    else if(!simSelected.has(i)&&f.similar)el.style.opacity='.5';
+    if(simSelected.has(i)&&f.similar){el.classList.remove('sel');el.classList.add('done');c++}
+    else if(simSelected.has(i)&&!f.similar){falsch++;simSelected.delete(i);el.classList.remove('sel');el.classList.add('bad');setTimeout(()=>{el.classList.remove('bad')},600)}
   });
-  showFB('fb-sim',c===t?'🎉 Alle ähnlichen Figuren gefunden!':`${c} von ${t} ähnlichen Figuren gefunden. Schau nochmal!`,c===t);
+  const ok=c===t&&falsch===0;
+  showFB('fb-sim',ok?'🎉 Alle ähnlichen Figuren gefunden!':`${c} von ${t} ähnlichen Figuren gefunden`+(falsch?`, aber ${falsch} falsch angeklickt`:'')+'. Prüfe: Haben alle Seiten denselben Faktor?',ok);
 }
-
 // ── LÜCKENTEXT ──
 function checkCloze(ids,fbId){
   let c=0;
   ids.forEach(id=>{
     const el=document.getElementById(id);
-    const v=el.value.trim().toLowerCase().replace(/\s+/g,'');
-    const a=el.dataset.a.toLowerCase().replace(/\s+/g,'');
+    const nz=t=>t.trim().toLowerCase().replace(/\s+/g,'').replace(/,/g,'.');
+    const v=nz(el.value);
+    const a=nz(el.dataset.a);
+    // vergrößert / verkleinert dürfen vertauscht sein
+    const swap=(id==='l6'||id==='l7')&&['vergrößert','verkleinert'].includes(v)&&v!==nz(document.getElementById(id==='l6'?'l7':'l6').value);
     el.classList.remove('ok','err');
-    if(v===a){el.classList.add('ok');c++}else if(v)el.classList.add('err');
+    if(v===a||swap){el.classList.add('ok');c++}else if(v)el.classList.add('err');
   });
   showFB(fbId,c===ids.length?`✅ Perfekt! Alle ${ids.length} Lücken richtig!`:`${c} von ${ids.length} richtig.`,c===ids.length);
 }
@@ -1085,7 +1111,7 @@ const qData=[
   {q:'Was ist k bei Kongruenz?',o:['0','2','1','0,5'],c:2},
 ];
 let qi=0,qsc=0;
-function initQ(){qi=0;qsc=0;loadQ()}
+function initQ(){qData.forEach(q=>{const cor=q.o[q.c];q.o.sort(()=>Math.random()-.5);q.c=q.o.indexOf(cor)});qi=0;qsc=0;loadQ()}
 function loadQ(){
   if(qi>=qData.length){document.getElementById('q-area').style.display='none';document.getElementById('q-res').style.display='block';const p=Math.round(qsc/qData.length*100);document.getElementById('q-emoji').textContent=p===100?'🎉':p>=70?'👍':'📚';document.getElementById('q-fin').textContent=`${qsc}/${qData.length} Punkte (${p}%)`;return}
   const q=qData[qi];
@@ -1214,7 +1240,7 @@ let bsS=0,bsR=0,bsT=0,bDiff='e';
 function startBlitz(){
   const item=genBlitzItem(bDiff);
   document.getElementById('bd').textContent=item.q;
-  const opts=[item.a,...item.w.slice(0,3)].sort(()=>Math.random()-.5);
+  const opts=[...new Set([item.a,...item.w.slice(0,3)])].sort(()=>Math.random()-.5);   // keine doppelten Antworten
   const c=document.getElementById('bos');c.innerHTML='';
   opts.forEach(o=>{const b=document.createElement('button');b.className='blitz-o';b.textContent=o;b.onclick=()=>chkBlitz(b,o===item.a,item.a);c.appendChild(b)});
   document.getElementById('bfb').textContent='';
@@ -1301,6 +1327,11 @@ function rndOrig(){
   return[8.5,7.2,13,4.6,11.4][Math.floor(Math.random()*5)];
 }
 
+// Dreiecke, die es wirklich gibt (zwei Seiten zusammen sind länger als die dritte)
+function rndTri(){
+  const L=gDiff==='e'?[[3,4,5],[4,5,6],[5,6,8],[6,8,10],[4,6,8]]:gDiff==='m'?[[7,9,12],[9,12,15],[7,11,15],[9,11,12]]:[[4.6,8.5,11.4],[7.2,8.5,13],[4.6,7.2,8.5],[8.5,11.4,13]];
+  return L[Math.floor(Math.random()*L.length)];
+}
 function genTask(type){
   if(type==='all')type=['faktor','karte','verh','aehnl'][Math.floor(Math.random()*4)];
   const id='g'+Date.now();let html='';
@@ -1321,7 +1352,7 @@ function genTask(type){
     const g2=gcd(a,b);const ra=a/g2,rb=b/g2;
     html=`<div class="card" style="border-left:4px solid var(--amber);"><div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:6px;">VERHÄLTNIS</div><p style="font-size:.9rem;margin-bottom:9px;">a = <strong>${a} cm</strong>, b = <strong>${b} cm</strong><br>Berechne das Verhältnis a : b (gekürzt).</p><div class="irow"><input class="inp" id="${id}" type="text" placeholder="a:b" style="width:90px"><button class="btn btn-p btn-sm" onclick="chkVt('${id}','${ra}:${rb}','fb-${id}')">✓</button></div><div class="fb" id="fb-${id}"></div></div>`;
   }else{
-    const sides=[rndOrig(),rndOrig(),rndOrig()];const k=rndK();
+    const sides=rndTri();const k=rndK();
     html=`<div class="card" style="border-left:4px solid var(--teal);"><div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:6px;">ÄHNLICHE FIGUR</div><p style="font-size:.9rem;margin-bottom:9px;">Dreieck mit a=${sides[0]}, b=${sides[1]}, c=${sides[2]} cm<br>Faktor k = ${k}. Berechne alle Bildseiten.</p><div style="display:flex;flex-direction:column;gap:7px;">
       ${['a','b','c'].map((s,i)=>`<div class="irow"><span style="width:45px;font-size:.87rem;">${s}' =</span><input class="inp" id="${id}-${s}" type="number" step="0.1" style="width:80px"><span>cm</span><button class="btn btn-p btn-sm" onclick="checkTask('${id}-${s}',${r2(sides[i]*k)},'fb-${id}-${s}',0.05)">✓</button></div><div class="fb" id="fb-${id}-${s}"></div>`).join('')}
     </div></div>`;

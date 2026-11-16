@@ -241,11 +241,11 @@
         <line x1="190" y1="40" x2="190" y2="160" stroke="#64748b" stroke-width="3"/>
         <circle cx="190" cy="40" r="7" fill="#7c3aed"/>
         <!-- Linke Schale -->
-        <ellipse cx="80" cy="120" rx="48" ry="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-        <text x="80" y="118" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="#6d28d9">x + 5</text>
+        <ellipse cx="80" cy="125" rx="50" ry="15" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="80" y="130" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="#6d28d9">x + 5</text>
         <!-- Rechte Schale -->
-        <ellipse cx="300" cy="120" rx="48" ry="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-        <text x="300" y="118" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="#6d28d9">12</text>
+        <ellipse cx="300" cy="125" rx="50" ry="15" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="300" y="130" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="#6d28d9">12</text>
         <!-- Base -->
         <rect x="170" y="158" width="40" height="8" rx="3" fill="#64748b"/>
         <text x="190" y="175" text-anchor="middle" font-family="Nunito" font-size="12" fill="#64748b">Gleichgewicht → x = 7</text>
@@ -571,6 +571,20 @@
 </section>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
+function _nt(s){return String(s).toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/[·*⋅]/g,'').replace(',','.').replace(/(^|[+\-=])1([a-z])/g,'$1$2');}
+function _co(n,v){return n===1?v:n+v;}
+
 // ─── NAV ───
 const sections=['lernen','begriffe','auswerten','vereinfachen','gleichungen','quiz','ueben','blitz'];
 function show(id){
@@ -654,8 +668,8 @@ function checkFill(card){
   let ok=0;
   inputs.forEach(inp=>{
     inp.classList.remove('correct','wrong');
-    const a=inp.dataset.ans.toLowerCase().replace(/\s/g,'');
-    const v=inp.value.toLowerCase().replace(/\s/g,'');
+    const a=_nt(inp.dataset.ans);
+    const v=_nt(inp.value);
     if(v===a){inp.classList.add('correct');ok++;}
     else if(v.length>0)inp.classList.add('wrong');
   });
@@ -684,9 +698,9 @@ function genVereinfachen(){
     ans=`${a+b}${v}`;
   }else if(type===1){
     // ax - bx (ensure positive)
-    const big=Math.max(a,b),small=Math.min(a,b);
+    let big=Math.max(a,b),small=Math.min(a,b);if(big===small)big++;
     problem=`${big}${v} – ${small}${v}`;
-    ans=`${big-small}${v}`;
+    ans=_co(big-small,v);
   }else{
     // ax + bx + c - d
     problem=`${a}${v} + ${c} + ${b}${v} – ${d}`;
@@ -701,8 +715,8 @@ function genVereinfachen(){
   document.getElementById('vgen-ans').textContent=`Lösung: ${ans}`;
 }
 function checkVgen(){
-  const v=document.getElementById('vgen-inp').value.trim().toLowerCase().replace(/\s/g,'');
-  const a=vAns.toLowerCase().replace(/\s/g,'');
+  const v=_nt(document.getElementById('vgen-inp').value);
+  const a=_nt(vAns);
   const fb=document.getElementById('vgen-fb');
   fb.className=v===a?'fb ok':'fb nope';
   fb.textContent=v===a?'✅ Richtig!':'❌ Nicht ganz. Klick auf "Lösung" um zu schauen.';
@@ -752,7 +766,7 @@ function genEq(){
     document.getElementById('eq-ans').innerHTML=eqAnsText;
   }else{
     // ax + b = cx + d  (variables on both sides)
-    const a=rnd(3,7),b=rnd(1,8),x=rnd(1,8),c=rnd(1,a-1),d=a*x+b-c*x;
+    const a=rnd(4,8),b=rnd(1,8),x=rnd(1,8),c=rnd(2,a-2),d=a*x+b-c*x;
     const varName='x';
     document.getElementById('eq-title').textContent='Gleichung lösen (Variable auf beiden Seiten)';
     cont.innerHTML=`
@@ -782,7 +796,7 @@ let waageAnsText='';
 const waageData=[
   {left:'x + 3',right:'10',eq:'x + 3 = 10',sol:'x = 7'},
   {left:'2x',right:'14',eq:'2x = 14',sol:'x = 7'},
-  {left:'x + 5',right:'x + 8',eq:'x + 5 = x + 8',sol:'Keine Lösung (kein Gleichgewicht)'},
+  {left:'2x + 1',right:'9',eq:'2x + 1 = 9',sol:'x = 4'},
   {left:'3x – 1',right:'11',eq:'3x – 1 = 11',sol:'x = 4'},
   {left:'x + 4',right:'2x',eq:'x + 4 = 2x',sol:'x = 4'},
   {left:'5',right:'2x + 1',eq:'5 = 2x + 1',sol:'x = 2'},
@@ -798,10 +812,10 @@ function genWaage(){
       <line x1="180" y1="38" x2="290" y2="105" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
       <line x1="180" y1="38" x2="180" y2="155" stroke="#64748b" stroke-width="3"/>
       <circle cx="180" cy="38" r="7" fill="#16a34a"/>
-      <ellipse cx="70" cy="115" rx="52" ry="11" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-      <text x="70" y="113" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="#15803d">${item.left}</text>
-      <ellipse cx="290" cy="115" rx="52" ry="11" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-      <text x="290" y="113" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="#15803d">${item.right}</text>
+      <ellipse cx="70" cy="120" rx="54" ry="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="70" y="125" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="#15803d">${item.left}</text>
+      <ellipse cx="290" cy="120" rx="54" ry="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="290" y="125" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="#15803d">${item.right}</text>
       <rect x="163" y="153" width="34" height="8" rx="3" fill="#64748b"/>
       <text x="180" y="168" text-anchor="middle" font-family="Nunito" font-size="11" fill="#64748b">Im Gleichgewicht</text>
     </svg>
@@ -857,7 +871,7 @@ function renderQ(){
       </div>`;
     return;
   }
-  const q=data[qIdx];
+  const q=_shq(data[qIdx]);
   document.getElementById('qq').textContent=q.q;
   document.getElementById('qctr').textContent=`Frage ${qIdx+1}/${data.length}`;
   document.getElementById('qscore').textContent=`${qScore} Punkte`;
@@ -909,7 +923,7 @@ function genEx(){
     const type=Math.floor(Math.random()*2);
     let problem,ans;
     if(type===0){problem=`${a}${v} + ${b}${v}`;ans=`${a+b}${v}`;}
-    else{const big=Math.max(a,b+1),small=b;problem=`${big}${v} – ${small}${v}`;ans=`${big-small}${v}`;}
+    else{const big=Math.max(a,b+1),small=b;problem=`${big}${v} – ${small}${v}`;ans=_co(big-small,v);}
     document.getElementById('ex-title').textContent='Term vereinfachen';
     cont.innerHTML=`<div class="gen-area">
       <div class="gen-p">Vereinfache den Term:<br><span style="font-size:1.2rem;font-family:Nunito;">${problem}</span></div>
@@ -937,11 +951,11 @@ function chkEx(ans){
   fb.textContent=Math.abs(v-ans)<0.01?'✅ Super! Richtig!':'❌ Nicht ganz. Tipp: Schau die Lösung an.';
 }
 function chkExText(ans){
-  const v=document.getElementById('ex-inp').value.trim().toLowerCase().replace(/\s/g,'');
-  const a=ans.toLowerCase().replace(/\s/g,'');
+  const v=_nt(document.getElementById('ex-inp').value);
+  const a=_nt(ans);
   const fb=document.getElementById('ex-fb');
   fb.className=v===a?'fb ok':'fb nope';
-  fb.textContent=v===a?'✅ Richtig!':'❌ Nicht ganz. Lösung: '+ans;
+  fb.textContent=v===a?'✅ Richtig!':(_try('ex'+ans)<2?'❌ Noch nicht. Fasse nur gleiche Buchstaben zusammen und probiere es noch einmal.':'❌ Nicht ganz. Lösung: '+ans);
 }
 function showExAns(){const el=document.getElementById('ex-ans');el.style.display=el.style.display==='block'?'none':'block';}
 

@@ -566,7 +566,7 @@
   <button class="tab-btn" onclick="showSection('lueckentext')">✏️ Lückentext</button>
   <button class="tab-btn" onclick="showSection('quiz')">❓ Quiz</button>
   <button class="tab-btn" onclick="showSection('zuordnen')">🔗 Zuordnen</button>
-  <button class="tab-btn" onclick="showSection('blitz')">⚡ Blitzlesen</button>
+  <button class="tab-btn" onclick="showSection('blitz')">⚡ Blitz</button>
   <button class="tab-btn" onclick="showSection('realwelt')">🌍 Aufgaben</button>
   <button class="tab-btn" onclick="showSection('generator')">🎲 Neu generieren</button>
 </div>
@@ -585,39 +585,27 @@
     </p>
 
     <!-- SVG Interactive Triangle -->
-    <svg class="triangle-svg" viewBox="0 0 320 260" style="margin:16px auto;display:block;">
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-          <path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.5"/>
-        </marker>
-      </defs>
-      <!-- Quadrate an den Seiten (illustrativ) -->
-      <!-- Großes Quadrat (Hypotenuse) – oben links -->
-      <rect x="10" y="10" width="100" height="100" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" rx="2"/>
-      <text x="60" y="65" text-anchor="middle" font-size="13" fill="#1d4ed8" font-weight="600" font-family="Nunito">c²</text>
-
-      <!-- Kleines Quadrat a – rechts unten -->
-      <rect x="220" y="170" width="60" height="60" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" rx="2"/>
-      <text x="250" y="204" text-anchor="middle" font-size="13" fill="#15803d" font-weight="600" font-family="Nunito">a²</text>
-
-      <!-- Kleines Quadrat b – links unten -->
-      <rect x="100" y="200" width="56" height="56" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5" rx="2"/>
-      <text x="128" y="232" text-anchor="middle" font-size="13" fill="#a16207" font-weight="600" font-family="Nunito">b²</text>
-
+    <svg class="triangle-svg" viewBox="0 0 320 270" style="margin:16px auto;display:block;" role="img" aria-label="Rechtwinkliges Dreieck mit den Seiten 3, 4 und 5. An jeder Seite liegt ein Quadrat: 9, 16 und 25 Kästchen.">
+      <!-- Quadrat über a (3 × 3 Kästchen) -->
+      <rect x="54" y="100" width="66" height="66" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/><line x1="76" y1="100" x2="76" y2="166" stroke="#16a34a" stroke-width="0.8" opacity=".55"/><line x1="98" y1="100" x2="98" y2="166" stroke="#16a34a" stroke-width="0.8" opacity=".55"/><line x1="54" y1="122" x2="120" y2="122" stroke="#16a34a" stroke-width="0.8" opacity=".55"/><line x1="54" y1="144" x2="120" y2="144" stroke="#16a34a" stroke-width="0.8" opacity=".55"/>
+      <!-- Quadrat über b (4 × 4 Kästchen) -->
+      <rect x="120" y="166" width="88" height="88" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/><line x1="142" y1="166" x2="142" y2="254" stroke="#ca8a04" stroke-width="0.8" opacity=".55"/><line x1="164" y1="166" x2="164" y2="254" stroke="#ca8a04" stroke-width="0.8" opacity=".55"/><line x1="186" y1="166" x2="186" y2="254" stroke="#ca8a04" stroke-width="0.8" opacity=".55"/><line x1="120" y1="188" x2="208" y2="188" stroke="#ca8a04" stroke-width="0.8" opacity=".55"/><line x1="120" y1="210" x2="208" y2="210" stroke="#ca8a04" stroke-width="0.8" opacity=".55"/><line x1="120" y1="232" x2="208" y2="232" stroke="#ca8a04" stroke-width="0.8" opacity=".55"/>
+      <!-- Quadrat über c (5 × 5 Kästchen), liegt genau an der Hypotenuse -->
+      <g transform="translate(120,100) rotate(36.87)"><rect x="0" y="-110" width="110" height="110" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><line x1="22" y1="-110" x2="22" y2="0" stroke="#2563eb" stroke-width="0.8" opacity=".55"/><line x1="44" y1="-110" x2="44" y2="0" stroke="#2563eb" stroke-width="0.8" opacity=".55"/><line x1="66" y1="-110" x2="66" y2="0" stroke="#2563eb" stroke-width="0.8" opacity=".55"/><line x1="88" y1="-110" x2="88" y2="0" stroke="#2563eb" stroke-width="0.8" opacity=".55"/><line x1="0" y1="-22" x2="110" y2="-22" stroke="#2563eb" stroke-width="0.8" opacity=".55"/><line x1="0" y1="-44" x2="110" y2="-44" stroke="#2563eb" stroke-width="0.8" opacity=".55"/><line x1="0" y1="-66" x2="110" y2="-66" stroke="#2563eb" stroke-width="0.8" opacity=".55"/><line x1="0" y1="-88" x2="110" y2="-88" stroke="#2563eb" stroke-width="0.8" opacity=".55"/></g>
       <!-- Dreieck -->
-      <polygon points="110,110 220,230 110,230" fill="#f0f9ff" stroke="#374151" stroke-width="2"/>
-      
+      <polygon points="120,100 208,166 120,166" fill="#ffffff" stroke="#374151" stroke-width="2.5" stroke-linejoin="round"/>
       <!-- Rechter Winkel -->
-      <rect x="110" y="214" width="16" height="16" fill="none" stroke="#374151" stroke-width="1.5"/>
-
-      <!-- Labels -->
-      <text x="162" y="164" font-size="13" fill="#1d4ed8" font-weight="700" font-family="Nunito">c</text>
-      <text x="100" y="178" font-size="13" fill="#374151" font-weight="700" font-family="Nunito">a</text>
-      <text x="162" y="245" font-size="13" fill="#374151" font-weight="700" font-family="Nunito">b</text>
-
-      <!-- Verbindung c² -->
-      <line x1="110" y1="110" x2="64" y2="108" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,3"/>
+      <rect x="120" y="152" width="14" height="14" fill="none" stroke="#374151" stroke-width="1.5"/>
+      <circle cx="127" cy="159" r="1.6" fill="#374151"/>
+      <!-- Beschriftung -->
+      <text x="87" y="138" text-anchor="middle" font-size="14" fill="#15803d" font-weight="700" font-family="Nunito" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">a² = 9</text>
+      <text x="164" y="215" text-anchor="middle" font-size="14" fill="#a16207" font-weight="700" font-family="Nunito" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">b² = 16</text>
+      <text x="197" y="94" text-anchor="middle" font-size="14" fill="#1d4ed8" font-weight="700" font-family="Nunito" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">c² = 25</text>
+      <text x="129" y="140" font-size="13" fill="#374151" font-weight="700" font-family="Nunito">a</text>
+      <text x="158" y="161" font-size="13" fill="#374151" font-weight="700" font-family="Nunito">b</text>
+      <text x="160" y="124" font-size="13" fill="#374151" font-weight="700" font-family="Nunito">c</text>
     </svg>
+    <p style="text-align:center;font-size:.9rem;margin:-6px 0 10px;">Zähle die Kästchen: <strong>9 + 16 = 25</strong></p>
 
     <div class="formula-box">
       <div class="formula-big">a² + b² = c²</div>
@@ -995,7 +983,7 @@
       <div class="hint-text" id="hint1">Die Leiter ist die Hypotenuse. Abstand = Kathete a = 2,30 m; Höhe = Kathete b = 3,85 m</div>
       <div class="input-row" style="margin-top:12px;">
         <span style="font-size:0.9rem;">Länge =</span>
-        <input class="input-field" id="task1-ans" type="number" step="0.01" placeholder="in cm">
+        <input class="input-field" id="task1-ans" type="number" step="0.01" placeholder="in m">
         <span style="font-size:0.9rem;">m</span>
         <button class="btn btn-primary btn-sm" onclick="checkTask1()">Prüfen</button>
       </div>
@@ -1024,7 +1012,7 @@
       <div class="scenario-img">🏗️</div>
       <p style="font-size:0.95rem;line-height:1.7;">
         Ein Seil wird oben an einem <strong>12 m</strong> hohen Mast befestigt und am Boden <strong>5 m</strong> vom Mast entfernt verankert.
-        Ein zweites Seil wird vom selben Punkt am Boden zu einem Punkt befestigt, der <strong>8 m</strong> hoch am Mast ist.
+        Ein zweites Seil führt vom selben Punkt am Boden zu einer Stelle, die <strong>8 m</strong> hoch am Mast ist.
         <br><strong>Wie viel länger ist das erste Seil als das zweite?</strong>
       </p>
       <button class="hint-btn" onclick="toggleHint('hint3')">💡 Hinweis zeigen</button>
@@ -1090,6 +1078,27 @@
 </div><!-- /content -->
 
 <script>
+// ── Gemeinsame Helfer (Korrektur November 2026) ──
+const deNum=v=>String(v).replace('.',',');
+function rdNum(id){const e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.').replace('−','-')):NaN}
+function unitOf(id){const e=document.getElementById(id);if(!e)return '';const ok=t=>t&&t.length<=8&&!/[?=]|z\.B/.test(t)&&!/^in /.test(t);
+  const nx=e.nextElementSibling;if(nx&&nx.tagName==='SPAN'&&ok(nx.textContent.trim()))return nx.textContent.trim();
+  const ph=(e.getAttribute('placeholder')||'').trim();return ok(ph)&&!/^[a-zA-Z]'? ?=?$/.test(ph)?ph:''}
+const _tries={};
+// 1. Fehlversuch: nur ein Tipp. Ab dem 2. Fehlversuch wird die Lösung gezeigt.
+function numFeedback(id,cor,fbId,tol,unit){
+  const v=rdNum(id);const u=(unit===undefined?unitOf(id):unit);const us=u?' '+u:'';
+  const shown=deNum(Math.round(cor*100)/100);
+  if(isNaN(v)){showFeedback(fbId,'Bitte gib zuerst eine Zahl ein.',false);return false}
+  if(Math.abs(v-cor)<=tol+1e-9){showFeedback(fbId,'✅ Richtig! '+shown+us,true);return true}
+  _tries[id]=(_tries[id]||0)+1;
+  if(_tries[id]<2)showFeedback(fbId,'❌ Noch nicht richtig. Prüfe deinen Rechenweg oder nimm den Hinweis. Versuche es dann noch einmal.',false);
+  else showFeedback(fbId,'❌ Noch nicht richtig. Die Lösung ist '+shown+us+'.',false);
+  return false;
+}
+// Dezimalkomma statt Punkt in allen angezeigten Texten (Eingabefelder und Rechenlogik bleiben unberührt)
+function fixNode(n){if(n.nodeType===3){const t=n.nodeValue.replace(/(\d)\.(\d)/g,'$1,$2');if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(n.tagName))n.childNodes.forEach(fixNode)}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fixNode))).observe(document.body,{childList:true,subtree:true});
 // ===== NAVIGATION =====
 function showSection(id) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -1155,14 +1164,18 @@ function calcPyth() {
 // ===== LÜCKENTEXT =====
 function checkCloze() {
   const fields = ['cl1','cl2','cl3','cl4','cl5','cl6','cl7','cl8','cl9'];
+  // a^2, a2 und a² gelten gleich; a² und b² dürfen vertauscht sein
+  const nz = v => v.trim().toLowerCase().replace(/\s+/g,'').replace(/^([abc])(\^?2|²)$/, '$1²');
+  const val = id => nz(document.getElementById(id).value);
+  const good = {};
+  fields.forEach(id => { good[id] = val(id) === nz(document.getElementById(id).dataset.answer); });
+  if (val('cl4') === 'b²' && val('cl5') === 'a²') { good.cl4 = true; good.cl5 = true; }
   let correct = 0;
   fields.forEach(id => {
     const el = document.getElementById(id);
-    const val = el.value.trim().toLowerCase();
-    const ans = el.dataset.answer.toLowerCase();
     el.classList.remove('correct','wrong');
-    if (val === ans) { el.classList.add('correct'); correct++; }
-    else if (val) { el.classList.add('wrong'); }
+    if (good[id]) { el.classList.add('correct'); correct++; }
+    else if (el.value.trim()) el.classList.add('wrong');
   });
   showFeedback('fb-cloze', correct === fields.length
     ? `✅ Perfekt! Alle ${fields.length} Lücken richtig!`
@@ -1182,7 +1195,8 @@ function checkRechenwege() {
   Object.entries(map).forEach(([id, ans]) => {
     const el = document.getElementById(id);
     el.classList.remove('correct','wrong');
-    if (el.value.trim() === ans) { el.classList.add('correct'); c++; }
+    const v = el.value.trim().replace(/\s+/g,'').replace(/^(\d+)\^2$/, '$1²');
+    if (v === ans) { el.classList.add('correct'); c++; }
     else if (el.value) el.classList.add('wrong');
   });
   showFeedback('fb-rw', c === t ? '✅ Super! Alle Rechenschritte stimmen!' : `${c} von ${t} Schritten korrekt.`, c === t);
@@ -1209,7 +1223,11 @@ const quizData = [
 ];
 
 let qIdx = 0, qScore = 0;
-function initQuiz() { qIdx = 0; qScore = 0; loadQuestion(); }
+function initQuiz() {
+  // Antworten mischen, damit die richtige Antwort nicht immer an derselben Stelle steht
+  quizData.forEach(q => { const cor = q.opts[q.correct]; q.opts.sort(() => Math.random() - 0.5); q.correct = q.opts.indexOf(cor); });
+  qIdx = 0; qScore = 0; loadQuestion();
+}
 function loadQuestion() {
   if (qIdx >= quizData.length) {
     document.getElementById('quiz-area').style.display = 'none';
@@ -1399,13 +1417,13 @@ function fmSelectRight(el) {
 // ===== BLITZ =====
 const blitzPool = [
   { q: "3² + 4² = ?", a: "25", wrong: ["14", "49", "12"] },
-  { q: "√25 = ?", a: "5", wrong: ["√5", "12.5", "6"] },
+  { q: "√25 = ?", a: "5", wrong: ["√5", "12,5", "6"] },
   { q: "5² + 12² = ?", a: "169", wrong: ["119", "260", "144"] },
   { q: "√144 = ?", a: "12", wrong: ["11", "13", "144"] },
   { q: "8² + 6² = ?", a: "100", wrong: ["14", "48", "28"] },
   { q: "√100 = ?", a: "10", wrong: ["5", "20", "√10"] },
   { q: "9² + 40² = ?", a: "1681", wrong: ["1600", "1764", "1642"] },
-  { q: "√169 = ?", a: "13", wrong: ["12", "14", "84.5"] },
+  { q: "√169 = ?", a: "13", wrong: ["12", "14", "84,5"] },
 ];
 let blScore = 0, blCorrect = 0, blTotal = 0, blCurrent = null;
 function startBlitz() {
@@ -1499,32 +1517,15 @@ function toggleHint(id) {
   el.classList.toggle('show');
 }
 function checkTask1() {
-  const val = parseFloat(document.getElementById('task1-ans').value);
-  const correct = Math.sqrt(2.3*2.3 + 3.85*3.85);
-  if (Math.abs(val - correct) < 0.05)
-    showFeedback('fb-task1', `✅ Richtig! Die Leiter ist ca. ${correct.toFixed(2)} m lang.`, true);
-  else
-    showFeedback('fb-task1', `❌ Nicht ganz. Tipp: c = √(2,30² + 3,85²) ≈ ${correct.toFixed(2)} m`, false);
+  numFeedback('task1-ans', Math.sqrt(2.3*2.3 + 3.85*3.85), 'fb-task1', 0.05, 'm');
 }
 function checkTask2() {
-  const val = parseFloat(document.getElementById('task2-ans').value);
-  const correct = Math.sqrt(240*240 + 180*180);
-  if (Math.abs(val - correct) < 1)
-    showFeedback('fb-task2', `✅ Richtig! Die Abkürzung ist ${correct.toFixed(0)} m. Der Umweg wäre 420 m. Die Abkürzung spart ${(420 - correct).toFixed(0)} m!`, true);
-  else
-    showFeedback('fb-task2', `❌ Tipp: c = √(240² + 180²). Vergleiche das Ergebnis mit 420 m.`, false);
+  if (numFeedback('task2-ans', 300, 'fb-task2', 1, 'm'))
+    showFeedback('fb-task2', '✅ Richtig! Die Abkürzung ist 300 m lang. Der Weg um die Ecke ist 420 m lang. Du sparst 120 m.', true);
 }
 function checkTask3() {
-  const val = parseFloat(document.getElementById('task3-ans').value);
-  const c1 = Math.sqrt(144 + 25);
-  const c2 = Math.sqrt(64 + 25);
-  const diff = c1 - c2;
-  if (Math.abs(val - diff) < 0.1)
-    showFeedback('fb-task3', `✅ Richtig! Seil 1 ≈ ${c1.toFixed(2)} m, Seil 2 ≈ ${c2.toFixed(2)} m. Unterschied ≈ ${diff.toFixed(2)} m`, true);
-  else
-    showFeedback('fb-task3', `❌ Berechne: c₁=√(12²+5²)≈${c1.toFixed(2)} m und c₂=√(8²+5²)≈${c2.toFixed(2)} m`, false);
+  numFeedback('task3-ans', Math.sqrt(144 + 25) - Math.sqrt(64 + 25), 'fb-task3', 0.1, 'm');
 }
-
 // Triples
 const triplePool = [
   { a:3, b:4, c:5, isTrue:true },
@@ -1558,22 +1559,22 @@ function loadTriples() {
 }
 function checkTriples() {
   const cards = document.querySelectorAll('.triple-card');
-  let c = 0;
+  let c = 0, falsch = 0;
   cards.forEach(card => {
     const t = currentTriples[card.dataset.idx];
     const selected = card.classList.contains('selected');
-    card.classList.remove('selected','correct-t','wrong-t');
+    card.classList.remove('correct-t','wrong-t');
+    card.style.opacity = '';
     if (selected && t.isTrue) { card.classList.add('correct-t'); c++; }
-    else if (selected && !t.isTrue) card.classList.add('wrong-t');
-    else if (!selected && t.isTrue) card.classList.add('wrong-t');
-    else card.style.opacity = '0.5';
+    else if (selected && !t.isTrue) { card.classList.add('wrong-t'); falsch++; }
   });
   const trueCount = currentTriples.filter(t => t.isTrue).length;
+  const ok = c === trueCount && falsch === 0;
   showFeedback('fb-triples',
-    c === trueCount ? '🎉 Alle richtigen Tripel gefunden!' : `${c} von ${trueCount} richtigen gefunden. Schaue nochmal!`,
-    c === trueCount);
+    ok ? '🎉 Alle richtigen Tripel gefunden!'
+       : `${c} von ${trueCount} richtigen gefunden` + (falsch ? `, aber ${falsch} falsch angeklickt` : '') + '. Rechne nach: a² + b² = c²?',
+    ok);
 }
-
 // ===== GENERATOR =====
 let genDifficulty = 'easy';
 function setGenDiff(level, btn) {
@@ -1644,7 +1645,7 @@ function genTask(type) {
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <input class="input-field" id="${id}" type="number" step="0.01" placeholder="Ergebnis">
         <span style="font-size:0.9rem;">${wp.unit}</span>
-        <button class="btn btn-primary btn-sm" onclick="checkGen('${id}',${c.toFixed(2)})">Prüfen</button>
+        <button class="btn btn-primary btn-sm" onclick="checkGen('${id}',${c.toFixed(2)},'${wp.unit}')">Prüfen</button>
       </div>
       <div class="feedback" id="fb-${id}"></div>
       <button class="btn btn-sm" style="margin-top:8px;background:#f8fafc;color:var(--muted);border:1px solid var(--border);"
@@ -1680,13 +1681,9 @@ function genABWord() {
   return { a, b };
 }
 
-function checkGen(id, correct) {
-  const val = parseFloat(document.getElementById(id).value);
-  showFeedback('fb-'+id,
-    Math.abs(val - correct) < 0.1 ? `✅ Richtig! Ergebnis: ${correct} cm` : `❌ Nicht ganz. Tipp: Das Ergebnis ist ca. ${correct} → Lösung unten anzeigen.`,
-    Math.abs(val - correct) < 0.1);
+function checkGen(id, correct, unit) {
+  numFeedback(id, correct, 'fb-' + id, 0.1, unit || 'cm');
 }
-
 function genSheet() {
   const container = document.getElementById('gen-sheet');
   let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
@@ -1708,7 +1705,7 @@ function genSheet() {
       </div>`;
     } else {
       html += `<div style="padding:12px;background:#f8fafc;border-radius:8px;border-left:3px solid var(--warning);">
-        <strong>Aufgabe ${i}:</strong> Eine Strecke hat die Katheten ${a} m und ${b} m. Berechne die Hypotenuse.
+        <strong>Aufgabe ${i}:</strong> Ein rechtwinkliges Dreieck hat die Katheten ${a} m und ${b} m. Berechne die Hypotenuse.
         <span style="float:right;color:var(--muted);font-size:0.8rem;">c ≈ ${c.toFixed(2)} m</span>
       </div>`;
     }

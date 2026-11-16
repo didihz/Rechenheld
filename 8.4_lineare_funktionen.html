@@ -767,6 +767,19 @@ canvas{border:1px solid var(--border);border-radius:8px;display:block;cursor:cro
 </section>
 
 <script>
+/* ── Korrekturen 11/2026: Komma-Eingabe, Komma-Anzeige, gemischte Quiz-Antworten ── */
+(function(){const _pf=window.parseFloat;window.parseFloat=function(s){return _pf(typeof s==='string'?s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.'):s);};})();
+function _de(v){return String(v).replace('-','−').replace('.',',');}
+function _r(v){return Math.round(v*10000)/10000;}
+function _pz(v){return v<0?'('+_de(v)+')':_de(v);}
+function _shq(q){if(!q||!q.opts)return q;const idx=q.opts.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}const o=idx.map(i=>q.opts[i]);q.ans=idx.indexOf(q.ans);q.opts=o;return q;}
+const _tries={};function _try(k){_tries[k]=(_tries[k]||0)+1;return _tries[k];}
+(function(){const re=/(\d)\.(\d)/g;function fx(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName))return;if(n.nodeValue.search(re)>-1)n.nodeValue=n.nodeValue.replace(re,'$1,$2');}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){n.childNodes.forEach(fx);}}
+function go(){fx(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(fx);})).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
+function _eq(m,n){let s=m===1?'x':m===-1?'−x':m===0?'':_de(m)+'x';if(n!==0||s==='')s+=(s===''?_de(n):(n>0?' + ':' − ')+_de(Math.abs(n)));return 'y = '+s;}
+
 // ═══ NAVIGATION ═══
 const SECS=['lernen','koordinaten','wertetabelle','graph','steigung','punktprobe','quiz','blitz'];
 function show(id){
@@ -791,15 +804,15 @@ function drawGrid(ctx,w,h,scale,ox,oy){
   ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.stroke();
   // Arrowheads
   ctx.fillStyle='#64748b';
-  ctx.beginPath();ctx.moveTo(w-2,oy-5);ctx.lineTo(w+6,oy);ctx.lineTo(w-2,oy+5);ctx.fill();
-  ctx.beginPath();ctx.moveTo(ox-5,2);ctx.lineTo(ox,0-5);ctx.lineTo(ox+5,2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(w-9,oy-5);ctx.lineTo(w-1,oy);ctx.lineTo(w-9,oy+5);ctx.fill();
+  ctx.beginPath();ctx.moveTo(ox-5,9);ctx.lineTo(ox,1);ctx.lineTo(ox+5,9);ctx.fill();
   // Labels
   ctx.fillStyle='#64748b';ctx.font='11px Nunito Sans';ctx.textAlign='center';
-  for(let gx=-6;gx<=6;gx++){if(gx===0)continue;const px=ox+gx*scale;ctx.fillText(gx,px,oy+14);}
+  for(let gx=-6;gx<=6;gx++){if(gx===0)continue;const px=ox+gx*scale;if(px<12||px>w-16)continue;ctx.fillText(gx,px,oy+14);}
   ctx.textAlign='right';
-  for(let gy=-5;gy<=5;gy++){if(gy===0)continue;const py=oy-gy*scale;ctx.fillText(gy,ox-4,py+4);}
-  ctx.textAlign='left';ctx.fillText('x',w+2,oy+4);
-  ctx.textAlign='center';ctx.fillText('y',ox,0-8+12);
+  for(let gy=-5;gy<=5;gy++){if(gy===0)continue;const py=oy-gy*scale;if(py<16||py>h-6)continue;ctx.fillText(gy,ox-4,py+4);}
+  ctx.font='bold 13px Nunito Sans';ctx.textAlign='right';ctx.fillText('x',w-4,oy-8);
+ctx.textAlign='left';ctx.fillText('y',ox+9,12);
 }
 
 // ═══ LERNEN – SLOPE DEMO ═══
@@ -809,7 +822,7 @@ function updateSlopeDemo(){
   document.getElementById('m-val').textContent=m;
   document.getElementById('n-val').textContent=n;
   const sign=n>=0?'+':'';
-  document.getElementById('slope-eq').textContent=`y = ${m}x ${sign} ${n}`;
+  document.getElementById('slope-eq').textContent=_eq(m,n);
   const cv=document.getElementById('slope-canvas');
   const ctx=cv.getContext('2d');
   const W=cv.width,H=cv.height,scale=25,ox=W/2,oy=H/2;
@@ -945,13 +958,12 @@ function genWT(){
   if(wtLevel===0){
     m=rnd(-4,4);if(m===0)m=1;
     n=rnd(-5,5);
-    label=`y = ${m}x ${n>=0?'+':''}${n}`;
+    label=_eq(m,n);
   } else {
-    const nums=[-3,-2,-1,1,2,3];
-    const dens=[2,4];
-    const num=nums[rnd(0,nums.length-1)],den=dens[rnd(0,dens.length-1)];
-    m=num/den;n=rnd(-4,4);
-    label=`y = ${num}/${den} · x ${n>=0?'+':''}${n}`;
+    const fr=[[1,2],[-1,2],[3,2],[-3,2],[5,2]][rnd(0,4)];
+const num=fr[0],den=fr[1];
+m=num/den;n=rnd(-4,4);
+label=`y = ${num<0?'−':''}${Math.abs(num)}/${den} · x${n===0?'':(n>0?' + ':' − ')+Math.abs(n)}`;
   }
   wtGenM=m;wtGenN=n;
   document.getElementById('wt-gen-eq').textContent=label;
@@ -996,7 +1008,7 @@ function drawGraphFunc(){
   const m=parseFloat(document.getElementById('g-m').value)||0;
   const n=parseFloat(document.getElementById('g-n').value)||0;
   const sign=n>=0?'+':'';
-  document.getElementById('g-eq').textContent=`y = ${m}x ${sign} ${n}`;
+  document.getElementById('g-eq').textContent=_eq(m,n);
   const cv=document.getElementById('graph-canvas');
   if(!cv)return;
   const ctx=cv.getContext('2d');
@@ -1023,7 +1035,7 @@ function drawGraphFunc(){
     ctx.fillStyle='#0ea5e9';ctx.font='bold 10px Nunito';ctx.textAlign='center';
     ctx.fillText('1',x0+scale/2,y0+(m>0?12:-4));
     ctx.textAlign='left';
-    ctx.fillText(`m=${m}`,x1+3,(y0+y1)/2+4);
+    ctx.fillText('m = '+_de(m),x1+4,(y0+y1)/2+4);
   }
 }
 
@@ -1064,7 +1076,7 @@ function genMN(){
   mnGenM=mVals[rnd(0,mVals.length-1)];
   mnGenN=nVals[rnd(0,nVals.length-1)];
   const sign=mnGenN>=0?'+':'';
-  document.getElementById('mn-gen-eq').textContent=`y = ${mnGenM}x ${sign} ${mnGenN}`;
+  document.getElementById('mn-gen-eq').textContent=_eq(mnGenM,mnGenN);
   document.getElementById('mn-gen-sol').textContent=`m = ${mnGenM}, n = ${mnGenN}`;
 }
 function checkMNGen(){
@@ -1096,8 +1108,8 @@ function drawDreieck(){
   ctx.fillStyle='#e11d48';ctx.font='bold 11px Nunito';
   ctx.textAlign='center';ctx.fillText('Δx=2',x1+scale,y1+14);
   ctx.textAlign='left';ctx.fillText(`Δy=${m*2}`,(x2+4),(y1+y2)/2+4);
-  ctx.fillStyle='#64748b';ctx.font='12px Nunito';ctx.textAlign='center';
-  ctx.fillText(`m = Δy/Δx = ${m*2}/2 = ${m}`,W/2,H-8);
+  ctx.font='bold 12px Nunito';ctx.textAlign='right';const cap=`m = Δy : Δx = ${m*2} : 2 = ${m}`;const cw=ctx.measureText(cap).width;
+ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(W-cw-14,H-26,cw+10,20);ctx.fillStyle='#475569';ctx.fillText(cap,W-9,H-12);
   // Points
   [[0,n],[2,m*2+n]].forEach(([x,y])=>{
     const px=ox+x*scale,py=oy-y*scale;
@@ -1128,7 +1140,7 @@ function genSt(){
   }
   stGenAns=m;
   document.getElementById('st-gen-text').innerHTML=`Punkte: <span style="color:var(--rod)">P₁(${x1}/${y1})</span> und <span style="color:var(--emd)">P₂(${x2}/${Math.round(y2*10)/10})</span><br>Berechne die Steigung m.`;
-  document.getElementById('st-gen-sol').textContent=`m = (${Math.round(y2*10)/10} − ${y1}) ÷ (${x2} − ${x1}) = ${Math.round((y2-y1)*10)/10} ÷ ${x2-x1} = ${m}`;
+  document.getElementById('st-gen-sol').textContent=`m = (${_de(Math.round(y2*10)/10)} − ${_pz(y1)}) ÷ (${x2} − ${_pz(x1)}) = ${_de(Math.round((y2-y1)*10)/10)} ÷ ${x2-x1} = ${_de(m)}`;
 }
 function checkStGen(){
   const v=parseFloat(document.getElementById('st-gen-inp').value.replace(',','.'));
@@ -1150,19 +1162,27 @@ function genGl(){
   glGenY=glGenM*glGenX+glGenN;
   const sign=glGenN>=0?'+':'';
   document.getElementById('gl-gen-text').innerHTML=`Steigung m = <strong>${glGenM}</strong>, Punkt P(<strong>${glGenX}</strong>/<strong>${glGenY}</strong>)<br>Welche Gleichung hat die Gerade?`;
-  document.getElementById('gl-gen-sol').textContent=`n = ${glGenY} − ${glGenM}·${glGenX} = ${glGenN} → y = ${glGenM}x ${sign}${glGenN}`;
+  document.getElementById('gl-gen-sol').textContent=`n = ${_de(glGenY)} − ${_pz(glGenM)} · ${_pz(glGenX)} = ${_de(glGenN)} → ${_eq(glGenM,glGenN)}`;
 }
 function normalizeEq(s){return s.replace(/\s/g,'').replace(/·/g,'*').replace(',','.');}
+function _parseLin(s){
+s=String(s).toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/[·*]/g,'').replace(/,/g,'.').replace(/^y=/,'');
+let a=s.match(/^([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?$/),b=s.match(/^([+-]?\d+\.?\d*)([+-]\d*\.?\d*)x$/);
+const co=t=>t===''||t==='+'?1:t==='-'?-1:parseFloat(t);
+if(a)return{m:co(a[1]),n:a[2]?parseFloat(a[2]):0};
+if(b)return{m:co(b[2]),n:parseFloat(b[1])};
+return null;
+}
 function checkGlGen(){
-  const v=document.getElementById('gl-gen-inp').value.trim().toLowerCase();
-  const sign=glGenN>=0?`+${glGenN}`:`${glGenN}`;
-  const expected=`${glGenM}x${sign}`;
-  const fb=document.getElementById('gl-gen-fb');
-  if(normalizeEq(v)===normalizeEq(expected)||normalizeEq(v)===normalizeEq(expected.replace('+-','-'))){
-    fb.className='fb-msg ok';fb.textContent=`✅ Richtig! y = ${glGenM}x ${glGenN>=0?'+':''}${glGenN}`;
-  } else {
-    fb.className='fb-msg no';fb.textContent='❌ Nicht ganz – Lösung anzeigen?';
-  }
+const r=_parseLin(document.getElementById('gl-gen-inp').value);
+const fb=document.getElementById('gl-gen-fb');
+if(r&&Math.abs(r.m-glGenM)<0.01&&Math.abs(r.n-glGenN)<0.01){
+fb.className='fb-msg ok';fb.textContent='✅ Richtig! '+_eq(glGenM,glGenN);
+} else if(r&&Math.abs(r.m-glGenM)<0.01){
+fb.className='fb-msg no';fb.textContent='❌ Die Steigung stimmt. Rechne n noch einmal: n = y₀ − m · x₀';
+} else {
+fb.className='fb-msg no';fb.textContent='❌ Nicht ganz. Schreibe so: 2x + 1 – oder schau in die Lösung.';
+}
 }
 function showGlSol(){const s=document.getElementById('gl-gen-sol');s.style.display=s.style.display==='block'?'none':'block';}
 
@@ -1214,8 +1234,8 @@ function genPP(){
     ppGenY=trueY+offset;ppGenAns='nein';
   }
   const sign=ppGenN>=0?'+':'';
-  document.getElementById('pp-gen-text').innerHTML=`Funktion: <strong>y = ${ppGenM}x ${sign}${ppGenN}</strong><br>Punkt P(<strong>${ppGenX}</strong>/<strong>${ppGenY}</strong>)<br>Liegt P auf der Geraden?`;
-  document.getElementById('pp-gen-sol').textContent=`y = ${ppGenM}·${ppGenX}${sign}${ppGenN} = ${trueY}. ${trueY===ppGenY?`${trueY} = ${ppGenY} → Ja, P liegt auf der Geraden.`:`${trueY} ≠ ${ppGenY} → Nein, P liegt NICHT auf der Geraden.`}`;
+  document.getElementById('pp-gen-text').innerHTML=`Funktion: <strong>${_eq(ppGenM,ppGenN)}</strong><br>Punkt P(<strong>${ppGenX}</strong>/<strong>${ppGenY}</strong>)<br>Liegt P auf der Geraden?`;
+  document.getElementById('pp-gen-sol').textContent=`y = ${_de(ppGenM)} · ${_pz(ppGenX)}${ppGenN===0?'':(ppGenN>0?' + ':' − ')+Math.abs(ppGenN)} = ${_de(trueY)}. ${trueY===ppGenY?`${trueY} = ${ppGenY} → Ja, P liegt auf der Geraden.`:`${trueY} ≠ ${ppGenY} → Nein, P liegt NICHT auf der Geraden.`}`;
 }
 function checkPPGen(){
   const yv=parseFloat(document.getElementById('pp-gen-y').value);
@@ -1238,7 +1258,7 @@ const QDATA=[
     {q:'Welchen y-Wert hat y = 2x − 3 bei x = 0?',opts:['0','2','−3','3'],ans:2,expl:'y = 2·0 − 3 = −3 ✓'},
     {q:'Welche Gerade steigt?',opts:['y = −2x + 1','y = 3x − 5','y = −x + 2','y = −4x'],ans:1,expl:'Bei m = 3 > 0 steigt die Gerade. ✓'},
     {q:'Welchen y-Wert hat y = −2x + 4 bei x = 3?',opts:['10','−2','2','−10'],ans:1,expl:'y = −2·3+4 = −6+4 = −2 ✓'},
-    {q:'Was ist der y-Achsenabschnitt von y = 5x − 7?',opts:['5','-7','7','0'],ans:1,expl:'n = −7 (der Wert ohne x) ✓'},
+    {q:'Was ist der y-Achsenabschnitt von y = 5x − 7?',opts:['5','−7','7','0'],ans:1,expl:'n = −7 (der Wert ohne x) ✓'},
     {q:'Welche Aussage gilt bei einer Funktion?',opts:['Einem x-Wert werden mehrere y-Werte zugeordnet','Jedem x-Wert wird genau ein y-Wert zugeordnet','x und y sind immer gleich','Es gibt keine negativen Werte'],ans:1,expl:'Funktion = eindeutige Zuordnung: jedem x → genau ein y ✓'},
   ],
   [
@@ -1278,7 +1298,7 @@ function renderQ(){
     </div>`;
     return;
   }
-  const q=data[qIdx];
+  const q=_shq(data[qIdx]);
   document.getElementById('q-q').textContent=q.q;
   document.getElementById('q-counter').textContent=`Frage ${qIdx+1} / ${data.length}`;
   document.getElementById('q-score').textContent=`${qScore} Punkte`;
