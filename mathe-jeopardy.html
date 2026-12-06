@@ -390,7 +390,14 @@ $('qa').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='bNone'){close('–');return}
  const k=+b.dataset.k,t=G.teams[k];
  if(b.classList.contains('ok')){t.p+=cur.pts;close(t.name)}
- else if(!cur.wrong.has(k)){cur.wrong.add(k);if(G.minus)t.p-=cur.pts;b.parentElement.style.opacity=.4;b.disabled=true;b.previousElementSibling.disabled=true;score()}};
+ else if(!cur.wrong.has(k)){cur.wrong.add(k);if(G.minus)t.p-=cur.pts;score();
+  const free=G.teams.map((_,j)=>j).filter(j=>!cur.wrong.has(j));
+  const ch=cur.wrong.size==1&&free.length?P(free):-1;
+  document.querySelectorAll('.aw').forEach((el,j)=>{const on=j===ch;el.style.opacity=on?1:.3;el.querySelectorAll('button').forEach(x=>x.disabled=!on);el.style.transform=on?'scale(1.06)':''});
+  const m=$('chance')||Object.assign(document.createElement('div'),{id:'chance'});m.style.cssText='width:100%;font-weight:800;font-size:20px;padding:6px 0';
+  if(ch>=0){m.innerHTML=`🎲 <span style="color:${G.teams[ch].col}">${esc(G.teams[ch].name)}</span> darf nachbessern!`;$('ans').classList.remove('on');startTimer()}
+  else{m.textContent='Keine weitere Chance – Lösung ansehen und Feld schließen.';$('ans').classList.add('on');clearInterval(timer)}
+  $('qa').querySelector('.award').before(m)}};
 function close(who){clearInterval(timer);cur.x.done=true;cur.x.who=who;$('modal').classList.remove('on');board();score();if(G.cells.every(c=>c.done))setTimeout(end,500)}
 document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('on'))return;if(e.key==' '||e.key=='Enter'){e.preventDefault();$('ans').classList.add('on');clearInterval(timer)}});
 
