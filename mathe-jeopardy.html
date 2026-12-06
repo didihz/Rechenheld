@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathe-Jeopardy ZP 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Spielshow im Klassenzimmer – laut, klar, fair
+   IDEA: die klassische Quiz-Wand: tiefblaue Felder, goldene Punktzahlen
+   PICTURE: das Spielbrett selbst, darunter die Punktetafel der Gruppen
+   COLOUR and TYPE: Showblau, Gold, Gruppenfarben; Baloo 2 + Nunito
+   LAYOUT: Einstellungen → Brett → Frage im großen Fenster → Siegertreppchen */
+:root{color-scheme:light dark;--bg:light-dark(#eaf0fa,#0a1022);--card:light-dark(#fff,#151d33);--ink:light-dark(#16203a,#e8eefb);--mut:light-dark(#5b6782,#9aa8c4);--show:#0b2f7a;--show2:#123e9c;--gold:#ffc83d;--line:light-dark(#cfd8e8,#2a3552)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bb{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.05}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(3vw,12px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px;font-size:.95em}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.box{display:inline-block;width:2.4em;height:1.3em;border:2px solid currentColor;border-radius:4px;vertical-align:middle}
+.fig{display:block;margin:4px 0;max-width:100%;height:auto}
+.fig text{font:600 13px Nunito,sans-serif;fill:#222}
+.chip{display:inline-block;border:1.5px solid #888;border-radius:6px;padding:0 6px;margin:2px;font-weight:700}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin:1px;vertical-align:middle}
+.tr{font-size:.75em;background:#333;color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="nojs" style="background:#ffc83d;color:#16203a;padding:14px;font-weight:800">⚠️ Diese Vorschau kann das Spiel nicht ausführen. Bitte im Browser öffnen: didihz.github.io/Rechenheld</div>
+
+<style>
+.top{background:var(--show);color:#fff;padding:14px 0}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(28px,5vw,44px)}
+.top h1 span{color:var(--gold)}
+.top a,.top button{margin-left:auto;color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.top button+button{margin-left:0}
+.top [hidden]{display:none}
+</style>
+<header class="top"><div class="wrap"><h1>Mathe-<span>Jeopardy</span></h1><a href="index.html" id="home">← Rechenheld</a><button id="bEnd" hidden>Spiel beenden</button></div></header>
+
+<style>
+#setup{padding:20px 0 40px}
+.st{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.st b{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#16203a;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;flex:none}
+.st h2{margin:0;font-size:28px}
+.cnt{display:flex;gap:8px;flex-wrap:wrap}
+.cnt button{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:800 24px "Baloo 2",sans-serif}
+.cnt button.on{background:var(--show2);color:#fff;border-color:var(--show2)}
+.grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.grp{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.grp i{width:22px;height:22px;border-radius:50%;flex:none}
+.grp input{border:0;background:none;font-weight:800;font-size:17px;min-height:40px;width:100%}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.cat{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:56px;font-weight:800}
+.cat .sym{width:36px;height:36px;border-radius:9px;color:#fff;display:grid;place-items:center;flex:none;font-size:15px}
+.cat.on{border-color:var(--show2);box-shadow:0 0 0 3px color-mix(in srgb,var(--show2) 35%,transparent)}
+.cat:disabled{opacity:.4}
+.note{color:var(--mut);font-size:14px;margin-top:6px}
+.small{background:none;border:2px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700;min-height:44px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.tg{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:52px}
+.tg input{width:22px;height:22px;accent-color:var(--show2)}
+.tg select{border:2px solid var(--line);border-radius:8px;background:var(--card);min-height:36px}
+.start{margin-top:26px;background:var(--gold);color:#16203a;border:0;border-radius:16px;padding:16px 30px;font:800 24px "Baloo 2",sans-serif;box-shadow:0 5px 0 #c89300}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #c89300}
+</style>
+<main class="wrap" id="setup">
+  <div class="st"><b>1</b><h2>Wie viele Gruppen?</h2></div>
+  <div class="cnt" id="cnt"></div>
+  <div class="grps" id="grps"></div>
+  <p class="note">Namen antippen und ändern.</p>
+
+  <div class="st"><b>2</b><h2>5 Themen wählen</h2><button class="small" id="rnd">Zufällig</button></div>
+  <div class="cats" id="cats"></div>
+  <p class="note" id="catn"></p>
+
+  <div class="st"><b>3</b><h2>Regeln</h2></div>
+  <div class="opts">
+    <label class="tg">Zeit pro Frage <select id="oTime"><option value="0">ohne</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option></select></label>
+    <label class="tg"><input type="checkbox" id="oMinus">Minuspunkte bei falscher Antwort</label>
+    <label class="tg"><input type="checkbox" id="oJoker" checked>2 Joker-Felder (doppelte Punkte)</label>
+  </div>
+  <p class="note">100–200 Punkte = ★ Basis · 300–400 = ★★ Standard · 500 = ★★★ ZP-Niveau</p>
+  <button class="start" id="go">▶ Spiel starten</button>
+</main>
+
+<style>
+#game{display:none;padding:14px 0 30px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:#061a47;padding:8px;border-radius:16px}
+.bh{background:var(--show);color:#fff;border-radius:10px;padding:10px 6px;text-align:center;font-weight:800;font-size:clamp(12px,1.6vw,17px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;line-height:1.15}
+.bh .sym{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:13px}
+.tile{background:linear-gradient(180deg,var(--show2),var(--show));color:var(--gold);border:0;border-radius:10px;font:800 clamp(24px,4.4vw,46px) "Baloo 2",sans-serif;min-height:clamp(64px,11vh,110px);text-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .12s}
+.tile:hover:not(:disabled){transform:scale(1.04)}
+.tile:disabled{background:#0b1d4a;color:transparent;text-shadow:none;cursor:default}
+.tile.done{position:relative}
+.tile .who{position:absolute;inset:auto 0 8px;font:700 13px Nunito,sans-serif;color:#9fb3e0}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sc{background:var(--card);border-radius:14px;padding:10px 12px;border-top:6px solid;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
+.sc .n{font-weight:800}
+.sc .p{font:800 32px "Baloo 2",sans-serif;grid-row:span 2}
+.sc .adj{display:flex;gap:6px}
+.sc .adj button{border:2px solid var(--line);background:none;border-radius:8px;min-width:44px;min-height:34px;font-weight:800;font-size:14px}
+.sc.lead{box-shadow:0 0 0 3px var(--gold)}
+@media(max-width:600px){.board{gap:4px;padding:4px}.bh{min-height:60px;padding:6px 2px}.bh .sym{display:none}}
+</style>
+<section class="wrap" id="game"><div class="board" id="board"></div><div class="score" id="score"></div></section>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(4,12,36,.88);z-index:20;display:none;overflow:auto;padding:max(2vw,10px)}
+#modal.on{display:grid;place-items:center}
+.qbox{width:min(900px,100%);background:#fff;color:#111;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.qh{background:var(--show);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qh .pts{margin-left:auto;color:var(--gold);font:800 32px "Baloo 2",sans-serif}
+.qh .jk{background:var(--gold);color:#16203a;border-radius:8px;padding:2px 10px;font-weight:800}
+.tbar{height:10px;background:#dfe6f3}.tbar i{display:block;height:100%;background:#2f9e44;width:100%;transition:width 1s linear}
+.qb{padding:26px 26px 18px;font-size:clamp(22px,3.2vw,34px);line-height:1.35}
+.qb .fig{width:min(320px,100%)}
+.tm{font:800 22px "Baloo 2",sans-serif;color:#555;padding:0 26px}
+.ans{margin:0 26px;padding:14px 18px;border-radius:14px;background:#fff6d6;font-size:clamp(22px,3vw,32px);font-weight:800;display:none}
+.ans.on{display:block;animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.03)}}
+.qa{padding:18px 26px 24px;display:flex;flex-wrap:wrap;gap:10px}
+.qa button{border:0;border-radius:12px;min-height:52px;padding:0 18px;font-weight:800;font-size:17px}
+.bShow{background:var(--show2);color:#fff}
+.bNew{background:#eef2f8;color:#333}
+.award{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;width:100%}
+.aw{display:flex;border-radius:12px;overflow:hidden;border:3px solid}
+.aw span{flex:1;padding:8px 10px;font-weight:800;color:#111;display:flex;align-items:center}
+.aw button{border:0;border-radius:0;min-width:56px;color:#fff;font-size:20px}
+.aw .ok{background:#2f9e44}.aw .no{background:#d64545}
+.bNone{background:#eef2f8;color:#333}
+</style>
+<div id="modal"><div class="qbox"><div class="qh" id="qh"></div><div class="tbar" id="tbar"><i></i></div><div class="qb" id="qb"></div><div class="tm" id="tm"></div><div class="ans" id="ans"></div><div class="qa" id="qa"></div></div></div>
+
+<style>
+#end{display:none;padding:30px 0 50px;text-align:center}
+#end h2{font-size:clamp(36px,6vw,60px);margin:0 0 20px}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:10px auto 26px;max-width:640px}
+.pod div{flex:1;border-radius:14px 14px 0 0;color:#fff;padding:12px 6px;font-weight:800}
+.pod b{display:block;font:800 30px "Baloo 2",sans-serif}
+.rest{max-width:420px;margin:0 auto;text-align:left}
+.rest p{display:flex;justify-content:space-between;background:var(--card);padding:8px 14px;border-radius:10px;margin:6px 0;font-weight:700}
+</style>
+<section class="wrap" id="end"></section>
+
+<script>
+{
+document.getElementById('nojs').remove();
+
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const rd=(x,d=3)=>Math.round(x*10**d)/10**d;
+const f=(x,d=3)=>{x=rd(x,d);return (x<0?'−':'')+String(Math.abs(x)).replace('.',',')};
+const fm=x=>(x<0?'−':'')+Math.abs(x).toFixed(2).replace('.',',');
+const neg=x=>x<0?'('+f(x)+')':f(x);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const FH=(n,d)=>d==1?String(n):F(n,d);
+const B='<span class="box"></span>';
+const chips=l=>l.map(x=>`<span class="chip">${f(x)}</span>`).join(' ');
+const TR=' <span class="tr">TR</span>';
+
+function N(q,v,unit='',dist=[],o={}){const t={q,chk:{t:'num',v},unit,distV:dist,...o};t.ah=t.money?fm(v)+' €':f(v,o.d??3)+(unit?' '+unit:'');return t}
+function Fr(q,n,d,red=false,dist=[]){const g=gcd(n,d);n/=g;d/=g;return {q,chk:{t:'frac',n,d,red},ah:FH(n,d),unit:'',distH:dist.map(([a,b])=>FH(a,b)),frac:true}}
+function Tx(q,vals,ah,distH=[]){return {q,chk:{t:'text',v:vals},ah,unit:'',distH}}
+
+/* ---------- Bilder ---------- */
+function rectSVG(a,b,u,la,lb){const s=130/Math.max(a,b),W=Math.max(40,a*s),H=Math.max(28,b*s);
+ return `<svg class="fig" viewBox="0 0 ${W+70} ${H+36}" width="${Math.min(220,W+70)}"><rect x="58" y="6" width="${W}" height="${H}" fill="#fff4d6" stroke="#b5651d" stroke-width="2.5"/><text x="${58+W/2}" y="${H+26}" text-anchor="middle">${la??f(a)+' '+u}</text><text x="52" y="${10+H/2}" text-anchor="end">${lb??f(b)+' '+u}</text></svg>`}
+function LSVG(W,H,w,h){const s=140/Math.max(W,H),X=58,Y=22,p=[[0,0],[W-w,0],[W-w,h],[W,h],[W,H],[0,H]].map(([x,y])=>`${X+x*s},${Y+y*s}`).join(' ');
+ return `<svg class="fig" viewBox="0 0 ${W*s+120} ${H*s+50}" width="240"><polygon points="${p}" fill="#e6f7ec" stroke="#2e7d4f" stroke-width="2.5"/><text x="${X+W*s/2}" y="${Y+H*s+20}" text-anchor="middle">${W} cm</text><text x="${X-6}" y="${Y+H*s/2}" text-anchor="end">${H} cm</text><text x="${X+(W-w)*s/2}" y="${Y-6}" text-anchor="middle">${W-w} cm</text><text x="${X+W*s+6}" y="${Y+h*s+(H-h)*s/2}">${H-h} cm</text></svg>`}
+const boxSVG=`<svg class="fig" viewBox="0 0 160 122" width="150"><polygon points="20,40 110,40 110,105 20,105" fill="#fde2e4" stroke="#a23b52" stroke-width="2"/><polygon points="20,40 50,15 140,15 110,40" fill="#fbcbd2" stroke="#a23b52" stroke-width="2"/><polygon points="110,40 140,15 140,80 110,105" fill="#f7b3be" stroke="#a23b52" stroke-width="2"/><text x="65" y="119" text-anchor="middle">a</text><text x="130" y="102">b</text><text x="6" y="76">c</text></svg>`;
+function triSVG(la,lb,lc,iso){const cx=iso?110:80;return `<svg class="fig" viewBox="0 0 220 132" width="200"><polygon points="20,112 200,112 ${cx},16" fill="#e8f3ff" stroke="#1d4e89" stroke-width="2.5"/><text x="34" y="106">${la}</text><text x="${iso?150:156}" y="106">${lb}</text><text x="${cx}" y="50" text-anchor="middle">${lc}</text><text x="6" y="128">A</text><text x="204" y="128">B</text><text x="${cx+8}" y="14">C</text></svg>`}
+function triHSVG(g,h){return `<svg class="fig" viewBox="0 0 220 132" width="200"><polygon points="20,108 200,108 80,16" fill="#e8f3ff" stroke="#1d4e89" stroke-width="2.5"/><line x1="80" y1="16" x2="80" y2="108" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4"/><text x="110" y="126" text-anchor="middle">g = ${g} cm</text><text x="86" y="70" fill="#d64545">h = ${h} cm</text></svg>`}
+const dots=(c,n)=>`<span class="dot" style="background:${c}"></span>`.repeat(n);
+
+/* ---------- Themen ---------- */
+const T={
+nat:{name:'Natürliche Zahlen',sym:'123',col:'#3b6fd8',heft:'01',
+ ex:`<b>Punkt vor Strich:</b> 4 + 3 · 5 &nbsp;→&nbsp; zuerst 3 · 5 = 15 &nbsp;→&nbsp; dann 4 + 15 = <b>19</b>`,
+ gen(l,bk){const t=P(l==1?['add','sub','mul']:l==2?['mul','div','round']:['pvs','klam','smul']);
+  if(t=='add'){const a=R(120,680),b=R(45,290),s=a+b;return bk?N(`${B} + ${b} = ${s}`,a,'',[a+10,a-10]):N(`${a} + ${b} =`,s,'',[s+10,s-10,s+100])}
+  if(t=='sub'){const b=R(45,290),a=b+R(60,500);return bk?N(`${a} − ${B} = ${a-b}`,b,'',[2*a-b]):N(`${a} − ${b} =`,a-b,'',[a-b+10,a-b-10,a+b])}
+  if(t=='mul'){if(l==1){const a=R(3,9),b=R(4,12);return bk?N(`${a} · ${B} = ${a*b}`,b):N(`${a} · ${b} =`,a*b,'',[a*b+a,a*b-a,a+b])}
+   const a=R(12,49),b=R(3,9);return bk?N(`${B} · ${b} = ${a*b}`,a):N(`${a} · ${b} =`,a*b,'',[a*b+10,a*b-b,a*b+b])}
+  if(t=='div'){const b=R(3,9),a=R(12,60);return bk?N(`${a*b} : ${B} = ${a}`,b):N(`${a*b} : ${b} =`,a,'',[a+1,a-1,a+10])}
+  if(t=='round'){const z=P([10,100,1000]),n=R(1234,9876),r=Math.round(n/z)*z;return N(`Runde ${n} auf ${{10:'Zehner',100:'Hunderter',1000:'Tausender'}[z]}.`,r,'',[Math.floor(n/z)*z,Math.ceil(n/z)*z,r+z].filter(x=>x!==r))}
+  if(t=='pvs'){const a=R(3,20),b=R(2,9),c=R(2,9);return bk?N(`${a} + ${B} · ${c} = ${a+b*c}`,b):N(`${a} + ${b} · ${c} =`,a+b*c,'',[(a+b)*c,a*b+c])}
+  if(t=='klam'){const c=R(2,9),b=R(2,9),a=b+R(2,12);return N(`(${a} − ${b}) · ${c} =`,(a-b)*c,'',[a-b*c,(a-b)*c+c])}
+  const a=R(112,489),b=R(12,38);return bk?N(`${B} · ${b} = ${a*b}`,a):N(`${a} · ${b} = <small>(schriftlich)</small>`,a*b,'',[a*b+a,a*b-b*10,a*(b%10)+a*10])}},
+gro:{name:'Größen umrechnen',sym:'m',col:'#0f8b8d',heft:'04',
+ ex:`1 m = 100 cm. &nbsp; <b>große → kleine Einheit: mal</b> &nbsp; 2,5 m = 2,5 · 100 = 250 cm<br><b>kleine → große Einheit: geteilt</b> &nbsp; 350 cm = 350 : 100 = 3,5 m`,
+ gen(l,bk){const U=[['m','cm',100],['kg','g',1000],['h','min',60],['€','ct',100],['km','m',1000],['cm','mm',10],['t','kg',1000]],U2=U.filter(u=>u[2]!=60);
+  if(l==1){const [a,b,k]=P(U),x=R(2,9);return bk?N(`${B} ${a} = ${x*k} ${b}`,x,a,[x*10,x*k]):N(`${x} ${a} = ${B} ${b}`,x*k,b,[x*10,x*k*10,x*k/10])}
+  if(l==2){const t=P(['dec','back','time']);
+   if(t=='dec'){const [a,b,k]=P(U2),x=R(11,99)/10;return N(`${f(x)} ${a} = ${B} ${b}`,rd(x*k),b,[rd(x*k/10),rd(x*k*10)])}
+   if(t=='back'){const [a,b,k]=P(U2),x=R(11,99)*k/10;return N(`${f(x)} ${b} = ${B} ${a}`,rd(x/k),a,[rd(x/k*10),rd(x/k/10)])}
+   const h=R(1,4),m=P([10,15,20,30,40,45,50]);return bk?N(`${B} h ${m} min = ${h*60+m} min`,h,'h'):N(`${h} h ${m} min = ${B} min`,h*60+m,'min',[h*100+m,h*60+m+60,h+m])}
+  const t=P(['km','pak','film']);
+  if(t=='km'){const [a,b,k]=P([['km','m',1000],['kg','g',1000],['t','kg',1000]]),x=R(105,995)/100;return N(`${f(x)} ${a} = ${B} ${b}`,rd(x*k),b,[rd(x*100),rd(x*10000)])}
+  if(t=='pak'){const w=R(11,29)/10,n=R(3,8);return N(`Ein Paket wiegt ${f(w)} kg. Wie viel <b>Gramm</b> wiegen ${n} Pakete zusammen?`,rd(w*n*1000),'g',[rd(w*n),rd(w*n*100)])}
+  const H=R(14,19),M=P([0,15,30,45]),D=P([85,95,105,110,125,135]),e=H*60+M+D,eh=Math.floor(e/60),em=e%60,z=n=>String(n).padStart(2,'0');
+  const wrong=H*60+M+Math.floor(D/100)*60+D%100;
+  return Tx(`🎬 Ein Film beginnt um ${H}:${z(M)} Uhr und dauert ${D} min. Wann ist er zu Ende? <small>(z. B. 20:15)</small>`,[`${eh}:${z(em)}`],`${eh}:${z(em)} Uhr`,[`${Math.floor(wrong/60)}:${z(wrong%60)} Uhr`,`${eh}:${z((em+10)%60)} Uhr`,`${eh+1}:${z(em)} Uhr`,`${eh}:${z((em+50)%60)} Uhr`].filter(x=>x!==`${eh}:${z(em)} Uhr`))}},
+bru:{name:'Brüche',sym:'½',col:'#d9480f',heft:'05 / 07',
+ ex:`<b>Kürzen:</b> Zähler und Nenner durch dieselbe Zahl: ${F(12,18)} = ${F(2,3)} (durch 6)<br><b>Addieren:</b> erst gleicher Nenner: ${F(1,2)} + ${F(1,3)} = ${F(3,6)} + ${F(2,6)} = ${F(5,6)}`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const d=P([2,3,4,5,10]),x=d*R(2,10);return N(`${F(1,d)} von ${x} =`,x/d,'',[x*d,x-d,x/d+1])}
+   const d=R(3,6),n=R(1,d-1),k=R(2,5);return bk?N(`${F(n,d)} = ${F(n*k,B)}`,d*k,'',[d+k,d*k+1]):N(`${F(n,d)} = ${F(B,d*k)}`,n*k,'',[n+k,n*k+1,d*k])}
+  if(l==2){const t=P(['kurz','add','von']);
+   if(t=='kurz'){let n,d;do{d=R(3,9);n=R(1,d-1)}while(gcd(n,d)>1);const k=R(2,6);return Fr(`Kürze vollständig: ${F(n*k,d*k)} =`,n,d,true,[[n+1,d],[n,d+1],[n*k,d]])}
+   if(t=='add'){const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a);return Fr(`${F(a,d)} + ${F(b,d)} =`,a+b,d,false,[[a+b,2*d],[a*b,d],[a+b+1,d]])}
+   const d=P([3,4,5,8,10]),n=R(2,d-1),x=d*R(2,12);return N(`${F(n,d)} von ${x} =`,x/d*n,'',[x/d,x*n,x/d+n])}
+  const t=P(['addu','subu','mal']),D=[2,3,4,5,6,8,10];
+  if(t=='mal'){const d=P(D),n=R(1,d-1),k=R(2,9);return Fr(`${F(n,d)} · ${k} =`,n*k,d,false,[[n*k,d*k],[n,d*k],[n+k,d]])}
+  let d1,d2;do{d1=P(D);d2=P(D)}while(d1==d2);let n1=R(1,d1-1),n2=R(1,d2-1);
+  if(n1*d2==n2*d1)return this.gen(l,bk);
+  if(t=='subu'&&n1*d2<n2*d1){[n1,n2]=[n2,n1];[d1,d2]=[d2,d1]}
+  const s=t=='addu'?1:-1,op=s>0?'+':'−';
+  return Fr(`${F(n1,d1)} ${op} ${F(n2,d2)} =`,n1*d2+s*n2*d1,d1*d2,false,[[s>0?n1+n2:Math.abs(n1-n2),s>0?d1+d2:Math.abs(d1-d2)||1],[n1*d2+s*n2*d1+1,d1*d2],[s>0?n1+n2:n1,d1*d2]])}},
+dez:{name:'Dezimalzahlen',sym:'0,5',col:'#7048e8',heft:'08',
+ ex:`<b>Komma unter Komma!</b> 3,45 + 2,8 → 3,45 + 2,80 = 6,25<br><b>Mal:</b> ohne Komma rechnen, Kommastellen zählen: 0,4 · 6 → 4 · 6 = 24 → <b>2,4</b>`,
+ gen(l,bk){
+  if(l==1){let a=R(11,89)/10,b=R(11,89)/10;if(Math.random()<.5)return bk?N(`${B} + ${f(b)} = ${f(rd(a+b))}`,a):N(`${f(a)} + ${f(b)} =`,rd(a+b),'',[rd(a+b+1),rd(a+b-0.1)]);
+   if(a<b)[a,b]=[b,a];if(a==b)a=rd(a+1);return bk?N(`${f(a)} − ${B} = ${f(rd(a-b))}`,b):N(`${f(a)} − ${f(b)} =`,rd(a-b),'',[rd(a+b),rd(a-b+1)])}
+  if(l==2){const t=P(['add','mul','div','bz','zehn']);
+   if(t=='add'){const a=R(101,899)/100,b=R(11,89)/10;return N(`${f(a)} + ${f(b)} =`,rd(a+b),'',[rd(a+b/10),rd(a+b+0.1)])}
+   if(t=='mul'){const a=R(11,49)/10,k=R(2,9);return bk?N(`${f(a)} · ${B} = ${f(rd(a*k))}`,k):N(`${f(a)} · ${k} =`,rd(a*k),'',[rd(a*k/10),rd(a*k*10)])}
+   if(t=='div'){const k=R(2,9),q=R(11,99)/10,a=rd(q*k);return N(`${f(a)} : ${k} =`,q,'',[rd(q*10),rd(q/10)])}
+   if(t=='bz'){const [n,d]=P([[1,2],[1,4],[3,4],[1,5],[2,5],[1,10],[3,10],[7,10]]);return N(`${F(n,d)} als Dezimalzahl =`,n/d,'',[Number(n+'.'+d),d/10])}
+   const x=R(101,999)/100,k=P([10,100,1000]),m=Math.random()<.65||k==1000;return N(`${f(x)} ${m?'·':':'} ${k} =`,m?rd(x*k):rd(x/k,5),'',m?[rd(x*k/10),rd(x*k*10)]:[rd(x/k*10,5),rd(x*k)],{d:5})}
+  const t=P(['mul2','rund','db','sub']);
+  if(t=='mul2'){const a=R(11,49)/10,b=R(11,29)/10;return N(`${f(a)} · ${f(b)} =`,rd(a*b,2),'',[rd(a*b*10,2),rd(a*b/10,3)])}
+  if(t=='rund'){const m=R(1001,9999);return N(`Runde ${f(m/1000)} auf Zehntel.`,Math.round(m/100)/10,'',[Math.floor(m/100)/10,Math.ceil(m/100)/10,Math.round(m/10)/100])}
+  if(t=='db'){const [x,n,d]=P([[0.25,1,4],[0.75,3,4],[0.2,1,5],[0.4,2,5],[0.6,3,5],[0.8,4,5],[0.5,1,2],[0.125,1,8],[0.05,1,20]]);return Fr(`${f(x)} als Bruch (vollständig gekürzt) =`,n,d,true,[[Math.round(x*100),100],[1,Math.round(x*100)],[d,n]])}
+  const a=R(500,999)/100,b=R(11,49)/10;return N(`${f(a)} − ${f(b)} =`,rd(a-b),'',[rd(a-b/10),rd(a+b)])}},
+tei:{name:'Teiler & Vielfache',sym:'ggT',col:'#2b8a3e',heft:'06',
+ ex:`<b>ggT(12; 18):</b> Teiler von 12: 1, 2, 3, 4, <u>6</u>, 12 · Teiler von 18: 1, 2, 3, <u>6</u>, 9, 18 → <b>6</b><br><b>kgV(4; 6):</b> 4, 8, <u>12</u> … · 6, <u>12</u> … → <b>12</b>`,
+ gen(l,bk){const cp=(lo,hi)=>{let a,b;do{a=R(lo,hi);b=R(lo,hi)}while(a==b||gcd(a,b)>1);return [a,b]};
+  if(l==1){if(Math.random()<.6){const dv=P([2,3,5,10]),yes=Math.random()<.5;let n=R(100,999);if(yes)n-=n%dv;else while(n%dv==0)n++;if(n<100)n+=dv;const a=yes?'ja':'nein';return Tx(`Ist ${n} durch ${dv} teilbar? <small>(ja / nein)</small>`,[a],a,[yes?'nein':'ja'])}
+   const k=R(3,9),z=R(3,12);return N(`Das ${k}. Vielfache von ${z} ist`,k*z,'',[k*z+z,k*z-z,k+z])}
+  if(l==2){if(Math.random()<.5){const g=R(2,9),[a,b]=cp(2,7);return N(`ggT(${g*a}; ${g*b}) =`,g,'',[g*a*b,1,g*a])}
+   let a,b;do{a=R(2,12);b=R(2,12)}while(a==b||lcm(a,b)>72);return N(`kgV(${a}; ${b}) =`,lcm(a,b),'',[a*b,gcd(a,b),lcm(a,b)*2])}
+  const t=P(['ggt','prim','bus']);
+  if(t=='ggt'){const g=R(4,15),[a,b]=cp(2,9);return N(`ggT(${g*a}; ${g*b}) =`,g,'',[g*a*b,g*2,Math.min(a,b)])}
+  if(t=='prim'){const n=R(20,99);let p=n>1;for(let i=2;i*i<=n;i++)if(n%i==0)p=false;const a=p?'ja':'nein';return Tx(`Ist ${n} eine Primzahl? <small>(ja / nein)</small>`,[a],a,[p?'nein':'ja'])}
+  let a,b;do{a=P([6,8,10,12,15,20]);b=P([6,8,10,12,15,20])}while(a==b);return N(`🚌 Bus A fährt alle ${a} min, Bus B alle ${b} min. Um 8:00 Uhr fahren beide gleichzeitig ab. Nach wie vielen Minuten wieder?`,lcm(a,b),'min',[a*b,gcd(a,b),a+b])}},
+fla:{name:'Flächen & Körper',sym:'▭',col:'#b5651d',heft:'02 / 09',
+ ex:`<b>Rechteck:</b> A = a · b &nbsp;·&nbsp; u = 2 · a + 2 · b<br>a = 5 cm, b = 3 cm → A = 15 cm², u = 16 cm &nbsp;·&nbsp; <b>Quader:</b> V = a · b · c`,
+ gen(l,bk){
+  if(l==1){let a=R(3,12),b=R(2,10);if(a==b)a++;
+   if(bk)return N(`${rectSVG(a,b,'cm',null,'b = ?')}A = ${a*b} cm². Wie lang ist b?`,b,'cm',[a*b-a,a*b/2]);
+   return Math.random()<.5?N(`${rectSVG(a,b,'cm')}Berechne den Flächeninhalt A.`,a*b,'cm²',[2*(a+b),a+b]):N(`${rectSVG(a,b,'cm')}Berechne den Umfang u.`,2*(a+b),'cm',[a*b,a+b])}
+  if(l==2){const t=bk?'ub':P(['quad','quader','ub']);
+   if(t=='quad'){const s=R(3,15);return N(`${rectSVG(s,s,'cm')}Quadrat. Berechne A.`,s*s,'cm²',[4*s,2*s])}
+   if(t=='quader'){const a=R(2,10),b=R(2,8),c=R(2,8);return N(`${boxSVG}a = ${a} cm, b = ${b} cm, c = ${c} cm. Berechne V.`,a*b*c,'cm³',[a+b+c,2*(a*b+b*c+a*c)])}
+   let a=R(3,12),b=R(2,10);if(a==b)a++;const u=2*(a+b);return N(`Rechteck: u = ${u} cm, a = ${a} cm. Wie lang ist b?`,b,'cm',[u-a,u/2,u-2*a])}
+  const t=P(['L','liter','dec']);
+  if(t=='L'){const W=R(8,14),H=R(6,12),w=R(2,W-4),h=R(2,H-3);return N(`${LSVG(W,H,w,h)}Berechne den Flächeninhalt der Figur.`,W*H-w*h,'cm²',[W*H,W*H+w*h,2*(W+H)])}
+  if(t=='liter'){const a=P([40,50,60,80]),b=P([25,30,40]),c=P([30,40,50]);return N(`🐟 Ein Aquarium ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie viel Liter passen hinein?${TR}`,a*b*c/1000,'l',[a*b*c/100,a*b*c],{tr:1})}
+  const a=R(21,89)/10,b=R(2,9);return N(`Ein Zimmer ist ${f(a)} m lang und ${b} m breit. Wie groß ist die Bodenfläche?`,rd(a*b),'m²',[rd(2*(a+b)),rd(a+b)])}},
+rat:{name:'Negative Zahlen',sym:'±',col:'#1971c2',heft:'11',
+ ex:`<b>Zahlenstrahl:</b> −3 + 5 → von −3 fünf Schritte nach rechts → <b>2</b><br><b>Minus · Minus = Plus:</b> (−4) · (−3) = 12 &nbsp;·&nbsp; (−4) · 3 = −12`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const a=R(-9,-1),b=R(2,12);return bk?N(`${B} + ${b} = ${f(a+b)}`,a,'',[-a,a+2*b]):N(`${f(a)} + ${b} =`,a+b,'',[-(a+b),a-b,b-a+1])}
+   const t0=R(-8,-1),d=R(3,12);return N(`🌡️ Morgens: ${f(t0)} °C. Bis mittags wird es ${d} Grad wärmer. Wie warm ist es mittags?`,t0+d,'°C',[t0-d,-(t0+d),d-t0])}
+  if(l==2){const t=P(['sub','negsub','mul','addneg']),a=R(1,9),b=R(1,9);
+   if(t=='sub'){const c=a+b;return bk?N(`${a} − ${B} = ${f(a-c)}`,c,'',[c-2*a]):N(`${a} − ${c} =`,a-c,'',[c-a,a+c])}
+   if(t=='negsub')return N(`${f(-a)} − ${b} =`,-a-b,'',[b-a,a+b,-a+b+1]);
+   if(t=='mul')return N(`(${f(-a-1)}) · ${b+1} =`,-(a+1)*(b+1),'',[(a+1)*(b+1),-(a+b+2)]);
+   return N(`${f(-a)} + (${f(-b)}) =`,-a-b,'',[a+b,b-a+1])}
+  const t=P(['mm','div','dec','konto']),a=R(2,9),b=R(2,9);
+  if(t=='mm')return N(`(${f(-a)}) · (${f(-b)}) =`,a*b,'',[-a*b,a+b]);
+  if(t=='div')return bk?N(`(${f(-a*b)}) : ${B} = ${f(-a)}`,b,'',[-b]):N(`(${f(-a*b)}) : ${b} =`,-a,'',[a,-a*b+b]);
+  if(t=='dec'){const x=R(11,49)/10,y=R(11,79)/10;return N(`${f(-x)} + ${f(y)} =`,rd(y-x),'',[rd(x+y),rd(x-y),-rd(x+y)])}
+  const k=-R(2,15)*10,e=R(3,20)*10;return N(`💳 Kontostand: ${f(k)} €. Es werden ${e} € eingezahlt. Neuer Kontostand?`,k+e,'€',[k-e,-(k+e),e])}},
+dre:{name:'Dreisatz',sym:'⇄',col:'#c2255c',heft:'12',
+ ex:`3 Hefte → 6 € &nbsp; <b>| : 3</b> &nbsp;→&nbsp; 1 Heft → 2 € &nbsp; <b>| · 5</b> &nbsp;→&nbsp; 5 Hefte → <b>10 €</b><br><b>Antiproportional</b> (mehr Arbeiter → weniger Tage): erst <b>mal</b>, dann <b>geteilt</b>`,
+ gen(l,bk){
+  if(l==1){const it=P(['Hefte','Brötchen','Stifte','Kugeln Eis']),p=R(1,5),n1=R(2,5),n2=R(6,10);
+   return bk?N(`Für ${n1*p} € bekommt man ${n1} ${it}. Wie viele ${it} bekommt man für ${n2*p} €?`,n2,'',[n2*p,n1+n2]):N(`${n1} ${it} kosten ${n1*p} €. Wie viel kosten ${n2} ${it}?`,n2*p,'€',[n1*p+n2,n2*p+p,n2*n1])}
+  if(l==2){if(Math.random()<.5){const p=P([0.5,1.5,2.5,0.8,1.2,3.5]);let n1=R(2,6),n2=R(3,12);if(n1==n2)n2++;return N(`🍎 ${n1} kg Äpfel kosten ${fm(n1*p)} €. Wie viel kosten ${n2} kg?`,rd(n2*p,2),'€',[rd(n1*p+n2-n1,2),rd(n2*p+p,2),rd(n2/p,2)],{money:1})}
+   const c=P([5,6,7,8]),d1=P([200,300,400]),d2=P([150,250,350,500,600]);return N(`🚗 Ein Auto verbraucht auf ${d1} km ${c*d1/100} l Benzin. Wie viel auf ${d2} km?`,c*d2/100,'l',[c*d2/10,c*d1/100+d2/100])}
+  let w1,w2,d1,d2;do{w1=R(2,6);w2=R(2,9);d2=R(2,12)}while(w1==w2||(w2*d2)%w1);d1=w2*d2/w1;
+  const [q,u]=P([[`👷 ${w1} Arbeiter brauchen ${d1} Tage für eine Baustelle. Wie viele Tage brauchen ${w2} Arbeiter?`,'Tage'],[`Mit ${w1} Pumpen ist ein Becken in ${d1} Stunden leer. Wie lange dauert es mit ${w2} Pumpen?`,'h'],[`🐴 Das Futter reicht für ${w1} Pferde ${d1} Tage. Wie lange reicht es für ${w2} Pferde?`,'Tage']]);
+  return N(q,d2,u,[rd(d1/w1*w2,1),d1+w1-w2])}},
+pro:{name:'Prozentrechnung',sym:'%',col:'#e8590c',heft:'13',
+ ex:`<b>Prozentwert:</b> W = G · p : 100 &nbsp;·&nbsp; 20 % von 80 € = 80 · 20 : 100 = <b>16 €</b><br><b>Tipp:</b> 10 % = durch 10 &nbsp;·&nbsp; 50 % = die Hälfte &nbsp;·&nbsp; 25 % = ein Viertel`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.6){const p=P([10,50,25,100,20]),G={10:R(2,30)*10,50:R(2,40)*2,25:R(2,25)*4,100:R(10,200),20:R(2,20)*5}[p];return bk?N(`${p} % von ${B} € = ${G*p/100} €`,G,'€',[G*p/100*p]):N(`${p} % von ${G} € =`,G*p/100,'€',[rd(G/p,2),G*p/10,G-p])}
+   const [n,d,p]=P([[1,2,50],[1,4,25],[3,4,75],[1,10,10],[1,5,20],[2,5,40]]);return N(`${F(n,d)} = ${B} %`,p,'%',[d*10,n*10+d,100-p])}
+  if(l==2){const t=bk?'gw':P(['pw','ps','gw']);
+   if(t=='pw'){const p=R(1,19)*5,G=R(2,20)*20;return N(`${p} % von ${G} € =`,G*p/100,'€',[rd(G/p,2),G*p/10,G-p])}
+   if(t=='ps'){const G=P([20,25,40,50,80,200]);let p;do{p=R(1,19)*5}while((G*p)%100);const W=G*p/100;return N(`${W} € von ${G} € sind ${B} %`,p,'%',[rd(W/G,2),W,100-p])}
+   const p=P([10,20,25,50]),G=R(2,20)*20,W=G*p/100;return N(`${p} % sind ${W} €. 100 % sind ${B} €`,G,'€',[W*p,W+p,rd(W*p/100,2)])}
+  const t=P(['gw','rab','mwst','zins']);
+  if(t=='gw'){const p=P([15,30,40,60,75]),G=R(2,20)*20,W=G*p/100;return N(`🚲 ${p} % einer Radtour sind ${W} km geschafft. Wie lang ist die ganze Tour?`,G,'km',[rd(W*p/100,2),W+100-p,W*2])}
+  if(t=='rab'){const pr=R(4,30)*10,p=P([10,15,20,25,30]);return N(`🏷️ Eine Jacke kostet ${pr} €. Im Sale gibt es ${p} % Rabatt. Wie viel kostet sie jetzt?`,rd(pr*(1-p/100),2),'€',[rd(pr*p/100,2),pr-p,rd(pr*(1+p/100),2)],{money:1})}
+  if(t=='mwst'){const n=R(10,90)*10;return N(`Ein Fahrrad kostet ohne MwSt. ${n} €. Dazu kommen 19 % MwSt. Preis mit MwSt.?${TR}`,rd(n*1.19,2),'€',[rd(n*0.19,2),n+19,rd(n*1.9,2)],{money:1,tr:1})}
+  const K=R(2,20)*100,p=P([1,2,3,4,5]);return N(`💰 Du legst ${K} € ein Jahr lang an. Zinssatz: ${p} %. Wie viel Zinsen bekommst du?`,K*p/100,'€',[K+K*p/100,K*p/10,K/p])}},
+dat:{name:'Daten & Zufall',sym:'⚄',col:'#5c940d',heft:'10 / 15',
+ ex:`<b>Mittelwert:</b> alle addieren, durch Anzahl teilen: (4 + 6 + 8) : 3 = 6<br><b>Median:</b> sortieren, mittlerer Wert &nbsp;·&nbsp; <b>Spannweite:</b> größter − kleinster Wert &nbsp;·&nbsp; <b>Wahrscheinlichkeit:</b> ${F('günstige','alle')}`,
+ gen(l,bk){const sum=a=>a.reduce((s,x)=>s+x,0);
+  if(l==1){if(Math.random()<.5){const L=Array.from({length:5},()=>R(2,30)),mx=Math.max(...L),mn=Math.min(...L);return N(`${chips(L)}<br>Spannweite =`,mx-mn,'',[mx,mn,mx+mn])}
+   const m=R(10,15),o=[R(-3,3),R(-3,3),R(-3,3)];o.push(-sum(o));const L=o.map(x=>m+x);return bk?N(`Mittelwert von 4 Zahlen ist ${m}. Drei Zahlen sind ${L[0]}, ${L[1]}, ${L[2]}. Die vierte ist`,L[3],'',[m,4*m]):N(`${chips(L)}<br>Mittelwert =`,m,'',[sum(L),m+1,m-1])}
+  if(l==2){const t=P(['mw5','med','wurf']);
+   if(t=='mw5'){const L=Array.from({length:5},()=>R(1,20));return N(`🎯 Punkte: ${chips(L)}<br>Mittelwert =`,sum(L)/5,'',[sum(L),Math.round(sum(L)/5)+1])}
+   if(t=='med'){const n=P([5,7]),L=Array.from({length:n},()=>R(1,30)),s=[...L].sort((a,b)=>a-b);return N(`${chips(L)}<br>Median =`,s[(n-1)/2],'',[L[(n-1)/2],Math.round(sum(L)/n)])}
+   const [tx,n]=P([['eine 6',1],['eine gerade Zahl',3],['eine Zahl größer als 4',2],['eine 1 oder 2',2],['eine ungerade Zahl',3]]);return Fr(`🎲 Du würfelst einmal. Wahrscheinlichkeit für ${tx}?`,n,6,false,[[1,n+1],[6,n],[n,12]])}
+  const t=P(['med6','urne','mw']);
+  if(t=='med6'){const L=Array.from({length:6},()=>R(1,40)),s=[...L].sort((a,b)=>a-b);return N(`${chips(L)}<br>Median =`,(s[2]+s[3])/2,'',[s[2],s[3],L[2]])}
+  if(t=='urne'){const r=R(1,8),b=R(1,8),g=R(0,5),n=r+b+g;return Fr(`${dots('#e03131',r)}${dots('#1c7ed6',b)}${dots('#2f9e44',g)}<br>Im Beutel: ${r} rote, ${b} blaue, ${g} grüne Kugeln. Du ziehst eine. P(rot) =`,r,n,false,[[r,b+g||1],[1,n],[r,n+1]])}
+  const m=R(8,20);let L;do{L=[R(m-6,m+6),R(m-6,m+6),R(m-6,m+6)]}while(4*m-sum(L)<0);return N(`Der Mittelwert von 4 Zahlen ist ${m}. Drei davon sind ${L.join(', ')}. Wie heißt die vierte?`,4*m-sum(L),'',[m,4*m,sum(L)-3*m])}},
+dri:{name:'Dreiecke',sym:'△',col:'#1d4e89',heft:'14',
+ ex:`<b>Winkelsumme:</b> α + β + γ = 180° &nbsp;·&nbsp; α = 50°, β = 70° → γ = 180° − 50° − 70° = <b>60°</b><br><b>Fläche:</b> A = g · h : 2`,
+ gen(l,bk){
+  if(l==1){const a=R(30,80),b=R(30,150-a),g=180-a-b;return bk?N(`${triSVG('α = ?',b+'°',g+'°')}Berechne α.`,a,'°',[180-b,360-b-g]):N(`${triSVG(a+'°',b+'°','γ = ?')}Berechne γ.`,g,'°',[180-a,360-a-b,a+b])}
+  if(l==2){if(Math.random()<.5){const w=R(30,80);return N(`${triSVG(w+'°',w+'°','?',1)}Gleichschenklig: Basiswinkel je ${w}°. Spitzenwinkel?`,180-2*w,'°',[180-w,90-w])}
+   let g,h;do{g=R(3,14);h=R(2,12)}while((g*h)%2);return N(`${triHSVG(g,h)}Berechne den Flächeninhalt A.`,g*h/2,'cm²',[g*h,g+h])}
+  const t=P(['sp','hb','rw']);
+  if(t=='sp'){const s=R(10,70)*2;return N(`${triSVG('?','?',s+'°',1)}Gleichschenklig: Spitzenwinkel ${s}°. Wie groß ist ein Basiswinkel?`,(180-s)/2,'°',[180-s,s/2])}
+  if(t=='hb'){let g,h;do{g=R(4,12);h=R(3,10)}while((g*h)%2);const A=g*h/2;return N(`Ein Dreieck hat A = ${A} cm² und g = ${g} cm. Wie lang ist die Höhe h?`,h,'cm',[rd(A/g,2),2*A])}
+  const b=R(20,70);return N(`${triSVG('90°',b+'°','γ = ?')}Rechtwinkliges Dreieck. Berechne γ.`,90-b,'°',[180-b,90+b])}}
+};
+
+
+/* ---------- Spiel ---------- */
+const $=id=>document.getElementById(id);
+const COLS=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#e0a800','#d6336c'];
+const NAMES=['Team Rot','Team Blau','Team Grün','Team Lila','Team Gelb','Team Pink'];
+const VAL=[100,200,300,400,500],LVL={100:1,200:1,300:2,400:2,500:3};
+let S={n:4,names:[...NAMES],cats:['nat','bru','pro','dre','dri']};
+let G=null;
+try{const s=JSON.parse(localStorage.getItem('jeoSetup'));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('jeoSetup',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setup(){
+ $('cnt').innerHTML=[2,3,4,5,6].map(n=>`<button class="${n==S.n?'on':''}" data-n="${n}">${n}</button>`).join('');
+ $('grps').innerHTML=Array.from({length:S.n},(_,i)=>`<label class="grp"><i style="background:${COLS[i]}"></i><input data-g="${i}" value="${esc(S.names[i])}" maxlength="18"></label>`).join('');
+ $('cats').innerHTML=Object.entries(T).map(([k,t])=>{const on=S.cats.includes(k);return `<button class="cat${on?' on':''}" data-k="${k}" ${!on&&S.cats.length>=5?'disabled':''}><span class="sym" style="background:${t.col}">${t.sym}</span>${t.name}</button>`}).join('');
+ $('catn').textContent=`${S.cats.length} von 5 gewählt`+(S.cats.length<5?' – noch '+(5-S.cats.length)+' antippen':' ✓');
+}
+$('cnt').onclick=e=>{const n=e.target.dataset.n;if(n){S.n=+n;save();setup()}};
+$('grps').oninput=e=>{const g=e.target.dataset.g;if(g!==undefined){S.names[g]=e.target.value;save()}};
+$('cats').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;const k=b.dataset.k,i=S.cats.indexOf(k);if(i>=0)S.cats.splice(i,1);else if(S.cats.length<5)S.cats.push(k);save();setup()};
+$('rnd').onclick=()=>{S.cats=sh(Object.keys(T)).slice(0,5);save();setup()};
+
+$('go').onclick=()=>{
+ if(S.cats.length<5){$('catn').textContent='☝ Bitte genau 5 Themen wählen.';$('cats').scrollIntoView({behavior:'smooth'});return}
+ const jk=new Set();if($('oJoker').checked)while(jk.size<2)jk.add(R(5,24));
+ G={time:+$('oTime').value,minus:$('oMinus').checked,teams:Array.from({length:S.n},(_,i)=>({name:S.names[i].trim()||NAMES[i],col:COLS[i],p:0})),
+  cells:S.cats.flatMap((c,ci)=>VAL.map((v,vi)=>({c,v,ci,vi,done:false,who:'',jk:jk.has(vi*5+ci)})))};
+ $('setup').style.display='none';$('end').style.display='none';$('game').style.display='block';$('bEnd').hidden=false;$('home').hidden=true;
+ board();score()};
+
+function board(){
+ const head=S.cats.map(k=>`<div class="bh"><span class="sym" style="background:${T[k].col}">${T[k].sym}</span>${T[k].name}</div>`).join('');
+ const cells=[];VAL.forEach((v,vi)=>S.cats.forEach((c,ci)=>{const x=G.cells[ci*5+vi];cells.push(`<button class="tile${x.done?' done':''}" data-i="${ci*5+vi}" ${x.done?'disabled':''}>${v}${x.done?`<span class="who">${esc(x.who)}</span>`:''}</button>`)}));
+ $('board').innerHTML=head+cells.join('')}
+function score(){const mx=Math.max(...G.teams.map(t=>t.p));
+ $('score').innerHTML=G.teams.map((t,i)=>`<div class="sc${t.p==mx&&mx>0?' lead':''}" style="border-color:${t.col}"><span class="n">${esc(t.name)}</span><span class="p">${t.p}</span><span class="adj"><button data-a="${i}" data-d="-100">−100</button><button data-a="${i}" data-d="100">+100</button></span></div>`).join('')}
+$('score').onclick=e=>{const b=e.target.closest('button');if(!b)return;G.teams[+b.dataset.a].p+=+b.dataset.d;score()};
+$('board').onclick=e=>{const b=e.target.closest('.tile');if(b&&!b.disabled)open(+b.dataset.i)};
+
+let timer=null,cur=null;
+function open(i){const x=G.cells[i];cur={i,x,pts:x.v*(x.jk?2:1),wrong:new Set()};
+ cur.t=T[x.c].gen(LVL[x.v],Math.random()<.3);
+ const tp=T[x.c];
+ $('qh').innerHTML=`<span class="sym" style="background:${tp.col};width:34px;height:34px;border-radius:9px;display:grid;place-items:center">${tp.sym}</span><b>${tp.name}</b><span style="color:var(--gold)">${'★'.repeat(LVL[x.v])}</span>${x.jk?'<span class="jk">JOKER · doppelte Punkte!</span>':''}<span class="pts">${cur.pts}</span>`;
+ $('qb').innerHTML=cur.t.q+(cur.t.money||cur.t.unit?` <span style="color:#888">(${cur.t.money?'€':cur.t.unit})</span>`:'');
+ $('ans').className='ans';$('ans').innerHTML=`Lösung: ${cur.t.ah}`;
+ $('qa').innerHTML=`<button class="bShow" id="bShow">Lösung zeigen</button><button class="bNew" id="bNew">↻ andere Aufgabe</button><div class="award">${G.teams.map((t,k)=>`<div class="aw" style="border-color:${t.col}"><span>${esc(t.name)}</span><button class="ok" data-k="${k}" aria-label="richtig">✓</button><button class="no" data-k="${k}" aria-label="falsch">✗</button></div>`).join('')}</div><button class="bNone" id="bNone">Niemand – Feld schließen</button>`;
+ $('modal').classList.add('on');startTimer()}
+function startTimer(){clearInterval(timer);const bar=$('tbar'),tm=$('tm');
+ if(!G.time){bar.style.display='none';tm.textContent='';return}
+ bar.style.display='';let left=G.time;const i=bar.firstElementChild;i.style.transition='none';i.style.width='100%';i.style.background='#2f9e44';void i.offsetWidth;i.style.transition='width 1s linear';tm.textContent='⏱ '+left+' s';
+ timer=setInterval(()=>{left--;i.style.width=(left/G.time*100)+'%';if(left<=10)i.style.background='#d64545';tm.textContent=left>0?'⏱ '+left+' s':'⏰ Zeit ist um!';if(left<=0)clearInterval(timer)},1000)}
+$('qa').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='bShow'){$('ans').classList.add('on');clearInterval(timer);return}
+ if(b.id=='bNew'){cur.t=T[cur.x.c].gen(LVL[cur.x.v],Math.random()<.3);$('qb').innerHTML=cur.t.q+(cur.t.money||cur.t.unit?` <span style="color:#888">(${cur.t.money?'€':cur.t.unit})</span>`:'');$('ans').className='ans';$('ans').innerHTML=`Lösung: ${cur.t.ah}`;startTimer();return}
+ if(b.id=='bNone'){close('–');return}
+ const k=+b.dataset.k,t=G.teams[k];
+ if(b.classList.contains('ok')){t.p+=cur.pts;close(t.name)}
+ else if(!cur.wrong.has(k)){cur.wrong.add(k);if(G.minus)t.p-=cur.pts;b.parentElement.style.opacity=.4;b.disabled=true;b.previousElementSibling.disabled=true;score()}};
+function close(who){clearInterval(timer);cur.x.done=true;cur.x.who=who;$('modal').classList.remove('on');board();score();if(G.cells.every(c=>c.done))setTimeout(end,500)}
+document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('on'))return;if(e.key==' '||e.key=='Enter'){e.preventDefault();$('ans').classList.add('on');clearInterval(timer)}});
+
+function end(){$('modal').classList.remove('on');clearInterval(timer);
+ const r=[...G.teams].sort((a,b)=>b.p-a.p),h=[150,110,80],ord=r.length>=3?[1,0,2]:[0,1];
+ const pod=ord.filter(i=>r[i]).map(i=>`<div style="background:${r[i].col};height:${h[i]+60}px"><span>${['🥇','🥈','🥉'][i]}</span><br>${esc(r[i].name)}<b>${r[i].p}</b></div>`).join('');
+ const tie=r.length>1&&r[0].p==r[1].p;
+ $('end').innerHTML=`<h2>${tie?'Unentschieden an der Spitze!':'🏆 '+esc(r[0].name)+' gewinnt!'}</h2><div class="pod">${pod}</div><div class="rest">${r.slice(3).map((t,i)=>`<p><span>${i+4}. ${esc(t.name)}</span><span>${t.p}</span></p>`).join('')}</div><button class="start" id="again">Neues Spiel</button>`;
+ $('game').style.display='none';$('end').style.display='block';$('bEnd').hidden=true;$('home').hidden=false;
+ $('again').onclick=()=>{$('end').style.display='none';$('setup').style.display='block';setup()}}
+let arm=0;$('bEnd').onclick=()=>{if(!G)return;if(arm){end();arm=0;$('bEnd').textContent='Spiel beenden';return}arm=1;$('bEnd').textContent='Wirklich beenden? Nochmal tippen';setTimeout(()=>{arm=0;$('bEnd').textContent='Spiel beenden'},3000)};
+setup();
+}
+</script>
+</body>
+</html>
