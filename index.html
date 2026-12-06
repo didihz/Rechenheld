@@ -212,6 +212,24 @@
   .k9 .topic-card::before { background: var(--c9); }
   .k9 .class-badge { background: var(--c9); }
 
+
+  /* ── TRAININGS-WERKSTATT ── */
+  .train-banner {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--primary); color: #fff; text-decoration: none;
+    border-radius: var(--radius); padding: 18px 20px; margin: 0 0 28px;
+    box-shadow: var(--shadow); transition: transform .15s;
+  }
+  .train-banner:hover { transform: translateY(-3px); }
+  .train-banner .tb-icon { font-size: 2.2rem; flex: none; }
+  .train-banner .tb-text { flex: 1; min-width: 200px; }
+  .train-banner strong { display: block; font-size: 1.25rem; font-weight: 900; }
+  .train-banner span { font-size: .95rem; opacity: .95; }
+  .train-banner .tb-go {
+    background: #ffd84d; color: #1e293b; font-weight: 900;
+    border-radius: 999px; padding: 10px 18px; white-space: nowrap;
+  }
+
   /* ── NO RESULTS ── */
   .no-results {
     text-align: center; padding: 48px 16px;
@@ -249,6 +267,15 @@
     <span class="search-icon">🔍</span>
     <input type="text" id="searchInput" placeholder="Thema suchen, z. B. „Brüche" oder „Gleichungen" …" oninput="filterTopics()">
   </div>
+
+  <a class="train-banner" href="trainings-werkstatt.html">
+    <div class="tb-icon">🎯</div>
+    <div class="tb-text">
+      <strong>Trainings-Werkstatt ZP 10</strong>
+      <span>Verstärkung Kl. 7/8: Themen wählen, Arbeitsblatt drucken oder online trainieren</span>
+    </div>
+    <div class="tb-go">Los geht's →</div>
+  </a>
 
   <!-- ═══════════════════════════════════════════
        KLASSE 5
