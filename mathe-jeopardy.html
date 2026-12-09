@@ -45,7 +45,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <header class="top"><div class="wrap"><h1>Mathe-<span>Jeopardy</span></h1><a href="index.html" id="home">← Rechenheld</a><button id="bEnd" hidden>Spiel beenden</button></div></header>
 
 <style>
-#setup{padding:20px 0 40px}
+#setup{padding-top:20px;padding-bottom:40px}
 .st{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
 .st b{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#16203a;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;flex:none}
 .st h2{margin:0;font-size:28px}
@@ -71,6 +71,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .start:active{transform:translateY(3px);box-shadow:0 2px 0 #c89300}
 </style>
 <main class="wrap" id="setup">
+<style>.how{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:6px}.how summary{font-weight:800;cursor:pointer;min-height:32px}.how ul{margin:8px 0 0;padding-left:20px}.how li{margin:4px 0}</style>
+  <details class="how"><summary>Kurz erklärt für die Spielleitung</summary><ul><li><b>Ziel:</b> Gruppen sammeln Punkte. Feld antippen, die Aufgabe erscheint groß am Board.</li><li><b>Ablauf:</b> Eine Gruppe antwortet. Du tippst „Lösung zeigen“ (oder die Leertaste) und dann ✓ oder ✗ bei der Gruppe.</li><li><b>Falsch?</b> Das Spiel lost genau eine andere Gruppe aus, die nachbessern darf. Ist auch sie falsch, schließt du das Feld.</li><li><b>Punkte:</b> 100–200 ★, 300–400 ★★, 500 ★★★. Joker-Felder zählen doppelt. Mit −100/+100 korrigierst du von Hand.</li></ul></details>
   <div class="st"><b>1</b><h2>Wie viele Gruppen?</h2></div>
   <div class="cnt" id="cnt"></div>
   <div class="grps" id="grps"></div>
@@ -91,7 +93,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 </main>
 
 <style>
-#game{display:none;padding:14px 0 30px}
+#game{display:none;padding-top:14px;padding-bottom:30px}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:#061a47;padding:8px;border-radius:16px}
 .bh{background:var(--show);color:#fff;border-radius:10px;padding:10px 6px;text-align:center;font-weight:800;font-size:clamp(12px,1.6vw,17px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;line-height:1.15}
 .bh .sym{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:13px}
@@ -139,7 +141,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <div id="modal"><div class="qbox"><div class="qh" id="qh"></div><div class="tbar" id="tbar"><i></i></div><div class="qb" id="qb"></div><div class="tm" id="tm"></div><div class="ans" id="ans"></div><div class="qa" id="qa"></div></div></div>
 
 <style>
-#end{display:none;padding:30px 0 50px;text-align:center}
+#end{display:none;padding-top:30px;padding-bottom:50px;text-align:center}
 #end h2{font-size:clamp(36px,6vw,60px);margin:0 0 20px}
 .pod{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:10px auto 26px;max-width:640px}
 .pod div{flex:1;border-radius:14px 14px 0 0;color:#fff;padding:12px 6px;font-weight:800}

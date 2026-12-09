@@ -217,7 +217,7 @@
   .train-banner {
     display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
     background: var(--primary); color: #fff; text-decoration: none;
-    border-radius: var(--radius); padding: 18px 20px; margin: 0 0 14px;
+    border-radius: var(--radius); padding: 18px 20px; margin: 0 0 22px;
     box-shadow: var(--shadow); transition: transform .15s;
   }
   .train-banner:hover { transform: translateY(-3px); }
@@ -229,6 +229,15 @@
     background: #ffd84d; color: #1e293b; font-weight: 900;
     border-radius: 999px; padding: 10px 18px; white-space: nowrap;
   }
+
+
+  .games-title { font-weight: 900; font-size: 1.2rem; margin: 6px 0 10px; }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0 0 28px; }
+  .game { display: flex; flex-direction: column; gap: 2px; color: #fff; text-decoration: none; border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); transition: transform .15s; }
+  .game:hover { transform: translateY(-3px); }
+  .game .g-ic { font-size: 1.9rem; }
+  .game strong { font-size: 1.1rem; font-weight: 900; }
+  .game span:last-child { font-size: .9rem; opacity: .9; }
 
   /* ── NO RESULTS ── */
   .no-results {
@@ -277,14 +286,13 @@
     <div class="tb-go">Los geht's →</div>
   </a>
 
-  <a class="train-banner" href="mathe-jeopardy.html" style="background:#0b2f7a">
-    <div class="tb-icon">🏆</div>
-    <div class="tb-text">
-      <strong>Mathe-Jeopardy</strong>
-      <span>Gruppenspiel für die Klasse: 5 Themen × 5 Punktestufen, Punkte vergeben, Siegertreppchen</span>
-    </div>
-    <div class="tb-go">Spielen →</div>
-  </a>
+  <div class="games-title">🎲 Mathe-Spiele für die Klasse</div>
+  <div class="games">
+    <a class="game" href="mathe-jeopardy.html" style="background:#0b2f7a"><span class="g-ic">🏆</span><strong>Mathe-Jeopardy</strong><span>Gruppen · 5 Themen × 5 Punktestufen</span></a>
+    <a class="game" href="mathe-tauziehen.html" style="background:#2f9e44"><span class="g-ic">🪢</span><strong>Mathe-Tauziehen</strong><span>2 Teams rechnen gleichzeitig am Board</span></a>
+    <a class="game" href="mathe-memory.html" style="background:#0b7285"><span class="g-ic">🃏</span><strong>Mathe-Memory</strong><span>Paare finden: ¾ = 0,75 = 75 %</span></a>
+    <a class="game" href="mathe-millionaer.html" style="background:#06223a"><span class="g-ic">💰</span><strong>Mathe-Millionär</strong><span>15 Fragen, Joker, Staffel für Gruppen</span></a>
+  </div>
 
   <!-- ═══════════════════════════════════════════
        KLASSE 5
