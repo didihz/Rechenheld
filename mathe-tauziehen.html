@@ -94,7 +94,8 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .disp span{flex:1}.disp small{font:700 16px Nunito,sans-serif;color:#666}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pad button{min-height:58px;border:0;border-radius:12px;background:#e9efea;color:#111;font:800 26px "Baloo 2",sans-serif;box-shadow:0 3px 0 #c5d1c8;touch-action:manipulation}
-.pad button:active{transform:translateY(2px);box-shadow:none}
+.pad{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad button:active,.pad button.pr{transform:translateY(2px);box-shadow:none;filter:brightness(.88)}
 .pad .ok{color:#fff;grid-row:span 2}
 .pad .del{background:#ffe3e3}
 .half.lock{opacity:.55;pointer-events:none}
@@ -352,7 +353,10 @@ function submit(i){const r=check(G.t[i],G.inp[i]);const h=$('h'+i),m=$('m'+i);
  if(r=='ok'){G.hits[i]++;G.pos+=i==0?1:-1;h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash');rope();
   if(Math.abs(G.pos)>=len)return win(i);next(i);m.textContent=P(['Zieh! 💪','Stark!','Weiter so!','Hau ruck!']);return}
  h.classList.add('lock');m.innerHTML=`✗ Richtig wäre ${G.t[i].ah}`;setTimeout(()=>{h.classList.remove('lock');if(!G.over)next(i)},2000)}
-$('halves').onclick=e=>{const b=e.target.closest('.pad button');if(b)key(+b.dataset.i,b.dataset.k)};
+function press(b){if(!b)return;b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),130);key(+b.dataset.i,b.dataset.k)}
+if(window.PointerEvent){$('halves').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad button');if(!b)return;e.preventDefault();press(b)})}
+else{$('halves').addEventListener('touchstart',e=>{for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY);const b=el&&el.closest('.pad button');if(b){e.preventDefault();press(b)}}},{passive:false});$('halves').addEventListener('mousedown',e=>press(e.target.closest('.pad button')))}
+$('halves').addEventListener('contextmenu',e=>e.preventDefault());
 $('go').onclick=()=>{if(!cats.length){$('catn').textContent='☝ Mindestens ein Thema wählen.';return}
  G={names:[$('n0').value.trim()||'Team Rot',$('n1').value.trim()||'Team Blau'],pos:0,hits:[0,0],t:[],inp:['',''],over:false};
  $('setup').style.display='none';$('game').style.display='block';$('bStop').hidden=false;
