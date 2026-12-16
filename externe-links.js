@@ -13,10 +13,4 @@ window.EXTERNE_LINKS = [
     text: "Bingo für die ganze Klasse, Karten drucken (englisch)",
     art:  "Spiel"
   },
-  {
-    name: "Maths Whiteboard – Worksheet Board",
-    url:  "https://mathswhiteboard.com/MWB/worksheetboard",
-    text: "Arbeitsblätter zu vielen Themen erzeugen (englisch)",
-    art:  "Arbeitsblätter"
-  },
 ];
