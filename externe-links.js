@@ -13,4 +13,16 @@ window.EXTERNE_LINKS = [
     text: "Bingo für die ganze Klasse, Karten drucken (englisch)",
     art:  "Spiel"
   },
+  {
+    name: "LearningApps",
+    url:  "https://learningapps.org",
+    text: "Kleine Lernspiele zum Zuordnen, Quiz und Pferderennen",
+    art:  "Übung"
+  },
+  {
+    name: "Aufgabenfuchs Mathe",
+    url:  "https://mathe.aufgabenfuchs.de",
+    text: "Online-Übungen zu Brüchen, Prozent, Größen u. v. m.",
+    art:  "Übung"
+  },
 ];
