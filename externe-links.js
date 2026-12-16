@@ -25,4 +25,10 @@ window.EXTERNE_LINKS = [
     text: "Online-Übungen zu Brüchen, Prozent, Größen u. v. m.",
     art:  "Übung"
   },
+  {
+    name: "realmath.de",
+    url:  "https://realmath.de",
+    text: "Interaktive Aufgaben Kl. 5–10 mit sofortigem Feedback",
+    art:  "Übung"
+  },
 ];
