@@ -151,9 +151,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
  body>*:not(#print){display:none!important}
  #print{display:block}
 }
-.pg{break-after:page;display:grid;gap:6mm;color:#111}
-.pg.g2{grid-template-rows:repeat(2,1fr);height:277mm}.pg.g4{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);height:277mm}
-.pcard{border:2px solid #111;border-radius:5mm;padding:4mm;display:flex;flex-direction:column;gap:2mm;overflow:hidden}
+.pg{break-after:page;page-break-after:always;display:grid;gap:8mm;color:#111}
+.pg:last-child{break-after:auto;page-break-after:auto}
+.pg.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pcard{height:122mm;border:2px solid #111;border-radius:5mm;padding:4mm;display:flex;flex-direction:column;gap:2mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
 .pcard .ph{display:flex;justify-content:space-between;align-items:baseline;font:800 15pt "Baloo 2",sans-serif}
 .pcard .ph b{color:#c2255c;font-size:20pt;letter-spacing:1px}
 .pcard .nm{font-size:10pt;border-bottom:1px solid #999;padding-bottom:1mm}
