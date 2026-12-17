@@ -60,6 +60,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .seg button{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:50px;min-width:50px;padding:0 16px;font-weight:800;font-size:17px}
 .seg button.on{background:var(--mag);border-color:var(--mag);color:#fff}
 .lbl{font-weight:800;margin:14px 0 6px}
+.load{background:var(--card);border:2px solid var(--yel);border-radius:14px;padding:12px 14px;margin-top:12px}
+.load>b{display:block;font-size:18px;margin-bottom:6px}
+.recent{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.recent button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;text-align:left;min-height:44px;font-size:14px}
+.recent button b{display:block;font-size:16px}
+.gcode{display:inline-block;background:var(--yel);color:#2b1d0e;border-radius:8px;padding:2px 10px;font-weight:800;margin-bottom:8px}
 .inp{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:18px;font-weight:800;width:110px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .note{color:var(--mut);font-size:14px;margin:6px 0 0}
@@ -73,6 +79,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
    <li><b>Spielen:</b> „Nächste Aufgabe“ zeigt eine Aufgabe groß am Board. Alle rechnen und kreuzen das Ergebnis an, wenn es auf ihrer Karte steht. Mit „Lösung zeigen“ wird aufgelöst.</li>
    <li><b>Bingo!</b> Kartennummer eingeben, dann zeigt das Spiel, welche Felder schon dran waren und ob wirklich eine Reihe voll ist. Leere Karten prüfst du über die Liste rechts.</li>
    <li><b>Spiel-Code</b> notieren: Gleicher Code ergibt dieselben Aufgaben und Karten, auch nach einem Neuladen.</li></ul></details>
+  <div class="load"><b>Gespeichertes Spiel öffnen</b><div class="row"><input class="inp" id="ldIn" placeholder="z. B. 2468-241-adi" style="width:220px;text-transform:none" autocomplete="off"><button class="btn b2" id="ldBtn">Öffnen</button></div><p class="note" id="ldMsg">Die Spiel-Nummer steht auf jeder gedruckten Karte unter der Kartennummer.</p><div id="recent" class="recent"></div></div>
   <div class="st"><b>1</b><h2>Themen</h2></div>
   <div class="cats" id="cats"></div>
   <div class="st"><b>2</b><h2>Spiel einstellen</h2></div>
@@ -114,6 +121,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <section class="wrap" id="call">
   <div class="cl">
     <div class="stage">
+      <div class="gcode" id="gcode"></div>
       <div class="ball" id="ball" style="background:var(--mag)">?</div>
       <div class="qq" id="qq">Bereit? Tippe auf „Nächste Aufgabe“.</div>
       <div class="tbar" id="tbar" hidden><i id="ti"></i></div>
@@ -387,6 +395,19 @@ try{const s=JSON.parse(localStorage.getItem('bingoSet'));if(s){cats=s.cats;lvl=s
 
 /* ---------- Topf und Karten ---------- */
 const key=()=>[S().seed,lvl,sz,cats.slice().sort().join('')].join('|');
+const KEYS=Object.keys(T),LET='abcdefghijk';
+const gcode=()=>`${S().seed}-${lvl}${sz}${win}-${cats.map(k=>LET[KEYS.indexOf(k)]).join('')}`;
+const tnames=()=>cats.map(k=>T[k].name).join(', ');
+function loadCode(str){const m=String(str).trim().toLowerCase().replace(/\s/g,'').match(/^(\d{1,5})-([123])([345])([129])-([a-k]{1,11})$/);if(!m)return false;
+ const cs=[...m[5]].map(c=>KEYS[LET.indexOf(c)]);if(new Set(cs).size!==cs.length)return false;
+ $('seed').value=m[1];lvl=+m[2];sz=+m[3];win=+m[4];cats=cs;
+ for(const [id,v] of [['lvl',lvl],['sz',sz],['win',win]])[...$(id).children].forEach(x=>x.classList.toggle('on',+x.dataset.v==v));drawCats();return true}
+function remember(){try{const L=JSON.parse(localStorage.getItem('bingoRecent')||'[]').filter(x=>x.c!==gcode());L.unshift({c:gcode(),t:tnames(),d:new Date().toLocaleDateString('de-DE')});localStorage.setItem('bingoRecent',JSON.stringify(L.slice(0,6)))}catch(e){}drawRecent()}
+function drawRecent(){let L=[];try{L=JSON.parse(localStorage.getItem('bingoRecent')||'[]')}catch(e){}
+ $('recent').innerHTML=L.length?'<span class="note" style="width:100%;margin:0">Zuletzt auf diesem Gerät:</span>'+L.map(x=>`<button data-c="${x.c.replace(/[^0-9a-z-]/gi,'')}"><b>${x.c.replace(/[^0-9a-z-]/gi,'')}</b>${String(x.d).replace(/[<>&]/g,'')} · ${String(x.t).replace(/[<>&]/g,'').slice(0,40)}</button>`).join(''):''}
+$('recent').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){$('ldIn').value=b.dataset.c;$('ldBtn').click()}};
+$('ldBtn').onclick=()=>{const ok=loadCode($('ldIn').value);$('ldMsg').innerHTML=ok?`✅ Spiel <b>${gcode()}</b> geladen (${tnames()}). Jetzt „Bingo starten“ – die gedruckten Karten passen.`:'❌ Diese Spiel-Nummer kenne ich nicht. Form: 2468-241-adi';if(ok)save()};
+$('ldIn').onkeydown=e=>{if(e.key=='Enter')$('ldBtn').click()};
 function pool(){return withSeed('pool|'+key(),()=>{const out=[],seen=new Set();let g=0;
  while(out.length<PS[sz]&&g++<4000){const id=cats[out.length%cats.length],t=T[id].gen(lvl,Math.random()<.2);if(t.chk.t=='text')continue;const p=plain(t.ah);if(seen.has(p)||p.length>11)continue;seen.add(p);t.id=id;out.push(t)}
  return out})}
@@ -396,18 +417,18 @@ function lines(n){const L=[];for(let i=0;i<n;i++){L.push([...Array(n)].map((_,j)
 /* ---------- Drucken ---------- */
 function doPrint(h){$('print').innerHTML=h;try{window.print()}catch(e){}if(window.self!==window.top)$('pHint').textContent='Falls kein Druckfenster erscheint: Seite im Browser öffnen (didihz.github.io/Rechenheld) und dort drucken.'}
 const per=()=>sz==3?4:2,fs=()=>sz==3?'22pt':sz==4?'18pt':'14pt';
-function cardHTML(no,cells){return `<div class="pcard"><div class="ph"><b>MATHE-BINGO</b><span>${no?'Karte '+no:'Meine Karte'}</span></div><div class="nm">Name: ____________________ &nbsp; ${win==9?'Volle Karte gewinnt':win==2?'2 Reihen gewinnen':'1 Reihe gewinnt'}</div><div class="pgrid" style="--n:${sz};--fs:${fs()}">${cells.map(c=>c===null?'<div></div>':c===-1?'<div class="free">★ FREI ★</div>':`<div>${c}</div>`).join('')}</div></div>`}
+function cardHTML(no,cells){return `<div class="pcard"><div class="ph"><b>MATHE-BINGO</b><span style="text-align:right">${no?'Karte '+no:'Meine Karte'}<small style="display:block;font:700 9pt Nunito,sans-serif">Spiel ${gcode()}</small></span></div><div class="nm">Name: ____________________ &nbsp; ${win==9?'Volle Karte gewinnt':win==2?'2 Reihen gewinnen':'1 Reihe gewinnt'}</div><div class="pgrid" style="--n:${sz};--fs:${fs()}">${cells.map(c=>c===null?'<div></div>':c===-1?'<div class="free">★ FREI ★</div>':`<div>${c}</div>`).join('')}</div></div>`}
 function pages(cardsH){let h='';for(let i=0;i<cardsH.length;i+=per())h+=`<div class="pg ${per()==4?'g4':'g2'}">${cardsH.slice(i,i+per()).join('')}</div>`;return h}
 $('pCards').onclick=()=>{save();const P0=pool(),n=S().n;doPrint(pages(Array.from({length:n},(_,k)=>cardHTML(k+1,card(k+1,P0).map(i=>i<0?-1:P0[i].ah)))))};
 $('pBlank').onclick=()=>{save();const P0=pool(),n=S().n,e=Array.from({length:sz*sz},(_,i)=>sz==5&&i==12?-1:null);
- doPrint(`<div class="pg" style="height:auto"><h2 style="font-family:'Baloo 2'">Antwortbank – trage ${sz*sz-(sz==5?1:0)} dieser Zahlen in beliebiger Reihenfolge in deine Karte ein</h2><div class="pbank">${sh(P0.map(t=>t.ah)).map(a=>`<span>${a}</span>`).join('')}</div></div>`+pages(Array.from({length:n},()=>cardHTML(0,e))))};
-$('pSol').onclick=()=>{save();const P0=pool();doPrint(`<div class="pg" style="height:auto"><h2 style="font-family:'Baloo 2'">Mathe-Bingo · Spiel-Code ${S().seed} · Lösungsliste</h2><div class="plist">${P0.map((t,i)=>`<p><b>${i+1}.</b> ${t.q} <b>→ ${t.ah}</b></p>`).join('')}</div></div>`)};
-function save(){try{localStorage.setItem('bingoSet',JSON.stringify({cats,lvl,sz,win,seed:S().seed,n:S().n}))}catch(e){}}
+ doPrint(`<div class="pg" style="height:auto"><p style="margin:0">Spiel ${gcode()} · ${tnames()}</p><h2 style="font-family:'Baloo 2'">Antwortbank – trage ${sz*sz-(sz==5?1:0)} dieser Zahlen in beliebiger Reihenfolge in deine Karte ein</h2><div class="pbank">${sh(P0.map(t=>t.ah)).map(a=>`<span>${a}</span>`).join('')}</div></div>`+pages(Array.from({length:n},()=>cardHTML(0,e))))};
+$('pSol').onclick=()=>{save();const P0=pool();doPrint(`<div class="pg" style="height:auto"><h2 style="font-family:'Baloo 2'">Mathe-Bingo · Spiel ${gcode()} · Lösungsliste</h2><p>${tnames()} · ${sz} × ${sz}</p><div class="plist">${P0.map((t,i)=>`<p><b>${i+1}.</b> ${t.q} <b>→ ${t.ah}</b></p>`).join('')}</div></div>`)};
+function save(){remember();try{localStorage.setItem('bingoSet',JSON.stringify({cats,lvl,sz,win,seed:S().seed,n:S().n}))}catch(e){}}
 
 /* ---------- Aufrufen ---------- */
 let G=null,timer=null;
 const sk=()=>'bingoCalls|'+key();
-$('go').onclick=()=>{save();const P0=pool();let order=null,done=0;
+$('go').onclick=()=>{save();$('gcode').textContent='Spiel '+gcode();const P0=pool();let order=null,done=0;
  try{const s=JSON.parse(localStorage.getItem(sk()));if(s&&s.order.length==P0.length){order=s.order;done=s.done}}catch(e){}
  G={P:P0,order:order||sh(P0.map((_,i)=>i)),done,shown:false};
  $('setup').style.display='none';$('call').style.display='block';$('bSet').hidden=false;render()};
@@ -433,7 +454,8 @@ $('chk').onclick=()=>{ov(`<h3>🎉 Bingo prüfen</h3><div class="row"><label>Kar
   $('cr').innerHTML=`<div class="grid" style="--n:${sz}">${cells.map((i,j)=>`<div class="${i<0?'free':onL.has(j)?'line':hit[j]?'hit':''}">${i<0?'★':G.P[i].ah}</div>`).join('')}</div><div class="verdict" style="color:${ok?'#2f9e44':'#c2255c'}">${ok?'✅ BINGO! Karte '+k+' gewinnt!':'❌ Noch kein Bingo'+(full.length?` (${full.length} Reihe${full.length>1?'n':''} voll)`:'')}</div><p class="note" style="text-align:center">Gelb = schon gezogen · Grün = volle Reihe</p>`};
  $('cg').onclick=go;$('cn').onkeydown=e=>{if(e.key=='Enter')go()}};
 $('bank').onclick=()=>{const called=new Set(G.order.slice(0,G.done).map(i=>G.P[i].ah));ov(`<h3>Antwortbank</h3><p class="note">Gelb = schon gezogen.</p><div class="bankg">${G.P.map(t=>t.ah).sort((a,b)=>plain(a).localeCompare(plain(b),'de',{numeric:true})).map(a=>`<span class="${called.has(a)?'c':''}">${a}</span>`).join('')}</div>`)};
-drawCats();
+drawCats();drawRecent();
+const hm=location.hash.match(/^#spiel-(.+)$/);if(hm&&loadCode(hm[1])){$('ldIn').value=hm[1];$('ldMsg').innerHTML=`✅ Spiel <b>${gcode()}</b> geladen.`}
 }
 </script>
 </body>
