@@ -334,6 +334,98 @@ dri:{name:'Dreiecke',sym:'△',col:'#1d4e89',heft:'14',
 };
 
 
+/* ---------- Neue Themen Kl. 8–9 ---------- */
+const sg=n=>n<0?` − ${f(-n)}`:n>0?` + ${f(n)}`:'';
+function tStr(a,b,v){let s='';if(a)s=(a==-1?'−':a==1?'':f(a))+v;if(b)s+=s?(b<0?' − ':' + ')+f(Math.abs(b)):f(b);return s||'0'}
+function Tm(q,a,b,v,d){const ah=tStr(a,b,v);return {q,chk:{t:'term',a,b,v},ah,unit:'',distH:[...new Set(d.map(([x,y])=>tStr(x,y,v)))].filter(h=>h!==ah)}}
+function parseTerm(s,v){s=String(s).toLowerCase().replace(/[−–]/g,'-').replace(/[\s·*]/g,'').replace(/,/g,'.');if(!s)return null;
+ const re=/([+-]?)(\d*\.?\d*)([a-z]?)/y;let pos=0,a=0,b=0,nx=0,nc=0;
+ while(pos<s.length){re.lastIndex=pos;const m=re.exec(s);if(!m||!m[0])return null;const sgn=m[1]=='-'?-1:1;
+  if(!m[2]&&!m[3])return null;if(m[3]){if(m[3]!==v)return null;a+=sgn*(m[2]===''?1:parseFloat(m[2]));nx++}else{b+=sgn*parseFloat(m[2]);nc++}pos=re.lastIndex}
+ return {a,b,nx,nc}}
+function checkTerm(c,inp){const p=parseTerm(inp,c.v);if(!p)return 'form';const eq=Math.abs(p.a-c.a)<1e-9&&Math.abs(p.b-c.b)<1e-9;if(!eq)return 'no';return (p.nx>1||p.nc>1)?'unred':'ok'}
+const fn=(m,n)=>'y = '+tStr(m,n,'x');
+function rtSVG(la,lb,lc){return `<svg class="fig" viewBox="0 0 220 140" width="190"><polygon points="30,120 190,120 30,20" fill="#e6fcf5" stroke="#087f5b" stroke-width="2.5"/><rect x="30" y="106" width="14" height="14" fill="none" stroke="#087f5b" stroke-width="2"/><text x="110" y="136" text-anchor="middle">${la}</text><text x="24" y="74" text-anchor="end">${lb}</text><text x="118" y="62">${lc}</text></svg>`}
+Object.assign(T,{
+ter:{name:'Terme',sym:'3x',col:'#0c8599',heft:'Modul 8.2',grp:'89',
+ ex:`<b>Termwert:</b> 2x + 5 für x = 3 → 2 · 3 + 5 = <b>11</b><br><b>Zusammenfassen:</b> nur Gleichartiges: 3x + 5x − 2x = <b>6x</b> · 4a + 3 + 2a = <b>6a + 3</b><br><b>Klammer auflösen:</b> 3(x + 4) = 3 · x + 3 · 4 = <b>3x + 12</b>`,
+ gen(l,bk){const v=P(['x','x','a','y']);
+  if(l==1){if(Math.random()<.5){const a=R(2,9),b=R(1,15),x=R(2,6);return bk?N(`Für welches x gilt ${a}x + ${b} = ${a*x+b}?`,x,'',[x+1,a*x,x+b]):N(`Berechne ${a}x + ${b} für x = ${x}.`,a*x+b,'',[a+x+b,a*(x+b),a*x])}
+   const a=R(2,7),c=R(2,7);return Tm(`Fasse zusammen: ${a}${v} + ${c}${v} =`,a+c,0,v,[[a*c,0],[a+c+1,0],[a+c-1,0],[a+c+2,0]])}
+  if(l==2){const t=P(['zus','zus2','wert']);
+   if(t=='wert'){const a=R(2,6),b=R(1,9),x=-R(1,5);return N(`Berechne ${a}x − ${b} für x = ${f(x)}.`,a*x-b,'',[-a*x-b,a*x+b,a+x-b])}
+   if(t=='zus'){const a=R(4,9),c=R(1,a-1),d=R(2,6);return Tm(`Fasse zusammen: ${a}${v} − ${c}${v} + ${d}${v} =`,a-c+d,0,v,[[a+c+d,0],[a-c-d,0],[a-c+d+1,0]])}
+   const a=R(2,8),b=R(3,9),c=R(2,7),d=R(1,b-1);return Tm(`Fasse zusammen: ${a}${v} + ${b} + ${c}${v} − ${d} =`,a+c,b-d,v,[[a+c+b-d,0],[a+c,b+d],[a+b,c-d],[a+c,d-b]])}
+  const t=P(['kl1','kl2','kl3']);
+  if(t=='kl1'){const k=R(2,9),b=R(1,9);return Tm(`Löse die Klammer auf: ${k}(${v} + ${b}) =`,k,k*b,v,[[k,b],[1,k*b],[k+1,k*b]])}
+  if(t=='kl2'){const k=R(2,6),b=R(1,9);return Tm(`Löse die Klammer auf: −${k}(${v} − ${b}) =`,-k,k*b,v,[[-k,-k*b],[-k,-b],[k,k*b]])}
+  const k=R(2,5),b=R(1,6),c=R(2,6);return Tm(`Vereinfache: ${k}(${v} + ${b}) + ${c}${v} =`,k+c,k*b,v,[[k+c,b],[1+c,k*b],[k*c,k*b],[k+c+1,k*b],[k+c,k*b+c]])}},
+gle:{name:'Gleichungen',sym:'x=',col:'#5f3dc4',heft:'Modul 8.2',grp:'89',
+ ex:`<b>Ziel:</b> x steht allein.<br>2x + 5 = 17 &nbsp;<b>| − 5</b> → 2x = 12 &nbsp;<b>| : 2</b> → <b>x = 6</b><br><b>Probe:</b> 2 · 6 + 5 = 17 ✓`,
+ gen(l,bk){const s=l==3?R(-6,12):R(1,12);
+  if(l==1){const t=P(['add','sub','mul']),a=R(2,20);
+   if(t=='add')return N(`x + ${a} = ${s+a} &nbsp;→ x =`,s,'',[s+2*a,s+a+1]);
+   if(t=='sub')return N(`x − ${a} = ${s} &nbsp;→ x =`,s+a,'',[Math.abs(s-a),s]);
+   const k=R(2,9);return N(`${k}x = ${k*s} &nbsp;→ x =`,s,'',[k*s-k,k*s*k,s+k])}
+  if(l==2){const k=R(2,9),b=R(1,20);return Math.random()<.5?N(`${k}x + ${b} = ${k*s+b} &nbsp;→ x =`,s,'',[s+1,k*s,rd((k*s+2*b)/k,2)]):N(`${k}x − ${b} = ${k*s-b} &nbsp;→ x =`,s,'',[s-1,k*s,rd((k*s-2*b)/k,2)])}
+  if(Math.random()<.5){const a=R(3,9),c=R(1,a-1),b=R(-10,10),d=(a-c)*s+b;return N(`${a}x${sg(b)} = ${c}x${sg(d)} &nbsp;→ x =`,s,'',[-s,s+1,rd((d-b)/(a+c),2)])}
+  const k=R(2,6),b=R(1,8);return N(`${k}(x + ${b}) = ${f(k*(s+b))} &nbsp;→ x =`,s,'',[s+b,rd(k*(s+b)/k,2)+b,s-1])}},
+zin:{name:'Zinsrechnung',sym:'Z',col:'#e67700',heft:'Modul 8.3',grp:'89',
+ ex:`<b>Zinsen für 1 Jahr:</b> Z = K · p : 100 &nbsp;· 800 € zu 3 % → 800 · 3 : 100 = <b>24 €</b><br><b>Für Monate:</b> Z = K · p : 100 · m : 12 &nbsp;· K = Kapital, p = Zinssatz`,
+ gen(l,bk){
+  if(l==1){const K=R(2,20)*100,p=P([1,2,3,4,5]);return bk?N(`💰 ${K} € liegen 1 Jahr lang zu ${p} % auf dem Konto. Wie viel Geld ist es am Ende?`,K+K*p/100,'€',[K*p/100,K+p,K+K*p/10],{money:1}):N(`💰 ${K} € werden 1 Jahr lang zu ${p} % angelegt. Wie viel Zinsen gibt es?`,K*p/100,'€',[K*p/10,K+K*p/100,K/p],{money:1})}
+  if(l==2){const K=R(2,20)*100,p=R(1,6),Z=K*p/100;return Math.random()<.5?N(`Für ${K} € gibt es nach 1 Jahr ${Z} € Zinsen. Wie hoch ist der Zinssatz?`,p,'%',[Z/10,rd(K/Z,2),p*10]):N(`Bei ${p} % Zinsen gibt es nach 1 Jahr ${Z} € Zinsen. Wie groß ist das Kapital?`,K,'€',[Z*p,rd(Z*p/100,2),K/10])}
+  const K=R(6,48)*100,p=P([1.5,2,2.5,3,4,6]),m=P([3,4,6,8,9]),Z=rd(K*p/100*m/12,2);
+  return N(`${P(['🏦 Sparbuch','💳 Kredit'])}: ${K} € zu ${f(p)} % für ${m} Monate. Wie viel Zinsen?${TR}`,Z,'€',[rd(K*p/100,2),rd(K*p/100*m,2),rd(K*p/100/m,2)],{money:1,tr:1})}},
+lin:{name:'Lineare Funktionen',sym:'y=',col:'#1864ab',heft:'Modul 8.4',grp:'89',
+ ex:`<b>y = m · x + n</b> &nbsp;(m = Steigung, n = y-Achsenabschnitt)<br>y = 2x − 3 für x = 4 → y = 2 · 4 − 3 = <b>5</b><br><b>Steigung</b> aus P(1|2) und Q(3|8): m = (8 − 2) : (3 − 1) = <b>3</b>`,
+ gen(l,bk){
+  if(l==1){const m=R(1,5),n=R(-6,8),x=R(0,6);if(Math.random()<.3)return N(`Wie groß ist n bei ${fn(m,n)}?`,n,'',[-n,m,n+m]);return bk?N(`${fn(m,n)}. Für welches x ist y = ${f(m*x+n)}?`,x,'',[m*x+n,x+1,m*x]):N(`${fn(m,n)}. Berechne y für x = ${x}.`,m*x+n,'',[m*x-n,m+x+n,m*(x+n)])}
+  if(l==2){if(Math.random()<.3){const m=P([-3,-2,-1,2,3,4,5]),n=R(-6,8);return N(`Wie groß ist die Steigung m bei ${fn(m,n)}?`,m,'',[-m,n,m+n])}
+   let m;do{m=R(-4,5)}while(!m);const x1=R(-2,3),dx=R(1,4),y1=R(-5,5);return N(`Steigung m der Geraden durch P(${f(x1)}|${f(y1)}) und Q(${f(x1+dx)}|${f(y1+m*dx)})?`,m,'',[dx,m*dx,-m])}
+  const t=P(['probe','null','xaus']),m=P([-3,-2,2,3,4]),n=R(-8,8);
+  if(t=='probe'){const x=R(-3,5),yes=Math.random()<.5,y=m*x+n+(yes?0:P([-2,-1,1,2])),a=yes?'ja':'nein';return Tx(`Liegt der Punkt P(${f(x)}|${f(y)}) auf der Geraden ${fn(m,n)}? <small>(ja / nein)</small>`,[a],a,[yes?'nein':'ja'])}
+  if(t=='null'){const x0=R(-4,6),mm=P([1,2,3,4]);return N(`Wo schneidet ${fn(mm,-mm*x0)} die x-Achse? &nbsp;x =`,x0,'',[-x0,-mm*x0,mm*x0])}
+  const x=R(-4,6);return N(`${fn(m,n)}. Für welches x ist y = ${f(m*x+n)}?`,x,'',[-x,m*x+n,x+1])}},
+pri:{name:'Flächen & Prismen',sym:'▱',col:'#a61e4d',heft:'Modul 8.1 / 8.5',grp:'89',
+ ex:`<b>Parallelogramm:</b> A = g · h &nbsp;· <b>Trapez:</b> A = (a + c) : 2 · h<br><b>Prisma:</b> V = G · h (Grundfläche mal Körperhöhe)<br><b>Quader-Oberfläche:</b> O = 2 · (a·b + a·c + b·c)`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const g=R(3,14),h=R(2,10);return bk?N(`Parallelogramm: A = ${g*h} cm², g = ${g} cm. Wie groß ist h?`,h,'cm',[g*h-g,rd(g*h/2,1)]):N(`Parallelogramm: g = ${g} cm, h = ${h} cm. A = ?`,g*h,'cm²',[2*(g+h),g*h/2])}
+   let a,c;do{a=R(4,14);c=R(2,a-1)}while((a+c)%2);const h=R(2,9);return N(`Trapez: a = ${a} cm, c = ${c} cm, h = ${h} cm. A = ?`,(a+c)/2*h,'cm²',[(a+c)*h,a*c,(a+c+h)])}
+  if(l==2){if(Math.random()<.5){let g,hd;do{g=R(3,10);hd=R(2,8)}while((g*hd)%2);const k=R(3,12);return N(`Dreiecksprisma: Grunddreieck g = ${g} cm, h = ${hd} cm; Körperhöhe ${k} cm. V = ?`,g*hd/2*k,'cm³',[g*hd*k,g+hd+k,g*hd/2+k])}
+   const a=R(2,9),b=R(2,8),c=R(2,7);return N(`${boxSVG}Quader: a = ${a} cm, b = ${b} cm, c = ${c} cm. Oberfläche O = ?`,2*(a*b+a*c+b*c),'cm²',[a*b*c,a*b+a*c+b*c,4*(a+b+c)])}
+  if(Math.random()<.5){const L=P([8,10,12,15,20]),B=P([4,5,6,8]),T0=P([1.5,2,2.5]);return N(`🏊 Ein Becken ist ${L} m lang, ${B} m breit und ${f(T0)} m tief. Wie viel m³ Wasser passen hinein?`,rd(L*B*T0),'m³',[rd(L*B*T0*1000),L+B+T0,rd(2*(L*B+L*T0+B*T0))])}
+  let a,c;do{a=R(4,10);c=R(2,a-1)}while((a+c)%2);const h=R(2,5),k=R(5,20);return N(`Ein Graben hat einen Trapez-Querschnitt: a = ${a} dm, c = ${c} dm, h = ${h} dm; Länge ${k} dm. V = ? (in dm³ = Liter)`,(a+c)/2*h*k,'l',[(a+c)*h*k,a*c*h*k/2,(a+c)/2*h])}},
+zuo:{name:'Zuordnungen',sym:'↗',col:'#2b8a3e',heft:'Modul 7.2',grp:'89',
+ ex:`<b>Proportional:</b> doppelt so viel → doppelt so viel (Äpfel und Preis)<br><b>Antiproportional:</b> doppelt so viel → halb so viel (Arbeiter und Dauer)<br><b>Tabelle:</b> erst auf 1 rechnen, dann malnehmen bzw. teilen.`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const pr=['Anzahl Brötchen → Preis','Liter Benzin → Kosten','Arbeitsstunden → Lohn','Gewicht Äpfel → Preis','Fahrzeit bei gleichem Tempo → Strecke'],an=['Anzahl Arbeiter → Dauer der Arbeit','Geschwindigkeit → Fahrzeit','Anzahl Personen → Stück Pizza pro Person','Anzahl Pumpen → Zeit zum Leeren','Anzahl Kinder → Gewinn pro Kind'];
+    const p=Math.random()<.5,a=p?'proportional':'antiproportional';return Tx(`Ist die Zuordnung „${P(p?pr:an)}“ proportional oder antiproportional?`,[a],a,[p?'antiproportional':'proportional'])}
+   const k=R(2,9),x1=R(2,5),x2=R(6,10);return N(`Proportional: ${x1} → ${k*x1} &nbsp;·&nbsp; ${x2} → ${B}`,k*x2,'',[k*x1+x2,x2*x1,k*x2+k])}
+  if(l==2){let x1,x2,y2;do{x1=R(2,6);x2=R(2,12);y2=R(2,20)}while(x1==x2||(x2*y2)%x1);const y1=x2*y2/x1;return N(`Antiproportional: ${x1} → ${y1} &nbsp;·&nbsp; ${x2} → ${B}`,y2,'',[rd(y1/x1*x2,2),y1+x1-x2,y1*x2])}
+  const anti=Math.random()<.5;let x=[R(2,4)];x.push(x[0]*2,x[0]*4);const k=anti?x[0]*4*R(2,4):R(2,9);const y=x.map(v=>anti?k/v:k*v);
+  return N(`Erkenne den Typ und ergänze: ${x.map((v,i)=>i<2?`${v} → ${f(y[i])}`:`${v} → ${B}`).join(' &nbsp;·&nbsp; ')}`,y[2],'',[anti?y[1]*2:y[1]/2,y[1]+(y[1]-y[0]),y[0]])}},
+pyt:{name:'Satz des Pythagoras',sym:'a²',col:'#087f5b',heft:'Modul 9.1',grp:'89',
+ ex:`<b>a² + b² = c²</b> &nbsp;(c ist die längste Seite, gegenüber dem rechten Winkel)<br>a = 3, b = 4 → c² = 9 + 16 = 25 → <b>c = 5</b><br><b>Kathete:</b> a² = c² − b²`,
+ gen(l,bk){const TT=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20]];
+  if(l==1){const [a,b,c]=P(TT.slice(0,2)).map(x=>x*P([1,1,2]));return N(`${rtSVG(a+' cm',b+' cm','c = ?')}Wie lang ist die Hypotenuse c?`,c,'cm',[a+b,a*a+b*b,c+1])}
+  if(l==2){const [a,b,c]=P(TT);return Math.random()<.5?N(`${rtSVG('a = ?',b+' cm',c+' cm')}Wie lang ist die Kathete a?`,a,'cm',[c-b,c*c+b*b,a+1]):N(`${rtSVG(a+' cm',b+' cm','c = ?')}Wie lang ist die Hypotenuse c?`,c,'cm',[a+b,a*a+b*b,c-1])}
+  if(Math.random()<.5){const a=R(2,9),b=R(2,9),c=rd(Math.sqrt(a*a+b*b),1);if(Number.isInteger(Math.sqrt(a*a+b*b)))return this.gen(l,bk);return N(`${rtSVG(a+' cm',b+' cm','c = ?')}Berechne c auf eine Nachkommastelle gerundet.${TR}`,c,'cm',[a+b,a*a+b*b,rd(c+0.1,1)],{tr:1})}
+  const [L,w,h]=P([[5,1.4,4.8],[2.5,0.7,2.4],[13,5,12],[10,6,8],[5,3,4]]);return N(`🪜 Eine ${f(L)} m lange Leiter steht ${f(w)} m von der Wand entfernt. Wie hoch reicht sie an der Wand?${TR}`,h,'m',[rd(L-w,2),rd(L+w,2),rd(Math.sqrt(L*L+w*w),1)],{tr:1})}},
+kre:{name:'Kreis, Zylinder & Maßstab',sym:'π',col:'#862e9c',heft:'Modul 9.2 / 9.4',grp:'89',
+ ex:`<b>Kreis:</b> u = 2 · π · r &nbsp;· A = π · r² &nbsp;(π ≈ 3,14)<br><b>Zylinder:</b> V = π · r² · h<br><b>Maßstab 1 : 100:</b> 1 cm auf dem Plan = 100 cm = 1 m in echt`,
+ gen(l,bk){
+  if(l==1){const t=P(['ms','ms2','dr']);
+   if(t=='dr'){const r=R(2,15);return bk?N(`Ein Kreis hat den Radius r = ${r} cm. Wie groß ist der Durchmesser d?`,2*r,'cm',[r/2,r*r]):N(`Ein Kreis hat den Durchmesser d = ${2*r} cm. Wie groß ist der Radius r?`,r,'cm',[4*r,2*r])}
+   if(t=='ms'){const c=R(2,15);return N(`🗺️ Plan im Maßstab 1 : 100. Eine Wand ist auf dem Plan ${c} cm lang. Wie lang ist sie in echt?`,c,'m',[c*100,c/10,c*10])}
+   const c=R(2,9);return N(`Modellauto im Maßstab 1 : 10 ist ${c*2} cm lang. Wie lang ist das echte Teil?`,c*20,'cm',[c*2,c*200,c*2+10])}
+  if(l==2){const r=R(2,10);if(Math.random()<.3){const c=R(2,12);return N(`🗺️ Karte im Maßstab 1 : 25 000. Auf der Karte sind es ${c} cm. Wie viele km sind es in echt?`,rd(c*0.25,2),'km',[c*25,rd(c*2.5,2),rd(c*0.025,3)])}
+   return Math.random()<.5?N(`Kreis mit r = ${r} cm. Berechne den Umfang u (π ≈ 3,14).${TR}`,rd(2*3.14*r,2),'cm',[rd(3.14*r*r,2),rd(3.14*r,2),rd(2*r*3,2)],{tr:1}):N(`Kreis mit r = ${r} cm. Berechne den Flächeninhalt A (π ≈ 3,14).${TR}`,rd(3.14*r*r,2),'cm²',[rd(2*3.14*r,2),rd(3.14*2*r,2),rd(r*r,2)],{tr:1})}
+  const r=R(2,8),h=R(5,20);if(Math.random()<.5)return N(`🥫 Zylinder: r = ${r} cm, h = ${h} cm. Berechne das Volumen V (π ≈ 3,14).${TR}`,rd(3.14*r*r*h,2),'cm³',[rd(2*3.14*r*h,2),rd(3.14*r*h,2),rd(3.14*r*r,2)],{tr:1});
+  const d=R(4,20);return N(`Kreis mit Durchmesser d = ${d} cm. Berechne A (π ≈ 3,14).${TR}`,rd(3.14*(d/2)**2,2),'cm²',[rd(3.14*d*d,2),rd(3.14*d,2),rd(2*3.14*d,2)],{tr:1})}}
+});
+function grpHead(k){const ks=Object.keys(T),i=ks.indexOf(k),g=T[k].grp||'57';if(i===0||((T[ks[i-1]].grp||'57')!==g))return `<div style="grid-column:1/-1;font-weight:800;font-size:15px;margin-top:${i?14:0}px;opacity:.85">${g=='89'?'✨ Neu: Klasse 8–9':'🔁 Wiederholung Klasse 5–7'}</div>`;return ''}
+
 /* ---------- Spiel ---------- */
 const $=id=>document.getElementById(id);
 const COLS=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#e0a800','#d6336c'];
@@ -348,7 +440,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function setup(){
  $('cnt').innerHTML=[2,3,4,5,6].map(n=>`<button class="${n==S.n?'on':''}" data-n="${n}">${n}</button>`).join('');
  $('grps').innerHTML=Array.from({length:S.n},(_,i)=>`<label class="grp"><i style="background:${COLS[i]}"></i><input data-g="${i}" value="${esc(S.names[i])}" maxlength="18"></label>`).join('');
- $('cats').innerHTML=Object.entries(T).map(([k,t])=>{const on=S.cats.includes(k);return `<button class="cat${on?' on':''}" data-k="${k}" ${!on&&S.cats.length>=5?'disabled':''}><span class="sym" style="background:${t.col}">${t.sym}</span>${t.name}</button>`}).join('');
+ $('cats').innerHTML=Object.entries(T).map(([k,t])=>{const on=S.cats.includes(k);return grpHead(k)+`<button class="cat${on?' on':''}" data-k="${k}" ${!on&&S.cats.length>=5?'disabled':''}><span class="sym" style="background:${t.col}">${t.sym}</span>${t.name}</button>`}).join('');
  $('catn').textContent=`${S.cats.length} von 5 gewählt`+(S.cats.length<5?' – noch '+(5-S.cats.length)+' antippen':' ✓');
 }
 $('cnt').onclick=e=>{const n=e.target.dataset.n;if(n){S.n=+n;save();setup()}};
