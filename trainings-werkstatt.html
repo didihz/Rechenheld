@@ -577,6 +577,7 @@ $('bQuiz').onclick=()=>{if(need())quiz()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('quiz').classList.contains('on'))qClose()});
 
 S.sk=[{id:'pro',l:2,n:6},{id:'bru',l:2,n:6}];draw();
+const hm=location.hash.match(/^#thema-(\w+)$/);if(hm&&T[hm[1]]){S.sk=[{id:hm[1],l:2,n:6}];draw();setTimeout(()=>$('sel').scrollIntoView({block:'center'}),100)}
 }
 </script>
 </body>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regel-Spicker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlicher Nachschlage-Helfer – kurz, klar, sofort anwendbar
+   IDEA: ein Karteikasten mit farbigen Registern; jede Karte eine Regel mit Bild und Beispiel
+   PICTURE: Raster aus Regelkarten mit farbigem Kopf, Merkbild und Mini-Übung
+   COLOUR and TYPE: Papierweiß, Register-Farben je Gruppe, Tinte-Dunkelblau; Baloo 2 + Nunito
+   LAYOUT: Suche + Register oben, Karten im Raster, Lernkarten- und Board-Modus, Druck als Spickzettel oder Karteikarten */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#11161d);--card:light-dark(#fff,#1a212b);--ink:light-dark(#18233a,#e8eef7);--mut:light-dark(#5d6b80,#9eacbf);--line:light-dark(#d6dde8,#2c3644)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bb{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.1}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px;font-size:.95em}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.box{display:inline-block;width:2.4em;height:1.3em;border:2px solid currentColor;border-radius:4px;vertical-align:middle}
+.fig{display:block;margin:4px 0;max-width:100%;height:auto}
+.fig text{font:600 13px Nunito,sans-serif;fill:#222}
+.chip{display:inline-block;border:1.5px solid #888;border-radius:6px;padding:0 6px;margin:2px;font-weight:700}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin:1px;vertical-align:middle}
+.tr{font-size:.75em;background:#333;color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="nojs" style="background:#ffc83d;color:#16203a;padding:14px;font-weight:800">⚠️ Diese Vorschau kann die Seite nicht ausführen. Bitte im Browser öffnen.</div>
+
+<style>
+.top{background:#18233a;color:#fff;padding:12px 0}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(26px,4.5vw,40px)}.top h1 span{color:#ffd43b}
+.top a{color:#fff;opacity:.85;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px}
+.srch{flex:1;min-width:200px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:18px}
+.mode{display:flex;gap:6px;flex-wrap:wrap}
+.mode button,.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:48px;padding:0 14px;font-weight:800}
+.mode button.on{background:#18233a;color:#fff;border-color:#18233a}
+.grps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.grps button{border:0;border-radius:999px;min-height:42px;padding:0 14px;font-weight:800;color:#fff;opacity:.55}
+.grps button.on{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,#fff 0%),0 2px 0 rgba(0,0,0,.2)}
+.how{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;margin-top:10px}
+.how summary{font-weight:800;cursor:pointer;min-height:32px}.how ul{margin:6px 0 0;padding-left:20px}.how li{margin:3px 0}
+</style>
+<header class="top"><div class="wrap"><h1>📌 Regel-<span>Spicker</span></h1><a href="index.html">← Rechenheld</a></div></header>
+<div class="wrap">
+  <div class="bar"><input class="srch" id="q" placeholder="Suchen, z. B. Prozent, Klammer, Kreis …" autocomplete="off">
+    <div class="mode" id="mode"><button data-m="look" class="on">📖 Nachschlagen</button><button data-m="learn">🃏 Lernkarten</button><button data-m="day">🎲 Regel des Tages</button></div>
+    <button class="btn" id="pS">🖨️ Spickzettel (2 Seiten)</button><button class="btn" id="pK">🖨️ Karteikarten</button></div>
+  <div class="grps" id="grps"></div>
+  <details class="how"><summary>Kurz erklärt</summary><ul>
+   <li><b>Nachschlagen:</b> Jede Karte zeigt Regel, Merkbild und Beispiel. Bei „Probier's!“ kommt eine passende Aufgabe mit Rückmeldung, „Mehr davon“ öffnet das Thema in der Trainings-Werkstatt.</li>
+   <li><b>Lernkarten:</b> Erst die Frage lesen und überlegen, dann antippen und vergleichen. „Mischen“ bringt eine neue Reihenfolge.</li>
+   <li><b>Regel des Tages:</b> eine zufällige Regel groß am Board, gut als Stundeneinstieg.</li>
+   <li><b>Drucken:</b> Spickzettel = alle Regeln kompakt auf 2 Seiten zum Einkleben. Karteikarten = 4 Karten pro Seite zum Ausschneiden (Vorderseite Frage, Rückseite Regel: zum Falten in der Mitte).</li></ul></details>
+  <p id="pHint" style="color:var(--mut);font-size:14px"></p>
+</div>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;padding-top:10px;padding-bottom:40px}
+.rc{background:var(--card);border-radius:18px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column}
+.rh{color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.rh i{font-style:normal;font-size:22px}.rh h3{margin:0;font-size:22px}
+.rb{padding:12px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.rule{background:#fff7d6;color:#3b2e00;border-radius:12px;padding:10px 12px;font-weight:800;font-size:19px;line-height:1.35}
+.pic{display:flex;justify-content:center;background:#fff;color:#111;border-radius:12px;padding:8px}
+.pic .fig{width:min(240px,100%);height:auto}
+.exm{font-size:16px}.exm b{display:block;color:var(--mut);font-size:13px;text-transform:none}
+.try{border-top:2px dashed var(--line);padding-top:10px;margin-top:auto}
+.try summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.tq{background:#fff;color:#111;border-radius:12px;padding:10px;font-size:19px;margin:6px 0}
+.tq .fig{width:min(200px,100%)}
+.tin{display:flex;gap:8px}.tin input{flex:1;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:18px}
+.tin button,.tb{border:0;border-radius:10px;min-height:46px;padding:0 14px;font-weight:800;background:#18233a;color:#fff}
+.tfb{min-height:24px;font-weight:800;margin-top:4px}.tfb.ok{color:#2f9e44}.tfb.no{color:#e03131}
+.tl{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:14px}.tl a{color:inherit;font-weight:800}
+.tab{border-collapse:collapse;margin:0 auto;font-weight:800;font-size:17px}.tab td{border:2px solid #cfd8e3;padding:4px 10px;text-align:center}
+.stairs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-weight:800}
+.stairs b{background:#18233a;color:#fff;border-radius:8px;padding:2px 8px}.stairs small{color:#c92a2a;font-weight:800}
+.flip{perspective:900px;min-height:260px;border:0;background:none;padding:0;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;min-height:260px;transition:transform .5s;transform-style:preserve-3d}
+.flip.up .in{transform:rotateY(180deg)}
+.flip .fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:auto}
+.flip .front{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;color:#fff;font:800 24px "Baloo 2",sans-serif}
+.flip .front small{font:700 14px Nunito,sans-serif;opacity:.85;margin-top:10px}
+.flip .back{transform:rotateY(180deg);background:var(--card);border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.day{position:fixed;inset:0;background:rgba(10,15,25,.88);display:grid;place-items:center;z-index:9;padding:14px;overflow:auto}
+.day .rc{width:min(820px,100%);font-size:1.35em}.day .rule{font-size:clamp(24px,3.5vw,34px)}.day .rh h3{font-size:clamp(28px,4vw,40px)}
+.day .pic .fig{width:min(360px,100%)}
+</style>
+<main class="wrap" id="grid"></main>
+<div id="dayBox"></div>
+
+<style>
+#print{display:none}
+@media print{
+ @page{size:A4;margin:10mm}
+ body{background:#fff}
+ body>*:not(#print){display:none!important}
+ #print{display:block;color:#111}
+ #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.sp{columns:2;column-gap:6mm;font-size:8.6pt;line-height:1.25}
+.sp h2{column-span:all;font-size:15pt;margin:0 0 2mm}
+.spi{break-inside:avoid;border:1px solid #bbb;border-left:4px solid;border-radius:2mm;padding:1.2mm 2mm;margin:0 0 1.6mm}
+.spi b.t{font-size:9.6pt}.spi .r{font-weight:800}.spi .e{color:#333}
+.spi .fr{font-size:.95em}
+.kk{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,134mm);gap:4mm;break-after:page}
+.kc{border:1.5px dashed #888;border-radius:4mm;display:grid;grid-template-rows:1fr 1fr;overflow:hidden}
+.kc .kf{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4mm;color:#fff;font:800 14pt "Baloo 2",sans-serif;border-bottom:1.5px dashed #888}
+.kc .kf small{font:700 8pt Nunito,sans-serif;margin-top:2mm}
+.kc .kb{padding:4mm;font-size:11pt;display:flex;flex-direction:column;gap:1.5mm;transform:rotate(180deg)}
+.kc .kb .r{font-weight:800;font-size:12.5pt;background:#fff7d6;padding:1mm 2mm;border-radius:2mm}
+.kc .kb .fig{width:45mm;height:auto;align-self:center}
+</style>
+<div id="print"></div>
+
+<script>
+{
+document.getElementById('nojs').remove();
+
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const rd=(x,d=3)=>Math.round(x*10**d)/10**d;
+const f=(x,d=3)=>{x=rd(x,d);return (x<0?'−':'')+String(Math.abs(x)).replace('.',',')};
+const fm=x=>(x<0?'−':'')+Math.abs(x).toFixed(2).replace('.',',');
+const neg=x=>x<0?'('+f(x)+')':f(x);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const FH=(n,d)=>d==1?String(n):F(n,d);
+const B='<span class="box"></span>';
+const chips=l=>l.map(x=>`<span class="chip">${f(x)}</span>`).join(' ');
+const TR=' <span class="tr">TR</span>';
+
+function N(q,v,unit='',dist=[],o={}){const t={q,chk:{t:'num',v},unit,distV:dist,...o};t.ah=t.money?fm(v)+' €':f(v,o.d??3)+(unit?' '+unit:'');return t}
+function Fr(q,n,d,red=false,dist=[]){const g=gcd(n,d);n/=g;d/=g;return {q,chk:{t:'frac',n,d,red},ah:FH(n,d),unit:'',distH:dist.map(([a,b])=>FH(a,b)),frac:true}}
+function Tx(q,vals,ah,distH=[]){return {q,chk:{t:'text',v:vals},ah,unit:'',distH}}
+
+/* ---------- Bilder ---------- */
+function rectSVG(a,b,u,la,lb){const s=130/Math.max(a,b),W=Math.max(40,a*s),H=Math.max(28,b*s);
+ return `<svg class="fig" viewBox="0 0 ${W+70} ${H+36}" width="${Math.min(220,W+70)}"><rect x="58" y="6" width="${W}" height="${H}" fill="#fff4d6" stroke="#b5651d" stroke-width="2.5"/><text x="${58+W/2}" y="${H+26}" text-anchor="middle">${la??f(a)+' '+u}</text><text x="52" y="${10+H/2}" text-anchor="end">${lb??f(b)+' '+u}</text></svg>`}
+function LSVG(W,H,w,h){const s=140/Math.max(W,H),X=58,Y=22,p=[[0,0],[W-w,0],[W-w,h],[W,h],[W,H],[0,H]].map(([x,y])=>`${X+x*s},${Y+y*s}`).join(' ');
+ return `<svg class="fig" viewBox="0 0 ${W*s+120} ${H*s+50}" width="240"><polygon points="${p}" fill="#e6f7ec" stroke="#2e7d4f" stroke-width="2.5"/><text x="${X+W*s/2}" y="${Y+H*s+20}" text-anchor="middle">${W} cm</text><text x="${X-6}" y="${Y+H*s/2}" text-anchor="end">${H} cm</text><text x="${X+(W-w)*s/2}" y="${Y-6}" text-anchor="middle">${W-w} cm</text><text x="${X+W*s+6}" y="${Y+h*s+(H-h)*s/2}">${H-h} cm</text></svg>`}
+const boxSVG=`<svg class="fig" viewBox="0 0 160 122" width="150"><polygon points="20,40 110,40 110,105 20,105" fill="#fde2e4" stroke="#a23b52" stroke-width="2"/><polygon points="20,40 50,15 140,15 110,40" fill="#fbcbd2" stroke="#a23b52" stroke-width="2"/><polygon points="110,40 140,15 140,80 110,105" fill="#f7b3be" stroke="#a23b52" stroke-width="2"/><text x="65" y="119" text-anchor="middle">a</text><text x="130" y="102">b</text><text x="6" y="76">c</text></svg>`;
+function triSVG(la,lb,lc,iso){const cx=iso?110:80;return `<svg class="fig" viewBox="0 0 220 132" width="200"><polygon points="20,112 200,112 ${cx},16" fill="#e8f3ff" stroke="#1d4e89" stroke-width="2.5"/><text x="34" y="106">${la}</text><text x="${iso?150:156}" y="106">${lb}</text><text x="${cx}" y="50" text-anchor="middle">${lc}</text><text x="6" y="128">A</text><text x="204" y="128">B</text><text x="${cx+8}" y="14">C</text></svg>`}
+function triHSVG(g,h){return `<svg class="fig" viewBox="0 0 220 132" width="200"><polygon points="20,108 200,108 80,16" fill="#e8f3ff" stroke="#1d4e89" stroke-width="2.5"/><line x1="80" y1="16" x2="80" y2="108" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4"/><text x="110" y="126" text-anchor="middle">g = ${g} cm</text><text x="86" y="70" fill="#d64545">h = ${h} cm</text></svg>`}
+const dots=(c,n)=>`<span class="dot" style="background:${c}"></span>`.repeat(n);
+
+/* ---------- Themen ---------- */
+const T={
+nat:{name:'Natürliche Zahlen',sym:'123',col:'#3b6fd8',heft:'01',
+ ex:`<b>Punkt vor Strich:</b> 4 + 3 · 5 &nbsp;→&nbsp; zuerst 3 · 5 = 15 &nbsp;→&nbsp; dann 4 + 15 = <b>19</b>`,
+ gen(l,bk){const t=P(l==1?['add','sub','mul']:l==2?['mul','div','round']:['pvs','klam','smul']);
+  if(t=='add'){const a=R(120,680),b=R(45,290),s=a+b;return bk?N(`${B} + ${b} = ${s}`,a,'',[a+10,a-10]):N(`${a} + ${b} =`,s,'',[s+10,s-10,s+100])}
+  if(t=='sub'){const b=R(45,290),a=b+R(60,500);return bk?N(`${a} − ${B} = ${a-b}`,b,'',[2*a-b]):N(`${a} − ${b} =`,a-b,'',[a-b+10,a-b-10,a+b])}
+  if(t=='mul'){if(l==1){const a=R(3,9),b=R(4,12);return bk?N(`${a} · ${B} = ${a*b}`,b):N(`${a} · ${b} =`,a*b,'',[a*b+a,a*b-a,a+b])}
+   const a=R(12,49),b=R(3,9);return bk?N(`${B} · ${b} = ${a*b}`,a):N(`${a} · ${b} =`,a*b,'',[a*b+10,a*b-b,a*b+b])}
+  if(t=='div'){const b=R(3,9),a=R(12,60);return bk?N(`${a*b} : ${B} = ${a}`,b):N(`${a*b} : ${b} =`,a,'',[a+1,a-1,a+10])}
+  if(t=='round'){const z=P([10,100,1000]),n=R(1234,9876),r=Math.round(n/z)*z;return N(`Runde ${n} auf ${{10:'Zehner',100:'Hunderter',1000:'Tausender'}[z]}.`,r,'',[Math.floor(n/z)*z,Math.ceil(n/z)*z,r+z].filter(x=>x!==r))}
+  if(t=='pvs'){const a=R(3,20),b=R(2,9),c=R(2,9);return bk?N(`${a} + ${B} · ${c} = ${a+b*c}`,b):N(`${a} + ${b} · ${c} =`,a+b*c,'',[(a+b)*c,a*b+c])}
+  if(t=='klam'){const c=R(2,9),b=R(2,9),a=b+R(2,12);return N(`(${a} − ${b}) · ${c} =`,(a-b)*c,'',[a-b*c,(a-b)*c+c])}
+  const a=R(112,489),b=R(12,38);return bk?N(`${B} · ${b} = ${a*b}`,a):N(`${a} · ${b} = <small>(schriftlich)</small>`,a*b,'',[a*b+a,a*b-b*10,a*(b%10)+a*10])}},
+gro:{name:'Größen umrechnen',sym:'m',col:'#0f8b8d',heft:'04',
+ ex:`1 m = 100 cm. &nbsp; <b>große → kleine Einheit: mal</b> &nbsp; 2,5 m = 2,5 · 100 = 250 cm<br><b>kleine → große Einheit: geteilt</b> &nbsp; 350 cm = 350 : 100 = 3,5 m`,
+ gen(l,bk){const U=[['m','cm',100],['kg','g',1000],['h','min',60],['€','ct',100],['km','m',1000],['cm','mm',10],['t','kg',1000]],U2=U.filter(u=>u[2]!=60);
+  if(l==1){const [a,b,k]=P(U),x=R(2,9);return bk?N(`${B} ${a} = ${x*k} ${b}`,x,a,[x*10,x*k]):N(`${x} ${a} = ${B} ${b}`,x*k,b,[x*10,x*k*10,x*k/10])}
+  if(l==2){const t=P(['dec','back','time']);
+   if(t=='dec'){const [a,b,k]=P(U2),x=R(11,99)/10;return N(`${f(x)} ${a} = ${B} ${b}`,rd(x*k),b,[rd(x*k/10),rd(x*k*10)])}
+   if(t=='back'){const [a,b,k]=P(U2),x=R(11,99)*k/10;return N(`${f(x)} ${b} = ${B} ${a}`,rd(x/k),a,[rd(x/k*10),rd(x/k/10)])}
+   const h=R(1,4),m=P([10,15,20,30,40,45,50]);return bk?N(`${B} h ${m} min = ${h*60+m} min`,h,'h'):N(`${h} h ${m} min = ${B} min`,h*60+m,'min',[h*100+m,h*60+m+60,h+m])}
+  const t=P(['km','pak','film']);
+  if(t=='km'){const [a,b,k]=P([['km','m',1000],['kg','g',1000],['t','kg',1000]]),x=R(105,995)/100;return N(`${f(x)} ${a} = ${B} ${b}`,rd(x*k),b,[rd(x*100),rd(x*10000)])}
+  if(t=='pak'){const w=R(11,29)/10,n=R(3,8);return N(`Ein Paket wiegt ${f(w)} kg. Wie viel <b>Gramm</b> wiegen ${n} Pakete zusammen?`,rd(w*n*1000),'g',[rd(w*n),rd(w*n*100)])}
+  const H=R(14,19),M=P([0,15,30,45]),D=P([85,95,105,110,125,135]),e=H*60+M+D,eh=Math.floor(e/60),em=e%60,z=n=>String(n).padStart(2,'0');
+  const wrong=H*60+M+Math.floor(D/100)*60+D%100;
+  return Tx(`🎬 Ein Film beginnt um ${H}:${z(M)} Uhr und dauert ${D} min. Wann ist er zu Ende? <small>(z. B. 20:15)</small>`,[`${eh}:${z(em)}`],`${eh}:${z(em)} Uhr`,[`${Math.floor(wrong/60)}:${z(wrong%60)} Uhr`,`${eh}:${z((em+10)%60)} Uhr`,`${eh+1}:${z(em)} Uhr`,`${eh}:${z((em+50)%60)} Uhr`].filter(x=>x!==`${eh}:${z(em)} Uhr`))}},
+bru:{name:'Brüche',sym:'½',col:'#d9480f',heft:'05 / 07',
+ ex:`<b>Kürzen:</b> Zähler und Nenner durch dieselbe Zahl: ${F(12,18)} = ${F(2,3)} (durch 6)<br><b>Addieren:</b> erst gleicher Nenner: ${F(1,2)} + ${F(1,3)} = ${F(3,6)} + ${F(2,6)} = ${F(5,6)}`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const d=P([2,3,4,5,10]),x=d*R(2,10);return N(`${F(1,d)} von ${x} =`,x/d,'',[x*d,x-d,x/d+1])}
+   const d=R(3,6),n=R(1,d-1),k=R(2,5);return bk?N(`${F(n,d)} = ${F(n*k,B)}`,d*k,'',[d+k,d*k+1]):N(`${F(n,d)} = ${F(B,d*k)}`,n*k,'',[n+k,n*k+1,d*k])}
+  if(l==2){const t=P(['kurz','add','von']);
+   if(t=='kurz'){let n,d;do{d=R(3,9);n=R(1,d-1)}while(gcd(n,d)>1);const k=R(2,6);return Fr(`Kürze vollständig: ${F(n*k,d*k)} =`,n,d,true,[[n+1,d],[n,d+1],[n*k,d]])}
+   if(t=='add'){const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a);return Fr(`${F(a,d)} + ${F(b,d)} =`,a+b,d,false,[[a+b,2*d],[a*b,d],[a+b+1,d]])}
+   const d=P([3,4,5,8,10]),n=R(2,d-1),x=d*R(2,12);return N(`${F(n,d)} von ${x} =`,x/d*n,'',[x/d,x*n,x/d+n])}
+  const t=P(['addu','subu','mal']),D=[2,3,4,5,6,8,10];
+  if(t=='mal'){const d=P(D),n=R(1,d-1),k=R(2,9);return Fr(`${F(n,d)} · ${k} =`,n*k,d,false,[[n*k,d*k],[n,d*k],[n+k,d]])}
+  let d1,d2;do{d1=P(D);d2=P(D)}while(d1==d2);let n1=R(1,d1-1),n2=R(1,d2-1);
+  if(n1*d2==n2*d1)return this.gen(l,bk);
+  if(t=='subu'&&n1*d2<n2*d1){[n1,n2]=[n2,n1];[d1,d2]=[d2,d1]}
+  const s=t=='addu'?1:-1,op=s>0?'+':'−';
+  return Fr(`${F(n1,d1)} ${op} ${F(n2,d2)} =`,n1*d2+s*n2*d1,d1*d2,false,[[s>0?n1+n2:Math.abs(n1-n2),s>0?d1+d2:Math.abs(d1-d2)||1],[n1*d2+s*n2*d1+1,d1*d2],[s>0?n1+n2:n1,d1*d2]])}},
+dez:{name:'Dezimalzahlen',sym:'0,5',col:'#7048e8',heft:'08',
+ ex:`<b>Komma unter Komma!</b> 3,45 + 2,8 → 3,45 + 2,80 = 6,25<br><b>Mal:</b> ohne Komma rechnen, Kommastellen zählen: 0,4 · 6 → 4 · 6 = 24 → <b>2,4</b>`,
+ gen(l,bk){
+  if(l==1){let a=R(11,89)/10,b=R(11,89)/10;if(Math.random()<.5)return bk?N(`${B} + ${f(b)} = ${f(rd(a+b))}`,a):N(`${f(a)} + ${f(b)} =`,rd(a+b),'',[rd(a+b+1),rd(a+b-0.1)]);
+   if(a<b)[a,b]=[b,a];if(a==b)a=rd(a+1);return bk?N(`${f(a)} − ${B} = ${f(rd(a-b))}`,b):N(`${f(a)} − ${f(b)} =`,rd(a-b),'',[rd(a+b),rd(a-b+1)])}
+  if(l==2){const t=P(['add','mul','div','bz','zehn']);
+   if(t=='add'){const a=R(101,899)/100,b=R(11,89)/10;return N(`${f(a)} + ${f(b)} =`,rd(a+b),'',[rd(a+b/10),rd(a+b+0.1)])}
+   if(t=='mul'){const a=R(11,49)/10,k=R(2,9);return bk?N(`${f(a)} · ${B} = ${f(rd(a*k))}`,k):N(`${f(a)} · ${k} =`,rd(a*k),'',[rd(a*k/10),rd(a*k*10)])}
+   if(t=='div'){const k=R(2,9),q=R(11,99)/10,a=rd(q*k);return N(`${f(a)} : ${k} =`,q,'',[rd(q*10),rd(q/10)])}
+   if(t=='bz'){const [n,d]=P([[1,2],[1,4],[3,4],[1,5],[2,5],[1,10],[3,10],[7,10]]);return N(`${F(n,d)} als Dezimalzahl =`,n/d,'',[Number(n+'.'+d),d/10])}
+   const x=R(101,999)/100,k=P([10,100,1000]),m=Math.random()<.65||k==1000;return N(`${f(x)} ${m?'·':':'} ${k} =`,m?rd(x*k):rd(x/k,5),'',m?[rd(x*k/10),rd(x*k*10)]:[rd(x/k*10,5),rd(x*k)],{d:5})}
+  const t=P(['mul2','rund','db','sub']);
+  if(t=='mul2'){const a=R(11,49)/10,b=R(11,29)/10;return N(`${f(a)} · ${f(b)} =`,rd(a*b,2),'',[rd(a*b*10,2),rd(a*b/10,3)])}
+  if(t=='rund'){const m=R(1001,9999);return N(`Runde ${f(m/1000)} auf Zehntel.`,Math.round(m/100)/10,'',[Math.floor(m/100)/10,Math.ceil(m/100)/10,Math.round(m/10)/100])}
+  if(t=='db'){const [x,n,d]=P([[0.25,1,4],[0.75,3,4],[0.2,1,5],[0.4,2,5],[0.6,3,5],[0.8,4,5],[0.5,1,2],[0.125,1,8],[0.05,1,20]]);return Fr(`${f(x)} als Bruch (vollständig gekürzt) =`,n,d,true,[[Math.round(x*100),100],[1,Math.round(x*100)],[d,n]])}
+  const a=R(500,999)/100,b=R(11,49)/10;return N(`${f(a)} − ${f(b)} =`,rd(a-b),'',[rd(a-b/10),rd(a+b)])}},
+tei:{name:'Teiler & Vielfache',sym:'ggT',col:'#2b8a3e',heft:'06',
+ ex:`<b>ggT(12; 18):</b> Teiler von 12: 1, 2, 3, 4, <u>6</u>, 12 · Teiler von 18: 1, 2, 3, <u>6</u>, 9, 18 → <b>6</b><br><b>kgV(4; 6):</b> 4, 8, <u>12</u> … · 6, <u>12</u> … → <b>12</b>`,
+ gen(l,bk){const cp=(lo,hi)=>{let a,b;do{a=R(lo,hi);b=R(lo,hi)}while(a==b||gcd(a,b)>1);return [a,b]};
+  if(l==1){if(Math.random()<.6){const dv=P([2,3,5,10]),yes=Math.random()<.5;let n=R(100,999);if(yes)n-=n%dv;else while(n%dv==0)n++;if(n<100)n+=dv;const a=yes?'ja':'nein';return Tx(`Ist ${n} durch ${dv} teilbar? <small>(ja / nein)</small>`,[a],a,[yes?'nein':'ja'])}
+   const k=R(3,9),z=R(3,12);return N(`Das ${k}. Vielfache von ${z} ist`,k*z,'',[k*z+z,k*z-z,k+z])}
+  if(l==2){if(Math.random()<.5){const g=R(2,9),[a,b]=cp(2,7);return N(`ggT(${g*a}; ${g*b}) =`,g,'',[g*a*b,1,g*a])}
+   let a,b;do{a=R(2,12);b=R(2,12)}while(a==b||lcm(a,b)>72);return N(`kgV(${a}; ${b}) =`,lcm(a,b),'',[a*b,gcd(a,b),lcm(a,b)*2])}
+  const t=P(['ggt','prim','bus']);
+  if(t=='ggt'){const g=R(4,15),[a,b]=cp(2,9);return N(`ggT(${g*a}; ${g*b}) =`,g,'',[g*a*b,g*2,Math.min(a,b)])}
+  if(t=='prim'){const n=R(20,99);let p=n>1;for(let i=2;i*i<=n;i++)if(n%i==0)p=false;const a=p?'ja':'nein';return Tx(`Ist ${n} eine Primzahl? <small>(ja / nein)</small>`,[a],a,[p?'nein':'ja'])}
+  let a,b;do{a=P([6,8,10,12,15,20]);b=P([6,8,10,12,15,20])}while(a==b);return N(`🚌 Bus A fährt alle ${a} min, Bus B alle ${b} min. Um 8:00 Uhr fahren beide gleichzeitig ab. Nach wie vielen Minuten wieder?`,lcm(a,b),'min',[a*b,gcd(a,b),a+b])}},
+fla:{name:'Flächen & Körper',sym:'▭',col:'#b5651d',heft:'02 / 09',
+ ex:`<b>Rechteck:</b> A = a · b &nbsp;·&nbsp; u = 2 · a + 2 · b<br>a = 5 cm, b = 3 cm → A = 15 cm², u = 16 cm &nbsp;·&nbsp; <b>Quader:</b> V = a · b · c`,
+ gen(l,bk){
+  if(l==1){let a=R(3,12),b=R(2,10);if(a==b)a++;
+   if(bk)return N(`${rectSVG(a,b,'cm',null,'b = ?')}A = ${a*b} cm². Wie lang ist b?`,b,'cm',[a*b-a,a*b/2]);
+   return Math.random()<.5?N(`${rectSVG(a,b,'cm')}Berechne den Flächeninhalt A.`,a*b,'cm²',[2*(a+b),a+b]):N(`${rectSVG(a,b,'cm')}Berechne den Umfang u.`,2*(a+b),'cm',[a*b,a+b])}
+  if(l==2){const t=bk?'ub':P(['quad','quader','ub']);
+   if(t=='quad'){const s=R(3,15);return N(`${rectSVG(s,s,'cm')}Quadrat. Berechne A.`,s*s,'cm²',[4*s,2*s])}
+   if(t=='quader'){const a=R(2,10),b=R(2,8),c=R(2,8);return N(`${boxSVG}a = ${a} cm, b = ${b} cm, c = ${c} cm. Berechne V.`,a*b*c,'cm³',[a+b+c,2*(a*b+b*c+a*c)])}
+   let a=R(3,12),b=R(2,10);if(a==b)a++;const u=2*(a+b);return N(`Rechteck: u = ${u} cm, a = ${a} cm. Wie lang ist b?`,b,'cm',[u-a,u/2,u-2*a])}
+  const t=P(['L','liter','dec']);
+  if(t=='L'){const W=R(8,14),H=R(6,12),w=R(2,W-4),h=R(2,H-3);return N(`${LSVG(W,H,w,h)}Berechne den Flächeninhalt der Figur.`,W*H-w*h,'cm²',[W*H,W*H+w*h,2*(W+H)])}
+  if(t=='liter'){const a=P([40,50,60,80]),b=P([25,30,40]),c=P([30,40,50]);return N(`🐟 Ein Aquarium ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie viel Liter passen hinein?${TR}`,a*b*c/1000,'l',[a*b*c/100,a*b*c],{tr:1})}
+  const a=R(21,89)/10,b=R(2,9);return N(`Ein Zimmer ist ${f(a)} m lang und ${b} m breit. Wie groß ist die Bodenfläche?`,rd(a*b),'m²',[rd(2*(a+b)),rd(a+b)])}},
+rat:{name:'Negative Zahlen',sym:'±',col:'#1971c2',heft:'11',
+ ex:`<b>Zahlenstrahl:</b> −3 + 5 → von −3 fünf Schritte nach rechts → <b>2</b><br><b>Minus · Minus = Plus:</b> (−4) · (−3) = 12 &nbsp;·&nbsp; (−4) · 3 = −12`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const a=R(-9,-1),b=R(2,12);return bk?N(`${B} + ${b} = ${f(a+b)}`,a,'',[-a,a+2*b]):N(`${f(a)} + ${b} =`,a+b,'',[-(a+b),a-b,b-a+1])}
+   const t0=R(-8,-1),d=R(3,12);return N(`🌡️ Morgens: ${f(t0)} °C. Bis mittags wird es ${d} Grad wärmer. Wie warm ist es mittags?`,t0+d,'°C',[t0-d,-(t0+d),d-t0])}
+  if(l==2){const t=P(['sub','negsub','mul','addneg']),a=R(1,9),b=R(1,9);
+   if(t=='sub'){const c=a+b;return bk?N(`${a} − ${B} = ${f(a-c)}`,c,'',[c-2*a]):N(`${a} − ${c} =`,a-c,'',[c-a,a+c])}
+   if(t=='negsub')return N(`${f(-a)} − ${b} =`,-a-b,'',[b-a,a+b,-a+b+1]);
+   if(t=='mul')return N(`(${f(-a-1)}) · ${b+1} =`,-(a+1)*(b+1),'',[(a+1)*(b+1),-(a+b+2)]);
+   return N(`${f(-a)} + (${f(-b)}) =`,-a-b,'',[a+b,b-a+1])}
+  const t=P(['mm','div','dec','konto']),a=R(2,9),b=R(2,9);
+  if(t=='mm')return N(`(${f(-a)}) · (${f(-b)}) =`,a*b,'',[-a*b,a+b]);
+  if(t=='div')return bk?N(`(${f(-a*b)}) : ${B} = ${f(-a)}`,b,'',[-b]):N(`(${f(-a*b)}) : ${b} =`,-a,'',[a,-a*b+b]);
+  if(t=='dec'){const x=R(11,49)/10,y=R(11,79)/10;return N(`${f(-x)} + ${f(y)} =`,rd(y-x),'',[rd(x+y),rd(x-y),-rd(x+y)])}
+  const k=-R(2,15)*10,e=R(3,20)*10;return N(`💳 Kontostand: ${f(k)} €. Es werden ${e} € eingezahlt. Neuer Kontostand?`,k+e,'€',[k-e,-(k+e),e])}},
+dre:{name:'Dreisatz',sym:'⇄',col:'#c2255c',heft:'12',
+ ex:`3 Hefte → 6 € &nbsp; <b>| : 3</b> &nbsp;→&nbsp; 1 Heft → 2 € &nbsp; <b>| · 5</b> &nbsp;→&nbsp; 5 Hefte → <b>10 €</b><br><b>Antiproportional</b> (mehr Arbeiter → weniger Tage): erst <b>mal</b>, dann <b>geteilt</b>`,
+ gen(l,bk){
+  if(l==1){const it=P(['Hefte','Brötchen','Stifte','Kugeln Eis']),p=R(1,5),n1=R(2,5),n2=R(6,10);
+   return bk?N(`Für ${n1*p} € bekommt man ${n1} ${it}. Wie viele ${it} bekommt man für ${n2*p} €?`,n2,'',[n2*p,n1+n2]):N(`${n1} ${it} kosten ${n1*p} €. Wie viel kosten ${n2} ${it}?`,n2*p,'€',[n1*p+n2,n2*p+p,n2*n1])}
+  if(l==2){if(Math.random()<.5){const p=P([0.5,1.5,2.5,0.8,1.2,3.5]);let n1=R(2,6),n2=R(3,12);if(n1==n2)n2++;return N(`🍎 ${n1} kg Äpfel kosten ${fm(n1*p)} €. Wie viel kosten ${n2} kg?`,rd(n2*p,2),'€',[rd(n1*p+n2-n1,2),rd(n2*p+p,2),rd(n2/p,2)],{money:1})}
+   const c=P([5,6,7,8]),d1=P([200,300,400]),d2=P([150,250,350,500,600]);return N(`🚗 Ein Auto verbraucht auf ${d1} km ${c*d1/100} l Benzin. Wie viel auf ${d2} km?`,c*d2/100,'l',[c*d2/10,c*d1/100+d2/100])}
+  let w1,w2,d1,d2;do{w1=R(2,6);w2=R(2,9);d2=R(2,12)}while(w1==w2||(w2*d2)%w1);d1=w2*d2/w1;
+  const [q,u]=P([[`👷 ${w1} Arbeiter brauchen ${d1} Tage für eine Baustelle. Wie viele Tage brauchen ${w2} Arbeiter?`,'Tage'],[`Mit ${w1} Pumpen ist ein Becken in ${d1} Stunden leer. Wie lange dauert es mit ${w2} Pumpen?`,'h'],[`🐴 Das Futter reicht für ${w1} Pferde ${d1} Tage. Wie lange reicht es für ${w2} Pferde?`,'Tage']]);
+  return N(q,d2,u,[rd(d1/w1*w2,1),d1+w1-w2])}},
+pro:{name:'Prozentrechnung',sym:'%',col:'#e8590c',heft:'13',
+ ex:`<b>Prozentwert:</b> W = G · p : 100 &nbsp;·&nbsp; 20 % von 80 € = 80 · 20 : 100 = <b>16 €</b><br><b>Tipp:</b> 10 % = durch 10 &nbsp;·&nbsp; 50 % = die Hälfte &nbsp;·&nbsp; 25 % = ein Viertel`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.6){const p=P([10,50,25,100,20]),G={10:R(2,30)*10,50:R(2,40)*2,25:R(2,25)*4,100:R(10,200),20:R(2,20)*5}[p];return bk?N(`${p} % von ${B} € = ${G*p/100} €`,G,'€',[G*p/100*p]):N(`${p} % von ${G} € =`,G*p/100,'€',[rd(G/p,2),G*p/10,G-p])}
+   const [n,d,p]=P([[1,2,50],[1,4,25],[3,4,75],[1,10,10],[1,5,20],[2,5,40]]);return N(`${F(n,d)} = ${B} %`,p,'%',[d*10,n*10+d,100-p])}
+  if(l==2){const t=bk?'gw':P(['pw','ps','gw']);
+   if(t=='pw'){const p=R(1,19)*5,G=R(2,20)*20;return N(`${p} % von ${G} € =`,G*p/100,'€',[rd(G/p,2),G*p/10,G-p])}
+   if(t=='ps'){const G=P([20,25,40,50,80,200]);let p;do{p=R(1,19)*5}while((G*p)%100);const W=G*p/100;return N(`${W} € von ${G} € sind ${B} %`,p,'%',[rd(W/G,2),W,100-p])}
+   const p=P([10,20,25,50]),G=R(2,20)*20,W=G*p/100;return N(`${p} % sind ${W} €. 100 % sind ${B} €`,G,'€',[W*p,W+p,rd(W*p/100,2)])}
+  const t=P(['gw','rab','mwst','zins']);
+  if(t=='gw'){const p=P([15,30,40,60,75]),G=R(2,20)*20,W=G*p/100;return N(`🚲 ${p} % einer Radtour sind ${W} km geschafft. Wie lang ist die ganze Tour?`,G,'km',[rd(W*p/100,2),W+100-p,W*2])}
+  if(t=='rab'){const pr=R(4,30)*10,p=P([10,15,20,25,30]);return N(`🏷️ Eine Jacke kostet ${pr} €. Im Sale gibt es ${p} % Rabatt. Wie viel kostet sie jetzt?`,rd(pr*(1-p/100),2),'€',[rd(pr*p/100,2),pr-p,rd(pr*(1+p/100),2)],{money:1})}
+  if(t=='mwst'){const n=R(10,90)*10;return N(`Ein Fahrrad kostet ohne MwSt. ${n} €. Dazu kommen 19 % MwSt. Preis mit MwSt.?${TR}`,rd(n*1.19,2),'€',[rd(n*0.19,2),n+19,rd(n*1.9,2)],{money:1,tr:1})}
+  const K=R(2,20)*100,p=P([1,2,3,4,5]);return N(`💰 Du legst ${K} € ein Jahr lang an. Zinssatz: ${p} %. Wie viel Zinsen bekommst du?`,K*p/100,'€',[K+K*p/100,K*p/10,K/p])}},
+dat:{name:'Daten & Zufall',sym:'⚄',col:'#5c940d',heft:'10 / 15',
+ ex:`<b>Mittelwert:</b> alle addieren, durch Anzahl teilen: (4 + 6 + 8) : 3 = 6<br><b>Median:</b> sortieren, mittlerer Wert &nbsp;·&nbsp; <b>Spannweite:</b> größter − kleinster Wert &nbsp;·&nbsp; <b>Wahrscheinlichkeit:</b> ${F('günstige','alle')}`,
+ gen(l,bk){const sum=a=>a.reduce((s,x)=>s+x,0);
+  if(l==1){if(Math.random()<.5){const L=Array.from({length:5},()=>R(2,30)),mx=Math.max(...L),mn=Math.min(...L);return N(`${chips(L)}<br>Spannweite =`,mx-mn,'',[mx,mn,mx+mn])}
+   const m=R(10,15),o=[R(-3,3),R(-3,3),R(-3,3)];o.push(-sum(o));const L=o.map(x=>m+x);return bk?N(`Mittelwert von 4 Zahlen ist ${m}. Drei Zahlen sind ${L[0]}, ${L[1]}, ${L[2]}. Die vierte ist`,L[3],'',[m,4*m]):N(`${chips(L)}<br>Mittelwert =`,m,'',[sum(L),m+1,m-1])}
+  if(l==2){const t=P(['mw5','med','wurf']);
+   if(t=='mw5'){const L=Array.from({length:5},()=>R(1,20));return N(`🎯 Punkte: ${chips(L)}<br>Mittelwert =`,sum(L)/5,'',[sum(L),Math.round(sum(L)/5)+1])}
+   if(t=='med'){const n=P([5,7]),L=Array.from({length:n},()=>R(1,30)),s=[...L].sort((a,b)=>a-b);return N(`${chips(L)}<br>Median =`,s[(n-1)/2],'',[L[(n-1)/2],Math.round(sum(L)/n)])}
+   const [tx,n]=P([['eine 6',1],['eine gerade Zahl',3],['eine Zahl größer als 4',2],['eine 1 oder 2',2],['eine ungerade Zahl',3]]);return Fr(`🎲 Du würfelst einmal. Wahrscheinlichkeit für ${tx}?`,n,6,false,[[1,n+1],[6,n],[n,12]])}
+  const t=P(['med6','urne','mw']);
+  if(t=='med6'){const L=Array.from({length:6},()=>R(1,40)),s=[...L].sort((a,b)=>a-b);return N(`${chips(L)}<br>Median =`,(s[2]+s[3])/2,'',[s[2],s[3],L[2]])}
+  if(t=='urne'){const r=R(1,8),b=R(1,8),g=R(0,5),n=r+b+g;return Fr(`${dots('#e03131',r)}${dots('#1c7ed6',b)}${dots('#2f9e44',g)}<br>Im Beutel: ${r} rote, ${b} blaue, ${g} grüne Kugeln. Du ziehst eine. P(rot) =`,r,n,false,[[r,b+g||1],[1,n],[r,n+1]])}
+  const m=R(8,20);let L;do{L=[R(m-6,m+6),R(m-6,m+6),R(m-6,m+6)]}while(4*m-sum(L)<0);return N(`Der Mittelwert von 4 Zahlen ist ${m}. Drei davon sind ${L.join(', ')}. Wie heißt die vierte?`,4*m-sum(L),'',[m,4*m,sum(L)-3*m])}},
+dri:{name:'Dreiecke',sym:'△',col:'#1d4e89',heft:'14',
+ ex:`<b>Winkelsumme:</b> α + β + γ = 180° &nbsp;·&nbsp; α = 50°, β = 70° → γ = 180° − 50° − 70° = <b>60°</b><br><b>Fläche:</b> A = g · h : 2`,
+ gen(l,bk){
+  if(l==1){const a=R(30,80),b=R(30,150-a),g=180-a-b;return bk?N(`${triSVG('α = ?',b+'°',g+'°')}Berechne α.`,a,'°',[180-b,360-b-g]):N(`${triSVG(a+'°',b+'°','γ = ?')}Berechne γ.`,g,'°',[180-a,360-a-b,a+b])}
+  if(l==2){if(Math.random()<.5){const w=R(30,80);return N(`${triSVG(w+'°',w+'°','?',1)}Gleichschenklig: Basiswinkel je ${w}°. Spitzenwinkel?`,180-2*w,'°',[180-w,90-w])}
+   let g,h;do{g=R(3,14);h=R(2,12)}while((g*h)%2);return N(`${triHSVG(g,h)}Berechne den Flächeninhalt A.`,g*h/2,'cm²',[g*h,g+h])}
+  const t=P(['sp','hb','rw']);
+  if(t=='sp'){const s=R(10,70)*2;return N(`${triSVG('?','?',s+'°',1)}Gleichschenklig: Spitzenwinkel ${s}°. Wie groß ist ein Basiswinkel?`,(180-s)/2,'°',[180-s,s/2])}
+  if(t=='hb'){let g,h;do{g=R(4,12);h=R(3,10)}while((g*h)%2);const A=g*h/2;return N(`Ein Dreieck hat A = ${A} cm² und g = ${g} cm. Wie lang ist die Höhe h?`,h,'cm',[rd(A/g,2),2*A])}
+  const b=R(20,70);return N(`${triSVG('90°',b+'°','γ = ?')}Rechtwinkliges Dreieck. Berechne γ.`,90-b,'°',[180-b,90+b])}}
+};
+
+
+function mcOpts(t){const o=[t.ah];
+ if(t.chk.t=='num'){const v=t.chk.v,st=Number.isInteger(v)?(Math.abs(v)>=100?10:1):(Math.abs(rd(v*10)-v*10)>1e-9?0.01:0.1);
+  for(const x of [...(t.distV||[]),v+st,v-st,v*10,v/10,v+2*st,v-2*st,v+5*st]){if(o.length>=4)break;if(!isFinite(x))continue;const xr=rd(x,5);if(v>0&&xr<0)continue;const h=t.money?fm(xr)+' €':f(xr,5)+(t.unit?' '+t.unit:'');if(!o.includes(h))o.push(h)}}
+ else{for(const h of t.distH||[]){if(o.length>=4)break;if(!o.includes(h))o.push(h)}
+  if(t.frac){let k=1;while(o.length<4&&k<6){const h=FH(t.chk.n+k,t.chk.d+k%2);if(!o.includes(h))o.push(h);k++}}}
+ return sh(o)}
+
+function parse(s){s=s.trim().toLowerCase().replace(/[−–]/g,'-').replace(/[a-zäöü²³€°%]/g,'').replace(/\s/g,'');
+ if(/^-?\d+\/-?\d+$/.test(s)){const [a,b]=s.split('/').map(Number);return b?{n:a,d:b,v:a/b}:null}
+ s=s.replace(',','.');return /^-?\d*\.?\d+$/.test(s)?{v:Number(s)}:null}
+function check(t,inp){const c=t.chk;if(c.t=="term")return checkTerm(c,inp);
+ if(c.t=='text'){const v=inp.trim().toLowerCase().replace(/\s|uhr/g,'').replace('.',':');return c.v.includes(v)?'ok':'no'}
+ const p=parse(inp);if(!p)return 'form';
+ const eq=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b));
+ if(c.t=='num')return eq(p.v,c.v)?'ok':'no';
+ if(p.d!==undefined){if(p.n*c.d!==c.n*p.d)return 'no';if(c.red&&gcd(p.n,p.d)!==1)return 'unred';return 'ok'}
+ if(c.red&&c.d!==1)return eq(p.v,c.n/c.d)?'asfrac':'no';
+ return eq(p.v,c.n/c.d)?'ok':'no'}
+
+/* ---------- Neue Themen Kl. 8–9 ---------- */
+const sg=n=>n<0?` − ${f(-n)}`:n>0?` + ${f(n)}`:'';
+function tStr(a,b,v){let s='';if(a)s=(a==-1?'−':a==1?'':f(a))+v;if(b)s+=s?(b<0?' − ':' + ')+f(Math.abs(b)):f(b);return s||'0'}
+function Tm(q,a,b,v,d){const ah=tStr(a,b,v);return {q,chk:{t:'term',a,b,v},ah,unit:'',distH:[...new Set(d.map(([x,y])=>tStr(x,y,v)))].filter(h=>h!==ah)}}
+function parseTerm(s,v){s=String(s).toLowerCase().replace(/[−–]/g,'-').replace(/[\s·*]/g,'').replace(/,/g,'.');if(!s)return null;
+ const re=/([+-]?)(\d*\.?\d*)([a-z]?)/y;let pos=0,a=0,b=0,nx=0,nc=0;
+ while(pos<s.length){re.lastIndex=pos;const m=re.exec(s);if(!m||!m[0])return null;const sgn=m[1]=='-'?-1:1;
+  if(!m[2]&&!m[3])return null;if(m[3]){if(m[3]!==v)return null;a+=sgn*(m[2]===''?1:parseFloat(m[2]));nx++}else{b+=sgn*parseFloat(m[2]);nc++}pos=re.lastIndex}
+ return {a,b,nx,nc}}
+function checkTerm(c,inp){const p=parseTerm(inp,c.v);if(!p)return 'form';const eq=Math.abs(p.a-c.a)<1e-9&&Math.abs(p.b-c.b)<1e-9;if(!eq)return 'no';return (p.nx>1||p.nc>1)?'unred':'ok'}
+const fn=(m,n)=>'y = '+tStr(m,n,'x');
+function rtSVG(la,lb,lc){return `<svg class="fig" viewBox="0 0 220 140" width="190"><polygon points="30,120 190,120 30,20" fill="#e6fcf5" stroke="#087f5b" stroke-width="2.5"/><rect x="30" y="106" width="14" height="14" fill="none" stroke="#087f5b" stroke-width="2"/><text x="110" y="136" text-anchor="middle">${la}</text><text x="24" y="74" text-anchor="end">${lb}</text><text x="118" y="62">${lc}</text></svg>`}
+Object.assign(T,{
+ter:{name:'Terme',sym:'3x',col:'#0c8599',heft:'Modul 8.2',grp:'89',
+ ex:`<b>Termwert:</b> 2x + 5 für x = 3 → 2 · 3 + 5 = <b>11</b><br><b>Zusammenfassen:</b> nur Gleichartiges: 3x + 5x − 2x = <b>6x</b> · 4a + 3 + 2a = <b>6a + 3</b><br><b>Klammer auflösen:</b> 3(x + 4) = 3 · x + 3 · 4 = <b>3x + 12</b>`,
+ gen(l,bk){const v=P(['x','x','a','y']);
+  if(l==1){if(Math.random()<.5){const a=R(2,9),b=R(1,15),x=R(2,6);return bk?N(`Für welches x gilt ${a}x + ${b} = ${a*x+b}?`,x,'',[x+1,a*x,x+b]):N(`Berechne ${a}x + ${b} für x = ${x}.`,a*x+b,'',[a+x+b,a*(x+b),a*x])}
+   const a=R(2,7),c=R(2,7);return Tm(`Fasse zusammen: ${a}${v} + ${c}${v} =`,a+c,0,v,[[a*c,0],[a+c+1,0],[a+c-1,0],[a+c+2,0]])}
+  if(l==2){const t=P(['zus','zus2','wert']);
+   if(t=='wert'){const a=R(2,6),b=R(1,9),x=-R(1,5);return N(`Berechne ${a}x − ${b} für x = ${f(x)}.`,a*x-b,'',[-a*x-b,a*x+b,a+x-b])}
+   if(t=='zus'){const a=R(4,9),c=R(1,a-1),d=R(2,6);return Tm(`Fasse zusammen: ${a}${v} − ${c}${v} + ${d}${v} =`,a-c+d,0,v,[[a+c+d,0],[a-c-d,0],[a-c+d+1,0]])}
+   const a=R(2,8),b=R(3,9),c=R(2,7),d=R(1,b-1);return Tm(`Fasse zusammen: ${a}${v} + ${b} + ${c}${v} − ${d} =`,a+c,b-d,v,[[a+c+b-d,0],[a+c,b+d],[a+b,c-d],[a+c,d-b]])}
+  const t=P(['kl1','kl2','kl3']);
+  if(t=='kl1'){const k=R(2,9),b=R(1,9);return Tm(`Löse die Klammer auf: ${k}(${v} + ${b}) =`,k,k*b,v,[[k,b],[1,k*b],[k+1,k*b]])}
+  if(t=='kl2'){const k=R(2,6),b=R(1,9);return Tm(`Löse die Klammer auf: −${k}(${v} − ${b}) =`,-k,k*b,v,[[-k,-k*b],[-k,-b],[k,k*b]])}
+  const k=R(2,5),b=R(1,6),c=R(2,6);return Tm(`Vereinfache: ${k}(${v} + ${b}) + ${c}${v} =`,k+c,k*b,v,[[k+c,b],[1+c,k*b],[k*c,k*b],[k+c+1,k*b],[k+c,k*b+c]])}},
+gle:{name:'Gleichungen',sym:'x=',col:'#5f3dc4',heft:'Modul 8.2',grp:'89',
+ ex:`<b>Ziel:</b> x steht allein.<br>2x + 5 = 17 &nbsp;<b>| − 5</b> → 2x = 12 &nbsp;<b>| : 2</b> → <b>x = 6</b><br><b>Probe:</b> 2 · 6 + 5 = 17 ✓`,
+ gen(l,bk){const s=l==3?R(-6,12):R(1,12);
+  if(l==1){const t=P(['add','sub','mul']),a=R(2,20);
+   if(t=='add')return N(`x + ${a} = ${s+a} &nbsp;→ x =`,s,'',[s+2*a,s+a+1]);
+   if(t=='sub')return N(`x − ${a} = ${s} &nbsp;→ x =`,s+a,'',[Math.abs(s-a),s]);
+   const k=R(2,9);return N(`${k}x = ${k*s} &nbsp;→ x =`,s,'',[k*s-k,k*s*k,s+k])}
+  if(l==2){const k=R(2,9),b=R(1,20);return Math.random()<.5?N(`${k}x + ${b} = ${k*s+b} &nbsp;→ x =`,s,'',[s+1,k*s,rd((k*s+2*b)/k,2)]):N(`${k}x − ${b} = ${k*s-b} &nbsp;→ x =`,s,'',[s-1,k*s,rd((k*s-2*b)/k,2)])}
+  if(Math.random()<.5){const a=R(3,9),c=R(1,a-1),b=R(-10,10),d=(a-c)*s+b;return N(`${a}x${sg(b)} = ${c}x${sg(d)} &nbsp;→ x =`,s,'',[-s,s+1,rd((d-b)/(a+c),2)])}
+  const k=R(2,6),b=R(1,8);return N(`${k}(x + ${b}) = ${f(k*(s+b))} &nbsp;→ x =`,s,'',[s+b,rd(k*(s+b)/k,2)+b,s-1])}},
+zin:{name:'Zinsrechnung',sym:'Z',col:'#e67700',heft:'Modul 8.3',grp:'89',
+ ex:`<b>Zinsen für 1 Jahr:</b> Z = K · p : 100 &nbsp;· 800 € zu 3 % → 800 · 3 : 100 = <b>24 €</b><br><b>Für Monate:</b> Z = K · p : 100 · m : 12 &nbsp;· K = Kapital, p = Zinssatz`,
+ gen(l,bk){
+  if(l==1){const K=R(2,20)*100,p=P([1,2,3,4,5]);return bk?N(`💰 ${K} € liegen 1 Jahr lang zu ${p} % auf dem Konto. Wie viel Geld ist es am Ende?`,K+K*p/100,'€',[K*p/100,K+p,K+K*p/10],{money:1}):N(`💰 ${K} € werden 1 Jahr lang zu ${p} % angelegt. Wie viel Zinsen gibt es?`,K*p/100,'€',[K*p/10,K+K*p/100,K/p],{money:1})}
+  if(l==2){const K=R(2,20)*100,p=R(1,6),Z=K*p/100;return Math.random()<.5?N(`Für ${K} € gibt es nach 1 Jahr ${Z} € Zinsen. Wie hoch ist der Zinssatz?`,p,'%',[Z/10,rd(K/Z,2),p*10]):N(`Bei ${p} % Zinsen gibt es nach 1 Jahr ${Z} € Zinsen. Wie groß ist das Kapital?`,K,'€',[Z*p,rd(Z*p/100,2),K/10])}
+  const K=R(6,48)*100,p=P([1.5,2,2.5,3,4,6]),m=P([3,4,6,8,9]),Z=rd(K*p/100*m/12,2);
+  return N(`${P(['🏦 Sparbuch','💳 Kredit'])}: ${K} € zu ${f(p)} % für ${m} Monate. Wie viel Zinsen?${TR}`,Z,'€',[rd(K*p/100,2),rd(K*p/100*m,2),rd(K*p/100/m,2)],{money:1,tr:1})}},
+lin:{name:'Lineare Funktionen',sym:'y=',col:'#1864ab',heft:'Modul 8.4',grp:'89',
+ ex:`<b>y = m · x + n</b> &nbsp;(m = Steigung, n = y-Achsenabschnitt)<br>y = 2x − 3 für x = 4 → y = 2 · 4 − 3 = <b>5</b><br><b>Steigung</b> aus P(1|2) und Q(3|8): m = (8 − 2) : (3 − 1) = <b>3</b>`,
+ gen(l,bk){
+  if(l==1){const m=R(1,5),n=R(-6,8),x=R(0,6);if(Math.random()<.3)return N(`Wie groß ist n bei ${fn(m,n)}?`,n,'',[-n,m,n+m]);return bk?N(`${fn(m,n)}. Für welches x ist y = ${f(m*x+n)}?`,x,'',[m*x+n,x+1,m*x]):N(`${fn(m,n)}. Berechne y für x = ${x}.`,m*x+n,'',[m*x-n,m+x+n,m*(x+n)])}
+  if(l==2){if(Math.random()<.3){const m=P([-3,-2,-1,2,3,4,5]),n=R(-6,8);return N(`Wie groß ist die Steigung m bei ${fn(m,n)}?`,m,'',[-m,n,m+n])}
+   let m;do{m=R(-4,5)}while(!m);const x1=R(-2,3),dx=R(1,4),y1=R(-5,5);return N(`Steigung m der Geraden durch P(${f(x1)}|${f(y1)}) und Q(${f(x1+dx)}|${f(y1+m*dx)})?`,m,'',[dx,m*dx,-m])}
+  const t=P(['probe','null','xaus']),m=P([-3,-2,2,3,4]),n=R(-8,8);
+  if(t=='probe'){const x=R(-3,5),yes=Math.random()<.5,y=m*x+n+(yes?0:P([-2,-1,1,2])),a=yes?'ja':'nein';return Tx(`Liegt der Punkt P(${f(x)}|${f(y)}) auf der Geraden ${fn(m,n)}? <small>(ja / nein)</small>`,[a],a,[yes?'nein':'ja'])}
+  if(t=='null'){const x0=R(-4,6),mm=P([1,2,3,4]);return N(`Wo schneidet ${fn(mm,-mm*x0)} die x-Achse? &nbsp;x =`,x0,'',[-x0,-mm*x0,mm*x0])}
+  const x=R(-4,6);return N(`${fn(m,n)}. Für welches x ist y = ${f(m*x+n)}?`,x,'',[-x,m*x+n,x+1])}},
+pri:{name:'Flächen & Prismen',sym:'▱',col:'#a61e4d',heft:'Modul 8.1 / 8.5',grp:'89',
+ ex:`<b>Parallelogramm:</b> A = g · h &nbsp;· <b>Trapez:</b> A = (a + c) : 2 · h<br><b>Prisma:</b> V = G · h (Grundfläche mal Körperhöhe)<br><b>Quader-Oberfläche:</b> O = 2 · (a·b + a·c + b·c)`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const g=R(3,14),h=R(2,10);return bk?N(`Parallelogramm: A = ${g*h} cm², g = ${g} cm. Wie groß ist h?`,h,'cm',[g*h-g,rd(g*h/2,1)]):N(`Parallelogramm: g = ${g} cm, h = ${h} cm. A = ?`,g*h,'cm²',[2*(g+h),g*h/2])}
+   let a,c;do{a=R(4,14);c=R(2,a-1)}while((a+c)%2);const h=R(2,9);return N(`Trapez: a = ${a} cm, c = ${c} cm, h = ${h} cm. A = ?`,(a+c)/2*h,'cm²',[(a+c)*h,a*c,(a+c+h)])}
+  if(l==2){if(Math.random()<.5){let g,hd;do{g=R(3,10);hd=R(2,8)}while((g*hd)%2);const k=R(3,12);return N(`Dreiecksprisma: Grunddreieck g = ${g} cm, h = ${hd} cm; Körperhöhe ${k} cm. V = ?`,g*hd/2*k,'cm³',[g*hd*k,g+hd+k,g*hd/2+k])}
+   const a=R(2,9),b=R(2,8),c=R(2,7);return N(`${boxSVG}Quader: a = ${a} cm, b = ${b} cm, c = ${c} cm. Oberfläche O = ?`,2*(a*b+a*c+b*c),'cm²',[a*b*c,a*b+a*c+b*c,4*(a+b+c)])}
+  if(Math.random()<.5){const L=P([8,10,12,15,20]),B=P([4,5,6,8]),T0=P([1.5,2,2.5]);return N(`🏊 Ein Becken ist ${L} m lang, ${B} m breit und ${f(T0)} m tief. Wie viel m³ Wasser passen hinein?`,rd(L*B*T0),'m³',[rd(L*B*T0*1000),L+B+T0,rd(2*(L*B+L*T0+B*T0))])}
+  let a,c;do{a=R(4,10);c=R(2,a-1)}while((a+c)%2);const h=R(2,5),k=R(5,20);return N(`Ein Graben hat einen Trapez-Querschnitt: a = ${a} dm, c = ${c} dm, h = ${h} dm; Länge ${k} dm. V = ? (in dm³ = Liter)`,(a+c)/2*h*k,'l',[(a+c)*h*k,a*c*h*k/2,(a+c)/2*h])}},
+zuo:{name:'Zuordnungen',sym:'↗',col:'#2b8a3e',heft:'Modul 7.2',grp:'89',
+ ex:`<b>Proportional:</b> doppelt so viel → doppelt so viel (Äpfel und Preis)<br><b>Antiproportional:</b> doppelt so viel → halb so viel (Arbeiter und Dauer)<br><b>Tabelle:</b> erst auf 1 rechnen, dann malnehmen bzw. teilen.`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const pr=['Anzahl Brötchen → Preis','Liter Benzin → Kosten','Arbeitsstunden → Lohn','Gewicht Äpfel → Preis','Fahrzeit bei gleichem Tempo → Strecke'],an=['Anzahl Arbeiter → Dauer der Arbeit','Geschwindigkeit → Fahrzeit','Anzahl Personen → Stück Pizza pro Person','Anzahl Pumpen → Zeit zum Leeren','Anzahl Kinder → Gewinn pro Kind'];
+    const p=Math.random()<.5,a=p?'proportional':'antiproportional';return Tx(`Ist die Zuordnung „${P(p?pr:an)}“ proportional oder antiproportional?`,[a],a,[p?'antiproportional':'proportional'])}
+   const k=R(2,9),x1=R(2,5),x2=R(6,10);return N(`Proportional: ${x1} → ${k*x1} &nbsp;·&nbsp; ${x2} → ${B}`,k*x2,'',[k*x1+x2,x2*x1,k*x2+k])}
+  if(l==2){let x1,x2,y2;do{x1=R(2,6);x2=R(2,12);y2=R(2,20)}while(x1==x2||(x2*y2)%x1);const y1=x2*y2/x1;return N(`Antiproportional: ${x1} → ${y1} &nbsp;·&nbsp; ${x2} → ${B}`,y2,'',[rd(y1/x1*x2,2),y1+x1-x2,y1*x2])}
+  const anti=Math.random()<.5;let x=[R(2,4)];x.push(x[0]*2,x[0]*4);const k=anti?x[0]*4*R(2,4):R(2,9);const y=x.map(v=>anti?k/v:k*v);
+  return N(`Erkenne den Typ und ergänze: ${x.map((v,i)=>i<2?`${v} → ${f(y[i])}`:`${v} → ${B}`).join(' &nbsp;·&nbsp; ')}`,y[2],'',[anti?y[1]*2:y[1]/2,y[1]+(y[1]-y[0]),y[0]])}},
+pyt:{name:'Satz des Pythagoras',sym:'a²',col:'#087f5b',heft:'Modul 9.1',grp:'89',
+ ex:`<b>a² + b² = c²</b> &nbsp;(c ist die längste Seite, gegenüber dem rechten Winkel)<br>a = 3, b = 4 → c² = 9 + 16 = 25 → <b>c = 5</b><br><b>Kathete:</b> a² = c² − b²`,
+ gen(l,bk){const TT=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20]];
+  if(l==1){const [a,b,c]=P(TT.slice(0,2)).map(x=>x*P([1,1,2]));return N(`${rtSVG(a+' cm',b+' cm','c = ?')}Wie lang ist die Hypotenuse c?`,c,'cm',[a+b,a*a+b*b,c+1])}
+  if(l==2){const [a,b,c]=P(TT);return Math.random()<.5?N(`${rtSVG('a = ?',b+' cm',c+' cm')}Wie lang ist die Kathete a?`,a,'cm',[c-b,c*c+b*b,a+1]):N(`${rtSVG(a+' cm',b+' cm','c = ?')}Wie lang ist die Hypotenuse c?`,c,'cm',[a+b,a*a+b*b,c-1])}
+  if(Math.random()<.5){const a=R(2,9),b=R(2,9),c=rd(Math.sqrt(a*a+b*b),1);if(Number.isInteger(Math.sqrt(a*a+b*b)))return this.gen(l,bk);return N(`${rtSVG(a+' cm',b+' cm','c = ?')}Berechne c auf eine Nachkommastelle gerundet.${TR}`,c,'cm',[a+b,a*a+b*b,rd(c+0.1,1)],{tr:1})}
+  const [L,w,h]=P([[5,1.4,4.8],[2.5,0.7,2.4],[13,5,12],[10,6,8],[5,3,4]]);return N(`🪜 Eine ${f(L)} m lange Leiter steht ${f(w)} m von der Wand entfernt. Wie hoch reicht sie an der Wand?${TR}`,h,'m',[rd(L-w,2),rd(L+w,2),rd(Math.sqrt(L*L+w*w),1)],{tr:1})}},
+kre:{name:'Kreis, Zylinder & Maßstab',sym:'π',col:'#862e9c',heft:'Modul 9.2 / 9.4',grp:'89',
+ ex:`<b>Kreis:</b> u = 2 · π · r &nbsp;· A = π · r² &nbsp;(π ≈ 3,14)<br><b>Zylinder:</b> V = π · r² · h<br><b>Maßstab 1 : 100:</b> 1 cm auf dem Plan = 100 cm = 1 m in echt`,
+ gen(l,bk){
+  if(l==1){const t=P(['ms','ms2','dr']);
+   if(t=='dr'){const r=R(2,15);return bk?N(`Ein Kreis hat den Radius r = ${r} cm. Wie groß ist der Durchmesser d?`,2*r,'cm',[r/2,r*r]):N(`Ein Kreis hat den Durchmesser d = ${2*r} cm. Wie groß ist der Radius r?`,r,'cm',[4*r,2*r])}
+   if(t=='ms'){const c=R(2,15);return N(`🗺️ Plan im Maßstab 1 : 100. Eine Wand ist auf dem Plan ${c} cm lang. Wie lang ist sie in echt?`,c,'m',[c*100,c/10,c*10])}
+   const c=R(2,9);return N(`Modellauto im Maßstab 1 : 10 ist ${c*2} cm lang. Wie lang ist das echte Teil?`,c*20,'cm',[c*2,c*200,c*2+10])}
+  if(l==2){const r=R(2,10);if(Math.random()<.3){const c=R(2,12);return N(`🗺️ Karte im Maßstab 1 : 25 000. Auf der Karte sind es ${c} cm. Wie viele km sind es in echt?`,rd(c*0.25,2),'km',[c*25,rd(c*2.5,2),rd(c*0.025,3)])}
+   return Math.random()<.5?N(`Kreis mit r = ${r} cm. Berechne den Umfang u (π ≈ 3,14).${TR}`,rd(2*3.14*r,2),'cm',[rd(3.14*r*r,2),rd(3.14*r,2),rd(2*r*3,2)],{tr:1}):N(`Kreis mit r = ${r} cm. Berechne den Flächeninhalt A (π ≈ 3,14).${TR}`,rd(3.14*r*r,2),'cm²',[rd(2*3.14*r,2),rd(3.14*2*r,2),rd(r*r,2)],{tr:1})}
+  const r=R(2,8),h=R(5,20);if(Math.random()<.5)return N(`🥫 Zylinder: r = ${r} cm, h = ${h} cm. Berechne das Volumen V (π ≈ 3,14).${TR}`,rd(3.14*r*r*h,2),'cm³',[rd(2*3.14*r*h,2),rd(3.14*r*h,2),rd(3.14*r*r,2)],{tr:1});
+  const d=R(4,20);return N(`Kreis mit Durchmesser d = ${d} cm. Berechne A (π ≈ 3,14).${TR}`,rd(3.14*(d/2)**2,2),'cm²',[rd(3.14*d*d,2),rd(3.14*d,2),rd(2*3.14*d,2)],{tr:1})}}
+});
+function grpHead(k){const ks=Object.keys(T),i=ks.indexOf(k),g=T[k].grp||'57';if(i===0||((T[ks[i-1]].grp||'57')!==g))return `<div style="grid-column:1/-1;font-weight:800;font-size:15px;margin-top:${i?14:0}px;opacity:.85">${g=='89'?'✨ Neu: Klasse 8–9':'🔁 Wiederholung Klasse 5–7'}</div>`;return ''}
+
+const $=id=>document.getElementById(id);
+const GR={rech:['🔢','Rechnen','#3b5bdb'],bru:['½','Brüche & Dezimal','#d9480f'],gro:['📏','Größen','#0c8599'],pro:['%','Prozent & Zinsen','#e8590c'],zuo:['⇄','Zuordnungen','#c2255c'],ter:['x','Terme & Gleichungen','#6741d9'],geo:['📐','Geometrie & Daten','#2b8a3e']};
+const FL=(n,d)=>F(n,d);
+const tri3=`<svg class="fig" viewBox="0 0 220 150" width="200"><polygon points="110,10 210,140 10,140" fill="#fff3bf" stroke="#e8590c" stroke-width="3"/><line x1="58" y1="78" x2="162" y2="78" stroke="#e8590c" stroke-width="3"/><line x1="110" y1="78" x2="110" y2="140" stroke="#e8590c" stroke-width="3"/><text x="110" y="62" text-anchor="middle" style="font:800 30px Nunito,sans-serif">W</text><text x="72" y="124" text-anchor="middle" style="font:800 30px Nunito,sans-serif">G</text><text x="148" y="124" text-anchor="middle" style="font:800 30px Nunito,sans-serif">p</text></svg>`;
+const numline=`<svg class="fig" viewBox="0 0 260 70" width="240"><line x1="10" y1="40" x2="250" y2="40" stroke="#333" stroke-width="2"/>${[-4,-3,-2,-1,0,1,2,3,4].map((n,i)=>`<line x1="${30+i*25}" y1="34" x2="${30+i*25}" y2="46" stroke="#333" stroke-width="2"/><text x="${30+i*25}" y="64" text-anchor="middle" style="font:700 13px Nunito,sans-serif">${n<0?'−'+(-n):n}</text>`).join('')}<path d="M80 30 Q117 0 155 30" fill="none" stroke="#2f9e44" stroke-width="3" marker-end="url(#a)"/><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2f9e44"/></marker></defs><text x="117" y="14" text-anchor="middle" style="font:800 13px Nunito,sans-serif" fill="#2f9e44">+3</text></svg>`;
+const bars=`<svg class="fig" viewBox="0 0 240 90" width="220">${[0,1,2].map(i=>`<rect x="${10+i*73}" y="8" width="73" height="30" fill="${i<2?'#ffa94d':'#fff'}" stroke="#d9480f" stroke-width="2"/>`).join('')}${[0,1,2,3,4,5].map(i=>`<rect x="${10+i*36.5}" y="50" width="36.5" height="30" fill="${i<4?'#ffa94d':'#fff'}" stroke="#d9480f" stroke-width="2"/>`).join('')}</svg>`;
+const graph=`<svg class="fig" viewBox="0 0 200 160" width="190"><line x1="10" y1="120" x2="190" y2="120" stroke="#333"/><line x1="60" y1="150" x2="60" y2="10" stroke="#333"/><line x1="30" y1="150" x2="150" y2="10" stroke="#6741d9" stroke-width="3"/><circle cx="60" cy="115" r="4" fill="#e03131"/><text x="66" y="110" style="font:700 13px Nunito,sans-serif" fill="#e03131">n</text><path d="M90 80 H120 V45" fill="none" stroke="#2f9e44" stroke-width="2.5" stroke-dasharray="5 3"/><text x="102" y="94" style="font:700 12px Nunito,sans-serif">1</text><text x="124" y="66" style="font:700 12px Nunito,sans-serif" fill="#2f9e44">m</text></svg>`;
+const circ=`<svg class="fig" viewBox="0 0 160 160" width="150"><circle cx="80" cy="80" r="62" fill="#f3d9fa" stroke="#862e9c" stroke-width="3"/><line x1="80" y1="80" x2="142" y2="80" stroke="#862e9c" stroke-width="3"/><circle cx="80" cy="80" r="4" fill="#862e9c"/><text x="108" y="72" style="font:800 18px Nunito,sans-serif">r</text></svg>`;
+const shapes=`<svg class="fig" viewBox="0 0 300 90" width="270"><rect x="5" y="15" width="70" height="45" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/><text x="40" y="80" text-anchor="middle" style="font:700 12px Nunito,sans-serif">a · b</text><polygon points="95,60 165,60 140,15" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/><line x1="140" y1="15" x2="140" y2="60" stroke="#e03131" stroke-dasharray="4 3"/><text x="130" y="80" text-anchor="middle" style="font:700 12px Nunito,sans-serif">g · h : 2</text><polygon points="185,60 295,60 270,15 210,15" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/><text x="240" y="80" text-anchor="middle" style="font:700 12px Nunito,sans-serif">(a + c) : 2 · h</text></svg>`;
+const stairs=(a,f)=>`<div class="stairs">${a.map((u,i)=>`<b>${u}</b>${i<a.length-1?`<small>·${f[i]} →</small>`:''}`).join('')}</div>`;
+const RULES=[
+ {g:'rech',id:'pvs',t:'Punkt vor Strich',r:'Erst · und :, dann + und −.',e:'4 + 3 · 5 = 4 + 15 = 19',q:'Was rechnest du bei 4 + 3 · 5 zuerst?',tp:'nat',lv:3},
+ {g:'rech',id:'klam',t:'Klammern zuerst',r:'Was in Klammern steht, wird zuerst gerechnet.',e:'(8 − 3) · 4 = 5 · 4 = 20',q:'Was kommt bei (8 − 3) · 4 zuerst?',tp:'nat',lv:3},
+ {g:'rech',id:'vorz',t:'Vorzeichenregeln',r:'Gleiche Vorzeichen → Plus. Verschiedene Vorzeichen → Minus.',p:`<table class="tab"><tr><td>+ · +</td><td>= +</td></tr><tr><td>− · −</td><td>= +</td></tr><tr><td>+ · −</td><td>= −</td></tr></table>`,e:'(−4) · (−3) = 12 · (−24) : 6 = −4',q:'Was ergibt Minus mal Minus?',tp:'rat',lv:3},
+ {g:'rech',id:'neg',t:'Mit negativen Zahlen',r:'Plus heißt: auf dem Zahlenstrahl nach rechts. Minus: nach links.',p:numline,e:'−2 + 3 = 1 · 2 − 7 = −5',q:'Wie rechnest du −2 + 3 auf dem Zahlenstrahl?',tp:'rat',lv:1},
+ {g:'rech',id:'teil',t:'Teilbarkeitsregeln',r:'durch 2: letzte Ziffer gerade · durch 3: Quersumme durch 3 · durch 5: endet auf 0 oder 5 · durch 10: endet auf 0',e:'312 → Quersumme 3 + 1 + 2 = 6 → durch 3 teilbar',q:'Woran erkennst du, ob eine Zahl durch 3 teilbar ist?',tp:'tei',lv:1},
+ {g:'bru',id:'kurz',t:'Kürzen & Erweitern',r:'Zähler und Nenner mit derselben Zahl teilen (kürzen) oder malnehmen (erweitern). Der Wert bleibt gleich.',p:bars,e:`${FL(4,6)} = ${FL(2,3)} (durch 2 gekürzt)`,q:'Was passiert beim Kürzen mit Zähler und Nenner?',tp:'bru',lv:2},
+ {g:'bru',id:'addb',t:'Brüche addieren',r:'Erst gleiche Nenner (gleichnamig), dann nur die Zähler addieren.',e:`${FL(1,2)} + ${FL(1,3)} = ${FL(3,6)} + ${FL(2,6)} = ${FL(5,6)}`,q:'Was musst du tun, bevor du Brüche addierst?',tp:'bru',lv:3},
+ {g:'bru',id:'mulb',t:'Brüche multiplizieren',r:'Zähler mal Zähler, Nenner mal Nenner. Bruch mal Zahl: nur den Zähler malnehmen.',e:`${FL(2,3)} · ${FL(3,4)} = ${FL(6,12)} = ${FL(1,2)} · ${FL(2,7)} · 3 = ${FL(6,7)}`,q:'Wie multiplizierst du zwei Brüche?',tp:'bru',lv:3},
+ {g:'bru',id:'komma',t:'Rechnen mit Kommazahlen',r:'Plus/Minus: Komma unter Komma. Mal: ohne Komma rechnen, dann Kommastellen zusammenzählen.',e:'3,45 + 2,80 = 6,25 · 0,4 · 6 → 4 · 6 = 24 → 2,4',q:'Wohin setzt du das Komma bei 0,4 · 6?',tp:'dez',lv:2},
+ {g:'bru',id:'bdp',t:'Bruch · Dezimal · Prozent',r:'Drei Schreibweisen für denselben Anteil.',p:`<table class="tab"><tr><td>${FL(1,2)}</td><td>0,5</td><td>50 %</td></tr><tr><td>${FL(1,4)}</td><td>0,25</td><td>25 %</td></tr><tr><td>${FL(3,4)}</td><td>0,75</td><td>75 %</td></tr><tr><td>${FL(1,5)}</td><td>0,2</td><td>20 %</td></tr><tr><td>${FL(1,10)}</td><td>0,1</td><td>10 %</td></tr></table>`,e:`${FL(3,4)} = 3 : 4 = 0,75 = 75 %`,q:'Wie viel Prozent sind ¾?',tp:'dez',lv:2},
+ {g:'gro',id:'laenge',t:'Längen umrechnen',r:'Große → kleine Einheit: mal. Kleine → große Einheit: geteilt.',p:stairs(['km','m','dm','cm','mm'],[1000,10,10,10]),e:'2,5 m = 2,5 · 100 cm = 250 cm',q:'Wie viele cm sind 1 m?',tp:'gro',lv:2},
+ {g:'gro',id:'masse',t:'Gewicht & Zeit',r:'Gewicht immer mit 1000. Zeit mit 60 (und 24 Stunden pro Tag).',p:stairs(['t','kg','g','mg'],[1000,1000,1000])+stairs(['h','min','s'],[60,60]),e:'1,5 kg = 1500 g · 2 h 15 min = 135 min',q:'Wie viele Gramm sind 1 kg? Wie viele Minuten 1 Stunde?',tp:'gro',lv:2},
+ {g:'gro',id:'flvol',t:'Flächen- & Raumeinheiten',r:'Flächen: Faktor 100. Rauminhalt: Faktor 1000. 1 dm³ = 1 Liter.',p:stairs(['m²','dm²','cm²','mm²'],[100,100,100])+stairs(['m³','dm³ = l','cm³ = ml'],[1000,1000]),e:'3 m² = 300 dm² · 2 m³ = 2000 l',q:'Mit welcher Zahl rechnest du bei Flächeneinheiten um?',tp:'fla',lv:3},
+ {g:'pro',id:'pdr',t:'Prozent-Dreieck',r:'W = G · p : 100 · G = W · 100 : p · p = W · 100 : G',p:tri3,e:'20 % von 80 € → 80 · 20 : 100 = 16 €',q:'Wie berechnest du den Prozentwert W?',tp:'pro',lv:2},
+ {g:'pro',id:'schnell',t:'Schnelle Prozente',r:'10 % = durch 10 · 50 % = durch 2 · 25 % = durch 4 · 1 % = durch 100',e:'25 % von 60 € = 60 : 4 = 15 €',q:'Wie rechnest du 25 % schnell im Kopf?',tp:'pro',lv:1},
+ {g:'pro',id:'rabatt',t:'Rabatt & Mehrwertsteuer',r:'Neuer Preis = Preis − Rabatt. Mit 19 % MwSt.: Preis · 1,19.',e:'80 € mit 25 % Rabatt → 80 − 20 = 60 € · 100 € + 19 % = 119 €',q:'Wie rechnest du einen Preis mit 19 % MwSt. aus?',tp:'pro',lv:3},
+ {g:'pro',id:'zins',t:'Zinsen',r:'Z = K · p : 100 (für 1 Jahr). Für Monate: noch · m : 12.',e:'800 € zu 3 % → 800 · 3 : 100 = 24 € pro Jahr',q:'Wie lautet die Zinsformel für ein Jahr?',tp:'zin',lv:1},
+ {g:'zuo',id:'prop',t:'Dreisatz (proportional)',r:'Erst auf 1 rechnen (teilen), dann auf die gesuchte Menge (mal).',p:`<table class="tab"><tr><td>3 Hefte</td><td>6 €</td></tr><tr><td>1 Heft</td><td>2 €</td></tr><tr><td>5 Hefte</td><td>10 €</td></tr></table>`,e:': 3 auf beiden Seiten, dann · 5',q:'Was ist beim Dreisatz der erste Schritt?',tp:'dre',lv:1},
+ {g:'zuo',id:'anti',t:'Dreisatz (antiproportional)',r:'Mehr → weniger: Beim Schritt auf 1 wird malgenommen, danach geteilt.',p:`<table class="tab"><tr><td>4 Arbeiter</td><td>6 Tage</td></tr><tr><td>1 Arbeiter</td><td>24 Tage</td></tr><tr><td>3 Arbeiter</td><td>8 Tage</td></tr></table>`,e:'4 → 1: Tage · 4 · 1 → 3: Tage : 3',q:'Wie rechnest du beim antiproportionalen Dreisatz auf 1?',tp:'dre',lv:3},
+ {g:'zuo',id:'erk',t:'Welche Zuordnung?',r:'Proportional: doppelt so viel → doppelt so viel. Antiproportional: doppelt so viel → halb so viel.',e:'Äpfel und Preis: proportional · Arbeiter und Dauer: antiproportional',q:'Woran erkennst du eine antiproportionale Zuordnung?',tp:'zuo',lv:1},
+ {g:'ter',id:'zus',t:'Terme zusammenfassen',r:'Nur Gleichartiges zusammenfassen: x zu x, Zahlen zu Zahlen.',e:'3x + 2 + 5x − 1 = 8x + 1',q:'Was darfst du bei 3x + 2 + 5x zusammenfassen?',tp:'ter',lv:2},
+ {g:'ter',id:'klauf',t:'Klammern auflösen',r:'Die Zahl vor der Klammer mit jedem Glied malnehmen. Minus vor der Klammer dreht alle Vorzeichen um.',e:'3(x + 4) = 3x + 12 · −(x − 2) = −x + 2',q:'Wie löst du 3(x + 4) auf?',tp:'ter',lv:3},
+ {g:'ter',id:'gl',t:'Gleichungen lösen',r:'Wie eine Waage: Was du links tust, tust du auch rechts – bis x allein steht. Dann Probe.',e:'2x + 5 = 17 | − 5 → 2x = 12 | : 2 → x = 6',q:'Was ist die wichtigste Regel beim Lösen einer Gleichung?',tp:'gle',lv:2},
+ {g:'ter',id:'lin',t:'Lineare Funktion',r:'y = m · x + n. n: Schnitt mit der y-Achse. m: Steigung (1 nach rechts → m nach oben).',p:graph,e:'y = 2x − 3 für x = 4 → y = 8 − 3 = 5',q:'Was bedeuten m und n bei y = m · x + n?',tp:'lin',lv:1},
+ {g:'geo',id:'fl',t:'Flächeninhalte',r:'Rechteck a · b · Quadrat a² · Dreieck g · h : 2 · Parallelogramm g · h · Trapez (a + c) : 2 · h',p:shapes,e:'Dreieck g = 6 cm, h = 4 cm → 6 · 4 : 2 = 12 cm²',q:'Wie berechnest du die Fläche eines Dreiecks?',tp:'pri',lv:1},
+ {g:'geo',id:'umf',t:'Umfang',r:'Umfang = alle Seiten zusammen. Rechteck: u = 2 · a + 2 · b.',e:'a = 5 cm, b = 3 cm → u = 10 + 6 = 16 cm',q:'Wie berechnest du den Umfang eines Rechtecks?',tp:'fla',lv:1},
+ {g:'geo',id:'vol',t:'Volumen & Oberfläche',r:'Quader V = a · b · c · Prisma V = G · h · Quader-Oberfläche O = 2 · (ab + ac + bc)',p:boxSVG,e:'a = 5, b = 4, c = 3 (cm) → V = 60 cm³',q:'Wie berechnest du das Volumen eines Quaders?',tp:'pri',lv:2},
+ {g:'geo',id:'pyt',t:'Satz des Pythagoras',r:'Im rechtwinkligen Dreieck: a² + b² = c² (c gegenüber dem rechten Winkel).',p:rtSVG('a','b','c'),e:'a = 3, b = 4 → c² = 9 + 16 = 25 → c = 5',q:'Wie lautet der Satz des Pythagoras?',tp:'pyt',lv:1},
+ {g:'geo',id:'kreis',t:'Kreis & Zylinder',r:'u = 2 · π · r · A = π · r² · Zylinder V = π · r² · h (π ≈ 3,14)',p:circ,e:'r = 5 cm → A = 3,14 · 25 = 78,5 cm²',q:'Wie berechnest du die Fläche eines Kreises?',tp:'kre',lv:2},
+ {g:'geo',id:'wink',t:'Winkelsummen',r:'Dreieck: 180° · Viereck: 360° · gleichschenkliges Dreieck: Basiswinkel sind gleich.',p:triSVG('α','β','γ'),e:'α = 50°, β = 70° → γ = 180° − 120° = 60°',q:'Wie groß ist die Winkelsumme im Dreieck?',tp:'dri',lv:1},
+ {g:'geo',id:'dat',t:'Mittelwert, Median, Spannweite',r:'Mittelwert: alles addieren, durch Anzahl teilen. Median: sortieren, mittlerer Wert. Spannweite: größter − kleinster Wert.',e:'4, 6, 8, 10, 12 → Mittelwert 8 · Median 8 · Spannweite 8',q:'Wie bestimmst du den Median?',tp:'dat',lv:2},
+ {g:'geo',id:'wk',t:'Wahrscheinlichkeit',r:'P = Anzahl günstige Ergebnisse : Anzahl mögliche Ergebnisse.',e:`Würfel, gerade Zahl: 3 von 6 → ${FL(3,6)} = ${FL(1,2)} = 50 %`,q:'Wie berechnest du eine Wahrscheinlichkeit?',tp:'dat',lv:3}];
+
+/* ---------- Ansichten ---------- */
+let mode='look',grp=null,query='';
+$('grps').innerHTML=Object.entries(GR).map(([k,[i,n,c]])=>`<button data-g="${k}" style="background:${c}" class="on">${i} ${n}</button>`).join('');
+$('grps').onclick=e=>{const b=e.target.closest('button');if(!b)return;grp=grp===b.dataset.g?null:b.dataset.g;[...$('grps').children].forEach(x=>x.classList.toggle('on',!grp||x.dataset.g===grp));draw()};
+$('q').oninput=e=>{query=e.target.value.trim().toLowerCase();draw()};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m=='day'){day();return}mode=b.dataset.m;[...$('mode').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
+const plain=h=>h.replace(/<[^>]+>/g,' ').toLowerCase();
+const list=()=>RULES.filter(r=>(!grp||r.g===grp)&&(!query||plain(r.t+' '+r.r+' '+r.e+' '+r.q+' '+GR[r.g][1]).includes(query)));
+function cardHTML(r,big){const [i,n,c]=GR[r.g];return `<article class="rc" id="r-${r.id}"><div class="rh" style="background:${c}"><i>${i}</i><h3>${r.t}</h3></div><div class="rb"><div class="rule">${r.r}</div>${r.p?`<div class="pic">${r.p}</div>`:''}<div class="exm"><b>Beispiel</b>${r.e}</div>
+ ${big?'':`<details class="try" data-id="${r.id}"><summary>✏️ Probier's!</summary><div class="tbox"></div></details>`}</div></article>`}
+function draw(){const L=list();if(!L.length){$('grid').innerHTML='<p>Keine Regel gefunden. Anderes Suchwort?</p>';return}
+ if(mode=='look'){$('grid').innerHTML=L.map(r=>cardHTML(r)).join('');return}
+ $('grid').innerHTML=`<div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="mix">🔀 Mischen</button><span style="color:var(--mut)">Erst überlegen, dann Karte antippen.</span></div>`+
+ L.map(r=>{const [i,n,c]=GR[r.g];return `<button class="flip" data-id="${r.id}"><div class="in"><div class="fa front" style="background:${c}">${r.q}<small>${i} ${n} · antippen zum Umdrehen</small></div><div class="fa back"><b style="font:800 20px 'Baloo 2',sans-serif">${r.t}</b><div class="rule">${r.r}</div><div class="exm">${r.e}</div></div></div></button>`}).join('');
+ $('mix').onclick=()=>{const g=$('grid'),items=[...g.querySelectorAll('.flip')];sh(items).forEach(x=>{x.classList.remove('up');g.appendChild(x)})}}
+$('grid').addEventListener('click',e=>{const f=e.target.closest('.flip');if(f){f.classList.toggle('up');return}});
+$('grid').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('try')||!d.open)return;const box=d.querySelector('.tbox');if(!box.dataset.on){box.dataset.on=1;tryTask(box,RULES.find(r=>r.id===d.dataset.id))}},true);
+function tryTask(box,r){let t;for(let i=0;i<40;i++){t=T[r.tp].gen(r.lv,Math.random()<.2);if(t.chk.t!=='text'||true)break}
+ const hint=t.frac?'z. B. 3/4':t.chk.t=='term'?'z. B. 3x + 12':t.chk.t=='text'?'Antwort':'Ergebnis';
+ box.innerHTML=`<div class="tq">${t.q}</div><form class="tin"><input inputmode="${t.chk.t=='num'||t.frac?'decimal':'text'}" placeholder="${hint}" autocomplete="off"><button>Prüfen</button></form><div class="tfb"></div>
+ <div class="tl"><button type="button" class="tb nx" style="min-height:38px">↻ Neue Aufgabe</button><a href="trainings-werkstatt.html#thema-${r.tp}">Mehr davon in der Werkstatt →</a></div>`;
+ const inp=box.querySelector('input'),fb=box.querySelector('.tfb');let tries=0;
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();const res=check(t,inp.value);
+  if(res=='ok'){fb.className='tfb ok';fb.textContent='Richtig! 🎉';return}
+  if(res=='form'){fb.className='tfb no';fb.textContent=t.chk.t=='term'?'Bitte einen Term eingeben, z. B. 3x + 12.':'Bitte eine Zahl eingeben.';return}
+  if(res=='unred'){fb.className='tfb no';fb.textContent=t.chk.t=='term'?'Fast! Fasse noch weiter zusammen.':'Fast! Noch weiter kürzen.';return}
+  if(res=='asfrac'){fb.className='tfb no';fb.textContent='Richtig – aber bitte als Bruch.';return}
+  tries++;fb.className='tfb no';fb.innerHTML=tries<2?'Noch nicht – schau dir die Regel oben nochmal an!':`Richtig wäre: <b>${t.ah}</b>`};
+ box.querySelector('.nx').onclick=()=>tryTask(box,r)}
+function day(){const r=RULES[Math.floor(Math.random()*RULES.length)];$('dayBox').innerHTML=`<div class="day" id="dy">${cardHTML(r,true)}<div style="position:fixed;bottom:16px;left:0;right:0;display:flex;gap:10px;justify-content:center"><button class="btn" id="dn">🎲 Andere Regel</button><button class="btn" id="dc">Schließen</button></div></div>`;
+ $('dn').onclick=day;$('dc').onclick=()=>$('dayBox').innerHTML=''}
+
+/* ---------- Drucken ---------- */
+function doPrint(h){$('print').innerHTML=h;try{window.print()}catch(e){}if(window.self!==window.top)$('pHint').textContent='Falls kein Druckfenster erscheint: Seite im Browser öffnen (didihz.github.io/Rechenheld) und dort drucken.'}
+$('pS').onclick=()=>{let h='<div class="sp"><h2>📌 Die wichtigsten Matheregeln – Spickzettel</h2>';
+ for(const [g,[i,n,c]] of Object.entries(GR)){RULES.filter(r=>r.g===g).forEach(r=>{h+=`<div class="spi" style="border-left-color:${c}"><b class="t">${i} ${r.t}</b><div class="r">${r.r}</div><div class="e">z. B. ${r.e}</div></div>`})}
+ doPrint(h+'</div>')};
+$('pK').onclick=()=>{let h='';const L=RULES;for(let i=0;i<L.length;i+=4){h+='<div class="kk">'+L.slice(i,i+4).map(r=>{const [ic,n,c]=GR[r.g];return `<div class="kc"><div class="kf" style="background:${c}">${r.q}<small>${ic} ${n} · Karte in der Mitte falten</small></div><div class="kb"><b>${r.t}</b><div class="r">${r.r}</div>${r.p&&r.p.includes('<svg')?r.p:''}<div>z. B. ${r.e}</div></div></div>`}).join('')+'</div>'}doPrint(h)};
+
+/* Sprungmarke #regel-id */
+draw();const hm=location.hash.match(/^#regel-(\w+)/);if(hm){const el=$('r-'+hm[1]);if(el)el.scrollIntoView()}
+}
+</script>
+</body>
+</html>
