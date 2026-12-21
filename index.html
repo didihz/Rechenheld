@@ -274,6 +274,7 @@
   .step small { color: #64748b; }
   .th-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
   .th-more b { width: 100%; font-size: .95rem; }
+  .th-heft a { background:#fff4e6 !important; border:1px solid #ffc078; }
   .th-more a { text-decoration: none; background: #eef2ff; color: #1e293b; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: .92rem; }
   @media (min-width: 700px) { .stairs .step { margin-left: calc(var(--i) * 34px); } }
 
@@ -702,6 +703,9 @@
         const kb=mk('span','kb',d.k);kb.style.background='var(--c'+d.k+')';const tx=mk('span');tx.append(mk('strong',null,d.name),mk('small',null,'Lernmodul '+m));a.append(kb,mk('span','si',d.icon),tx);st.append(a)});p.append(st);
       const mo=mk('div','th-more');mo.append(mk('b',null,'🎯 Üben in der Trainings-Werkstatt:'));t.w.forEach(([k,n])=>{const a=mk('a',null,n);a.href='trainings-werkstatt.html#thema-'+k;mo.append(a)});p.append(mo);
       const mr=mk('div','th-more');mr.append(mk('b',null,'📌 Regeln dazu im Regel-Spicker:'));t.r.forEach(([k,n])=>{const a=mk('a',null,n);a.href='mathe-regeln.html#regel-'+k;mr.append(a)});p.append(mr);
+      const HM={'5.1':['01','Natürliche Zahlen'],'5.2':['02','Körper, Flächen & Linien'],'5.3':['03','Zeichnen & Konstruieren'],'5.4':['04','Größen'],'5.6':['05','Brüche & Dezimalzahlen – Einstieg'],'6.1':['06','Teiler, Vielfache, kgV & ggT'],'6.2':['07','Brüche rechnen & vergleichen'],'6.3':['08','Dezimalzahlen'],'6.5':['09','Flächen & Rauminhalt'],'6.6':['10','Daten & Zufall – Grundlagen'],'7.1.1':['11','Rationale Zahlen'],'7.1.2':['11','Rationale Zahlen'],'7.2':['12','Zuordnungen & Dreisatz'],'7.3.1':['13','Prozentrechnung'],'7.3.2':['13','Prozentrechnung'],'7.3.3':['13','Prozentrechnung'],'7.3.4':['13','Prozentrechnung'],'7.3.5':['13','Prozentrechnung'],'7.3.6':['13','Prozentrechnung'],'7.5':['14','Dreiecke'],'7.4':['15','Befragung, Daten & Zufall'],'7.6':['15','Befragung, Daten & Zufall']};
+      const hs=[...new Set(t.m.filter(m=>HM[m]).map(m=>HM[m][0]))].sort();
+      if(hs.length){const mh=mk('div','th-more th-heft');mh.append(mk('b',null,'📘 Wiederholungshefte zum Ausdrucken (PDF):'));hs.forEach(h=>{const nm=Object.values(HM).find(v=>v[0]===h)[1];const a=mk('a',null,'Heft '+h+' · '+nm);a.href='hefte/heft-'+h+'.pdf';a.target='_blank';a.rel='noopener';mh.append(a)});p.append(mh);}
       det.append(p);try{localStorage.setItem('rhTheme',id)}catch(e){}}
     grid.addEventListener('click',e=>{const b=e.target.closest('.th-tile');if(b){open(b.dataset.id);det.scrollIntoView({behavior:'smooth',block:'start'})}});
     function setView(v){document.body.classList.toggle('view-themen',v==='themen');document.getElementById('themes').hidden=v!=='themen';
