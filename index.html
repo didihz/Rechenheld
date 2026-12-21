@@ -315,7 +315,7 @@
 <main>
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
-    <input type="text" id="searchInput" placeholder="Thema suchen, z. B. „Brüche" oder „Gleichungen" …" oninput="filterTopics()">
+    <input type="search" id="searchInput" placeholder="Thema suchen, z. B. „Brüche" oder „Gleichungen" …" oninput="filterTopics()">
   </div>
 
   <a class="train-banner" href="trainings-werkstatt.html?v=20261221">
@@ -718,6 +718,10 @@
     document.getElementById('viewToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
     document.getElementById('searchInput').addEventListener('input',()=>{if(document.body.classList.contains('view-themen'))setView('klassen')});
     let v='klassen',th=null;try{v=localStorage.getItem('rhView')||'klassen';th=localStorage.getItem('rhTheme')}catch(e){}
+    const si=document.getElementById('searchInput');
+    function resetSearch(){if(si.value){si.value='';filterTopics()}}
+    document.getElementById('viewToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v==='klassen')resetSearch()});
+    resetSearch();window.addEventListener('pageshow',resetSearch);
     if(location.hash==='#themen')v='themen';setView(v);if(th)open(th);
   })();
 </script>
