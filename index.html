@@ -173,6 +173,8 @@
   }
   .topic-card:hover::before { opacity: 1; }
 
+  .heft-btn { position:absolute; right:10px; bottom:10px; background:#fff4e6; border:1px solid #ffc078; color:#7a3e00; border-radius:999px; padding:4px 10px; font-size:.75rem; font-weight:800; z-index:2; }
+  .heft-btn:hover { background:#ffe8cc; }
   .topic-icon { font-size: 1.5rem; line-height: 1; }
   .topic-name {
     font-weight: 800; font-size: 0.93rem;
@@ -682,6 +684,10 @@
 
   /* ── Themen-Ansicht ── */
   (function(){
+    const HM={'5.1':['01','Natürliche Zahlen'],'5.2':['02','Körper, Flächen & Linien'],'5.3':['03','Zeichnen & Konstruieren'],'5.4':['04','Größen'],'5.6':['05','Brüche & Dezimalzahlen – Einstieg'],'6.1':['06','Teiler, Vielfache, kgV & ggT'],'6.2':['07','Brüche rechnen & vergleichen'],'6.3':['08','Dezimalzahlen'],'6.5':['09','Flächen & Rauminhalt'],'6.6':['10','Daten & Zufall – Grundlagen'],'7.1.1':['11','Rationale Zahlen'],'7.1.2':['11','Rationale Zahlen'],'7.2':['12','Zuordnungen & Dreisatz'],'7.3.1':['13','Prozentrechnung'],'7.3.2':['13','Prozentrechnung'],'7.3.3':['13','Prozentrechnung'],'7.3.4':['13','Prozentrechnung'],'7.3.5':['13','Prozentrechnung'],'7.3.6':['13','Prozentrechnung'],'7.5':['14','Dreiecke'],'7.4':['15','Befragung, Daten & Zufall'],'7.6':['15','Befragung, Daten & Zufall']};
+    document.querySelectorAll('.topic-card').forEach(c=>{const sub=c.querySelector('.topic-sub');if(!sub)return;const mm=sub.textContent.match(/[\d.]+$/);const h=mm&&HM[mm[0]];if(!h)return;
+      const b=document.createElement('span');b.className='heft-btn';b.textContent='📘 Heft '+h[0];b.title='Wiederholungsheft '+h[0]+' (PDF)';b.setAttribute('role','link');
+      b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.open('hefte/heft-'+h[0]+'.pdf','_blank','noopener')});c.append(b)});
     const TH=[
       {id:'zahl',i:'🔢',n:'Zahlen & Rechnen',c:'#3b5bdb',m:['5.1','6.1','7.1.1','7.1.2'],w:[['nat','Natürliche Zahlen'],['tei','Teiler & Vielfache'],['rat','Negative Zahlen']],r:[['pvs','Punkt vor Strich'],['vorz','Vorzeichenregeln'],['teil','Teilbarkeit']]},
       {id:'bruch',i:'½',n:'Brüche & Dezimalzahlen',c:'#d9480f',m:['5.6','6.2','6.3'],w:[['bru','Brüche'],['dez','Dezimalzahlen']],r:[['kurz','Kürzen & Erweitern'],['addb','Brüche addieren'],['komma','Kommazahlen'],['bdp','Bruch · Dezimal · Prozent']]},
@@ -703,7 +709,6 @@
         const kb=mk('span','kb',d.k);kb.style.background='var(--c'+d.k+')';const tx=mk('span');tx.append(mk('strong',null,d.name),mk('small',null,'Lernmodul '+m));a.append(kb,mk('span','si',d.icon),tx);st.append(a)});p.append(st);
       const mo=mk('div','th-more');mo.append(mk('b',null,'🎯 Üben in der Trainings-Werkstatt:'));t.w.forEach(([k,n])=>{const a=mk('a',null,n);a.href='trainings-werkstatt.html#thema-'+k;mo.append(a)});p.append(mo);
       const mr=mk('div','th-more');mr.append(mk('b',null,'📌 Regeln dazu im Regel-Spicker:'));t.r.forEach(([k,n])=>{const a=mk('a',null,n);a.href='mathe-regeln.html#regel-'+k;mr.append(a)});p.append(mr);
-      const HM={'5.1':['01','Natürliche Zahlen'],'5.2':['02','Körper, Flächen & Linien'],'5.3':['03','Zeichnen & Konstruieren'],'5.4':['04','Größen'],'5.6':['05','Brüche & Dezimalzahlen – Einstieg'],'6.1':['06','Teiler, Vielfache, kgV & ggT'],'6.2':['07','Brüche rechnen & vergleichen'],'6.3':['08','Dezimalzahlen'],'6.5':['09','Flächen & Rauminhalt'],'6.6':['10','Daten & Zufall – Grundlagen'],'7.1.1':['11','Rationale Zahlen'],'7.1.2':['11','Rationale Zahlen'],'7.2':['12','Zuordnungen & Dreisatz'],'7.3.1':['13','Prozentrechnung'],'7.3.2':['13','Prozentrechnung'],'7.3.3':['13','Prozentrechnung'],'7.3.4':['13','Prozentrechnung'],'7.3.5':['13','Prozentrechnung'],'7.3.6':['13','Prozentrechnung'],'7.5':['14','Dreiecke'],'7.4':['15','Befragung, Daten & Zufall'],'7.6':['15','Befragung, Daten & Zufall']};
       const hs=[...new Set(t.m.filter(m=>HM[m]).map(m=>HM[m][0]))].sort();
       if(hs.length){const mh=mk('div','th-more th-heft');mh.append(mk('b',null,'📘 Wiederholungshefte zum Ausdrucken (PDF):'));hs.forEach(h=>{const nm=Object.values(HM).find(v=>v[0]===h)[1];const a=mk('a',null,'Heft '+h+' · '+nm);a.href='hefte/heft-'+h+'.pdf';a.target='_blank';a.rel='noopener';mh.append(a)});p.append(mh);}
       det.append(p);try{localStorage.setItem('rhTheme',id)}catch(e){}}
