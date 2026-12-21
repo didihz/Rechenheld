@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wer rechnet denn sowas?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Vorabend-Quizshow im Klassenzimmer – neugierig, überraschend, fair
+   IDEA: das Studio mit zwei Ratepulten links und rechts, in der Mitte die Fragetafel
+   PICTURE: Fragekarte mit drei breiten Antwort-Balken, Teampulte mit Punktestand
+   COLOUR and TYPE: Studio-Tiefblau, Team Türkis gegen Team Orange, Gold für Richtig; Baloo 2 + Nunito
+   LAYOUT: Pulte oben, Frage mittig, Tipp-Leisten der Teams darunter, Erklärung nach dem Auflösen */
+:root{--bg:#0b1e3f;--bg2:#12305f;--ink:#f1f6ff;--mut:#a9bedf;--t0:#0d9488;--t1:#ea580c;--l0:#5eead4;--l1:#fdba74;--gold:#facc15;--ok:#22c55e;--no:#ef4444;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(ellipse 110% 60% at 50% 0,#1d4b8f 0,var(--bg) 70%) no-repeat;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.bb{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.05}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="nojs" style="background:#ffc83d;color:#16203a;padding:14px;font-weight:800">⚠️ Diese Vorschau kann das Spiel nicht ausführen. Bitte im Browser öffnen.</div>
+
+<style>
+.top{padding:12px 0 4px}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(26px,4.5vw,42px)}
+.top h1 span{color:var(--gold)}
+.top a,.top button{color:#fff;opacity:.9;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;background:none;border:0}
+.top .r{margin-left:auto}
+.top .r button{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:0 16px}
+</style>
+<header class="top"><div class="wrap"><h1>Wer <span>rechnet</span> denn sowas?</h1><a href="index.html">← Rechenheld</a><div class="r"><button id="bQuit" hidden>Spiel beenden</button></div></div></header>
+
+<style>
+#setup{padding-top:10px;padding-bottom:40px}
+.how{background:rgba(255,255,255,.07);border:2px solid #2c4f86;border-radius:14px;padding:10px 14px}
+.how summary{font-weight:800;cursor:pointer;min-height:32px}.how ul{margin:8px 0 0;padding-left:20px}.how li{margin:4px 0}
+.st{display:flex;align-items:center;gap:10px;margin:20px 0 10px}
+.st b{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#0b1e3f;display:grid;place-items:center;font:800 21px "Baloo 2",sans-serif;flex:none}
+.st h2{margin:0;font-size:26px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.team{display:flex;align-items:center;gap:10px;background:var(--bg2);border:3px solid;border-radius:14px;padding:6px 12px}
+.team input{border:0;background:none;font-weight:800;font-size:20px;width:100%;min-height:44px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:2px solid #2c4f86;background:var(--bg2);border-radius:999px;min-height:50px;min-width:50px;padding:0 18px;font-weight:800;font-size:17px}
+.seg button.on{background:var(--gold);border-color:var(--gold);color:#0b1e3f}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.cat{display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg2);border:2px solid #2c4f86;border-radius:14px;padding:10px 12px;min-height:58px;font-weight:800}
+.cat i{font-style:normal;font-size:26px}
+.cat.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(250,204,21,.3)}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+.start{margin-top:24px;background:var(--gold);color:#0b1e3f;border:0;border-radius:999px;padding:16px 34px;font:800 24px "Baloo 2",sans-serif;box-shadow:0 0 30px rgba(250,204,21,.4)}
+</style>
+<main class="wrap" id="setup">
+  <details class="how"><summary>Kurz erklärt für die Spielleitung</summary><ul>
+   <li><b>Teams:</b> Die Klasse teilt sich in zwei Teams. Jedes Team berät leise und schickt eine Person ans Board.</li>
+   <li><b>Ablauf:</b> 3 Runden (je Frage 100, 200, 300) und ein Finale. Beide Teams tippen ihre Antwort A, B oder C verdeckt in ihre Leiste. Dann „Auflösen“: Richtig gibt die Punkte, danach erscheint „So rechnet man's“.</li>
+   <li><b>Streich-Joker:</b> Jedes Team darf einmal im Spiel eine falsche Antwort streichen lassen.</li>
+   <li><b>Finale:</b> Beide Teams setzen einen Teil ihrer Punkte. Richtig verdoppelt den Einsatz, falsch ist er weg.</li></ul></details>
+  <div class="st"><b>1</b><h2>Die Teams</h2></div>
+  <div class="teams">
+    <label class="team" style="border-color:var(--t0)"><input id="n0" value="Team Türkis" maxlength="16"></label>
+    <label class="team" style="border-color:var(--t1)"><input id="n1" value="Team Orange" maxlength="16"></label>
+  </div>
+  <div class="st"><b>2</b><h2>Kategorien</h2></div>
+  <div class="cats" id="cats"></div>
+  <div class="st"><b>3</b><h2>Spiel einstellen</h2></div>
+  <div class="seg" id="perR"><button data-v="3">3 Fragen pro Runde</button><button data-v="4" class="on">4</button><button data-v="5">5</button></div>
+  <div class="seg" id="cur" style="margin-top:8px"><button data-v="p" class="on">um Punkte</button><button data-v="e">um Spielgeld (€)</button></div>
+  <p class="note">Runde 1 ★ · Runde 2 ★★ · Runde 3 ★★★ · Finale mit Einsatz. Dauer bei 4 Fragen pro Runde: etwa 30–40 Minuten.</p>
+  <button class="start" id="go">▶ Show starten</button>
+</main>
+
+<style>
+#game{display:none;padding-top:8px;padding-bottom:30px}
+.pults{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.pult{border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.pult .nm{font-weight:800;font-size:18px}
+.pult .sc{font:800 clamp(32px,5vw,52px) "Baloo 2",sans-serif;line-height:1}
+.pult.p1{text-align:right}
+.pult .jk{align-self:flex-start;margin-top:4px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.15);border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px;min-height:36px}
+.pult.p1 .jk{align-self:flex-end}
+.pult .jk:disabled{opacity:.35;text-decoration:line-through}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6px}
+.mid b{font:800 22px "Baloo 2",sans-serif;color:var(--gold)}
+.mid span{color:var(--mut);font-size:14px;font-weight:700}
+.qcard{margin-top:14px;background:#fff;color:#0b1e3f;border-radius:22px;padding:18px 22px;box-shadow:0 0 40px rgba(120,170,255,.35)}
+.qmeta{display:flex;gap:8px;align-items:center;font-weight:800;color:#4a5f86;font-size:15px}
+.qmeta i{font-style:normal;font-size:22px}
+.qq{font-size:clamp(22px,3.2vw,34px);line-height:1.3;margin-top:6px;font-weight:700}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#183f7a,#0f2c59);color:#fff;border-radius:999px;border:3px solid #4f7fc4;min-height:64px;padding:6px 22px;font-size:clamp(19px,2.6vw,27px);font-weight:800;transition:background .3s,opacity .3s}
+.opt b{color:var(--gold);font-family:"Baloo 2",sans-serif}
+.opt .who{margin-left:auto;display:flex;gap:6px}
+.opt .who span{border-radius:999px;padding:0 12px;font-size:15px;color:#fff;border:2px solid #fff}
+.opt.right{background:var(--ok);border-color:#bbf7d0}
+.opt.wrong{opacity:.45}
+.opt.gone{opacity:.2;text-decoration:line-through}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.bar{border-radius:16px;padding:10px;border:3px solid;background:rgba(255,255,255,.06)}
+.bar .h{font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between}
+.bar .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.bar .k button{min-height:58px;border-radius:14px;border:0;background:rgba(255,255,255,.14);font:800 28px "Baloo 2",sans-serif;color:#fff}
+.bar .k button.sel{background:#fff;color:#0b1e3f}
+.bar .k button:disabled{opacity:.25}
+.bar.locked .k button{pointer-events:none}
+.bar .chg{display:none;width:100%;min-height:58px;border-radius:14px;border:2px dashed rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff;font:800 20px "Baloo 2",sans-serif}
+.bar.hid .k{display:none}.bar.hid .chg{display:block}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;align-items:center}
+.btn{border:0;border-radius:999px;min-height:56px;padding:0 26px;font:800 21px "Baloo 2",sans-serif}
+.b1{background:var(--gold);color:#0b1e3f}.b2{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.3)}
+.say{font-weight:800;font-size:19px}
+.expl{margin-top:14px;background:#fff8db;color:#3d2c00;border-radius:16px;padding:14px 18px;font-size:clamp(17px,2.2vw,21px);animation:pop .4s}
+.expl b{display:block;font:800 20px "Baloo 2",sans-serif;margin-bottom:2px}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:none;opacity:1}}
+.flash{animation:fl .7s}@keyframes fl{40%{transform:scale(1.06);filter:brightness(1.3)}}
+@media(max-width:640px){.pults{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1;flex-direction:row;gap:10px}.bars{grid-template-columns:1fr}}
+</style>
+<section class="wrap" id="game">
+  <div class="pults">
+    <div class="pult p0" id="p0" style="background:var(--t0)"></div>
+    <div class="mid" id="mid"></div>
+    <div class="pult p1" id="p1" style="background:var(--t1)"></div>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<style>
+.screen{margin-top:16px;text-align:center;background:rgba(255,255,255,.06);border:2px solid #2c4f86;border-radius:22px;padding:28px 18px}
+.screen h2{font-size:clamp(34px,6vw,60px);margin:0 0 6px;color:var(--gold)}
+.screen p{font-size:19px;color:var(--mut);margin:4px 0 14px}
+.bets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.bet{border:3px solid;border-radius:18px;padding:14px}
+.bet .v{font:800 44px "Baloo 2",sans-serif}
+.bet input{width:100%;accent-color:var(--gold);height:36px}
+.bet .q{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.bet .q button{border:2px solid rgba(255,255,255,.4);background:none;border-radius:999px;padding:4px 12px;font-weight:800;min-height:40px}
+@media(max-width:640px){.bets{grid-template-columns:1fr}}
+</style>
+
+<script>
+{
+document.getElementById('nojs').remove();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CATS={tie:['🐾','Tiere in Zahlen'],koe:['🫀','Mein Körper'],geld:['💶','Geld & Alltag'],sch:['🔭','Schätzen & Überschlagen'],cle:['💡','Clever'],gen:['🙈','Genial daneben']};
+/* o = Antworten in fester Reihenfolge (A,B,C); r = Index der richtigen; s:1 = Reihenfolge darf gemischt werden */
+const Q=[
+ {c:'tie',l:1,q:'🦥 Ein Faultier schafft 2 m pro Minute. Wie lange braucht es über einen Fußballplatz (105 m)?',o:['5 Minuten','knapp 1 Stunde','5 Stunden'],r:1,e:'105 m : 2 m pro Minute = 52,5 Minuten – also knapp eine Stunde.'},
+ {c:'tie',l:1,q:'🐌 Eine Schnecke kriecht 5 cm pro Minute. Wie weit kommt sie in einer Stunde?',o:['30 cm','3 m','30 m'],r:1,e:'5 cm · 60 = 300 cm = 3 m.'},
+ {c:'tie',l:1,q:'🐦 Ein Kolibri schlägt etwa 50-mal pro Sekunde mit den Flügeln. Wie oft in einer Minute?',o:['3.000','30.000','300.000'],r:0,e:'50 · 60 Sekunden = 3.000 Flügelschläge.'},
+ {c:'koe',l:1,q:'❤️ Dein Herz schlägt etwa 70-mal pro Minute. Wie oft an einem Tag?',o:['10.000','100.000','1 Million'],r:1,e:'70 · 60 = 4.200 pro Stunde · 24 = 100.800 – also rund 100.000.'},
+ {c:'koe',l:1,q:'👁️ Du blinzelst etwa 15-mal pro Minute. Wie oft in einer Schulstunde (45 min)?',o:['675','1.500','6.750'],r:0,e:'15 · 45 = 675-mal.'},
+ {c:'koe',l:1,q:'🌬️ Du atmest etwa 15-mal pro Minute. Wie oft in einer Stunde?',o:['450','600','900'],r:2,e:'15 · 60 = 900 Atemzüge.'},
+ {c:'geld',l:1,q:'🥙 Ein Döner kostet 7,50 €. Wie viel kosten 4 Döner?',o:['28 €','29,50 €','30 €'],r:2,e:'7,50 € · 4 = 30 €. Tipp: 7,50 € · 2 = 15 €, dann nochmal · 2.'},
+ {c:'geld',l:1,q:'📱 Ein Handyvertrag kostet 15 € im Monat. Wie viel im Jahr?',o:['150 €','180 €','1.500 €'],r:1,e:'15 € · 12 Monate = 180 €.'},
+ {c:'geld',l:1,q:'🎧 Du sparst jede Woche 5 €. Wie lange dauert es bis zu Kopfhörern für 120 €?',o:['knapp ein halbes Jahr','ein Jahr','zwei Jahre'],r:0,e:'120 € : 5 € = 24 Wochen. Ein halbes Jahr hat 26 Wochen.'},
+ {c:'sch',l:1,q:'⏰ Wie viele Minuten hat ein Tag?',o:['144','1.440','14.400'],r:1,e:'24 Stunden · 60 Minuten = 1.440 Minuten.'},
+ {c:'sch',l:1,q:'😴 Du schläfst jede Nacht 9 Stunden. Wie viele Stunden sind das im Jahr?',o:['etwa 3.300','etwa 5.000','etwa 8.000'],r:0,e:'9 · 365 = 3.285 Stunden – mehr als ein Drittel des Jahres!'},
+ {c:'sch',l:1,q:'🏫 Ein Schuljahr hat etwa 190 Schultage mit je 6 Stunden. Wie viele Schulstunden sind das?',o:['etwa 300','etwa 600','etwa 1.100'],r:2,e:'190 · 6 = 1.140 Schulstunden.'},
+ {c:'cle',l:1,q:'🤔 Was ist mehr: die Hälfte von 50 oder ein Viertel von 100?',o:['die Hälfte von 50','ein Viertel von 100','beides gleich viel'],r:2,s:1,e:'50 : 2 = 25 und 100 : 4 = 25. Gleich viel!'},
+ {c:'cle',l:1,q:'⏱️ Wie viele Sekunden hat eine Stunde?',o:['360','3.600','6.000'],r:1,e:'60 Minuten · 60 Sekunden = 3.600 Sekunden.'},
+ {c:'cle',l:1,q:'🔮 Ich denke mir eine Zahl, verdopple sie und addiere 6. Heraus kommt 20. Welche Zahl?',o:['7','10','13'],r:0,e:'Rückwärts: 20 − 6 = 14, dann 14 : 2 = 7.'},
+ {c:'gen',l:1,q:'🙈 Tom rechnet: 3 + 4 · 2 = 14. Was stimmt?',o:['Stimmt genau.','Falsch – es sind 11.','Falsch – es sind 10.'],r:1,s:1,e:'Punkt vor Strich: erst 4 · 2 = 8, dann 3 + 8 = 11.'},
+ {c:'gen',l:1,q:'🙈 Mia sagt: „1 kg Federn ist leichter als 1 kg Eisen.“ Was stimmt?',o:['Beides ist gleich schwer.','Eisen ist schwerer.','Federn sind schwerer.'],r:0,s:1,e:'1 kg ist 1 kg! Federn brauchen nur viel mehr Platz.'},
+ {c:'gen',l:1,q:'🙈 Ali sagt: „2,5 m sind 25 cm.“ Was stimmt?',o:['Stimmt.','Falsch – es sind 250 cm.','Falsch – es sind 2.500 cm.'],r:1,s:1,e:'1 m = 100 cm, also 2,5 · 100 = 250 cm.'},
+ {c:'tie',l:2,q:'🐆 Ein Gepard läuft kurz 100 km/h schnell. Wie lange braucht er dann für 100 m?',o:['etwa 0,4 Sekunden','etwa 3,6 Sekunden','etwa 36 Sekunden'],r:1,e:'100 km/h = 100.000 m in 3.600 s ≈ 27,8 m pro Sekunde. 100 m : 27,8 ≈ 3,6 s.'},
+ {c:'tie',l:2,q:'🐘 Ein Elefant trinkt etwa 150 Liter am Tag. Wie viele 1,5-Liter-Flaschen sind das?',o:['100','150','225'],r:0,e:'150 : 1,5 = 100 Flaschen.'},
+ {c:'tie',l:2,q:'🐄 Eine Kuh gibt etwa 25 Liter Milch am Tag. Wie viele Tage für eine volle Badewanne (150 l)?',o:['3','6','15'],r:1,e:'150 : 25 = 6 Tage.'},
+ {c:'koe',l:2,q:'🩸 Dein Herz pumpt pro Schlag etwa 70 ml Blut, 70-mal pro Minute. Wie lange dauert es, bis es 5 Liter gepumpt hat?',o:['etwa 1 Minute','etwa 10 Minuten','etwa 1 Stunde'],r:0,e:'70 ml · 70 = 4.900 ml ≈ 5 Liter pro Minute. Dein ganzes Blut läuft also etwa einmal pro Minute durchs Herz!'},
+ {c:'koe',l:2,q:'💇 Haare wachsen etwa 1 cm pro Monat. Wie lang wären sie nach 10 Jahren ohne Schneiden?',o:['60 cm','1 m','1,2 m'],r:2,e:'10 Jahre = 120 Monate → 120 cm = 1,2 m.'},
+ {c:'koe',l:2,q:'💧 Du trinkst 1,5 Liter am Tag. Wie viel ist das im Jahr?',o:['etwa 55 Liter','etwa 550 Liter','etwa 5.500 Liter'],r:1,e:'1,5 · 365 = 547,5 Liter – mehr als drei volle Badewannen.'},
+ {c:'geld',l:2,q:'🏷️ Ein Handy kostet 400 €. Erst 25 % Rabatt, dann nochmal 10 % auf den neuen Preis. Kostet es jetzt 260 €?',o:['Ja, genau 260 €.','Nein, mehr.','Nein, weniger.'],r:1,s:0,e:'400 € − 25 % = 300 €. 300 € − 10 % = 270 €. Die Rabatte darf man nicht einfach addieren!'},
+ {c:'geld',l:2,q:'🎬 Eine Kinokarte wird von 9,00 € auf 9,90 € teurer. Um wie viel Prozent?',o:['0,9 %','9 %','10 %'],r:2,e:'0,90 € von 9 € sind 0,9 : 9 = 0,1 = 10 %.'},
+ {c:'geld',l:2,q:'🍕 Pizza für 4 Personen kostet 24 €. Eine fünfte Person kommt dazu, alle zahlen gleich viel. Wie viel spart jeder der vier?',o:['1,20 €','1,50 €','4,80 €'],r:0,e:'Vorher 24 : 4 = 6 €, jetzt 24 : 5 = 4,80 €. Ersparnis: 1,20 €.'},
+ {c:'sch',l:2,q:'🎂 Du bist 13 Jahre alt. Wie viele Tage hast du schon gelebt?',o:['etwa 1.300','etwa 4.750','etwa 13.000'],r:1,e:'13 · 365 = 4.745, dazu ein paar Schalttage – also rund 4.750.'},
+ {c:'sch',l:2,q:'⚽ Ein Fußballfeld ist 105 m × 68 m. Wie viele Klassenräume (8 m × 8 m) passen ungefähr drauf?',o:['etwa 50','etwa 80','etwa 110'],r:2,e:'105 · 68 = 7.140 m². Ein Raum: 64 m². 7.140 : 64 ≈ 111.'},
+ {c:'sch',l:2,q:'📅 Du wirst heute 13. Wie viele Wochen sind es ungefähr bis zum 18. Geburtstag?',o:['etwa 260','etwa 500','etwa 1.000'],r:0,e:'5 Jahre · 52 Wochen = 260 Wochen.'},
+ {c:'cle',l:2,q:'🍕 Ist eine Pizza mit 30 cm Durchmesser mehr als doppelt so groß wie eine mit 20 cm?',o:['Ja, mehr als doppelt.','Nein, weniger.','Genau doppelt.'],r:0,s:1,e:'Fläche = π · r². 3,14 · 15² ≈ 707 cm², 3,14 · 10² ≈ 314 cm². Das ist das 2,25-Fache!'},
+ {c:'cle',l:2,q:'🧱 Ein Ziegelstein wiegt 1 kg plus einen halben Ziegelstein. Wie schwer ist ein ganzer Ziegelstein?',o:['1,5 kg','2 kg','3 kg'],r:1,e:'Falle: 1,5 kg passt nicht – dann wöge ein halber Stein 0,75 kg, und 1 + 0,75 = 1,75 kg. Mit der Waage: links ein ganzer Stein, rechts 1 kg + ein halber Stein. Auf beiden Seiten einen halben Stein wegnehmen → ein halber Stein = 1 kg, also der ganze Stein 2 kg. Probe: 1 kg + 1 kg = 2 kg ✓'},
+ {c:'cle',l:2,q:'🐱 3 Katzen fangen 3 Mäuse in 3 Minuten. Wie lange brauchen 100 Katzen für 100 Mäuse?',o:['3 Minuten','100 Minuten','300 Minuten'],r:0,e:'Jede Katze fängt eine Maus in 3 Minuten – auch bei 100 Katzen gleichzeitig.'},
+ {c:'gen',l:2,q:'🙈 Jan sagt: „50 % von 50 % sind 100 %.“ Was stimmt?',o:['Stimmt.','Falsch – es sind 25 %.','Falsch – es sind 0 %.'],r:1,s:1,e:'Die Hälfte von der Hälfte ist ein Viertel: 0,5 · 0,5 = 0,25 = 25 %.'},
+ {c:'gen',l:2,q:'🙈 Lea sagt: „Ein Pullover für 50 € wird erst 20 % teurer, dann 20 % billiger – dann kostet er wieder 50 €.“',o:['Stimmt.','Falsch – er kostet 48 €.','Falsch – er kostet 52 €.'],r:1,s:1,e:'50 € + 20 % = 60 €. 60 € − 20 % = 48 €. Die 20 % beziehen sich jedes Mal auf einen anderen Grundwert!'},
+ {c:'gen',l:2,q:'🙈 Kim sagt: „(−3)² = −9.“ Was stimmt?',o:['Stimmt.','Falsch – es ist 9.','Falsch – es ist −6.'],r:1,s:1,e:'(−3) · (−3) = 9. Minus mal Minus ergibt Plus.'},
+ {c:'tie',l:3,q:'🐋 Ein Blauwal wiegt etwa 150 t, ein Elefant etwa 6 t. Wie viele Elefanten wiegen so viel wie ein Blauwal?',o:['25','40','60'],r:0,e:'150 : 6 = 25 Elefanten.'},
+ {c:'tie',l:3,q:'🐜 Eine Ameise trägt das 50-Fache ihres Gewichts. Wie viel könntest du (50 kg) dann tragen?',o:['2,5 t','5 t','25 t'],r:0,e:'50 kg · 50 = 2.500 kg = 2,5 t – so viel wie ein großes Auto.'},
+ {c:'tie',l:3,q:'🦗 Ein Floh ist 2 mm groß und springt 30 cm hoch. Wie hoch müsstest du (1,60 m) springen, um mitzuhalten?',o:['160 m','240 m','320 m'],r:1,e:'30 cm : 0,2 cm = 150-fache Körpergröße. 1,60 m · 150 = 240 m.'},
+ {c:'koe',l:3,q:'❤️ Dein Herz schlägt etwa 70-mal pro Minute. Wie oft in 80 Jahren?',o:['30 Millionen','300 Millionen','3 Milliarden'],r:2,e:'70 · 60 · 24 · 365 · 80 ≈ 2.943.000.000 – fast 3 Milliarden Mal!'},
+ {c:'koe',l:3,q:'💇 Ein Mensch hat etwa 100.000 Haare. Pro Tag fallen etwa 80 aus. Wie viel Prozent sind das?',o:['0,08 %','0,8 %','8 %'],r:0,e:'80 : 100.000 = 0,0008 = 0,08 %. Kein Grund zur Sorge!'},
+ {c:'koe',l:3,q:'🩸 Ein Erwachsener hat etwa 5 Liter Blut. Bei einer Blutspende gibt man 500 ml. Wie viel Prozent sind das?',o:['1 %','5 %','10 %'],r:2,e:'0,5 l : 5 l = 0,1 = 10 %.'},
+ {c:'geld',l:3,q:'🏦 1.000 € liegen 2 Jahre zu 2 % Zinsen – die Zinsen werden jedes Jahr mitverzinst. Wie viel ist es dann?',o:['1.040,00 €','1.040,40 €','1.400,00 €'],r:1,e:'Jahr 1: 1.000 € · 1,02 = 1.020 €. Jahr 2: 1.020 € · 1,02 = 1.040,40 €. Zinseszins!'},
+ {c:'geld',l:3,q:'🧾 Ein Preis mit 19 % Mehrwertsteuer ist 119 €. Wie viel davon ist Mehrwertsteuer?',o:['19 €','22,61 €','100 €'],r:0,e:'119 € sind 119 %. 1 % = 1 €, also sind 19 % = 19 €. Nicht 19 % von 119 €!'},
+ {c:'geld',l:3,q:'🧥 Eine Jacke kostet statt 80 € nur noch 60 €. Wie viel Prozent Rabatt sind das?',o:['20 %','25 %','33 %'],r:1,e:'20 € von 80 € = 20 : 80 = 0,25 = 25 %.'},
+ {c:'sch',l:3,q:'⏳ Du bist 13 Jahre alt. Wie viele Sekunden hast du schon gelebt?',o:['etwa 4 Millionen','etwa 40 Millionen','etwa 400 Millionen'],r:2,e:'13 · 365 · 24 · 3.600 ≈ 410.000.000 Sekunden.'},
+ {c:'sch',l:3,q:'🪙 Man stapelt 1 Million 1-€-Münzen (je 2,3 mm dick) übereinander. Wie hoch wird der Turm?',o:['23 m','2,3 km','230 km'],r:1,e:'1.000.000 · 2,3 mm = 2.300.000 mm = 2.300 m = 2,3 km.'},
+ {c:'sch',l:3,q:'📄 Ein Blatt Papier ist 0,1 mm dick. Man könnte es 10-mal falten. Wie dick wäre es dann?',o:['etwa 1 mm','etwa 1 cm','etwa 10 cm'],r:2,e:'Jedes Falten verdoppelt: 2¹⁰ = 1.024. 0,1 mm · 1.024 ≈ 102 mm ≈ 10 cm.'},
+ {c:'cle',l:3,q:'🕰️ Eine Uhr schlägt zu jeder vollen Stunde so oft, wie es Uhr ist. Wie oft schlägt sie von 1 Uhr bis 12 Uhr?',o:['12','66','78'],r:2,e:'1 + 2 + … + 12 = 78. Trick: 6 Paare (1+12, 2+11, …) mit je 13 → 6 · 13 = 78.'},
+ {c:'cle',l:3,q:'🌸 Seerosen verdoppeln sich jeden Tag. Nach 30 Tagen ist der Teich voll. Wann war er halb voll?',o:['an Tag 15','an Tag 20','an Tag 29'],r:2,e:'Am letzten Tag verdoppeln sie sich noch einmal – also war der Teich am Tag davor halb voll.'},
+ {c:'cle',l:3,q:'🖥️ Ein Bildschirm ist 30 cm breit und 40 cm hoch. Wie lang ist die Diagonale?',o:['50 cm','60 cm','70 cm'],r:0,e:'Pythagoras: 30² + 40² = 900 + 1.600 = 2.500. √2.500 = 50 cm.'},
+ {c:'gen',l:3,q:'🙈 Paul sagt: „Der Preis stieg von 50 € auf 75 €, also um 25 %.“ Was stimmt?',o:['Stimmt.','Falsch – um 50 %.','Falsch – um 33 %.'],r:1,s:1,e:'Erhöhung 25 € von 50 € = 25 : 50 = 0,5 = 50 %.'},
+ {c:'gen',l:3,q:'🙈 Sara sagt: „Eine Pizza mit doppeltem Durchmesser ist doppelt so groß.“ Was stimmt?',o:['Stimmt.','Falsch – sie ist viermal so groß.','Falsch – sie ist dreimal so groß.'],r:1,s:1,e:'Doppelter Radius → r² wird 2 · 2 = 4-mal so groß. Also die vierfache Fläche!'},
+ {c:'gen',l:3,q:'🙈 Ben rechnet: 0,1 + 0,2 = 0,12. Was stimmt?',o:['Stimmt.','Falsch – es ist 0,3.','Falsch – es ist 0,03.'],r:1,s:1,e:'Komma unter Komma: 1 Zehntel + 2 Zehntel = 3 Zehntel = 0,3.'}];
+const MASTER=[
+ {q:'🧊 Wie viele Liter Wasser passen in einen Würfel mit 1 m Kantenlänge?',o:['100 Liter','1.000 Liter','10.000 Liter'],r:1,e:'1 m³ = 10 dm · 10 dm · 10 dm = 1.000 dm³ = 1.000 Liter.'},
+ {q:'🐷 Du wirfst jeden Tag 1 Cent mehr ins Sparschwein: 1 ct, 2 ct, 3 ct … Wie viel ist nach 100 Tagen drin?',o:['1,00 €','50,50 €','100,00 €'],r:1,e:'1 + 2 + … + 100 = 5.050 Cent (50 Paare mit je 101). Das sind 50,50 €.'},
+ {q:'🚗 Ein Auto fährt 120 km/h. Wie viele Meter fährt es in einer Sekunde?',o:['etwa 12 m','etwa 33 m','etwa 120 m'],r:1,e:'120.000 m : 3.600 s ≈ 33 m pro Sekunde. Darum ist Abstand so wichtig!'},
+ {q:'📄 Könnte man ein Blatt (0,1 mm) 42-mal falten – wie dick wäre der Stapel?',o:['so hoch wie ein Haus','so hoch wie der Mount Everest','weiter als bis zum Mond'],r:2,e:'2⁴² ≈ 4,4 Billionen. · 0,1 mm ≈ 440.000 km – der Mond ist etwa 384.000 km entfernt!'},
+ {q:'🔢 Wie viel Prozent der Zahlen von 1 bis 100 sind Primzahlen?',o:['10 %','25 %','40 %'],r:1,e:'Es gibt 25 Primzahlen bis 100 (2, 3, 5, 7, 11, …, 97). 25 von 100 = 25 %.'},
+ {q:'⬛ Ein Quadrat hat 10 cm Seitenlänge. Die Seite wird verdoppelt. Wie verändert sich die Fläche?',o:['doppelt so groß','dreimal so groß','viermal so groß'],r:2,e:'Vorher 10 · 10 = 100 cm², nachher 20 · 20 = 400 cm² – das Vierfache.'}];
+
+/* ---------- Einstellungen ---------- */
+let cats=Object.keys(CATS),perR=4,cur='p',G=null;
+function drawCats(){$('cats').innerHTML=Object.entries(CATS).map(([k,[i,n]])=>`<button class="cat${cats.includes(k)?' on':''}" data-k="${k}"><i>${i}</i>${n}</button>`).join('')}
+$('cats').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;const k=b.dataset.k,i=cats.indexOf(k);i>=0?(cats.length>2&&cats.splice(i,1)):cats.push(k);drawCats()};
+for(const id of ['perR','cur'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x==b));if(id=='perR')perR=+b.dataset.v;else cur=b.dataset.v};
+const money=n=>G.cur=='e'?n.toLocaleString('de-DE')+' €':n.toLocaleString('de-DE');
+const VAL=[100,200,300];
+
+/* ---------- Spielablauf ---------- */
+function pick(l,n){let pool=sh(Q.filter(q=>q.l==l&&cats.includes(q.c)));if(pool.length<n)pool=pool.concat(sh(Q.filter(q=>q.l==l&&!cats.includes(q.c))));return pool.slice(0,n)}
+$('go').onclick=()=>{G={cur,names:[$('n0').value.trim()||'Team Türkis',$('n1').value.trim()||'Team Orange'],sc:[0,0],jk:[1,1],rounds:[1,2,3].map(l=>pick(l,perR)),r:0,i:0,master:sh(MASTER)[0]};
+ $('setup').style.display='none';$('game').style.display='block';$('bQuit').hidden=false;pults();roundIntro()};
+function pults(fl){[0,1].forEach(t=>{$('p'+t).innerHTML=`<span class="nm">${esc(G.names[t])}</span><span class="sc">${money(G.sc[t])}</span><button class="jk" data-t="${t}" ${G.jk[t]&&G.phase=='q'?'':'disabled'}>✂ Streich-Joker${G.jk[t]?'':' (weg)'}</button>`;if(fl&&fl.includes(t)){const p=$('p'+t);p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash')}})}
+function mid(a,b){$('mid').innerHTML=`<b>${a}</b><span>${b}</span>`}
+function roundIntro(){G.phase='intro';const v=VAL[G.r];mid(`Runde ${G.r+1}`,`je ${money(v)}`);pults();
+ $('stage').innerHTML=`<div class="screen"><h2>Runde ${G.r+1}</h2><p>${perR} Fragen · ${'★'.repeat(G.r+1)} · jede richtige Antwort bringt <b style="color:#fff">${money(v)}</b></p><button class="btn b1" id="nx">Los geht's ➜</button></div>`;$('nx').onclick=()=>{G.i=0;question()}}
+function question(master){G.phase='q';const q=master?G.master:G.rounds[G.r][G.i];G.q=q;G.ch=[-1,-1];G.gone=-1;G.master=master?q:G.master;G.isM=!!master;
+ const order=q.s?sh([0,1,2]):[0,1,2];G.ord=order;
+ if(master)mid('FINALE','Masterfrage');else mid(`Runde ${G.r+1}`,`Frage ${G.i+1} von ${perR} · ${money(VAL[G.r])}`);pults();
+ const cat=master?['🏆','Masterfrage']:CATS[q.c];
+ $('stage').innerHTML=`<div class="qcard"><div class="qmeta"><i>${cat[0]}</i>${cat[1]}</div><div class="qq">${esc(q.q)}</div>
+ <div class="opts">${order.map((oi,j)=>`<div class="opt" id="o${j}"><b>${'ABC'[j]}:</b><span>${esc(q.o[oi])}</span><span class="who" id="w${j}"></span></div>`).join('')}</div></div>
+ <div class="bars">${[0,1].map(t=>`<div class="bar" id="bar${t}" style="border-color:var(--t${t})"><div class="h"><span style="color:var(--l${t})">${esc(G.names[t])}</span><span id="st${t}">tippt …</span></div><div class="k" data-t="${t}">${[0,1,2].map(j=>`<button data-t="${t}" data-j="${j}">${'ABC'[j]}</button>`).join('')}</div><button class="chg" data-t="${t}">🔒 gewählt · zum Ändern tippen</button></div>`).join('')}</div>
+ <div class="ctl"><span class="say" id="say">Beide Teams wählen verdeckt A, B oder C.</span><button class="btn b1" id="res">Auflösen!</button></div><div id="ex"></div>`;
+ $('res').onclick=resolve}
+function choose(t,j){if(G.phase!='q'||j===G.gone)return;G.ch[t]=j;document.querySelectorAll(`#bar${t} .k button`).forEach((b,k)=>b.classList.toggle('sel',k===j));$('st'+t).textContent='🔒 gewählt';$('bar'+t).classList.add('hid')}
+$('stage').addEventListener('pointerdown',e=>{const c=e.target.closest('.chg');if(c&&G.phase=='q'){e.preventDefault();$('bar'+c.dataset.t).classList.remove('hid');return}const b=e.target.closest('.k button');if(!b||b.disabled)return;e.preventDefault();choose(+b.dataset.t,+b.dataset.j)});
+$('game').addEventListener('click',e=>{const b=e.target.closest('.jk');if(!b||b.disabled||G.phase!='q')return;const t=+b.dataset.t;G.jk[t]=0;
+ const rightPos=G.ord.indexOf(G.q.r);const wrong=[0,1,2].filter(j=>j!==rightPos&&j!==G.gone);const g=wrong[Math.floor(Math.random()*wrong.length)];G.gone=g;
+ $('o'+g).classList.add('gone');document.querySelectorAll(`.k button[data-j="${g}"]`).forEach(x=>x.disabled=true);[0,1].forEach(tt=>{if(G.ch[tt]===g){G.ch[tt]=-1;$('st'+tt).textContent='neu wählen!';$('bar'+tt).classList.remove('hid');document.querySelectorAll(`#bar${tt} .k button`).forEach(x=>x.classList.remove('sel'))}});
+ $('say').textContent=`✂ ${G.names[t]} hat Antwort ${'ABC'[g]} gestrichen.`;pults()});
+function resolve(){if(G.phase!='q')return;if(G.ch[0]<0||G.ch[1]<0){if(!G.warn){G.warn=1;$('say').textContent='⚠️ Noch nicht alle haben gewählt. Trotzdem auflösen? Nochmal tippen.';return}}G.warn=0;
+ G.phase='res';[0,1].forEach(t=>{$('bar'+t).classList.remove('hid');$('bar'+t).classList.add('locked')});
+ $('say').textContent='Ist das richtig …?';$('res').hidden=true;pults();
+ setTimeout(()=>{const rp=G.ord.indexOf(G.q.r);[0,1,2].forEach(j=>{$('o'+j).classList.add(j===rp?'right':'wrong');$('w'+j).innerHTML=[0,1].filter(t=>G.ch[t]===j).map(t=>`<span style="background:var(--t${t})">${esc(G.names[t])}</span>`).join('')});
+  const win=[0,1].filter(t=>G.ch[t]===rp);
+  if(G.isM){[0,1].forEach(t=>{G.sc[t]+=G.ch[t]===rp?G.bet[t]:-G.bet[t]})}else win.forEach(t=>G.sc[t]+=VAL[G.r]);pults(win);
+  $('say').textContent=win.length==2?'Beide richtig! 🎉':win.length?`${G.names[win[0]]} liegt richtig! 🎉`:'Diesmal hat keiner recht 😮';
+  $('ex').innerHTML=`<div class="expl"><b>So rechnet man's:</b>${esc(G.q.e)}</div><div class="ctl"><button class="btn b1" id="nx">Weiter ➜</button></div>`;$('nx').onclick=next},1400)}
+function next(){if(G.isM)return end();G.i++;if(G.i<perR)return question();G.r++;if(G.r<3)return roundIntro();finaleIntro()}
+function finaleIntro(){G.phase='bet';mid('FINALE','Einsatz setzen');pults();G.bet=[0,0];const step=G.cur=='e'?50:50;
+ $('stage').innerHTML=`<div class="screen"><h2>Das Finale</h2><p>Eine Masterfrage. Jedes Team setzt einen Teil seiner Punkte: richtig = Einsatz verdoppelt, falsch = Einsatz weg.</p>
+ <div class="bets">${[0,1].map(t=>`<div class="bet" style="border-color:var(--t${t})"><b style="color:var(--l${t})">${esc(G.names[t])}</b><div class="v" id="bv${t}">${money(0)}</div><input type="range" min="0" max="${G.sc[t]}" step="${step}" value="0" id="br${t}" ${G.sc[t]?'':'disabled'}><div class="q"><button data-t="${t}" data-f="0">nichts</button><button data-t="${t}" data-f=".5">die Hälfte</button><button data-t="${t}" data-f="1">alles</button></div></div>`).join('')}</div>
+ <button class="btn b1" id="nx">Einsätze fix – Masterfrage!</button></div>`;
+ [0,1].forEach(t=>{$('br'+t).oninput=e=>{G.bet[t]=+e.target.value;$('bv'+t).textContent=money(G.bet[t])}});
+ document.querySelectorAll('.bet .q button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t,v=Math.round(G.sc[t]*+b.dataset.f/50)*50;G.bet[t]=Math.min(v,G.sc[t]);$('br'+t).value=G.bet[t];$('bv'+t).textContent=money(G.bet[t])});
+ $('nx').onclick=()=>question(true)}
+function end(){G.phase='end';mid('ENDE','');pults();const [a,b]=G.sc,tie=a===b,w=a>b?0:1;
+ $('stage').innerHTML=`<div class="screen"><h2>${tie?'Unentschieden!':'🏆 '+esc(G.names[w])+' gewinnt!'}</h2><p>${esc(G.names[0])}: <b style="color:var(--l0)">${money(a)}</b> &nbsp;·&nbsp; ${esc(G.names[1])}: <b style="color:var(--l1)">${money(b)}</b></p><button class="btn b1" id="ag">Neue Show</button> <button class="btn b2" id="st2">Einstellungen</button></div>`;
+ $('ag').onclick=()=>$('go').click();$('st2').onclick=quit}
+function quit(){G=null;$('game').style.display='none';$('setup').style.display='block';$('bQuit').hidden=true}
+let arm=0;$('bQuit').onclick=()=>{if(!arm){arm=1;$('bQuit').textContent='Wirklich beenden? Nochmal tippen';setTimeout(()=>{arm=0;$('bQuit').textContent='Spiel beenden'},3000);return}arm=0;$('bQuit').textContent='Spiel beenden';quit()};
+drawCats();
+}
+</script>
+</body>
+</html>
