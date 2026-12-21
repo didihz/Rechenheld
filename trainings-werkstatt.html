@@ -22,6 +22,7 @@ button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="qr-share.js?v=20261221"></script>
 </head>
 <body>
 
@@ -95,6 +96,7 @@ button{cursor:pointer}
     <label class="tg"><input type="checkbox" id="oCt" checked><span>Kontrollzahl<small>Summe der Ergebnisse zur Selbstkontrolle</small></span></label>
     <label class="tg"><input type="checkbox" id="oMx"><span>Mischen<small>alle Themen durcheinander</small></span></label>
     <label class="tg"><input type="checkbox" id="oSf" checked><span>Selbsteinschätzung<small>vorher / nachher</small></span></label>
+    <label class="tg"><input type="checkbox" id="oQr" checked><span>QR-Code aufs Blatt<small>zum Online-Üben</small></span></label>
     <label class="tg"><span>Spalten</span><select id="oCol"><option>1</option><option selected>2</option><option>3</option></select></label>
     <label class="tg"><span>Schrift</span><select id="oFs"><option value="15">klein</option><option value="17" selected>normal</option><option value="20">groß</option></select></label>
   </div>
@@ -113,6 +115,7 @@ button{cursor:pointer}
     <button class="b2" id="bQuiz">▶ Online-Training starten</button>
     <button class="b1" id="bPrev">Arbeitsblatt erstellen</button>
     <button class="b3" id="bPrint">Drucken</button>
+    <button class="b3" id="bQR">📱 QR für Schüler</button>
   </div>
   <div id="hint"></div>
 </main>
@@ -121,6 +124,7 @@ button{cursor:pointer}
 .paperwrap{background:light-dark(#e3e7ec,#0c0f13);padding:24px max(3vw,10px) 40px;margin-top:20px}
 .sheet{background:#fff;color:#111;max-width:820px;margin:0 auto;padding:28px 30px;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:var(--fs,17px)}
 .sheet:empty{display:none}
+.wqr{text-align:center;line-height:1}.wqr svg{width:22mm;height:22mm;display:block}.wqr small{font-size:9px;font-weight:800}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #1f5fbf;padding-bottom:6px}
 .sh h2{font-size:1.9em;margin:0;color:#1f5fbf}
 .nl{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 4px;font-size:.9em}
@@ -402,7 +406,7 @@ document.querySelector('.quick').onclick=e=>{const q=e.target.dataset.q;if(!q)re
  draw();if(q!='clear')$('sel').scrollIntoView({behavior:'smooth',block:'center'})};
 
 /* ---------- Erzeugen ---------- */
-const O=()=>({ex:$('oEx').checked,bk:$('oBk').checked,mc:$('oMc').checked,ct:$('oCt').checked,mx:$('oMx').checked,sf:$('oSf').checked,cols:+$('oCol').value,fs:+$('oFs').value,ti:$('oTi').value});
+const O=()=>({ex:$('oEx').checked,bk:$('oBk').checked,mc:$('oMc').checked,ct:$('oCt').checked,mx:$('oMx').checked,sf:$('oSf').checked,qr:$('oQr').checked,cols:+$('oCol').value,fs:+$('oFs').value,ti:$('oTi').value});
 /* ---------- Neue Themen Kl. 8–9 ---------- */
 const sg=n=>n<0?` − ${f(-n)}`:n>0?` + ${f(n)}`:'';
 function tStr(a,b,v){let s='';if(a)s=(a==-1?'−':a==1?'':f(a))+v;if(b)s+=s?(b<0?' − ':' + ')+f(Math.abs(b)):f(b);return s||'0'}
@@ -514,7 +518,8 @@ function ctl(items){const v=items.filter(t=>t.chk.t=='num').map(t=>t.chk.v);if(v
 function sheet(o){
  let blocks=build(o);if(o.mx){blocks=[{mix:1,items:sh(blocks.flatMap(b=>b.items))}]}
  const self=w=>o.sf?`<div class="self"><b>${w}</b> Wie sicher fühlst du dich? <span><i></i>🙂 sicher</span><span><i></i>😐 geht so</span><span><i></i>🙁 unsicher</span></div>`:'';
- let h=`<div class="sh"><h2>${esc(o.ti)}</h2><span>Verstärkung Mathe</span></div><div class="nl"><span>Name:</span><span>Klasse:</span><span>Datum:</span></div>${self('Vorher:')}`;
+ let qrh='';if(o.qr&&window.RHQR&&window.qrcode){try{qrh=`<div class="wqr">${RHQR.svg(skURL(),3)}<small>Online üben</small></div>`}catch(e){}}
+ let h=`<div class="sh"><h2>${esc(o.ti)}</h2><span>Verstärkung Mathe</span>${qrh}</div><div class="nl"><span>Name:</span><span>Klasse:</span><span>Datum:</span></div>${self('Vorher:')}`;
  blocks.forEach(b=>{
   if(b.mix){h+=`<div class="blk"><div class="bh">Gemischte Aufgaben</div>${o.ex?[...new Set(b.items.map(t=>t.id))].map(id=>`<div class="ex"><b>${T[id].name}:</b> ${T[id].ex}</div>`).join(''):''}`}
   else{const t=T[b.id];h+=`<div class="blk"><div class="bh"><span class="sym" style="background:${t.col}">${t.sym}</span>${t.name} <span class="st">${stars(b.l)}</span></div>${o.ex?`<div class="ex"><b>So geht's:</b><br>${t.ex}</div>`:''}`}
@@ -577,6 +582,10 @@ $('bQuiz').onclick=()=>{if(need())quiz()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('quiz').classList.contains('on'))qClose()});
 
 S.sk=[{id:'pro',l:2,n:6},{id:'bru',l:2,n:6}];draw();
+function skURL(){return 'trainings-werkstatt.html#sk='+S.sk.map(x=>x.id+'.'+x.l+'.'+x.n).join(',')+'&quiz'}
+$('bQR').onclick=()=>{if(!need())return;RHQR.show('Online-Training',skURL(),S.sk.map(x=>T[x.id].name).join(' · '))};
+{const m=location.hash.match(/^#sk=([\w.,]+)(&quiz)?/);if(m){const L=m[1].split(',').map(x=>x.split('.')).filter(a=>T[a[0]]).map(([id,l,n])=>({id,l:Math.min(3,Math.max(1,+l||2)),n:Math.min(20,Math.max(1,+n||6))}));
+ if(L.length){S.sk=L;draw();if(m[2])setTimeout(()=>quiz(),50);else setTimeout(()=>$('sel').scrollIntoView({block:'center'}),100)}}}
 const hm=location.hash.match(/^#thema-(\w+)$/);if(hm&&T[hm[1]]){S.sk=[{id:hm[1],l:2,n:6}];draw();setTimeout(()=>$('sel').scrollIntoView({block:'center'}),100)}
 }
 </script>

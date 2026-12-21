@@ -29,7 +29,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .chip{display:inline-block;border:1.5px solid #888;border-radius:6px;padding:0 6px;margin:2px;font-weight:700}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin:1px;vertical-align:middle}
 .tr{font-size:.75em;background:#333;color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:middle}
+.rqr{margin-left:auto;border:0;background:#ffffff40;border-radius:9px;font-size:16px;padding:5px 7px;cursor:pointer;flex:none}
+@media print{.rqr{display:none}}
 </style>
+<script src="qr-share.js?v=20261221"></script>
 </head>
 <body>
 <div id="nojs" style="background:#ffc83d;color:#16203a;padding:14px;font-weight:800">⚠️ Diese Vorschau kann die Seite nicht ausführen. Bitte im Browser öffnen.</div>
@@ -469,14 +472,14 @@ $('q').oninput=e=>{query=e.target.value.trim().toLowerCase();draw()};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m=='day'){day();return}mode=b.dataset.m;[...$('mode').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
 const plain=h=>h.replace(/<[^>]+>/g,' ').toLowerCase();
 const list=()=>RULES.filter(r=>(!grp||r.g===grp)&&(!query||plain(r.t+' '+r.r+' '+r.e+' '+r.q+' '+GR[r.g][1]).includes(query)));
-function cardHTML(r,big){const [i,n,c]=GR[r.g];return `<article class="rc" id="r-${r.id}"><div class="rh" style="background:${c}"><i>${i}</i><h3>${r.t}</h3></div><div class="rb"><div class="rule">${r.r}</div>${r.p?`<div class="pic">${r.p}</div>`:''}<div class="exm"><b>Beispiel</b>${r.e}</div>
+function cardHTML(r,big){const [i,n,c]=GR[r.g];return `<article class="rc" id="r-${r.id}"><div class="rh" style="background:${c}"><i>${i}</i><h3>${r.t}</h3>${big?'':`<button class="rqr" data-q="${r.id}" title="QR-Code" aria-label="QR-Code">📱</button>`}</div><div class="rb"><div class="rule">${r.r}</div>${r.p?`<div class="pic">${r.p}</div>`:''}<div class="exm"><b>Beispiel</b>${r.e}</div>
  ${big?'':`<details class="try" data-id="${r.id}"><summary>✏️ Probier's!</summary><div class="tbox"></div></details>`}</div></article>`}
 function draw(){const L=list();if(!L.length){$('grid').innerHTML='<p>Keine Regel gefunden. Anderes Suchwort?</p>';return}
  if(mode=='look'){$('grid').innerHTML=L.map(r=>cardHTML(r)).join('');return}
  $('grid').innerHTML=`<div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="mix">🔀 Mischen</button><span style="color:var(--mut)">Erst überlegen, dann Karte antippen.</span></div>`+
  L.map(r=>{const [i,n,c]=GR[r.g];return `<button class="flip" data-id="${r.id}"><div class="in"><div class="fa front" style="background:${c}">${r.q}<small>${i} ${n} · antippen zum Umdrehen</small></div><div class="fa back"><b style="font:800 20px 'Baloo 2',sans-serif">${r.t}</b><div class="rule">${r.r}</div><div class="exm">${r.e}</div></div></div></button>`}).join('');
  $('mix').onclick=()=>{const g=$('grid'),items=[...g.querySelectorAll('.flip')];sh(items).forEach(x=>{x.classList.remove('up');g.appendChild(x)})}}
-$('grid').addEventListener('click',e=>{const f=e.target.closest('.flip');if(f){f.classList.toggle('up');return}});
+$('grid').addEventListener('click',e=>{const q=e.target.closest('.rqr');if(q&&window.RHQR){const r=RULES.find(x=>x.id===q.dataset.q);RHQR.show(r.t,'mathe-regeln.html#regel-'+r.id,'Regel im Regel-Spicker');return}const f=e.target.closest('.flip');if(f){f.classList.toggle('up');return}});
 $('grid').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('try')||!d.open)return;const box=d.querySelector('.tbox');if(!box.dataset.on){box.dataset.on=1;tryTask(box,RULES.find(r=>r.id===d.dataset.id))}},true);
 function tryTask(box,r){let t;for(let i=0;i<40;i++){t=T[r.tp].gen(r.lv,Math.random()<.2);if(t.chk.t!=='text'||true)break}
  const hint=t.frac?'z. B. 3/4':t.chk.t=='term'?'z. B. 3x + 12':t.chk.t=='text'?'Antwort':'Ergebnis';

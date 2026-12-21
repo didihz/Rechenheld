@@ -173,6 +173,9 @@
   }
   .topic-card:hover::before { opacity: 1; }
 
+  .qr-pos { position:absolute; top:8px; right:8px; z-index:2; }
+  .game .qr-pos { background:#ffffff33; box-shadow:none; }
+  .th-panel h2 .rhqr-btn { vertical-align: middle; margin-left: 8px; }
   .heft-btn { position:absolute; right:10px; bottom:10px; background:#fff4e6; border:1px solid #ffc078; color:#7a3e00; border-radius:999px; padding:4px 10px; font-size:.75rem; font-weight:800; z-index:2; }
   .heft-btn:hover { background:#ffe8cc; }
   .topic-icon { font-size: 1.5rem; line-height: 1; }
@@ -235,7 +238,7 @@
 
   .games-title { font-weight: 900; font-size: 1.2rem; margin: 6px 0 10px; }
   .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0 0 28px; }
-  .game { display: flex; flex-direction: column; gap: 2px; color: #fff; text-decoration: none; border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); transition: transform .15s; }
+  .game { position: relative; display: flex; flex-direction: column; gap: 2px; color: #fff; text-decoration: none; border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); transition: transform .15s; }
   .game:hover { transform: translateY(-3px); }
   .game .g-ic { font-size: 1.9rem; }
   .game strong { font-size: 1.1rem; font-weight: 900; }
@@ -299,6 +302,7 @@
     header h1 { font-size: 1.5rem; }
   }
 </style>
+<script src="qr-share.js?v=20261221"></script>
 </head>
 <body>
 
@@ -318,7 +322,7 @@
     <input type="search" id="searchInput" placeholder="Thema suchen, z. B. „Brüche" oder „Gleichungen" …" oninput="filterTopics()">
   </div>
 
-  <a class="train-banner" href="trainings-werkstatt.html?v=20261221">
+  <a class="train-banner" href="trainings-werkstatt.html?v=20261221b">
     <div class="tb-icon">🎯</div>
     <div class="tb-text">
       <strong>Trainings-Werkstatt ZP 10</strong>
@@ -326,7 +330,7 @@
     </div>
     <div class="tb-go">Los geht's →</div>
   </a>
-  <a class="train-banner" href="mathe-regeln.html?v=20261221" style="background:#18233a">
+  <a class="train-banner" href="mathe-regeln.html?v=20261221b" style="background:#18233a">
     <div class="tb-icon">📌</div>
     <div class="tb-text">
       <strong>Regel-Spicker</strong>
@@ -344,6 +348,7 @@
     <a class="game" href="mathe-escape.html?v=20261221" style="background:#c92a2a"><span class="g-ic">🔑</span><strong>Escape-Room: Kiosk-Schlüssel</strong><span>5 Räume, digital oder mit Druckkarten</span></a>
     <a class="game" href="mathe-bingo.html?v=20261221" style="background:#c2255c"><span class="g-ic">🎱</span><strong>Mathe-Bingo</strong><span>Ganze Klasse · Karten drucken, Aufgaben am Board</span></a>
     <a class="game" href="mathe-wer-rechnet.html?v=20261221" style="background:#0b1e3f"><span class="g-ic">🤔</span><strong>Wer rechnet denn sowas?</strong><span>Board-Quiz · 2 Teams · überraschende Fragen</span></a>
+    <a class="game" href="mathe-snacks.html?v=20261221" style="background:#075e54"><span class="g-ic">💬</span><strong>Mathe-Snacks</strong><span>Chat-Häppchen · jeder für sich · mit QR-Code</span></a>
     <a class="game" href="mathe-passwort.html?v=20261221" style="background:#2e2552"><span class="g-ic">🔐</span><strong>Passwort-Klau</strong><span>Tablets · jeder für sich · Passwörter knacken</span></a>
   </div>
 
@@ -688,6 +693,9 @@
     document.querySelectorAll('.topic-card').forEach(c=>{const sub=c.querySelector('.topic-sub');if(!sub)return;const mm=sub.textContent.match(/[\d.]+$/);const h=mm&&HM[mm[0]];if(!h)return;
       const b=document.createElement('span');b.className='heft-btn';b.textContent='📘 Heft '+h[0];b.title='Wiederholungsheft '+h[0]+' (PDF)';b.setAttribute('role','link');
       b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.open('hefte/heft-'+h[0]+'.pdf','_blank','noopener')});c.append(b)});
+    if(window.RHQR){
+      document.querySelectorAll('.topic-card').forEach(c=>{const b=RHQR.button(()=>c.querySelector('.topic-name').textContent,c.getAttribute('href'),'Lernmodul öffnen');b.classList.add('qr-pos');c.prepend(b)});
+      document.querySelectorAll('.game').forEach(g=>{const b=RHQR.button(()=>g.querySelector('strong').textContent,g.getAttribute('href'));b.classList.add('qr-pos');g.prepend(b)});}
     const TH=[
       {id:'zahl',i:'🔢',n:'Zahlen & Rechnen',c:'#3b5bdb',m:['5.1','6.1','7.1.1','7.1.2'],w:[['nat','Natürliche Zahlen'],['tei','Teiler & Vielfache'],['rat','Negative Zahlen']],r:[['pvs','Punkt vor Strich'],['vorz','Vorzeichenregeln'],['teil','Teilbarkeit']]},
       {id:'bruch',i:'½',n:'Brüche & Dezimalzahlen',c:'#d9480f',m:['5.6','6.2','6.3'],w:[['bru','Brüche'],['dez','Dezimalzahlen']],r:[['kurz','Kürzen & Erweitern'],['addb','Brüche addieren'],['komma','Kommazahlen'],['bdp','Bruch · Dezimal · Prozent']]},
@@ -704,7 +712,7 @@
     TH.forEach(t=>{const b=mk('button','th-tile');b.style.background=t.c;b.dataset.id=t.id;const ks=[...new Set(t.m.map(m=>MOD[m]&&MOD[m].k).filter(Boolean))];
       b.append(mk('span','ti',t.i),mk('strong',null,t.n),mk('span',null,t.m.filter(m=>MOD[m]).length+' Module · Klasse '+(ks.length?ks[0]+'–'+ks[ks.length-1]:'')));grid.append(b)});
     function open(id){const t=TH.find(x=>x.id===id);[...grid.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));det.innerHTML='';if(!t)return;
-      const p=mk('div','th-panel');p.style.borderTopColor=t.c;p.append(mk('h2',null,t.i+' '+t.n),mk('p','sub','Lernpfad von Klasse 5 bis 9 – von oben nach unten baut alles aufeinander auf.'));
+      const p=mk('div','th-panel');p.style.borderTopColor=t.c;const h2=mk('h2',null,t.i+' '+t.n);if(window.RHQR)h2.append(RHQR.button(t.n,'index.html#thema='+t.id,'Themen-Lernpfad öffnen'));p.append(h2,mk('p','sub','Lernpfad von Klasse 5 bis 9 – von oben nach unten baut alles aufeinander auf.'));
       const st=mk('div','stairs');t.m.filter(m=>MOD[m]).forEach((m,i)=>{const d=MOD[m],a=mk('a','step');a.href=d.href;a.style.setProperty('--i',i);
         const kb=mk('span','kb',d.k);kb.style.background='var(--c'+d.k+')';const tx=mk('span');tx.append(mk('strong',null,d.name),mk('small',null,'Lernmodul '+m));a.append(kb,mk('span','si',d.icon),tx);st.append(a)});p.append(st);
       const mo=mk('div','th-more');mo.append(mk('b',null,'🎯 Üben in der Trainings-Werkstatt:'));t.w.forEach(([k,n])=>{const a=mk('a',null,n);a.href='trainings-werkstatt.html#thema-'+k;mo.append(a)});p.append(mo);
@@ -722,7 +730,9 @@
     function resetSearch(){if(si.value){si.value='';filterTopics()}}
     document.getElementById('viewToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v==='klassen')resetSearch()});
     resetSearch();window.addEventListener('pageshow',resetSearch);
+    const hq=location.hash.match(/^#thema=(\w+)/);if(hq){v='themen';th=hq[1]}
     if(location.hash==='#themen')v='themen';setView(v);if(th)open(th);
+    window.addEventListener('hashchange',()=>{const h=location.hash.match(/^#thema=(\w+)/);if(h){setView('themen');open(h[1]);det.scrollIntoView({block:'start'})}else if(location.hash==='#themen')setView('themen')});
   })();
 </script>
 </body>

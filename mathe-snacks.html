@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mathe-Snacks – Rechenheld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlicher Chat-Bot, kurze Nachrichten, Emojis, lobt viel
+   IDEA: Messenger-Chat wie WhatsApp – Mathe in Häppchen
+   COLOUR and TYPE: Messenger-Grün, Chat-Beige, Snack-Orange; Baloo 2 + Nunito */
+:root{--g:#128c7e;--gd:#075e54;--bg:#efe7dd;--me:#d9fdd3;--ink:#111b21;--mut:#667781;--or:#ff922b;--ok:#2fb344;--no:#e03131}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:17px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,.bb{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px;font-size:.95em}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
+.box{display:inline-block;width:2.4em;height:1.3em;border:2px solid currentColor;border-radius:4px;vertical-align:middle}
+.fig{display:block;margin:4px 0;max-width:100%;height:auto}
+.fig text{font:600 13px Nunito,sans-serif;fill:#222}
+.chip{display:inline-block;border:1.5px solid #888;border-radius:6px;padding:0 6px;margin:2px;font-weight:700}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin:1px;vertical-align:middle}
+.tr{font-size:.75em;background:#333;color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:middle}
+.fig{max-width:100%;height:auto}
+/* ---------- Liste ---------- */
+#list{min-height:100%;background:linear-gradient(#075e54 0 190px,#f0f2f5 190px)}
+.lwrap{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+.ltop{color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ltop .home{color:#d7f5ef;text-decoration:none;font-weight:800;font-size:.9rem}
+.ltop h1{font-size:2.1rem;flex:1 1 auto}
+.ltop p{margin:4px 0 0;color:#cdeee7;width:100%}
+.prog{background:#fff;border-radius:16px;padding:12px 16px;margin:16px 0 8px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px #0002;font-weight:800}
+.bar{flex:1;height:12px;background:#e9edef;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#ffd43b);border-radius:99px;transition:width .5s}
+.grp{margin:22px 0 10px;font-weight:800;color:#3b4a54}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 3px #0002;border:0;text-align:left;position:relative}
+.card:active{transform:scale(.98)}
+.card .av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:#e7f6f3;flex:none;font-weight:800}
+.card .tx{flex:1}.card b{display:block;line-height:1.2}.card small{color:var(--mut);font-weight:700}
+.card .stars{font-size:.9rem;white-space:nowrap}
+.card.done .av{background:#fff3bf}
+.qrb{border:0;background:#f0f2f5;border-radius:10px;font-size:1rem;padding:6px 7px;flex:none}
+.kl{display:inline-block;border-radius:6px;padding:0 6px;color:#fff;font-size:.75rem;margin-right:4px}
+.info{margin-top:26px;background:#fff;border-radius:16px;padding:14px 16px;color:#3b4a54;font-size:.92rem}
+/* ---------- Chat ---------- */
+#chat{display:none;flex-direction:column;height:100%;height:100dvh;max-width:820px;margin:0 auto;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='%23000' opacity='.035' font-size='18'%3E%3Ctext x='6' y='22'%3E+%3C/text%3E%3Ctext x='44' y='38'%3E%C3%B7%3C/text%3E%3Ctext x='14' y='66'%3E%25%3C/text%3E%3Ctext x='56' y='74'%3E%3D%3C/text%3E%3C/g%3E%3C/svg%3E")}
+body.inchat #chat{display:flex}body.inchat #list{display:none}
+.ch{background:var(--gd);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.ch .back{border:0;background:none;color:#fff;font-size:1.5rem;padding:0 6px}
+.ch .av{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.35rem}
+.ch .who{flex:1}.ch .who b{display:block;font-size:1.02rem}.ch .who small{color:#bfe6de}
+.ch .pb{width:70px;height:8px;background:#ffffff33;border-radius:9px;overflow:hidden}.ch .pb i{display:block;height:100%;background:#ffd43b;width:0;transition:width .4s}
+#msgs{flex:1;overflow-y:auto;padding:14px 10px 10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.m{max-width:86%;padding:8px 12px 9px;border-radius:14px;box-shadow:0 1px 1px #0002;animation:pop .25s ease-out;word-wrap:break-word}
+.m.bot{background:#fff;align-self:flex-start;border-top-left-radius:4px}
+.m.me{background:var(--me);align-self:flex-end;border-top-right-radius:4px}
+.m.me.ok::after{content:" ✓✓";color:#53bdeb;font-size:.8rem}
+.m.sys{align-self:center;background:#fff8c4;color:#54656f;font-size:.82rem;font-weight:800;border-radius:9px;padding:4px 12px;box-shadow:none;margin:6px 0}
+.m.big{font-size:1.25rem}
+.m .q{font-weight:800;font-size:1.12rem}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.typing{align-self:flex-start;background:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:4px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25;transform:translateY(-3px)}}
+.mk{background:#fff9db;border-left:5px solid #fab005;border-radius:10px;padding:8px 10px;margin-top:4px}
+.mrow{display:flex;gap:4px;margin:4px 0;flex-wrap:wrap}.mrow span{background:#fff;border:2px solid #fab005;border-radius:8px;padding:2px 9px;font-weight:800;min-width:40px;text-align:center}
+.mrow.small span{border:0;background:none;font-size:.8rem;color:#a06b00;padding:0 7px}
+.calc{font-family:ui-monospace,Menlo,monospace;background:#fff;border-radius:8px;padding:6px 10px;margin:6px 0;display:inline-block;font-weight:700;line-height:1.35}
+/* ---------- Antworten ---------- */
+#ans{background:#f0f2f5;padding:10px 10px max(10px,env(safe-area-inset-bottom));min-height:64px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip2{background:#fff;border:2px solid var(--g);color:var(--gd);border-radius:22px;padding:9px 16px;font-weight:800;font-size:1.02rem;min-height:46px;touch-action:manipulation}
+.chip2:active{background:#d9fdd3}
+.chip2.wrong{border-color:#ccc;color:#aaa;text-decoration:line-through;pointer-events:none}
+.inrow{display:flex;gap:8px;align-items:center}
+.inrow input{flex:1;border:0;border-radius:24px;padding:12px 16px;font-size:1.15rem;font-weight:800;background:#fff;outline:2px solid transparent}
+.inrow input:focus{outline-color:var(--g)}
+.inrow .unit{font-weight:800;color:var(--mut)}
+.send{width:50px;height:50px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:1.3rem;flex:none}
+.keys{display:flex;gap:6px;margin-bottom:8px}
+.keys button{border:0;background:#fff;border-radius:10px;padding:6px 14px;font-weight:800;box-shadow:0 1px 2px #0002}
+.res{text-align:center}
+.res .stb{font-size:2.6rem;letter-spacing:4px}
+.res .stk{font-size:4rem;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.lk{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.lk a{background:#e7f6f3;border-radius:10px;padding:7px 10px;text-decoration:none;font-weight:800;color:var(--gd)}
+/* QR */
+#qr{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:9;padding:16px}
+#qr.on{display:grid}
+#qr .box2{background:#fff;border-radius:20px;padding:20px;text-align:center;max-width:420px;width:100%}
+#qr svg{width:100%;height:auto;max-width:330px}
+#qr .u{font-size:.8rem;color:var(--mut);word-break:break-all}
+#qr button{margin-top:10px;border:0;background:var(--g);color:#fff;border-radius:12px;padding:10px 22px;font-weight:800}
+.confetti{position:fixed;top:-20px;font-size:1.6rem;animation:fall 2.4s linear forwards;pointer-events:none;z-index:5}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="nojs" style="background:#ffc83d;color:#16203a;padding:14px;font-weight:800">⚠️ Diese Vorschau kann die Snacks nicht ausführen. Bitte im Browser öffnen.</div>
+
+<section id="list"><div class="lwrap">
+  <div class="ltop"><a class="home" href="index.html">← Rechenheld</a><h1>💬 Mathe-Snacks</h1>
+    <p>Kleine Mathe-Häppchen im Chat · 5 Minuten pro Snack · erinnern, mitrechnen, entdecken, üben</p></div>
+  <div class="prog"><span id="pTxt">0 von 0</span><div class="bar"><i id="pBar" style="width:0"></i></div><span id="pSt">⭐ 0</span></div>
+  <div id="cards"></div>
+  <div class="info">👩‍🏫 <b>Für die Lehrkraft:</b> Tippe bei einem Snack auf <b>📱</b> für einen QR-Code – an die Tafel werfen oder aufs Arbeitsblatt drucken, die Kinder landen direkt im Snack. Der Fortschritt (✅ und Sterne) wird nur auf dem jeweiligen Gerät gespeichert.</div>
+</div></section>
+
+<section id="chat">
+  <div class="ch"><button class="back" id="back" aria-label="Zurück">‹</button><div class="av">🦸</div>
+    <div class="who"><b id="cTitle">Rechenheld-Bot</b><small id="cState">online</small></div><div class="pb"><i id="cBar"></i></div></div>
+  <div id="msgs"></div>
+  <div id="ans"></div>
+</section>
+
+<div id="qr"><div class="box2"><h2 id="qrT"></h2><div id="qrC"></div><div class="u" id="qrU"></div><button id="qrX">Schließen</button></div></div>
+
+<script src="lib/qrcode.js"></script>
+<script>
+
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const rd=(x,d=3)=>Math.round(x*10**d)/10**d;
+const f=(x,d=3)=>{x=rd(x,d);return (x<0?'−':'')+String(Math.abs(x)).replace('.',',')};
+const fm=x=>(x<0?'−':'')+Math.abs(x).toFixed(2).replace('.',',');
+const neg=x=>x<0?'('+f(x)+')':f(x);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const FH=(n,d)=>d==1?String(n):F(n,d);
+const B='<span class="box"></span>';
+const chips=l=>l.map(x=>`<span class="chip">${f(x)}</span>`).join(' ');
+const TR=' <span class="tr">TR</span>';
+
+function N(q,v,unit='',dist=[],o={}){const t={q,chk:{t:'num',v},unit,distV:dist,...o};t.ah=t.money?fm(v)+' €':f(v,o.d??3)+(unit?' '+unit:'');return t}
+function Fr(q,n,d,red=false,dist=[]){const g=gcd(n,d);n/=g;d/=g;return {q,chk:{t:'frac',n,d,red},ah:FH(n,d),unit:'',distH:dist.map(([a,b])=>FH(a,b)),frac:true}}
+function Tx(q,vals,ah,distH=[]){return {q,chk:{t:'text',v:vals},ah,unit:'',distH}}
+
+/* ---------- Bilder ---------- */
+function rectSVG(a,b,u,la,lb){const s=130/Math.max(a,b),W=Math.max(40,a*s),H=Math.max(28,b*s);
+ return `<svg class="fig" viewBox="0 0 ${W+70} ${H+36}" width="${Math.min(220,W+70)}"><rect x="58" y="6" width="${W}" height="${H}" fill="#fff4d6" stroke="#b5651d" stroke-width="2.5"/><text x="${58+W/2}" y="${H+26}" text-anchor="middle">${la??f(a)+' '+u}</text><text x="52" y="${10+H/2}" text-anchor="end">${lb??f(b)+' '+u}</text></svg>`}
+function LSVG(W,H,w,h){const s=140/Math.max(W,H),X=58,Y=22,p=[[0,0],[W-w,0],[W-w,h],[W,h],[W,H],[0,H]].map(([x,y])=>`${X+x*s},${Y+y*s}`).join(' ');
+ return `<svg class="fig" viewBox="0 0 ${W*s+120} ${H*s+50}" width="240"><polygon points="${p}" fill="#e6f7ec" stroke="#2e7d4f" stroke-width="2.5"/><text x="${X+W*s/2}" y="${Y+H*s+20}" text-anchor="middle">${W} cm</text><text x="${X-6}" y="${Y+H*s/2}" text-anchor="end">${H} cm</text><text x="${X+(W-w)*s/2}" y="${Y-6}" text-anchor="middle">${W-w} cm</text><text x="${X+W*s+6}" y="${Y+h*s+(H-h)*s/2}">${H-h} cm</text></svg>`}
+const boxSVG=`<svg class="fig" viewBox="0 0 160 122" width="150"><polygon points="20,40 110,40 110,105 20,105" fill="#fde2e4" stroke="#a23b52" stroke-width="2"/><polygon points="20,40 50,15 140,15 110,40" fill="#fbcbd2" stroke="#a23b52" stroke-width="2"/><polygon points="110,40 140,15 140,80 110,105" fill="#f7b3be" stroke="#a23b52" stroke-width="2"/><text x="65" y="119" text-anchor="middle">a</text><text x="130" y="102">b</text><text x="6" y="76">c</text></svg>`;
+function triSVG(la,lb,lc,iso){const cx=iso?110:80;return `<svg class="fig" viewBox="0 0 220 132" width="200"><polygon points="20,112 200,112 ${cx},16" fill="#e8f3ff" stroke="#1d4e89" stroke-width="2.5"/><text x="34" y="106">${la}</text><text x="${iso?150:156}" y="106">${lb}</text><text x="${cx}" y="50" text-anchor="middle">${lc}</text><text x="6" y="128">A</text><text x="204" y="128">B</text><text x="${cx+8}" y="14">C</text></svg>`}
+function triHSVG(g,h){return `<svg class="fig" viewBox="0 0 220 132" width="200"><polygon points="20,108 200,108 80,16" fill="#e8f3ff" stroke="#1d4e89" stroke-width="2.5"/><line x1="80" y1="16" x2="80" y2="108" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4"/><text x="110" y="126" text-anchor="middle">g = ${g} cm</text><text x="86" y="70" fill="#d64545">h = ${h} cm</text></svg>`}
+const dots=(c,n)=>`<span class="dot" style="background:${c}"></span>`.repeat(n);
+
+/* ---------- Themen ---------- */
+const T={
+nat:{name:'Natürliche Zahlen',sym:'123',col:'#3b6fd8',heft:'01',
+ ex:`<b>Punkt vor Strich:</b> 4 + 3 · 5 &nbsp;→&nbsp; zuerst 3 · 5 = 15 &nbsp;→&nbsp; dann 4 + 15 = <b>19</b>`,
+ gen(l,bk){const t=P(l==1?['add','sub','mul']:l==2?['mul','div','round']:['pvs','klam','smul']);
+  if(t=='add'){const a=R(120,680),b=R(45,290),s=a+b;return bk?N(`${B} + ${b} = ${s}`,a,'',[a+10,a-10]):N(`${a} + ${b} =`,s,'',[s+10,s-10,s+100])}
+  if(t=='sub'){const b=R(45,290),a=b+R(60,500);return bk?N(`${a} − ${B} = ${a-b}`,b,'',[2*a-b]):N(`${a} − ${b} =`,a-b,'',[a-b+10,a-b-10,a+b])}
+  if(t=='mul'){if(l==1){const a=R(3,9),b=R(4,12);return bk?N(`${a} · ${B} = ${a*b}`,b):N(`${a} · ${b} =`,a*b,'',[a*b+a,a*b-a,a+b])}
+   const a=R(12,49),b=R(3,9);return bk?N(`${B} · ${b} = ${a*b}`,a):N(`${a} · ${b} =`,a*b,'',[a*b+10,a*b-b,a*b+b])}
+  if(t=='div'){const b=R(3,9),a=R(12,60);return bk?N(`${a*b} : ${B} = ${a}`,b):N(`${a*b} : ${b} =`,a,'',[a+1,a-1,a+10])}
+  if(t=='round'){const z=P([10,100,1000]),n=R(1234,9876),r=Math.round(n/z)*z;return N(`Runde ${n} auf ${{10:'Zehner',100:'Hunderter',1000:'Tausender'}[z]}.`,r,'',[Math.floor(n/z)*z,Math.ceil(n/z)*z,r+z].filter(x=>x!==r))}
+  if(t=='pvs'){const a=R(3,20),b=R(2,9),c=R(2,9);return bk?N(`${a} + ${B} · ${c} = ${a+b*c}`,b):N(`${a} + ${b} · ${c} =`,a+b*c,'',[(a+b)*c,a*b+c])}
+  if(t=='klam'){const c=R(2,9),b=R(2,9),a=b+R(2,12);return N(`(${a} − ${b}) · ${c} =`,(a-b)*c,'',[a-b*c,(a-b)*c+c])}
+  const a=R(112,489),b=R(12,38);return bk?N(`${B} · ${b} = ${a*b}`,a):N(`${a} · ${b} = <small>(schriftlich)</small>`,a*b,'',[a*b+a,a*b-b*10,a*(b%10)+a*10])}},
+gro:{name:'Größen umrechnen',sym:'m',col:'#0f8b8d',heft:'04',
+ ex:`1 m = 100 cm. &nbsp; <b>große → kleine Einheit: mal</b> &nbsp; 2,5 m = 2,5 · 100 = 250 cm<br><b>kleine → große Einheit: geteilt</b> &nbsp; 350 cm = 350 : 100 = 3,5 m`,
+ gen(l,bk){const U=[['m','cm',100],['kg','g',1000],['h','min',60],['€','ct',100],['km','m',1000],['cm','mm',10],['t','kg',1000]],U2=U.filter(u=>u[2]!=60);
+  if(l==1){const [a,b,k]=P(U),x=R(2,9);return bk?N(`${B} ${a} = ${x*k} ${b}`,x,a,[x*10,x*k]):N(`${x} ${a} = ${B} ${b}`,x*k,b,[x*10,x*k*10,x*k/10])}
+  if(l==2){const t=P(['dec','back','time']);
+   if(t=='dec'){const [a,b,k]=P(U2),x=R(11,99)/10;return N(`${f(x)} ${a} = ${B} ${b}`,rd(x*k),b,[rd(x*k/10),rd(x*k*10)])}
+   if(t=='back'){const [a,b,k]=P(U2),x=R(11,99)*k/10;return N(`${f(x)} ${b} = ${B} ${a}`,rd(x/k),a,[rd(x/k*10),rd(x/k/10)])}
+   const h=R(1,4),m=P([10,15,20,30,40,45,50]);return bk?N(`${B} h ${m} min = ${h*60+m} min`,h,'h'):N(`${h} h ${m} min = ${B} min`,h*60+m,'min',[h*100+m,h*60+m+60,h+m])}
+  const t=P(['km','pak','film']);
+  if(t=='km'){const [a,b,k]=P([['km','m',1000],['kg','g',1000],['t','kg',1000]]),x=R(105,995)/100;return N(`${f(x)} ${a} = ${B} ${b}`,rd(x*k),b,[rd(x*100),rd(x*10000)])}
+  if(t=='pak'){const w=R(11,29)/10,n=R(3,8);return N(`Ein Paket wiegt ${f(w)} kg. Wie viel <b>Gramm</b> wiegen ${n} Pakete zusammen?`,rd(w*n*1000),'g',[rd(w*n),rd(w*n*100)])}
+  const H=R(14,19),M=P([0,15,30,45]),D=P([85,95,105,110,125,135]),e=H*60+M+D,eh=Math.floor(e/60),em=e%60,z=n=>String(n).padStart(2,'0');
+  const wrong=H*60+M+Math.floor(D/100)*60+D%100;
+  return Tx(`🎬 Ein Film beginnt um ${H}:${z(M)} Uhr und dauert ${D} min. Wann ist er zu Ende? <small>(z. B. 20:15)</small>`,[`${eh}:${z(em)}`],`${eh}:${z(em)} Uhr`,[`${Math.floor(wrong/60)}:${z(wrong%60)} Uhr`,`${eh}:${z((em+10)%60)} Uhr`,`${eh+1}:${z(em)} Uhr`,`${eh}:${z((em+50)%60)} Uhr`].filter(x=>x!==`${eh}:${z(em)} Uhr`))}},
+bru:{name:'Brüche',sym:'½',col:'#d9480f',heft:'05 / 07',
+ ex:`<b>Kürzen:</b> Zähler und Nenner durch dieselbe Zahl: ${F(12,18)} = ${F(2,3)} (durch 6)<br><b>Addieren:</b> erst gleicher Nenner: ${F(1,2)} + ${F(1,3)} = ${F(3,6)} + ${F(2,6)} = ${F(5,6)}`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const d=P([2,3,4,5,10]),x=d*R(2,10);return N(`${F(1,d)} von ${x} =`,x/d,'',[x*d,x-d,x/d+1])}
+   const d=R(3,6),n=R(1,d-1),k=R(2,5);return bk?N(`${F(n,d)} = ${F(n*k,B)}`,d*k,'',[d+k,d*k+1]):N(`${F(n,d)} = ${F(B,d*k)}`,n*k,'',[n+k,n*k+1,d*k])}
+  if(l==2){const t=P(['kurz','add','von']);
+   if(t=='kurz'){let n,d;do{d=R(3,9);n=R(1,d-1)}while(gcd(n,d)>1);const k=R(2,6);return Fr(`Kürze vollständig: ${F(n*k,d*k)} =`,n,d,true,[[n+1,d],[n,d+1],[n*k,d]])}
+   if(t=='add'){const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a);return Fr(`${F(a,d)} + ${F(b,d)} =`,a+b,d,false,[[a+b,2*d],[a*b,d],[a+b+1,d]])}
+   const d=P([3,4,5,8,10]),n=R(2,d-1),x=d*R(2,12);return N(`${F(n,d)} von ${x} =`,x/d*n,'',[x/d,x*n,x/d+n])}
+  const t=P(['addu','subu','mal']),D=[2,3,4,5,6,8,10];
+  if(t=='mal'){const d=P(D),n=R(1,d-1),k=R(2,9);return Fr(`${F(n,d)} · ${k} =`,n*k,d,false,[[n*k,d*k],[n,d*k],[n+k,d]])}
+  let d1,d2;do{d1=P(D);d2=P(D)}while(d1==d2);let n1=R(1,d1-1),n2=R(1,d2-1);
+  if(n1*d2==n2*d1)return this.gen(l,bk);
+  if(t=='subu'&&n1*d2<n2*d1){[n1,n2]=[n2,n1];[d1,d2]=[d2,d1]}
+  const s=t=='addu'?1:-1,op=s>0?'+':'−';
+  return Fr(`${F(n1,d1)} ${op} ${F(n2,d2)} =`,n1*d2+s*n2*d1,d1*d2,false,[[s>0?n1+n2:Math.abs(n1-n2),s>0?d1+d2:Math.abs(d1-d2)||1],[n1*d2+s*n2*d1+1,d1*d2],[s>0?n1+n2:n1,d1*d2]])}},
+dez:{name:'Dezimalzahlen',sym:'0,5',col:'#7048e8',heft:'08',
+ ex:`<b>Komma unter Komma!</b> 3,45 + 2,8 → 3,45 + 2,80 = 6,25<br><b>Mal:</b> ohne Komma rechnen, Kommastellen zählen: 0,4 · 6 → 4 · 6 = 24 → <b>2,4</b>`,
+ gen(l,bk){
+  if(l==1){let a=R(11,89)/10,b=R(11,89)/10;if(Math.random()<.5)return bk?N(`${B} + ${f(b)} = ${f(rd(a+b))}`,a):N(`${f(a)} + ${f(b)} =`,rd(a+b),'',[rd(a+b+1),rd(a+b-0.1)]);
+   if(a<b)[a,b]=[b,a];if(a==b)a=rd(a+1);return bk?N(`${f(a)} − ${B} = ${f(rd(a-b))}`,b):N(`${f(a)} − ${f(b)} =`,rd(a-b),'',[rd(a+b),rd(a-b+1)])}
+  if(l==2){const t=P(['add','mul','div','bz','zehn']);
+   if(t=='add'){const a=R(101,899)/100,b=R(11,89)/10;return N(`${f(a)} + ${f(b)} =`,rd(a+b),'',[rd(a+b/10),rd(a+b+0.1)])}
+   if(t=='mul'){const a=R(11,49)/10,k=R(2,9);return bk?N(`${f(a)} · ${B} = ${f(rd(a*k))}`,k):N(`${f(a)} · ${k} =`,rd(a*k),'',[rd(a*k/10),rd(a*k*10)])}
+   if(t=='div'){const k=R(2,9),q=R(11,99)/10,a=rd(q*k);return N(`${f(a)} : ${k} =`,q,'',[rd(q*10),rd(q/10)])}
+   if(t=='bz'){const [n,d]=P([[1,2],[1,4],[3,4],[1,5],[2,5],[1,10],[3,10],[7,10]]);return N(`${F(n,d)} als Dezimalzahl =`,n/d,'',[Number(n+'.'+d),d/10])}
+   const x=R(101,999)/100,k=P([10,100,1000]),m=Math.random()<.65||k==1000;return N(`${f(x)} ${m?'·':':'} ${k} =`,m?rd(x*k):rd(x/k,5),'',m?[rd(x*k/10),rd(x*k*10)]:[rd(x/k*10,5),rd(x*k)],{d:5})}
+  const t=P(['mul2','rund','db','sub']);
+  if(t=='mul2'){const a=R(11,49)/10,b=R(11,29)/10;return N(`${f(a)} · ${f(b)} =`,rd(a*b,2),'',[rd(a*b*10,2),rd(a*b/10,3)])}
+  if(t=='rund'){const m=R(1001,9999);return N(`Runde ${f(m/1000)} auf Zehntel.`,Math.round(m/100)/10,'',[Math.floor(m/100)/10,Math.ceil(m/100)/10,Math.round(m/10)/100])}
+  if(t=='db'){const [x,n,d]=P([[0.25,1,4],[0.75,3,4],[0.2,1,5],[0.4,2,5],[0.6,3,5],[0.8,4,5],[0.5,1,2],[0.125,1,8],[0.05,1,20]]);return Fr(`${f(x)} als Bruch (vollständig gekürzt) =`,n,d,true,[[Math.round(x*100),100],[1,Math.round(x*100)],[d,n]])}
+  const a=R(500,999)/100,b=R(11,49)/10;return N(`${f(a)} − ${f(b)} =`,rd(a-b),'',[rd(a-b/10),rd(a+b)])}},
+tei:{name:'Teiler & Vielfache',sym:'ggT',col:'#2b8a3e',heft:'06',
+ ex:`<b>ggT(12; 18):</b> Teiler von 12: 1, 2, 3, 4, <u>6</u>, 12 · Teiler von 18: 1, 2, 3, <u>6</u>, 9, 18 → <b>6</b><br><b>kgV(4; 6):</b> 4, 8, <u>12</u> … · 6, <u>12</u> … → <b>12</b>`,
+ gen(l,bk){const cp=(lo,hi)=>{let a,b;do{a=R(lo,hi);b=R(lo,hi)}while(a==b||gcd(a,b)>1);return [a,b]};
+  if(l==1){if(Math.random()<.6){const dv=P([2,3,5,10]),yes=Math.random()<.5;let n=R(100,999);if(yes)n-=n%dv;else while(n%dv==0)n++;if(n<100)n+=dv;const a=yes?'ja':'nein';return Tx(`Ist ${n} durch ${dv} teilbar? <small>(ja / nein)</small>`,[a],a,[yes?'nein':'ja'])}
+   const k=R(3,9),z=R(3,12);return N(`Das ${k}. Vielfache von ${z} ist`,k*z,'',[k*z+z,k*z-z,k+z])}
+  if(l==2){if(Math.random()<.5){const g=R(2,9),[a,b]=cp(2,7);return N(`ggT(${g*a}; ${g*b}) =`,g,'',[g*a*b,1,g*a])}
+   let a,b;do{a=R(2,12);b=R(2,12)}while(a==b||lcm(a,b)>72);return N(`kgV(${a}; ${b}) =`,lcm(a,b),'',[a*b,gcd(a,b),lcm(a,b)*2])}
+  const t=P(['ggt','prim','bus']);
+  if(t=='ggt'){const g=R(4,15),[a,b]=cp(2,9);return N(`ggT(${g*a}; ${g*b}) =`,g,'',[g*a*b,g*2,Math.min(a,b)])}
+  if(t=='prim'){const n=R(20,99);let p=n>1;for(let i=2;i*i<=n;i++)if(n%i==0)p=false;const a=p?'ja':'nein';return Tx(`Ist ${n} eine Primzahl? <small>(ja / nein)</small>`,[a],a,[p?'nein':'ja'])}
+  let a,b;do{a=P([6,8,10,12,15,20]);b=P([6,8,10,12,15,20])}while(a==b);return N(`🚌 Bus A fährt alle ${a} min, Bus B alle ${b} min. Um 8:00 Uhr fahren beide gleichzeitig ab. Nach wie vielen Minuten wieder?`,lcm(a,b),'min',[a*b,gcd(a,b),a+b])}},
+fla:{name:'Flächen & Körper',sym:'▭',col:'#b5651d',heft:'02 / 09',
+ ex:`<b>Rechteck:</b> A = a · b &nbsp;·&nbsp; u = 2 · a + 2 · b<br>a = 5 cm, b = 3 cm → A = 15 cm², u = 16 cm &nbsp;·&nbsp; <b>Quader:</b> V = a · b · c`,
+ gen(l,bk){
+  if(l==1){let a=R(3,12),b=R(2,10);if(a==b)a++;
+   if(bk)return N(`${rectSVG(a,b,'cm',null,'b = ?')}A = ${a*b} cm². Wie lang ist b?`,b,'cm',[a*b-a,a*b/2]);
+   return Math.random()<.5?N(`${rectSVG(a,b,'cm')}Berechne den Flächeninhalt A.`,a*b,'cm²',[2*(a+b),a+b]):N(`${rectSVG(a,b,'cm')}Berechne den Umfang u.`,2*(a+b),'cm',[a*b,a+b])}
+  if(l==2){const t=bk?'ub':P(['quad','quader','ub']);
+   if(t=='quad'){const s=R(3,15);return N(`${rectSVG(s,s,'cm')}Quadrat. Berechne A.`,s*s,'cm²',[4*s,2*s])}
+   if(t=='quader'){const a=R(2,10),b=R(2,8),c=R(2,8);return N(`${boxSVG}a = ${a} cm, b = ${b} cm, c = ${c} cm. Berechne V.`,a*b*c,'cm³',[a+b+c,2*(a*b+b*c+a*c)])}
+   let a=R(3,12),b=R(2,10);if(a==b)a++;const u=2*(a+b);return N(`Rechteck: u = ${u} cm, a = ${a} cm. Wie lang ist b?`,b,'cm',[u-a,u/2,u-2*a])}
+  const t=P(['L','liter','dec']);
+  if(t=='L'){const W=R(8,14),H=R(6,12),w=R(2,W-4),h=R(2,H-3);return N(`${LSVG(W,H,w,h)}Berechne den Flächeninhalt der Figur.`,W*H-w*h,'cm²',[W*H,W*H+w*h,2*(W+H)])}
+  if(t=='liter'){const a=P([40,50,60,80]),b=P([25,30,40]),c=P([30,40,50]);return N(`🐟 Ein Aquarium ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie viel Liter passen hinein?${TR}`,a*b*c/1000,'l',[a*b*c/100,a*b*c],{tr:1})}
+  const a=R(21,89)/10,b=R(2,9);return N(`Ein Zimmer ist ${f(a)} m lang und ${b} m breit. Wie groß ist die Bodenfläche?`,rd(a*b),'m²',[rd(2*(a+b)),rd(a+b)])}},
+rat:{name:'Negative Zahlen',sym:'±',col:'#1971c2',heft:'11',
+ ex:`<b>Zahlenstrahl:</b> −3 + 5 → von −3 fünf Schritte nach rechts → <b>2</b><br><b>Minus · Minus = Plus:</b> (−4) · (−3) = 12 &nbsp;·&nbsp; (−4) · 3 = −12`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const a=R(-9,-1),b=R(2,12);return bk?N(`${B} + ${b} = ${f(a+b)}`,a,'',[-a,a+2*b]):N(`${f(a)} + ${b} =`,a+b,'',[-(a+b),a-b,b-a+1])}
+   const t0=R(-8,-1),d=R(3,12);return N(`🌡️ Morgens: ${f(t0)} °C. Bis mittags wird es ${d} Grad wärmer. Wie warm ist es mittags?`,t0+d,'°C',[t0-d,-(t0+d),d-t0])}
+  if(l==2){const t=P(['sub','negsub','mul','addneg']),a=R(1,9),b=R(1,9);
+   if(t=='sub'){const c=a+b;return bk?N(`${a} − ${B} = ${f(a-c)}`,c,'',[c-2*a]):N(`${a} − ${c} =`,a-c,'',[c-a,a+c])}
+   if(t=='negsub')return N(`${f(-a)} − ${b} =`,-a-b,'',[b-a,a+b,-a+b+1]);
+   if(t=='mul')return N(`(${f(-a-1)}) · ${b+1} =`,-(a+1)*(b+1),'',[(a+1)*(b+1),-(a+b+2)]);
+   return N(`${f(-a)} + (${f(-b)}) =`,-a-b,'',[a+b,b-a+1])}
+  const t=P(['mm','div','dec','konto']),a=R(2,9),b=R(2,9);
+  if(t=='mm')return N(`(${f(-a)}) · (${f(-b)}) =`,a*b,'',[-a*b,a+b]);
+  if(t=='div')return bk?N(`(${f(-a*b)}) : ${B} = ${f(-a)}`,b,'',[-b]):N(`(${f(-a*b)}) : ${b} =`,-a,'',[a,-a*b+b]);
+  if(t=='dec'){const x=R(11,49)/10,y=R(11,79)/10;return N(`${f(-x)} + ${f(y)} =`,rd(y-x),'',[rd(x+y),rd(x-y),-rd(x+y)])}
+  const k=-R(2,15)*10,e=R(3,20)*10;return N(`💳 Kontostand: ${f(k)} €. Es werden ${e} € eingezahlt. Neuer Kontostand?`,k+e,'€',[k-e,-(k+e),e])}},
+dre:{name:'Dreisatz',sym:'⇄',col:'#c2255c',heft:'12',
+ ex:`3 Hefte → 6 € &nbsp; <b>| : 3</b> &nbsp;→&nbsp; 1 Heft → 2 € &nbsp; <b>| · 5</b> &nbsp;→&nbsp; 5 Hefte → <b>10 €</b><br><b>Antiproportional</b> (mehr Arbeiter → weniger Tage): erst <b>mal</b>, dann <b>geteilt</b>`,
+ gen(l,bk){
+  if(l==1){const it=P(['Hefte','Brötchen','Stifte','Kugeln Eis']),p=R(1,5),n1=R(2,5),n2=R(6,10);
+   return bk?N(`Für ${n1*p} € bekommt man ${n1} ${it}. Wie viele ${it} bekommt man für ${n2*p} €?`,n2,'',[n2*p,n1+n2]):N(`${n1} ${it} kosten ${n1*p} €. Wie viel kosten ${n2} ${it}?`,n2*p,'€',[n1*p+n2,n2*p+p,n2*n1])}
+  if(l==2){if(Math.random()<.5){const p=P([0.5,1.5,2.5,0.8,1.2,3.5]);let n1=R(2,6),n2=R(3,12);if(n1==n2)n2++;return N(`🍎 ${n1} kg Äpfel kosten ${fm(n1*p)} €. Wie viel kosten ${n2} kg?`,rd(n2*p,2),'€',[rd(n1*p+n2-n1,2),rd(n2*p+p,2),rd(n2/p,2)],{money:1})}
+   const c=P([5,6,7,8]),d1=P([200,300,400]),d2=P([150,250,350,500,600]);return N(`🚗 Ein Auto verbraucht auf ${d1} km ${c*d1/100} l Benzin. Wie viel auf ${d2} km?`,c*d2/100,'l',[c*d2/10,c*d1/100+d2/100])}
+  let w1,w2,d1,d2;do{w1=R(2,6);w2=R(2,9);d2=R(2,12)}while(w1==w2||(w2*d2)%w1);d1=w2*d2/w1;
+  const [q,u]=P([[`👷 ${w1} Arbeiter brauchen ${d1} Tage für eine Baustelle. Wie viele Tage brauchen ${w2} Arbeiter?`,'Tage'],[`Mit ${w1} Pumpen ist ein Becken in ${d1} Stunden leer. Wie lange dauert es mit ${w2} Pumpen?`,'h'],[`🐴 Das Futter reicht für ${w1} Pferde ${d1} Tage. Wie lange reicht es für ${w2} Pferde?`,'Tage']]);
+  return N(q,d2,u,[rd(d1/w1*w2,1),d1+w1-w2])}},
+pro:{name:'Prozentrechnung',sym:'%',col:'#e8590c',heft:'13',
+ ex:`<b>Prozentwert:</b> W = G · p : 100 &nbsp;·&nbsp; 20 % von 80 € = 80 · 20 : 100 = <b>16 €</b><br><b>Tipp:</b> 10 % = durch 10 &nbsp;·&nbsp; 50 % = die Hälfte &nbsp;·&nbsp; 25 % = ein Viertel`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.6){const p=P([10,50,25,100,20]),G={10:R(2,30)*10,50:R(2,40)*2,25:R(2,25)*4,100:R(10,200),20:R(2,20)*5}[p];return bk?N(`${p} % von ${B} € = ${G*p/100} €`,G,'€',[G*p/100*p]):N(`${p} % von ${G} € =`,G*p/100,'€',[rd(G/p,2),G*p/10,G-p])}
+   const [n,d,p]=P([[1,2,50],[1,4,25],[3,4,75],[1,10,10],[1,5,20],[2,5,40]]);return N(`${F(n,d)} = ${B} %`,p,'%',[d*10,n*10+d,100-p])}
+  if(l==2){const t=bk?'gw':P(['pw','ps','gw']);
+   if(t=='pw'){const p=R(1,19)*5,G=R(2,20)*20;return N(`${p} % von ${G} € =`,G*p/100,'€',[rd(G/p,2),G*p/10,G-p])}
+   if(t=='ps'){const G=P([20,25,40,50,80,200]);let p;do{p=R(1,19)*5}while((G*p)%100);const W=G*p/100;return N(`${W} € von ${G} € sind ${B} %`,p,'%',[rd(W/G,2),W,100-p])}
+   const p=P([10,20,25,50]),G=R(2,20)*20,W=G*p/100;return N(`${p} % sind ${W} €. 100 % sind ${B} €`,G,'€',[W*p,W+p,rd(W*p/100,2)])}
+  const t=P(['gw','rab','mwst','zins']);
+  if(t=='gw'){const p=P([15,30,40,60,75]),G=R(2,20)*20,W=G*p/100;return N(`🚲 ${p} % einer Radtour sind ${W} km geschafft. Wie lang ist die ganze Tour?`,G,'km',[rd(W*p/100,2),W+100-p,W*2])}
+  if(t=='rab'){const pr=R(4,30)*10,p=P([10,15,20,25,30]);return N(`🏷️ Eine Jacke kostet ${pr} €. Im Sale gibt es ${p} % Rabatt. Wie viel kostet sie jetzt?`,rd(pr*(1-p/100),2),'€',[rd(pr*p/100,2),pr-p,rd(pr*(1+p/100),2)],{money:1})}
+  if(t=='mwst'){const n=R(10,90)*10;return N(`Ein Fahrrad kostet ohne MwSt. ${n} €. Dazu kommen 19 % MwSt. Preis mit MwSt.?${TR}`,rd(n*1.19,2),'€',[rd(n*0.19,2),n+19,rd(n*1.9,2)],{money:1,tr:1})}
+  const K=R(2,20)*100,p=P([1,2,3,4,5]);return N(`💰 Du legst ${K} € ein Jahr lang an. Zinssatz: ${p} %. Wie viel Zinsen bekommst du?`,K*p/100,'€',[K+K*p/100,K*p/10,K/p])}},
+dat:{name:'Daten & Zufall',sym:'⚄',col:'#5c940d',heft:'10 / 15',
+ ex:`<b>Mittelwert:</b> alle addieren, durch Anzahl teilen: (4 + 6 + 8) : 3 = 6<br><b>Median:</b> sortieren, mittlerer Wert &nbsp;·&nbsp; <b>Spannweite:</b> größter − kleinster Wert &nbsp;·&nbsp; <b>Wahrscheinlichkeit:</b> ${F('günstige','alle')}`,
+ gen(l,bk){const sum=a=>a.reduce((s,x)=>s+x,0);
+  if(l==1){if(Math.random()<.5){const L=Array.from({length:5},()=>R(2,30)),mx=Math.max(...L),mn=Math.min(...L);return N(`${chips(L)}<br>Spannweite =`,mx-mn,'',[mx,mn,mx+mn])}
+   const m=R(10,15),o=[R(-3,3),R(-3,3),R(-3,3)];o.push(-sum(o));const L=o.map(x=>m+x);return bk?N(`Mittelwert von 4 Zahlen ist ${m}. Drei Zahlen sind ${L[0]}, ${L[1]}, ${L[2]}. Die vierte ist`,L[3],'',[m,4*m]):N(`${chips(L)}<br>Mittelwert =`,m,'',[sum(L),m+1,m-1])}
+  if(l==2){const t=P(['mw5','med','wurf']);
+   if(t=='mw5'){const L=Array.from({length:5},()=>R(1,20));return N(`🎯 Punkte: ${chips(L)}<br>Mittelwert =`,sum(L)/5,'',[sum(L),Math.round(sum(L)/5)+1])}
+   if(t=='med'){const n=P([5,7]),L=Array.from({length:n},()=>R(1,30)),s=[...L].sort((a,b)=>a-b);return N(`${chips(L)}<br>Median =`,s[(n-1)/2],'',[L[(n-1)/2],Math.round(sum(L)/n)])}
+   const [tx,n]=P([['eine 6',1],['eine gerade Zahl',3],['eine Zahl größer als 4',2],['eine 1 oder 2',2],['eine ungerade Zahl',3]]);return Fr(`🎲 Du würfelst einmal. Wahrscheinlichkeit für ${tx}?`,n,6,false,[[1,n+1],[6,n],[n,12]])}
+  const t=P(['med6','urne','mw']);
+  if(t=='med6'){const L=Array.from({length:6},()=>R(1,40)),s=[...L].sort((a,b)=>a-b);return N(`${chips(L)}<br>Median =`,(s[2]+s[3])/2,'',[s[2],s[3],L[2]])}
+  if(t=='urne'){const r=R(1,8),b=R(1,8),g=R(0,5),n=r+b+g;return Fr(`${dots('#e03131',r)}${dots('#1c7ed6',b)}${dots('#2f9e44',g)}<br>Im Beutel: ${r} rote, ${b} blaue, ${g} grüne Kugeln. Du ziehst eine. P(rot) =`,r,n,false,[[r,b+g||1],[1,n],[r,n+1]])}
+  const m=R(8,20);let L;do{L=[R(m-6,m+6),R(m-6,m+6),R(m-6,m+6)]}while(4*m-sum(L)<0);return N(`Der Mittelwert von 4 Zahlen ist ${m}. Drei davon sind ${L.join(', ')}. Wie heißt die vierte?`,4*m-sum(L),'',[m,4*m,sum(L)-3*m])}},
+dri:{name:'Dreiecke',sym:'△',col:'#1d4e89',heft:'14',
+ ex:`<b>Winkelsumme:</b> α + β + γ = 180° &nbsp;·&nbsp; α = 50°, β = 70° → γ = 180° − 50° − 70° = <b>60°</b><br><b>Fläche:</b> A = g · h : 2`,
+ gen(l,bk){
+  if(l==1){const a=R(30,80),b=R(30,150-a),g=180-a-b;return bk?N(`${triSVG('α = ?',b+'°',g+'°')}Berechne α.`,a,'°',[180-b,360-b-g]):N(`${triSVG(a+'°',b+'°','γ = ?')}Berechne γ.`,g,'°',[180-a,360-a-b,a+b])}
+  if(l==2){if(Math.random()<.5){const w=R(30,80);return N(`${triSVG(w+'°',w+'°','?',1)}Gleichschenklig: Basiswinkel je ${w}°. Spitzenwinkel?`,180-2*w,'°',[180-w,90-w])}
+   let g,h;do{g=R(3,14);h=R(2,12)}while((g*h)%2);return N(`${triHSVG(g,h)}Berechne den Flächeninhalt A.`,g*h/2,'cm²',[g*h,g+h])}
+  const t=P(['sp','hb','rw']);
+  if(t=='sp'){const s=R(10,70)*2;return N(`${triSVG('?','?',s+'°',1)}Gleichschenklig: Spitzenwinkel ${s}°. Wie groß ist ein Basiswinkel?`,(180-s)/2,'°',[180-s,s/2])}
+  if(t=='hb'){let g,h;do{g=R(4,12);h=R(3,10)}while((g*h)%2);const A=g*h/2;return N(`Ein Dreieck hat A = ${A} cm² und g = ${g} cm. Wie lang ist die Höhe h?`,h,'cm',[rd(A/g,2),2*A])}
+  const b=R(20,70);return N(`${triSVG('90°',b+'°','γ = ?')}Rechtwinkliges Dreieck. Berechne γ.`,90-b,'°',[180-b,90+b])}}
+};
+
+
+function mcOpts(t){const o=[t.ah];
+ if(t.chk.t=='num'){const v=t.chk.v,st=Number.isInteger(v)?(Math.abs(v)>=100?10:1):(Math.abs(rd(v*10)-v*10)>1e-9?0.01:0.1);
+  for(const x of [...(t.distV||[]),v+st,v-st,v*10,v/10,v+2*st,v-2*st,v+5*st]){if(o.length>=4)break;if(!isFinite(x))continue;const xr=rd(x,5);if(v>0&&xr<0)continue;const h=t.money?fm(xr)+' €':f(xr,5)+(t.unit?' '+t.unit:'');if(!o.includes(h))o.push(h)}}
+ else{for(const h of t.distH||[]){if(o.length>=4)break;if(!o.includes(h))o.push(h)}
+  if(t.frac){let k=1;while(o.length<4&&k<6){const h=FH(t.chk.n+k,t.chk.d+k%2);if(!o.includes(h))o.push(h);k++}}}
+ return sh(o)}
+
+function parse(s){s=s.trim().toLowerCase().replace(/[−–]/g,'-').replace(/[a-zäöü²³€°%]/g,'').replace(/\s/g,'');
+ if(/^-?\d+\/-?\d+$/.test(s)){const [a,b]=s.split('/').map(Number);return b?{n:a,d:b,v:a/b}:null}
+ s=s.replace(',','.');return /^-?\d*\.?\d+$/.test(s)?{v:Number(s)}:null}
+function check(t,inp){const c=t.chk;
+ if(c.t=='text'){const v=inp.trim().toLowerCase().replace(/\s|uhr/g,'').replace('.',':');return c.v.includes(v)?'ok':'no'}
+ const p=parse(inp);if(!p)return 'form';
+ const eq=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b));
+ if(c.t=='num')return eq(p.v,c.v)?'ok':'no';
+ if(p.d!==undefined){if(p.n*c.d!==c.n*p.d)return 'no';if(c.red&&gcd(p.n,p.d)!==1)return 'unred';return 'ok'}
+ if(c.red&&c.d!==1)return eq(p.v,c.n/c.d)?'asfrac':'no';
+ return eq(p.v,c.n/c.d)?'ok':'no'}
+
+/* ---------- Neue Themen Kl. 8–9 ---------- */
+const sg=n=>n<0?` − ${f(-n)}`:n>0?` + ${f(n)}`:'';
+function tStr(a,b,v){let s='';if(a)s=(a==-1?'−':a==1?'':f(a))+v;if(b)s+=s?(b<0?' − ':' + ')+f(Math.abs(b)):f(b);return s||'0'}
+function Tm(q,a,b,v,d){const ah=tStr(a,b,v);return {q,chk:{t:'term',a,b,v},ah,unit:'',distH:[...new Set(d.map(([x,y])=>tStr(x,y,v)))].filter(h=>h!==ah)}}
+function parseTerm(s,v){s=String(s).toLowerCase().replace(/[−–]/g,'-').replace(/[\s·*]/g,'').replace(/,/g,'.');if(!s)return null;
+ const re=/([+-]?)(\d*\.?\d*)([a-z]?)/y;let pos=0,a=0,b=0,nx=0,nc=0;
+ while(pos<s.length){re.lastIndex=pos;const m=re.exec(s);if(!m||!m[0])return null;const sgn=m[1]=='-'?-1:1;
+  if(!m[2]&&!m[3])return null;if(m[3]){if(m[3]!==v)return null;a+=sgn*(m[2]===''?1:parseFloat(m[2]));nx++}else{b+=sgn*parseFloat(m[2]);nc++}pos=re.lastIndex}
+ return {a,b,nx,nc}}
+function checkTerm(c,inp){const p=parseTerm(inp,c.v);if(!p)return 'form';const eq=Math.abs(p.a-c.a)<1e-9&&Math.abs(p.b-c.b)<1e-9;if(!eq)return 'no';return (p.nx>1||p.nc>1)?'unred':'ok'}
+const fn=(m,n)=>'y = '+tStr(m,n,'x');
+function rtSVG(la,lb,lc){return `<svg class="fig" viewBox="0 0 220 140" width="190"><polygon points="30,120 190,120 30,20" fill="#e6fcf5" stroke="#087f5b" stroke-width="2.5"/><rect x="30" y="106" width="14" height="14" fill="none" stroke="#087f5b" stroke-width="2"/><text x="110" y="136" text-anchor="middle">${la}</text><text x="24" y="74" text-anchor="end">${lb}</text><text x="118" y="62">${lc}</text></svg>`}
+Object.assign(T,{
+ter:{name:'Terme',sym:'3x',col:'#0c8599',heft:'Modul 8.2',grp:'89',
+ ex:`<b>Termwert:</b> 2x + 5 für x = 3 → 2 · 3 + 5 = <b>11</b><br><b>Zusammenfassen:</b> nur Gleichartiges: 3x + 5x − 2x = <b>6x</b> · 4a + 3 + 2a = <b>6a + 3</b><br><b>Klammer auflösen:</b> 3(x + 4) = 3 · x + 3 · 4 = <b>3x + 12</b>`,
+ gen(l,bk){const v=P(['x','x','a','y']);
+  if(l==1){if(Math.random()<.5){const a=R(2,9),b=R(1,15),x=R(2,6);return bk?N(`Für welches x gilt ${a}x + ${b} = ${a*x+b}?`,x,'',[x+1,a*x,x+b]):N(`Berechne ${a}x + ${b} für x = ${x}.`,a*x+b,'',[a+x+b,a*(x+b),a*x])}
+   const a=R(2,7),c=R(2,7);return Tm(`Fasse zusammen: ${a}${v} + ${c}${v} =`,a+c,0,v,[[a*c,0],[a+c+1,0],[a+c-1,0],[a+c+2,0]])}
+  if(l==2){const t=P(['zus','zus2','wert']);
+   if(t=='wert'){const a=R(2,6),b=R(1,9),x=-R(1,5);return N(`Berechne ${a}x − ${b} für x = ${f(x)}.`,a*x-b,'',[-a*x-b,a*x+b,a+x-b])}
+   if(t=='zus'){const a=R(4,9),c=R(1,a-1),d=R(2,6);return Tm(`Fasse zusammen: ${a}${v} − ${c}${v} + ${d}${v} =`,a-c+d,0,v,[[a+c+d,0],[a-c-d,0],[a-c+d+1,0]])}
+   const a=R(2,8),b=R(3,9),c=R(2,7),d=R(1,b-1);return Tm(`Fasse zusammen: ${a}${v} + ${b} + ${c}${v} − ${d} =`,a+c,b-d,v,[[a+c+b-d,0],[a+c,b+d],[a+b,c-d],[a+c,d-b]])}
+  const t=P(['kl1','kl2','kl3']);
+  if(t=='kl1'){const k=R(2,9),b=R(1,9);return Tm(`Löse die Klammer auf: ${k}(${v} + ${b}) =`,k,k*b,v,[[k,b],[1,k*b],[k+1,k*b]])}
+  if(t=='kl2'){const k=R(2,6),b=R(1,9);return Tm(`Löse die Klammer auf: −${k}(${v} − ${b}) =`,-k,k*b,v,[[-k,-k*b],[-k,-b],[k,k*b]])}
+  const k=R(2,5),b=R(1,6),c=R(2,6);return Tm(`Vereinfache: ${k}(${v} + ${b}) + ${c}${v} =`,k+c,k*b,v,[[k+c,b],[1+c,k*b],[k*c,k*b],[k+c+1,k*b],[k+c,k*b+c]])}},
+gle:{name:'Gleichungen',sym:'x=',col:'#5f3dc4',heft:'Modul 8.2',grp:'89',
+ ex:`<b>Ziel:</b> x steht allein.<br>2x + 5 = 17 &nbsp;<b>| − 5</b> → 2x = 12 &nbsp;<b>| : 2</b> → <b>x = 6</b><br><b>Probe:</b> 2 · 6 + 5 = 17 ✓`,
+ gen(l,bk){const s=l==3?R(-6,12):R(1,12);
+  if(l==1){const t=P(['add','sub','mul']),a=R(2,20);
+   if(t=='add')return N(`x + ${a} = ${s+a} &nbsp;→ x =`,s,'',[s+2*a,s+a+1]);
+   if(t=='sub')return N(`x − ${a} = ${s} &nbsp;→ x =`,s+a,'',[Math.abs(s-a),s]);
+   const k=R(2,9);return N(`${k}x = ${k*s} &nbsp;→ x =`,s,'',[k*s-k,k*s*k,s+k])}
+  if(l==2){const k=R(2,9),b=R(1,20);return Math.random()<.5?N(`${k}x + ${b} = ${k*s+b} &nbsp;→ x =`,s,'',[s+1,k*s,rd((k*s+2*b)/k,2)]):N(`${k}x − ${b} = ${k*s-b} &nbsp;→ x =`,s,'',[s-1,k*s,rd((k*s-2*b)/k,2)])}
+  if(Math.random()<.5){const a=R(3,9),c=R(1,a-1),b=R(-10,10),d=(a-c)*s+b;return N(`${a}x${sg(b)} = ${c}x${sg(d)} &nbsp;→ x =`,s,'',[-s,s+1,rd((d-b)/(a+c),2)])}
+  const k=R(2,6),b=R(1,8);return N(`${k}(x + ${b}) = ${f(k*(s+b))} &nbsp;→ x =`,s,'',[s+b,rd(k*(s+b)/k,2)+b,s-1])}},
+zin:{name:'Zinsrechnung',sym:'Z',col:'#e67700',heft:'Modul 8.3',grp:'89',
+ ex:`<b>Zinsen für 1 Jahr:</b> Z = K · p : 100 &nbsp;· 800 € zu 3 % → 800 · 3 : 100 = <b>24 €</b><br><b>Für Monate:</b> Z = K · p : 100 · m : 12 &nbsp;· K = Kapital, p = Zinssatz`,
+ gen(l,bk){
+  if(l==1){const K=R(2,20)*100,p=P([1,2,3,4,5]);return bk?N(`💰 ${K} € liegen 1 Jahr lang zu ${p} % auf dem Konto. Wie viel Geld ist es am Ende?`,K+K*p/100,'€',[K*p/100,K+p,K+K*p/10],{money:1}):N(`💰 ${K} € werden 1 Jahr lang zu ${p} % angelegt. Wie viel Zinsen gibt es?`,K*p/100,'€',[K*p/10,K+K*p/100,K/p],{money:1})}
+  if(l==2){const K=R(2,20)*100,p=R(1,6),Z=K*p/100;return Math.random()<.5?N(`Für ${K} € gibt es nach 1 Jahr ${Z} € Zinsen. Wie hoch ist der Zinssatz?`,p,'%',[Z/10,rd(K/Z,2),p*10]):N(`Bei ${p} % Zinsen gibt es nach 1 Jahr ${Z} € Zinsen. Wie groß ist das Kapital?`,K,'€',[Z*p,rd(Z*p/100,2),K/10])}
+  const K=R(6,48)*100,p=P([1.5,2,2.5,3,4,6]),m=P([3,4,6,8,9]),Z=rd(K*p/100*m/12,2);
+  return N(`${P(['🏦 Sparbuch','💳 Kredit'])}: ${K} € zu ${f(p)} % für ${m} Monate. Wie viel Zinsen?${TR}`,Z,'€',[rd(K*p/100,2),rd(K*p/100*m,2),rd(K*p/100/m,2)],{money:1,tr:1})}},
+lin:{name:'Lineare Funktionen',sym:'y=',col:'#1864ab',heft:'Modul 8.4',grp:'89',
+ ex:`<b>y = m · x + n</b> &nbsp;(m = Steigung, n = y-Achsenabschnitt)<br>y = 2x − 3 für x = 4 → y = 2 · 4 − 3 = <b>5</b><br><b>Steigung</b> aus P(1|2) und Q(3|8): m = (8 − 2) : (3 − 1) = <b>3</b>`,
+ gen(l,bk){
+  if(l==1){const m=R(1,5),n=R(-6,8),x=R(0,6);if(Math.random()<.3)return N(`Wie groß ist n bei ${fn(m,n)}?`,n,'',[-n,m,n+m]);return bk?N(`${fn(m,n)}. Für welches x ist y = ${f(m*x+n)}?`,x,'',[m*x+n,x+1,m*x]):N(`${fn(m,n)}. Berechne y für x = ${x}.`,m*x+n,'',[m*x-n,m+x+n,m*(x+n)])}
+  if(l==2){if(Math.random()<.3){const m=P([-3,-2,-1,2,3,4,5]),n=R(-6,8);return N(`Wie groß ist die Steigung m bei ${fn(m,n)}?`,m,'',[-m,n,m+n])}
+   let m;do{m=R(-4,5)}while(!m);const x1=R(-2,3),dx=R(1,4),y1=R(-5,5);return N(`Steigung m der Geraden durch P(${f(x1)}|${f(y1)}) und Q(${f(x1+dx)}|${f(y1+m*dx)})?`,m,'',[dx,m*dx,-m])}
+  const t=P(['probe','null','xaus']),m=P([-3,-2,2,3,4]),n=R(-8,8);
+  if(t=='probe'){const x=R(-3,5),yes=Math.random()<.5,y=m*x+n+(yes?0:P([-2,-1,1,2])),a=yes?'ja':'nein';return Tx(`Liegt der Punkt P(${f(x)}|${f(y)}) auf der Geraden ${fn(m,n)}? <small>(ja / nein)</small>`,[a],a,[yes?'nein':'ja'])}
+  if(t=='null'){const x0=R(-4,6),mm=P([1,2,3,4]);return N(`Wo schneidet ${fn(mm,-mm*x0)} die x-Achse? &nbsp;x =`,x0,'',[-x0,-mm*x0,mm*x0])}
+  const x=R(-4,6);return N(`${fn(m,n)}. Für welches x ist y = ${f(m*x+n)}?`,x,'',[-x,m*x+n,x+1])}},
+pri:{name:'Flächen & Prismen',sym:'▱',col:'#a61e4d',heft:'Modul 8.1 / 8.5',grp:'89',
+ ex:`<b>Parallelogramm:</b> A = g · h &nbsp;· <b>Trapez:</b> A = (a + c) : 2 · h<br><b>Prisma:</b> V = G · h (Grundfläche mal Körperhöhe)<br><b>Quader-Oberfläche:</b> O = 2 · (a·b + a·c + b·c)`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const g=R(3,14),h=R(2,10);return bk?N(`Parallelogramm: A = ${g*h} cm², g = ${g} cm. Wie groß ist h?`,h,'cm',[g*h-g,rd(g*h/2,1)]):N(`Parallelogramm: g = ${g} cm, h = ${h} cm. A = ?`,g*h,'cm²',[2*(g+h),g*h/2])}
+   let a,c;do{a=R(4,14);c=R(2,a-1)}while((a+c)%2);const h=R(2,9);return N(`Trapez: a = ${a} cm, c = ${c} cm, h = ${h} cm. A = ?`,(a+c)/2*h,'cm²',[(a+c)*h,a*c,(a+c+h)])}
+  if(l==2){if(Math.random()<.5){let g,hd;do{g=R(3,10);hd=R(2,8)}while((g*hd)%2);const k=R(3,12);return N(`Dreiecksprisma: Grunddreieck g = ${g} cm, h = ${hd} cm; Körperhöhe ${k} cm. V = ?`,g*hd/2*k,'cm³',[g*hd*k,g+hd+k,g*hd/2+k])}
+   const a=R(2,9),b=R(2,8),c=R(2,7);return N(`${boxSVG}Quader: a = ${a} cm, b = ${b} cm, c = ${c} cm. Oberfläche O = ?`,2*(a*b+a*c+b*c),'cm²',[a*b*c,a*b+a*c+b*c,4*(a+b+c)])}
+  if(Math.random()<.5){const L=P([8,10,12,15,20]),B=P([4,5,6,8]),T0=P([1.5,2,2.5]);return N(`🏊 Ein Becken ist ${L} m lang, ${B} m breit und ${f(T0)} m tief. Wie viel m³ Wasser passen hinein?`,rd(L*B*T0),'m³',[rd(L*B*T0*1000),L+B+T0,rd(2*(L*B+L*T0+B*T0))])}
+  let a,c;do{a=R(4,10);c=R(2,a-1)}while((a+c)%2);const h=R(2,5),k=R(5,20);return N(`Ein Graben hat einen Trapez-Querschnitt: a = ${a} dm, c = ${c} dm, h = ${h} dm; Länge ${k} dm. V = ? (in dm³ = Liter)`,(a+c)/2*h*k,'l',[(a+c)*h*k,a*c*h*k/2,(a+c)/2*h])}},
+zuo:{name:'Zuordnungen',sym:'↗',col:'#2b8a3e',heft:'Modul 7.2',grp:'89',
+ ex:`<b>Proportional:</b> doppelt so viel → doppelt so viel (Äpfel und Preis)<br><b>Antiproportional:</b> doppelt so viel → halb so viel (Arbeiter und Dauer)<br><b>Tabelle:</b> erst auf 1 rechnen, dann malnehmen bzw. teilen.`,
+ gen(l,bk){
+  if(l==1){if(Math.random()<.5){const pr=['Anzahl Brötchen → Preis','Liter Benzin → Kosten','Arbeitsstunden → Lohn','Gewicht Äpfel → Preis','Fahrzeit bei gleichem Tempo → Strecke'],an=['Anzahl Arbeiter → Dauer der Arbeit','Geschwindigkeit → Fahrzeit','Anzahl Personen → Stück Pizza pro Person','Anzahl Pumpen → Zeit zum Leeren','Anzahl Kinder → Gewinn pro Kind'];
+    const p=Math.random()<.5,a=p?'proportional':'antiproportional';return Tx(`Ist die Zuordnung „${P(p?pr:an)}“ proportional oder antiproportional?`,[a],a,[p?'antiproportional':'proportional'])}
+   const k=R(2,9),x1=R(2,5),x2=R(6,10);return N(`Proportional: ${x1} → ${k*x1} &nbsp;·&nbsp; ${x2} → ${B}`,k*x2,'',[k*x1+x2,x2*x1,k*x2+k])}
+  if(l==2){let x1,x2,y2;do{x1=R(2,6);x2=R(2,12);y2=R(2,20)}while(x1==x2||(x2*y2)%x1);const y1=x2*y2/x1;return N(`Antiproportional: ${x1} → ${y1} &nbsp;·&nbsp; ${x2} → ${B}`,y2,'',[rd(y1/x1*x2,2),y1+x1-x2,y1*x2])}
+  const anti=Math.random()<.5;let x=[R(2,4)];x.push(x[0]*2,x[0]*4);const k=anti?x[0]*4*R(2,4):R(2,9);const y=x.map(v=>anti?k/v:k*v);
+  return N(`Erkenne den Typ und ergänze: ${x.map((v,i)=>i<2?`${v} → ${f(y[i])}`:`${v} → ${B}`).join(' &nbsp;·&nbsp; ')}`,y[2],'',[anti?y[1]*2:y[1]/2,y[1]+(y[1]-y[0]),y[0]])}},
+pyt:{name:'Satz des Pythagoras',sym:'a²',col:'#087f5b',heft:'Modul 9.1',grp:'89',
+ ex:`<b>a² + b² = c²</b> &nbsp;(c ist die längste Seite, gegenüber dem rechten Winkel)<br>a = 3, b = 4 → c² = 9 + 16 = 25 → <b>c = 5</b><br><b>Kathete:</b> a² = c² − b²`,
+ gen(l,bk){const TT=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20]];
+  if(l==1){const [a,b,c]=P(TT.slice(0,2)).map(x=>x*P([1,1,2]));return N(`${rtSVG(a+' cm',b+' cm','c = ?')}Wie lang ist die Hypotenuse c?`,c,'cm',[a+b,a*a+b*b,c+1])}
+  if(l==2){const [a,b,c]=P(TT);return Math.random()<.5?N(`${rtSVG('a = ?',b+' cm',c+' cm')}Wie lang ist die Kathete a?`,a,'cm',[c-b,c*c+b*b,a+1]):N(`${rtSVG(a+' cm',b+' cm','c = ?')}Wie lang ist die Hypotenuse c?`,c,'cm',[a+b,a*a+b*b,c-1])}
+  if(Math.random()<.5){const a=R(2,9),b=R(2,9),c=rd(Math.sqrt(a*a+b*b),1);if(Number.isInteger(Math.sqrt(a*a+b*b)))return this.gen(l,bk);return N(`${rtSVG(a+' cm',b+' cm','c = ?')}Berechne c auf eine Nachkommastelle gerundet.${TR}`,c,'cm',[a+b,a*a+b*b,rd(c+0.1,1)],{tr:1})}
+  const [L,w,h]=P([[5,1.4,4.8],[2.5,0.7,2.4],[13,5,12],[10,6,8],[5,3,4]]);return N(`🪜 Eine ${f(L)} m lange Leiter steht ${f(w)} m von der Wand entfernt. Wie hoch reicht sie an der Wand?${TR}`,h,'m',[rd(L-w,2),rd(L+w,2),rd(Math.sqrt(L*L+w*w),1)],{tr:1})}},
+kre:{name:'Kreis, Zylinder & Maßstab',sym:'π',col:'#862e9c',heft:'Modul 9.2 / 9.4',grp:'89',
+ ex:`<b>Kreis:</b> u = 2 · π · r &nbsp;· A = π · r² &nbsp;(π ≈ 3,14)<br><b>Zylinder:</b> V = π · r² · h<br><b>Maßstab 1 : 100:</b> 1 cm auf dem Plan = 100 cm = 1 m in echt`,
+ gen(l,bk){
+  if(l==1){const t=P(['ms','ms2','dr']);
+   if(t=='dr'){const r=R(2,15);return bk?N(`Ein Kreis hat den Radius r = ${r} cm. Wie groß ist der Durchmesser d?`,2*r,'cm',[r/2,r*r]):N(`Ein Kreis hat den Durchmesser d = ${2*r} cm. Wie groß ist der Radius r?`,r,'cm',[4*r,2*r])}
+   if(t=='ms'){const c=R(2,15);return N(`🗺️ Plan im Maßstab 1 : 100. Eine Wand ist auf dem Plan ${c} cm lang. Wie lang ist sie in echt?`,c,'m',[c*100,c/10,c*10])}
+   const c=R(2,9);return N(`Modellauto im Maßstab 1 : 10 ist ${c*2} cm lang. Wie lang ist das echte Teil?`,c*20,'cm',[c*2,c*200,c*2+10])}
+  if(l==2){const r=R(2,10);if(Math.random()<.3){const c=R(2,12);return N(`🗺️ Karte im Maßstab 1 : 25 000. Auf der Karte sind es ${c} cm. Wie viele km sind es in echt?`,rd(c*0.25,2),'km',[c*25,rd(c*2.5,2),rd(c*0.025,3)])}
+   return Math.random()<.5?N(`Kreis mit r = ${r} cm. Berechne den Umfang u (π ≈ 3,14).${TR}`,rd(2*3.14*r,2),'cm',[rd(3.14*r*r,2),rd(3.14*r,2),rd(2*r*3,2)],{tr:1}):N(`Kreis mit r = ${r} cm. Berechne den Flächeninhalt A (π ≈ 3,14).${TR}`,rd(3.14*r*r,2),'cm²',[rd(2*3.14*r,2),rd(3.14*2*r,2),rd(r*r,2)],{tr:1})}
+  const r=R(2,8),h=R(5,20);if(Math.random()<.5)return N(`🥫 Zylinder: r = ${r} cm, h = ${h} cm. Berechne das Volumen V (π ≈ 3,14).${TR}`,rd(3.14*r*r*h,2),'cm³',[rd(2*3.14*r*h,2),rd(3.14*r*h,2),rd(3.14*r*r,2)],{tr:1});
+  const d=R(4,20);return N(`Kreis mit Durchmesser d = ${d} cm. Berechne A (π ≈ 3,14).${TR}`,rd(3.14*(d/2)**2,2),'cm²',[rd(3.14*d*d,2),rd(3.14*d,2),rd(2*3.14*d,2)],{tr:1})}}
+});
+function grpHead(k){const ks=Object.keys(T),i=ks.indexOf(k),g=T[k].grp||'57';if(i===0||((T[ks[i-1]].grp||'57')!==g))return `<div style="grid-column:1/-1;font-weight:800;font-size:15px;margin-top:${i?14:0}px;opacity:.85">${g=='89'?'✨ Neu: Klasse 8–9':'🔁 Wiederholung Klasse 5–7'}</div>`;return ''}
+
+</script>
+<script>
+/* Mathe-Snacks – Inhalte. Bei Optionen ist immer die ERSTE die richtige (wird gemischt). */
+const mkT=(a,cls='')=>`<div class="mk ${cls}">${a}</div>`;
+const row=l=>`<div class="mrow">${l.map(x=>`<span>${x}</span>`).join('')}</div>`;
+const nl=`<svg viewBox="0 0 260 54" width="250" class="fig"><line x1="10" y1="26" x2="250" y2="26" stroke="#334" stroke-width="2"/>${[-5,-4,-3,-2,-1,0,1,2,3,4,5].map((n,i)=>`<line x1="${20+i*22}" y1="20" x2="${20+i*22}" y2="32" stroke="#334" stroke-width="${n?1.5:3}"/><text x="${20+i*22}" y="48" text-anchor="middle" font-size="12" fill="${n<0?'#c92a2a':n>0?'#2b8a3e':'#000'}" font-weight="700">${n<0?'−'+(-n):n}</text>`).join('')}<text x="40" y="12" font-size="11" fill="#c92a2a">← kleiner</text><text x="190" y="12" font-size="11" fill="#2b8a3e">größer →</text></svg>`;
+const quarter=`<svg viewBox="0 0 120 70" width="130" class="fig"><rect x="4" y="4" width="26" height="60" fill="#ff922b" stroke="#333"/><rect x="32" y="4" width="26" height="60" fill="#ff922b" stroke="#333"/><rect x="60" y="4" width="26" height="60" fill="#ff922b" stroke="#333"/><rect x="88" y="4" width="26" height="60" fill="#fff" stroke="#333"/></svg>`;
+const angles=`<svg viewBox="0 0 280 70" width="270" class="fig" font-size="11" font-weight="700" text-anchor="middle">
+<g stroke="#1d4e89" stroke-width="2.5" fill="none"><path d="M10 55H60M10 55L45 25"/><path d="M80 55H130M80 55V10"/><path d="M150 55H200M150 55L125 20"/><path d="M225 55H275"/></g>
+<rect x="80" y="45" width="10" height="10" fill="none" stroke="#e03131"/><text x="35" y="68">spitz</text><text x="105" y="68">recht (90°)</text><text x="165" y="68">stumpf</text><text x="250" y="68">gestreckt</text></svg>`;
+const rtri=`<svg viewBox="0 0 200 120" width="180" class="fig" font-weight="800" font-size="15"><polygon points="20,100 170,100 20,20" fill="#e6fcf5" stroke="#087f5b" stroke-width="2.5"/><rect x="20" y="88" width="12" height="12" fill="none" stroke="#e03131" stroke-width="2"/><text x="8" y="64">a</text><text x="95" y="117">b</text><text x="102" y="54" fill="#c92a2a">c</text></svg>`;
+const scale=`<svg viewBox="0 0 200 46" width="200" class="fig" font-weight="800" font-size="13" text-anchor="middle"><polygon points="100,40 88,22 112,22" fill="#888"/><line x1="20" y1="18" x2="180" y2="18" stroke="#333" stroke-width="3"/><rect x="25" y="2" width="50" height="16" rx="3" fill="#d0ebff"/><text x="50" y="14">3x + 4</text><rect x="125" y="2" width="50" height="16" rx="3" fill="#d0ebff"/><text x="150" y="14">19</text></svg>`;
+
+const S=[
+/* ===== Klasse 5 ===== */
+{id:'nat',k:5,ic:'🔢',t:'Natürliche Zahlen',heft:'01',gen:'nat',w:'nat',st:'🏅',
+ merk:mkT(`<b>Stellenwerte</b>`+row(['T','H','Z','E'])+row(['3','4','7','2'])+`3 472 = 3 T + 4 H + 7 Z + 2 E<br><b>Runden:</b> Ziffer rechts daneben 0–4 ➜ ab, 5–9 ➜ auf`),
+ ex:{a:'Runde 3 472 auf <b>Hunderter</b>.',st:[
+  ['Welche Ziffer steht <b>rechts neben</b> der Hunderterstelle (4)?',['7','2','3']],
+  ['Die 7 ist größer als 4. Also …',['aufrunden ⬆️','abrunden ⬇️']],
+  ['Ergebnis?',['3 500','3 400','3 000']]]},
+ en:{q:'27 + 58 oder 58 + 27 – kommt dasselbe heraus?',o:['Ja, beide 85','Nein'],fb:'Beim Plus darfst du tauschen. Trick: Suche Zahlen, die zusammen glatte Zehner ergeben!'},
+ tip:'Rechne rückwärts: Bei ☐ + 133 = 697 rechnest du 697 − 133.'},
+{id:'koe',k:5,ic:'📦',t:'Körper, Flächen & Linien',heft:'02',st:'🎲',
+ merk:mkT(`${typeof boxSVG!=='undefined'?boxSVG:''}<b>Würfel:</b> 6 Flächen · 12 Kanten · 8 Ecken<br><b>∥</b> parallel = laufen nebeneinander, treffen sich nie<br><b>⊥</b> senkrecht = treffen sich im rechten Winkel`),
+ ex:{a:'Zähle die <b>Kanten</b> eines Würfels geschickt.',st:[
+  ['Wie viele Kanten hat der Deckel oben?',['4','6','8']],
+  ['Und der Boden unten?',['4','2','8']],
+  ['Wie viele senkrechte Kanten verbinden oben und unten?',['4','2','8']],
+  ['Zusammen?',['12','8','16']]]},
+ en:{q:'Würfel: 8 Ecken, 6 Flächen, 12 Kanten. Rechne Ecken + Flächen − Kanten.',o:['2','0','14'],fb:'Es kommt immer 2 heraus – auch beim Quader und bei der Pyramide! (Eulerscher Polyedersatz)'},
+ tip:'Stell dir einen Spielwürfel oder einen Karton vor und zähle Seite für Seite.',
+ ue:[()=>N('Wie viele Ecken hat ein Würfel?',8,'',[6,12]),()=>N('Wie viele Kanten hat ein Quader?',12,'',[8,6]),()=>N('Wie viele Flächen hat ein Quader?',6,'',[4,8]),
+  ()=>N('Eine Pyramide mit quadratischer Grundfläche: Wie viele Ecken?',5,'',[4,8]),()=>N('Wie viele Flächen hat ein Zylinder (Dose)?',3,'',[2,1]),()=>N('Wie viele Ecken hat eine Kugel?',0,'',[1,2]),
+  ()=>Tx('Zwei Geraden schneiden sich im rechten Winkel. Sie sind …',['senkrecht'],'senkrecht',['parallel','gleich lang']),()=>Tx('Zwei Geraden treffen sich nie. Sie sind …',['parallel'],'parallel',['senkrecht','gekreuzt']),
+  ()=>N('Ein Würfel hat 12 Kanten mit je 5 cm. Wie lang sind alle Kanten zusammen?',60,'cm',[30,25])]},
+{id:'kon',k:5,ic:'✏️',t:'Zeichnen & Konstruieren',heft:'03',st:'📐',
+ merk:mkT(angles+`spitz: unter 90° · recht: genau 90° · stumpf: zwischen 90° und 180°`),
+ ex:{a:'Ein Winkel misst <b>135°</b>. Welche Winkelart?',st:[
+  ['Ist 135° größer als 90°?',['Ja','Nein']],
+  ['Ist 135° kleiner als 180°?',['Ja','Nein']],
+  ['Also ist der Winkel …',['stumpf','spitz','gestreckt']]]},
+ en:{q:'🕒 Es ist 3 Uhr. Wie groß ist der Winkel zwischen den Zeigern?',o:['90°','180°','30°'],fb:'Von einer Zahl zur nächsten sind es 30° (360° : 12). 3 Stunden = 3 · 30° = 90°.'},
+ tip:'Vergleiche mit dem rechten Winkel (Ecke vom Heft): kleiner = spitz, größer = stumpf.',
+ ue:[()=>{const a=P([20,35,45,60,75,80]);return Tx(`Ein Winkel misst ${a}°. Er ist …`,['spitz'],'spitz',['stumpf','recht'])},
+  ()=>{const a=P([100,120,135,150,170]);return Tx(`Ein Winkel misst ${a}°. Er ist …`,['stumpf'],'stumpf',['spitz','gestreckt'])},
+  ()=>{const h=P([1,2,4,5,6]);return N(`🕐 Es ist ${h} Uhr. Wie groß ist der Winkel zwischen den Zeigern?`,h*30,'°',[h*15,h*60])},
+  ()=>{const a=R(3,16)*10;return N(`Zwei Winkel ergänzen sich zu einer Geraden (180°). Einer ist ${a}°. Der andere?`,180-a,'°',[90-a>0?90-a:360-a,360-a])},
+  ()=>N('Wie viele rechte Winkel hat ein Rechteck?',4,'',[2,1]),()=>N('Ein Vollwinkel hat wie viel Grad?',360,'°',[180,90])]},
+{id:'gro',k:5,ic:'⚖️',t:'Größen',heft:'04',gen:'gro',w:'gro',st:'📏',
+ merk:mkT(`<b>Längen</b>`+row(['km','m','dm','cm','mm'])+`<div class="mrow small"><span>·1000</span><span>·10</span><span>·10</span><span>·10</span></div>Groß ➜ klein: <b>mal</b> · klein ➜ groß: <b>geteilt</b><br>1 kg = 1000 g · 1 h = 60 min`),
+ ex:{a:'Rechne <b>3,5 m</b> in <b>cm</b> um.',st:[
+  ['Von m nach cm: Wie oft musst du mal rechnen?',['2 Stufen: · 100','1 Stufe: · 10','3 Stufen: · 1000']],
+  ['3,5 · 100 = ?',['350 cm','35 cm','3 500 cm']]]},
+ en:{q:'Was ist schwerer: 1 kg Federn oder 1000 g Eisen?',o:['Gleich schwer','Das Eisen','Die Federn'],fb:'1 kg = 1000 g. Es kommt auf die Zahl mit Einheit an, nicht auf das Material!'},
+ tip:'Große Einheit ➜ kleine Einheit: mal. Kleine ➜ große: geteilt.'},
+{id:'bre',k:5,ic:'🍕',t:'Brüche – Einstieg',heft:'05',gen:'bru',lv:[1,1,1,2,2],w:'bru',st:'🍕',
+ merk:mkT(quarter+`${F(3,4)}: Das Ganze in <b>4</b> Teile (Nenner), davon <b>3</b> nehmen (Zähler).<br>${F(1,2)} = 0,5 · ${F(1,4)} = 0,25`),
+ ex:{a:`Berechne ${F(3,4)} von 20 €.`,st:[
+  ['Zuerst: 20 € durch den Nenner teilen.',['20 : 4 = 5','20 · 4 = 80','20 : 3 ≈ 6,7']],
+  ['Dann mal den Zähler.',['5 · 3 = 15 €','5 + 3 = 8 €','5 · 4 = 20 €']]]},
+ en:{q:`Was ist mehr Pizza: ${F(1,2)} oder ${F(1,3)}?`,o:[F(1,2),F(1,3)],fb:'Je größer der Nenner, desto kleiner die Stücke. Durch 2 geteilt gibt größere Stücke als durch 3!'},
+ tip:'Erst durch den Nenner teilen, dann mal den Zähler.'},
+/* ===== Klasse 6 ===== */
+{id:'tei',k:6,ic:'➗',t:'Teiler, Vielfache, kgV & ggT',heft:'06',gen:'tei',w:'tei',st:'🔑',
+ merk:mkT(`<b>Teiler von 12:</b> 1, 2, 3, 4, 6, 12<br><b>Vielfache von 4:</b> 4, 8, 12, 16 …<br><b>durch 3 teilbar</b> ⇔ Quersumme durch 3 teilbar`),
+ ex:{a:'Ist <b>264</b> durch 3 teilbar?',st:[
+  ['Bilde die Quersumme.',['2 + 6 + 4 = 12','2 · 6 · 4 = 48','26 + 4 = 30']],
+  ['Ist 12 durch 3 teilbar?',['Ja','Nein']],
+  ['Also ist 264 …',['durch 3 teilbar ✅','nicht durch 3 teilbar']]]},
+ en:{q:'Welche Zahl hat genau zwei Teiler?',o:['11','9','15'],fb:'11 hat nur die Teiler 1 und 11. Solche Zahlen heißen Primzahlen.'},
+ tip:'Teiler kommen paarweise: 1 · 12, 2 · 6, 3 · 4.'},
+{id:'bru',k:6,ic:'½',t:'Brüche rechnen & vergleichen',heft:'07',gen:'bru',lv:[2,2,3,3,3],w:'bru',st:'🥧',
+ merk:mkT(`<b>Kürzen:</b> ${F(6,8)} = ${F(3,4)} (oben und unten : 2)<br><b>Addieren:</b> erst gleiche Nenner, dann Zähler plus.<br>${F(1,2)} + ${F(1,4)} = ${F(2,4)} + ${F(1,4)} = ${F(3,4)}`),
+ ex:{a:`Rechne ${F(1,3)} + ${F(1,6)}.`,st:[
+  ['Welcher gemeinsame Nenner passt?',['6','9','3']],
+  [`${F(1,3)} = ?`,[F(2,6),F(1,6),F(3,6)]],
+  [`${F(2,6)} + ${F(1,6)} = ?`,[F(3,6),F(3,12),F(2,6)]],
+  [`Kürze ${F(3,6)}.`,[F(1,2),F(1,3),F(3,6)]]]},
+ en:{q:`Ist ${F(2,4)} dasselbe wie ${F(1,2)}?`,o:['Ja – gekürzt mit 2','Nein, 2/4 ist mehr'],fb:'Zwei Viertel-Stücke sind genau eine halbe Pizza. Kürzen ändert den Wert nicht!'},
+ tip:'Nenner gleich machen – dann nur die Zähler rechnen. Der Nenner bleibt!'},
+{id:'dez',k:6,ic:'🔟',t:'Dezimalzahlen',heft:'08',gen:'dez',w:'dez',st:'💶',
+ merk:mkT(`<b>Komma unter Komma!</b><div class="calc">&nbsp;3,50<br>+1,25<br>―――<br>&nbsp;4,75</div>· 10 ➜ Komma 1 Stelle nach <b>rechts</b> · : 10 ➜ nach <b>links</b>`),
+ ex:{a:'Rechne <b>2,4 · 10</b>.',st:[
+  ['Wohin wandert das Komma?',['1 Stelle nach rechts','1 Stelle nach links','Es bleibt']],
+  ['Ergebnis?',['24','0,24','2,40']]]},
+ en:{q:'Was ist größer: 0,5 oder 0,45?',o:['0,5','0,45'],fb:'Fülle mit Null auf: 0,50 ist mehr als 0,45. Mehr Ziffern heißt nicht größer!'},
+ tip:'Komma unter Komma schreiben und leere Stellen mit 0 auffüllen.'},
+{id:'fla',k:6,ic:'📐',t:'Flächen & Rauminhalt',heft:'09',gen:'fla',w:'fla',st:'🧊',
+ merk:mkT(`<b>Rechteck</b> A = a · b &nbsp;(cm²)<br>u = 2a + 2b &nbsp;(cm)<br><b>Quader</b> V = a · b · c &nbsp;(cm³)`),
+ ex:{a:'Rechteck: a = 6 cm, b = 4 cm.',st:[
+  ['Flächeninhalt A = ?',['6 · 4 = 24 cm²','6 + 4 = 10 cm²','2·6 + 2·4 = 20 cm²']],
+  ['Umfang u = ?',['2·6 + 2·4 = 20 cm','6 · 4 = 24 cm','6 + 4 = 10 cm']]]},
+ en:{q:'Quadrat mit 4 cm Seite. Verdoppelst du die Seite, wird die Fläche …',o:['4-mal so groß','doppelt so groß','gleich groß'],fb:'16 cm² ➜ 64 cm². Doppelte Seite = vierfache Fläche!'},
+ tip:'Fläche: Seiten mal (cm²). Umfang: einmal außen herum (cm).'},
+{id:'dat',k:6,ic:'📊',t:'Daten & Zufall – Grundlagen',heft:'10',gen:'dat',lv:[1,1,2,2,2],w:'dat',st:'🎲',
+ merk:mkT(`<b>Mittelwert:</b> alle addieren, durch die Anzahl teilen<br><b>Median:</b> der Größe nach ordnen, Mitte nehmen<br><b>Spannweite:</b> größter − kleinster Wert`),
+ ex:{a:'Noten: 2, 3, 1, 4, 5. Mittelwert?',st:[
+  ['Summe?',['15','14','5']],
+  ['Wie viele Noten?',['5','15','4']],
+  ['Mittelwert = 15 : 5 = ?',['3','2,5','75']]]},
+ en:{q:'🎲 Würfel: Ist eine 6 seltener als eine 1?',o:['Nein, beide gleich oft (1/6)','Ja, die 6 ist seltener'],fb:'Jede Augenzahl hat die gleiche Chance: 1 von 6.'},
+ tip:'Mittelwert = Summe : Anzahl.'},
+/* ===== Klasse 7 ===== */
+{id:'rat',k:7,ic:'🌡️',t:'Rationale Zahlen',heft:'11',gen:'rat',w:'rat',st:'❄️',
+ merk:mkT(nl+`Plus ➜ nach rechts · Minus ➜ nach links<br>−5 ist <b>kleiner</b> als −2`),
+ ex:{a:'Rechne <b>−3 + 7</b>.',st:[
+  ['Wo startest du auf dem Zahlenstrahl?',['bei −3','bei 7','bei 0']],
+  ['7 Schritte nach …',['rechts','links']],
+  ['Wo landest du?',['4','−10','10']]]},
+ en:{q:'❄️ Was ist kälter: −8 °C oder −3 °C?',o:['−8 °C','−3 °C'],fb:'−8 liegt weiter links auf dem Zahlenstrahl, ist also kleiner – und kälter!'},
+ tip:'Denk ans Thermometer: wärmer = nach oben (+), kälter = nach unten (−).'},
+{id:'dre',k:7,ic:'🔀',t:'Zuordnungen & Dreisatz',heft:'12',gen:'dre',w:'dre',st:'🛒',
+ merk:mkT(`<b>Dreisatz</b><div class="calc">3 Hefte ➜ 6 €<br>1 Heft ➜ 2 € &nbsp;<small>(: 3)</small><br>5 Hefte ➜ 10 € <small>(· 5)</small></div>Immer erst auf <b>1</b> rechnen!`),
+ ex:{a:'4 Kugeln Eis kosten 6 €. Was kosten 6 Kugeln?',st:[
+  ['Erst: Was kostet 1 Kugel?',['6 € : 4 = 1,50 €','6 € · 4 = 24 €','6 € − 4 = 2 €']],
+  ['Dann 6 Kugeln:',['1,50 € · 6 = 9 €','1,50 € + 6 = 7,50 €','6 € + 6 = 12 €']]]},
+ en:{q:'4 Maler brauchen 6 Tage. Brauchen 8 Maler mehr oder weniger Tage?',o:['Weniger: 3 Tage','Mehr: 12 Tage'],fb:'Doppelt so viele Maler ➜ halb so viele Tage. Das ist eine antiproportionale Zuordnung.'},
+ tip:'Immer erst ausrechnen, was 1 Stück kostet – dann hochrechnen.'},
+{id:'pro',k:7,ic:'%',t:'Prozentrechnung',heft:'13',gen:'pro',w:'pro',st:'🏷️',
+ merk:mkT(`<b>W = G · p : 100</b><br>`+row(['10 % = : 10','25 % = : 4','50 % = : 2'])+`Grundwert G = das Ganze (100 %)`),
+ ex:{a:'Jacke 80 €, heute <b>25 % Rabatt</b>.',st:[
+  ['25 % von 80 € = ?',['80 : 4 = 20 €','80 : 25 = 3,20 €','80 − 25 = 55 €']],
+  ['Neuer Preis?',['80 − 20 = 60 €','80 + 20 = 100 €','20 €']]]},
+ en:{q:'100 € erst +10 %, dann −10 %. Wieder 100 €?',o:['Nein, 99 €','Ja, genau 100 €'],fb:'100 € ➜ 110 €. Dann 10 % von 110 € = 11 € weniger ➜ 99 €. Der Grundwert hat sich geändert!'},
+ tip:'10 % findest du schnell: durch 10. Daraus kannst du 20 %, 5 % … bauen.'},
+{id:'dri',k:7,ic:'🔺',t:'Dreiecke',heft:'14',gen:'dri',w:'dri',st:'🔺',
+ merk:mkT(`${typeof triSVG!=='undefined'?triSVG('α','β','γ'):''}Winkelsumme im Dreieck: <b>α + β + γ = 180°</b>`),
+ ex:{a:'Ein Dreieck hat die Winkel 50° und 70°. Wie groß ist der dritte?',st:[
+  ['Addiere die bekannten Winkel.',['50° + 70° = 120°','70° − 50° = 20°','50° · 70°']],
+  ['Was fehlt bis 180°?',['60°','110°','180°']]]},
+ en:{q:'Kann ein Dreieck zwei rechte Winkel haben?',o:['Nein – 90° + 90° sind schon 180°','Ja, das geht'],fb:'Für den dritten Winkel bliebe 0° übrig – die Seiten würden sich nie treffen.'},
+ tip:'180° minus die bekannten Winkel.'},
+{id:'wah',k:7,ic:'🎯',t:'Befragung, Daten & Zufall',heft:'15',gen:'dat',lv:[2,2,3,3,3],w:'dat',st:'🪙',
+ merk:mkT(`<b>Wahrscheinlichkeit</b> = günstige : mögliche Ergebnisse<br><b>Relative Häufigkeit</b> = Anzahl : Gesamtzahl<br>z. B. 6 von 24 Kindern = ${F(1,4)} = 25 %`),
+ ex:{a:'Im Beutel: 3 rote 🔴 und 2 blaue 🔵 Kugeln. Wie wahrscheinlich ist rot?',st:[
+  ['Wie viele Kugeln sind möglich?',['5','3','2']],
+  ['Wie viele sind günstig (rot)?',['3','2','5']],
+  ['P(rot) = ?',[F(3,5),F(2,5),F(3,2)]]]},
+ en:{q:'🪙 Die Münze zeigt 3-mal Kopf. Ist jetzt Zahl wahrscheinlicher?',o:[`Nein, immer ${F(1,2)}`,'Ja, Zahl ist dran'],fb:'Die Münze hat kein Gedächtnis. Jeder Wurf hat wieder 50 : 50.'},
+ tip:'Erst alle möglichen Ergebnisse zählen, dann die günstigen.'},
+/* ===== Neu: Klasse 8–9 ===== */
+{id:'ter',k:8,ic:'🔤',t:'Terme',gen:'ter',w:'ter',st:'🧩',
+ merk:mkT(`Nur <b>Gleichartiges</b> zusammenfassen:<br>3x + 2x = 5x · 4 + 6 = 10<br>3x + 4 bleibt 3x + 4 (nicht 7x!)<br><b>Klammer:</b> 2(x + 3) = 2x + 6`),
+ ex:{a:'Fasse zusammen: <b>4x + 3 + 2x + 5</b>',st:[
+  ['Erst die x-Teile:',['4x + 2x = 6x','4x + 3 = 7x','4x · 2x = 8x']],
+  ['Dann die Zahlen:',['3 + 5 = 8','3 · 5 = 15','2 + 5 = 7']],
+  ['Ergebnis?',['6x + 8','14x','6x + 15']]]},
+ en:{q:'Setze x = 2 ein. Ist 3(x + 1) dasselbe wie 3x + 3?',o:['Ja, beides ergibt 9','Nein'],fb:'3 · (2 + 1) = 9 und 3 · 2 + 3 = 9. Klammer auflösen ändert den Wert nicht.'},
+ tip:'Gleiche Sorten zusammen: x zu x, Zahlen zu Zahlen.'},
+{id:'gle',k:8,ic:'⚖️',t:'Gleichungen',gen:'gle',w:'gle',st:'⚖️',
+ merk:mkT(scale+`Wie eine Waage: Was du <b>links</b> machst, machst du auch <b>rechts</b>.<br>+ ↔ − &nbsp;·&nbsp; · ↔ :`),
+ ex:{a:'Löse <b>3x + 4 = 19</b>.',st:[
+  ['Was machst du zuerst?',['− 4 auf beiden Seiten',': 3 auf beiden Seiten','+ 4 auf beiden Seiten']],
+  ['3x = ?',['15','23','19']],
+  ['x = ?',['5','45','12']]]},
+ en:{q:'Mach die Probe: x = 5 in 3x + 4 einsetzen.',o:['19 ✓ stimmt','20 – stimmt nicht'],fb:'3 · 5 + 4 = 19. Mit der Probe kannst du dich immer selbst kontrollieren!'},
+ tip:'Rückwärts arbeiten: erst + und − wegräumen, dann · und :.'},
+{id:'zin',k:8,ic:'💰',t:'Zinsrechnung',gen:'zin',w:'zin',st:'💰',
+ merk:mkT(`<b>Zinsen für 1 Jahr</b><br>Z = K · p : 100<br>K = Kapital, p = Zinssatz<br>Neues Guthaben = K + Z`),
+ ex:{a:'500 € liegen 1 Jahr zu <b>3 %</b> auf dem Konto.',st:[
+  ['1 % von 500 € = ?',['5 €','50 €','0,50 €']],
+  ['3 % = ?',['15 €','150 €','8 €']],
+  ['Guthaben nach 1 Jahr?',['515 €','503 €','650 €']]]},
+ en:{q:'Im 2. Jahr gibt es 3 % auf 515 €. Gibt es mehr Zinsen als im 1. Jahr?',o:['Ja, etwas mehr (15,45 €)','Nein, wieder 15 €'],fb:'Zinsen bringen selbst Zinsen – das ist der Zinseszins.'},
+ tip:'Erst 1 % ausrechnen (durch 100), dann mal den Zinssatz.'},
+{id:'lin',k:8,ic:'📈',t:'Lineare Funktionen',gen:'lin',w:'lin',st:'📈',
+ merk:mkT(`<b>y = m · x + b</b><br>b = Startwert (y-Achsenabschnitt)<br>m = Steigung (so viel kommt pro Schritt dazu)`),
+ ex:{a:'📱 Handytarif: 5 € Grundgebühr + 2 € pro GB.',st:[
+  ['Was ist der Startwert b?',['5','2','7']],
+  ['Was ist die Steigung m?',['2','5','10']],
+  ['Funktionsgleichung?',['y = 2x + 5','y = 5x + 2','y = 7x']],
+  ['Kosten bei 3 GB?',['11 €','17 €','10 €']]]},
+ en:{q:'Wie sieht der Graph aus, wenn m = 0 ist?',o:['Waagerechte Linie','Senkrechte Linie','Gar keine Linie'],fb:'Bei m = 0 kommt pro Schritt nichts dazu: y bleibt immer gleich.'},
+ tip:'Erst x mal m, dann b dazu.'},
+{id:'pri',k:8,ic:'▱',t:'Flächen & Prismen',gen:'pri',w:'pri',st:'🏠',
+ merk:mkT(`<b>Parallelogramm</b> A = g · h<br><b>Trapez</b> A = (a + c) : 2 · h<br><b>Prisma</b> V = G · h (Grundfläche mal Höhe)`),
+ ex:{a:'Trapez: a = 8 cm, c = 4 cm, h = 5 cm.',st:[
+  ['(a + c) : 2 = ?',['6 cm','12 cm','2 cm']],
+  ['· h = ?',['30 cm²','60 cm²','11 cm²']]]},
+ en:{q:'Ein Dreieck ist genau die Hälfte von …',o:['einem Parallelogramm','einem Kreis','einem Trapez mit gleicher Höhe'],fb:'Zwei gleiche Dreiecke ergeben ein Parallelogramm – darum A = g · h : 2.'},
+ tip:'Formel aufschreiben, Werte einsetzen, Einheit nicht vergessen.'},
+{id:'zuo',k:8,ic:'🔁',t:'Zuordnungen',gen:'zuo',w:'zuo',st:'🔁',
+ merk:mkT(`<b>proportional:</b> doppelt ➜ doppelt (y : x gleich)<br><b>antiproportional:</b> doppelt ➜ halb (x · y gleich)`),
+ ex:{a:'Tabelle: 2 ➜ 6 · 4 ➜ 12 · 6 ➜ 18',st:[
+  ['Rechne y : x.',['immer 3','immer verschieden','immer 12']],
+  ['Also ist die Zuordnung …',['proportional','antiproportional']],
+  ['8 ➜ ?',['24','20','16']]]},
+ en:{q:'Ein proportionaler Graph geht immer durch …',o:['den Nullpunkt (0|0)','den Punkt (0|1)','gar keinen festen Punkt'],fb:'0 Stück kosten 0 €. Darum beginnt die Gerade im Nullpunkt.'},
+ tip:'Teste: Wird x doppelt so groß – was passiert mit y?'},
+{id:'pyt',k:9,ic:'📐',t:'Satz des Pythagoras',gen:'pyt',w:'pyt',st:'🔺',
+ merk:mkT(rtri+`<b>a² + b² = c²</b><br>c = längste Seite (Hypotenuse), gegenüber dem rechten Winkel`),
+ ex:{a:'Rechtwinkliges Dreieck: a = 3 cm, b = 4 cm. Wie lang ist c?',st:[
+  ['a² + b² = ?',['9 + 16 = 25','3 + 4 = 7','6 + 8 = 14']],
+  ['c = √25 = ?',['5 cm','25 cm','12,5 cm']]]},
+ en:{q:'Ist ein Dreieck mit 6, 8 und 10 cm rechtwinklig? (36 + 64 = ?)',o:['Ja: 100 = 10²','Nein'],fb:'Passt a² + b² = c², ist das Dreieck rechtwinklig. Handwerker nutzen das zum Prüfen von Ecken!'},
+ tip:'Quadrieren, addieren, Wurzel ziehen. Für eine Kathete: c² − a².'},
+{id:'kre',k:9,ic:'⭕',t:'Kreis, Zylinder & Maßstab',gen:'kre',w:'kre',st:'🥫',
+ merk:mkT(`π ≈ 3,14 · d = 2 · r<br><b>Umfang</b> u = π · d<br><b>Fläche</b> A = π · r²<br><b>Zylinder</b> V = π · r² · h`),
+ ex:{a:'Kreis mit r = 10 cm. Wie groß ist die Fläche?',st:[
+  ['r² = ?',['10 · 10 = 100','10 · 2 = 20','10 + 10 = 20']],
+  ['A = 3,14 · 100 = ?',['314 cm²','31,4 cm²','62,8 cm²']]]},
+ en:{q:'Der Radius wird doppelt so groß. Der Umfang wird …',o:['doppelt so groß','4-mal so groß','gleich groß'],fb:'u = π · d wächst mit. Aber Achtung: Die Fläche wird 4-mal so groß, weil r² drinsteckt!'},
+ tip:'Radius oder Durchmesser? Erst prüfen, dann in die Formel.'}
+];
+
+</script>
+<script>
+document.getElementById('nojs').remove();
+const BASE='https://didihz.github.io/Rechenheld/';
+const $=id=>document.getElementById(id);
+const KC={5:'#2f5ea8',6:'#7c3aed',7:'#0e9f6e',8:'#e67700',9:'#e03131'};
+const chk=(t,i)=>t.chk.t==='term'?checkTerm(t.chk,i):check(t,i);
+let ST={};try{ST=JSON.parse(localStorage.getItem('rhSnacks')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('rhSnacks',JSON.stringify(ST))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- Liste ---------- */
+function renderList(){
+  const c=$('cards');c.innerHTML='';
+  [['🔁 Wiederholung Klasse 5–7',s=>s.k<8],['✨ Neu: Klasse 8–9',s=>s.k>=8]].forEach(([h,fl])=>{
+    c.insertAdjacentHTML('beforeend',`<div class="grp">${h}</div>`);const g=document.createElement('div');g.className='cards';
+    S.filter(fl).forEach(s=>{const r=ST[s.id];const b=document.createElement('button');b.className='card'+(r?' done':'');
+      b.innerHTML=`<span class="av">${r?s.st:s.ic}</span><span class="tx"><b>${s.t}</b><small><span class="kl" style="background:${KC[s.k]}">Kl. ${s.k}</span>${s.heft?'Heft '+s.heft:'Snack'}</small></span><span class="stars">${r?'⭐'.repeat(r.stars)+'☆'.repeat(3-r.stars):'›'}</span>`;
+      const q=document.createElement('span');q.className='qrb';q.textContent='📱';q.title='QR-Code für die Klasse';q.setAttribute('role','button');
+      q.addEventListener('click',e=>{e.stopPropagation();showQR(s)});b.append(q);
+      b.addEventListener('click',()=>{location.hash='s='+s.id});g.append(b)});c.append(g)});
+  const n=S.filter(s=>ST[s.id]).length,st=S.reduce((a,s)=>a+(ST[s.id]?ST[s.id].stars:0),0);
+  $('pTxt').textContent=`${n} von ${S.length} geschafft`;$('pBar').style.width=(100*n/S.length)+'%';$('pSt').textContent='⭐ '+st;
+}
+function showQR(s){const u=BASE+'mathe-snacks.html#s='+s.id;$('qrT').textContent=s.ic+' '+s.t;$('qrU').textContent=u;
+  try{const q=qrcode(0,'M');q.addData(u);q.make();$('qrC').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('qrC').textContent='(QR nicht verfügbar)'}
+  $('qr').classList.add('on')}
+$('qrX').onclick=()=>$('qr').classList.remove('on');
+
+/* ---------- Chat-Motor ---------- */
+let RUN=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const msgs=$('msgs'),ans=$('ans');
+const scroll=()=>requestAnimationFrame(()=>msgs.scrollTop=msgs.scrollHeight);
+function add(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.append(d);scroll();return d}
+async function bot(html,extra=''){const my=RUN;const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';msgs.append(ty);scroll();
+  $('cState').textContent='schreibt …';const len=html.replace(/<[^>]+>/g,'').length;await sleep(Math.min(1300,380+len*12));ty.remove();if(my!==RUN)throw 'stop';
+  $('cState').textContent='online';return add('bot '+extra,html)}
+function me(html,ok){return add('me'+(ok?' ok':''),html)}
+function clearAns(){ans.innerHTML=''}
+/* Antwort-Blasen: gibt Index der gewählten Option (in Original-Reihenfolge) */
+function choose(opts,shuffle=true){return new Promise(res=>{clearAns();const w=document.createElement('div');w.className='chips';
+  const idx=opts.map((_,i)=>i);(shuffle?sh(idx):idx).forEach(i=>{const b=document.createElement('button');b.className='chip2';b.innerHTML=opts[i];b.dataset.i=i;
+    b.onclick=()=>res({i,btn:b});w.append(b)});ans.append(w)})}
+function typeIn(t){return new Promise(res=>{clearAns();const num=t.chk.t==='num'&&t.chk.v>=0,term=t.chk.t==='term';
+  const k=document.createElement('div');k.className='keys';
+  const keys=t.chk.t==='frac'?['/','−']:term?['x','−','+']:['−',','];
+  const r=document.createElement('div');r.className='inrow';
+  r.innerHTML=`<input id="inp" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="${num?'decimal':'text'}" placeholder="${term?'z. B. 3x + 2':'Deine Antwort'}"><span class="unit">${t.money?'€':esc(t.unit||'')}</span><button class="send" aria-label="Senden">➤</button>`;
+  keys.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{const i=$('inp');i.value+=c==='−'?'-':c;i.focus()};k.append(b)});
+  ans.append(k,r);const i=$('inp');setTimeout(()=>i.focus(),50);
+  const go=()=>{if(i.value.trim())res(i.value.trim())};r.querySelector('.send').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}})}
+const LOB=['Richtig! 🎉','Stark! 💪','Genau so! ✅','Super! ⭐','Klasse! 🙌','Yes! 🔥'];
+const confetti=()=>{for(let i=0;i<26;i++){const s=document.createElement('span');s.className='confetti';s.textContent=P(['🎉','⭐','✨','🎊','💯']);s.style.left=R(0,96)+'vw';s.style.animationDelay=(Math.random()*.8)+'s';document.body.append(s);setTimeout(()=>s.remove(),3400)}};
+
+async function runSnack(s){
+  const my=++RUN;document.body.classList.add('inchat');msgs.innerHTML='';clearAns();$('cTitle').textContent=s.ic+' '+s.t;
+  const nSt=s.ex.st.length,TOT=2+nSt+1+5;let done=0;const tick=()=>{done++;$('cBar').style.width=(100*done/TOT)+'%'};$('cBar').style.width='0';
+  try{
+    add('sys','Snack · '+s.t);
+    await bot('Hey 👋 Ich bin dein Rechenheld-Bot!');
+    await bot(`Heute gibt's einen Snack zu <b>${s.t}</b>. Dauert nur ein paar Minuten. Bereit?`);
+    let c=await choose(['Los geht\'s! 🚀','Klar 😎'],false);me(c.btn.innerHTML);tick();
+    /* 1 Erinnern */
+    await bot('💡 <b>Erinnerst du dich?</b>');
+    await bot(s.merk);
+    c=await choose(['Verstanden 👍','Ah ja, stimmt! 💡'],false);me(c.btn.innerHTML);tick();
+    /* 2 Schritt für Schritt */
+    await bot('👣 <b>Schritt für Schritt</b> – wir rechnen zusammen:');
+    await bot(`<div class="q">${s.ex.a}</div>`);
+    for(const [q,o] of s.ex.st){await bot(q);
+      while(true){c=await choose(o);if(c.i===0){me(o[0],1);tick();await bot(P(['✅','👍 Genau!','Richtig!','✅ Weiter so!']));break}
+        c.btn.classList.add('wrong');me(o[c.i]);await bot('Hmm, nicht ganz 🤔 Schau nochmal genau hin.')}}
+    /* 3 Entdecken */
+    await bot('🔍 <b>Entdecke!</b> Was meinst du?');
+    await bot(`<div class="q">${s.en.q}</div>`);
+    c=await choose(s.en.o);me(s.en.o[c.i]);tick();
+    await bot((c.i===0?'Stimmt! 🤩 ':'Überraschung! 😮 ')+s.en.fb);
+    /* 4 Üben */
+    await bot('💪 <b>Jetzt du!</b> 5 Aufgaben. Wenn etwas nicht klappt, bekommst du einen Tipp.');
+    const lv=s.lv||[1,1,2,2,3];let pts=0;const seen=new Set();
+    for(let n=0;n<5;n++){
+      let t,g=0;do{t=s.ue?P(s.ue)():T[s.gen].gen(lv[n],{});g++}while(seen.has(t.q)&&g<20);seen.add(t.q);
+      window._cur=t;const mc=n<3||t.chk.t==='text';
+      await bot(`<small style="color:var(--mut);font-weight:800">Aufgabe ${n+1} von 5</small><div class="q">${t.q}</div>`);
+      let tries=0,ok=false;
+      if(mc){const o=mcOpts(t),ci=o.indexOf(t.ah);
+        while(tries<2){c=await choose(o,false);if(c.i===ci){me(o[c.i],1);ok=true;break}c.btn.classList.add('wrong');me(o[c.i]);tries++;
+          if(tries<2)await bot('Nicht ganz 🤔 <b>Tipp:</b> '+s.tip)}}
+      else{while(tries<2){const v=await typeIn(t);const r=chk(t,v);
+          if(r==='form'){await bot('Bitte gib eine Zahl ein 🙂');continue}
+          if(r==='unred'){me(esc(v));await bot('Richtig gerechnet – aber kürze noch! ✂️');continue}
+          if(r==='asfrac'){me(esc(v));await bot('Schreib es bitte als Bruch, z. B. 3/4.');continue}
+          if(r==='ok'){me(esc(v),1);ok=true;break}me(esc(v));tries++;if(tries<2)await bot('Nicht ganz 🤔 <b>Tipp:</b> '+s.tip)}}
+      clearAns();tick();
+      if(ok){if(tries===0)pts++;await bot(tries===0?P(LOB):'Jetzt passt es! 👍 Gut, dass du drangeblieben bist.')}
+      else await bot(`Die Lösung ist <b>${t.ah}</b>. Merk dir den Tipp 👀`);
+    }
+    /* 5 Ende */
+    const stars=pts>=5?3:pts>=3?2:pts>=1?1:0;const old=ST[s.id];
+    if(!old||stars>=old.stars)ST[s.id]={stars,pts};save();
+    if(stars>=2)confetti();
+    await bot(`<div class="res"><div class="stk">${s.st}</div><div class="bb" style="font-size:1.4rem">Snack geschafft!</div><div class="stb">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div>${pts} von 5 beim ersten Versuch richtig</div></div>`);
+    const nx=S[S.indexOf(s)+1];
+    let links='';if(s.heft)links+=`<a href="${BASE}hefte/heft-${s.heft}.pdf" target="_blank" rel="noopener">📘 Wiederholungsheft ${s.heft} (PDF)</a>`;
+    if(s.w)links+=`<a href="${BASE}trainings-werkstatt.html#thema-${s.w}" target="_blank" rel="noopener">🎯 Mehr üben in der Trainings-Werkstatt</a>`;
+    await bot(stars===3?'Perfekt – du bist ein echter Rechenheld! 🦸':stars===2?'Richtig gut! Mit etwas Übung schaffst du alle 3 Sterne. 💪':'Dranbleiben lohnt sich – probier den Snack gleich nochmal! 🔁');
+    if(links)await bot('Willst du weitermachen?<div class="lk">'+links+'</div>');
+    const opts=['🔁 Nochmal'];if(nx)opts.push('➡️ Nächster Snack');opts.push('🏠 Zur Übersicht');
+    c=await choose(opts,false);
+    if(opts[c.i].includes('Nochmal'))runSnack(s);else if(opts[c.i].includes('Nächster'))location.hash='s='+nx.id;else location.hash='';
+  }catch(e){if(e!=='stop')console.error(e)}
+}
+function route(){const m=location.hash.match(/s=(\w+)/);const s=m&&S.find(x=>x.id===m[1]);
+  if(s)runSnack(s);else{RUN++;document.body.classList.remove('inchat');renderList();window.scrollTo(0,0)}}
+$('back').onclick=()=>{location.hash=''};
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
