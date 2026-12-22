@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zinsrechnung zum Üben</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--feld:light-dark(#6b3fa0,#3a2160);--bg:light-dark(#fff,#1a1226);--ink:light-dark(#1d2430,#f1ebf9);--leise:light-dark(#555e70,#b9aecb);
+--v:light-dark(#6b3fa0,#c7a6f2);--hell:light-dark(#f4effa,#2a1d3f);--mittel:light-dark(#cdb8e8,#5b4183);--auf:light-dark(#fff,#1a1226);
+--gold:#ffc933;--goldd:#a86f00;--gut:light-dark(#17693f,#7fdcab);--guth:light-dark(#e3f5ea,#173526);--no:light-dark(#9a3412,#ffb68f);--noh:light-dark(#fff0e6,#40210f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.in{max-width:680px;margin:auto;padding-inline:16px}
+/* Start */
+#start{background:var(--feld);color:#fff;min-height:100vh;min-height:100svh;padding-block:28px 40px}
+#start .in{max-width:900px}
+#start h1{font-size:clamp(34px,8vw,52px);line-height:1.05;font-weight:800}
+#start .u{font-size:19px;margin-top:8px}
+.regal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
+@media(min-width:620px){.regal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.glas{background:none;border:0;border-bottom:10px solid #4a2a73;color:#fff;padding:14px 6px 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.glas b{font-size:19px;line-height:1.15}.glas small{font-size:15px;min-height:2.7em;line-height:1.3;margin-top:3px}
+.glas svg{width:min(120px,80%);display:block;margin-top:4px}
+.glas:hover svg{transform:translateY(-3px)}
+.satz{margin-top:26px;font-size:17px}.satz div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.satz span{border:2px dashed #cdb8e8;border-radius:9px;padding:5px 12px;font-weight:700;min-width:62px;text-align:center}
+.satz .da{background:var(--gold);border:2px solid var(--gold);color:#1d2430}
+/* Einheit */
+.top{background:var(--feld);color:#fff;padding-block:10px 14px}
+.top .z{display:flex;align-items:center;gap:8px}
+.zur{background:none;border:0;color:#fff;width:44px;height:44px;margin-left:-10px;flex:none;display:grid;place-items:center}
+.top h1{font-size:24px;line-height:1.1;font-weight:800}
+.weg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px}
+.weg button{background:none;border:0;color:#fff;padding:4px 0;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px}
+.weg i{width:26px;height:26px;border-radius:50%;border:2px solid #cdb8e8;display:grid;place-items:center;font:700 14px/1 "Fira Sans",sans-serif}
+.weg .ok i{background:var(--gold);border-color:var(--gold);color:#1d2430}
+.weg .hier{font-weight:700}.weg .hier i{box-shadow:0 0 0 3px #fff}
+main{padding-block:22px 60px}
+main h2{font-size:27px;line-height:1.15;font-weight:800;margin-bottom:8px}
+main p+p{margin-top:8px}
+.leise{color:var(--leise);font-size:16px}
+.kasten{background:var(--hell);border-radius:16px;padding:16px;margin-top:16px}
+.muster{background:none;border:2px dashed var(--v)}
+.frage{margin-top:18px}.frage p{font-weight:500}
+.zeile{display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.f{display:inline-flex;align-items:center;background:var(--bg);border:2px solid var(--v);border-radius:11px;padding-right:12px;font-weight:700;height:50px;width:170px}
+.f input{border:0;background:none;outline:0;width:100%;height:100%;text-align:right;padding:0 7px 0 8px;font-weight:700;font-size:19px}
+.f:focus-within{box-shadow:0 0 0 3px var(--gold)}
+.f.ja{border-color:var(--gut);background:var(--guth)}.f.nein{border-color:var(--no);border-style:dashed;background:var(--noh)}
+.k{background:var(--v);color:var(--auf);border:2px solid var(--v);border-radius:12px;min-height:50px;padding:8px 20px;font-weight:700}
+.k.l{background:none;color:var(--v)}.k:disabled{opacity:.45;cursor:default}
+.k.gr{width:100%;margin-top:20px;font-size:19px;min-height:56px}
+.m{border-radius:12px;padding:11px 14px;margin-top:12px;font-weight:500}
+.m.ja{background:var(--guth);color:var(--gut)}.m.nein{background:var(--noh);color:var(--no)}
+.tipps{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tipp{border:2px dashed var(--mittel);border-radius:12px;padding:10px 14px;margin-top:10px}
+.wahl{display:grid;gap:10px;margin-top:12px}
+.wahl button,.wort button{background:var(--bg);border:2px solid var(--mittel);border-radius:12px;min-height:52px;padding:8px 14px;font-weight:500;text-align:left}
+.wahl.q:has(button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.wahl.q button{text-align:center}
+.wahl .ja{border-color:var(--gut);background:var(--guth);font-weight:700}.wahl .nein{border:2px dashed var(--no);background:var(--noh)}
+.wort{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.wort button{border-color:var(--v);color:var(--v);font-weight:700}.wort button:disabled{opacity:.3}
+.luecke{display:inline-block;min-width:96px;border-bottom:3px solid var(--v);text-align:center;font-weight:700;color:var(--v);padding:0 6px;line-height:1.3}
+.luecke.dran{background:var(--gold);color:#1d2430;border-radius:6px 6px 0 0}
+.zu{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px 6px;align-items:center;margin-top:14px}
+.zu b{font-size:18px;padding-right:4px;white-space:nowrap}
+.zu button{border:2px solid var(--mittel);background:var(--bg);border-radius:10px;min-height:48px;padding:4px 2px;font-size:clamp(13px,3.9vw,17px)}
+.zu .an{background:var(--v);border-color:var(--v);color:var(--auf);font-weight:700}.zu .nein{border:2px dashed var(--no);background:var(--noh);color:var(--no)}
+/* Dreisatz */
+.ds{display:grid;grid-template-columns:48px minmax(0,1.15fr) minmax(0,1fr) 48px;gap:8px 0;margin:14px auto 0;max-width:460px}
+.ds>*{grid-row:var(--r);grid-column:var(--c)}
+.ds .h{text-align:center;font-size:16px;color:var(--leise)}
+.ds .c{height:54px;background:var(--bg);border:2px solid var(--mittel);display:grid;place-items:center;font-weight:700;font-size:clamp(15px,4.6vw,19px);margin:0 3px;border-radius:10px;white-space:nowrap}
+.ds .c.neu{background:var(--gold);border-color:var(--gold);color:#1d2430}
+.ds .f{width:auto;height:54px;margin:0 3px;padding-right:8px;font-size:17px}
+.ds .f input{padding:0 5px 0 3px}
+.pf{align-self:center;position:relative;height:62px;font-weight:700;font-size:15px;display:flex;align-items:center;white-space:nowrap;color:var(--v)}
+.pf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pf span{position:relative;background:var(--unter,var(--bg));padding:1px 2px;z-index:1}
+.kasten .pf{--unter:var(--hell)}
+.muster .pf{--unter:var(--bg)}
+.pf.re{justify-content:flex-end}
+.punkte{display:flex;gap:7px;margin:2px 0 14px}.punkte i{width:24px;height:24px;border-radius:50%;border:2px dashed var(--mittel)}.punkte .da{background:var(--gold);border:2px solid var(--goldd)}
+.mitte{text-align:center}
+.wort1{display:inline-block;background:var(--gold);color:#1d2430;font-weight:800;font-size:34px;padding:8px 26px;border-radius:14px;margin:14px 0}
+.ges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.ges button{background:var(--bg);border:2px solid var(--mittel);border-radius:14px;padding:10px 4px;font-size:16px}.ges span{font-size:34px;display:block}.ges .an{border-color:var(--v);background:var(--hell);font-weight:700}
+.hilf .kasten{padding:14px 0 0;margin-top:4px}@media(max-width:360px){.ds{grid-template-columns:40px minmax(0,1.15fr) minmax(0,1fr) 40px}.kasten{padding:14px 10px}}
+.kle{font-size:15px;line-height:1.2;margin-bottom:2px}
+.finder{width:100%;text-align:left;border:2px solid var(--v);display:grid;gap:2px}.finder b{font-size:20px;color:var(--v)}
+.sta{font-size:20px!important;display:flex;gap:8px;align-items:center;margin:24px 0 8px!important}.sta span{font-size:26px}
+.mini{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);border:2px solid var(--mittel);border-radius:14px;min-height:60px;padding:8px 12px;font-weight:500;margin-bottom:8px}
+.mini i{width:32px;height:32px;border-radius:50%;border:2px dashed var(--mittel);flex:none;display:grid;place-items:center;font:700 16px/1 "Fira Sans",sans-serif}.mini .da{background:var(--gold);border:2px solid var(--goldd);color:#1d2430}
+.mini>span{flex:1}.mini small{display:block;font-weight:400;font-size:15px;color:var(--leise)}.mini em{font-style:normal;font-weight:700;font-size:14px;background:var(--gold);color:#1d2430;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.ab{background:var(--hell);border-color:var(--v)}.starte{font-size:76px;line-height:1.2}
+.bi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 12px}
+.sch{background:#6b3fa0;color:#fff;border-radius:7px;padding:8px 6px 6px;font-size:15px;text-align:center;width:76px;line-height:1.3}.sch b{display:block;background:#ffc933;color:#1d2430;border-radius:5px;margin-top:5px;padding:2px 0;font-size:16px}
+.teil{flex-wrap:nowrap;gap:0;margin-bottom:6px}.teil+p{margin-top:12px}.teil span{flex:1;background:#ffc933;color:#1d2430;border:2px solid #a86f00;border-left-width:0;height:46px;display:grid;place-items:center;font-weight:700;font-size:16px}.teil span:first-child{border-left-width:2px;border-radius:9px 0 0 9px}.teil span:last-child{border-radius:0 9px 9px 0}
+.kl{text-align:center;font-weight:700;font-size:16px;margin-bottom:12px}
+.jahr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-width:320px;margin-inline:auto}.jahr span{border:2px solid var(--mittel);background:var(--bg);border-radius:7px;height:38px;display:grid;place-items:center;font-size:15px}
+.jahr .an,.hundert .an{background:#ffc933!important;border-color:#a86f00!important;color:#1d2430;font-weight:700}
+.hundert{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin-bottom:6px}.hundert span{aspect-ratio:1;border:1px solid var(--mittel);background:var(--bg);border-radius:3px}
+.weg2{align-items:center;flex-wrap:nowrap;gap:8px}.weg2 span{border:2px solid var(--v);background:var(--bg);border-radius:10px;padding:8px 6px;flex:1;text-align:center;font-size:15px}.weg2 b{display:block;font-size:19px}.weg2 i{font-style:normal;font-weight:700;background:#ffc933;color:#1d2430;border-radius:8px;padding:6px 8px;white-space:nowrap}
+.bz{margin-bottom:12px;min-height:44px;font-size:16px}.t:not(:empty)+.m{margin-top:12px}
+/* Entdecker */
+.wid{background:var(--hell);border-radius:18px;padding:16px;margin-top:14px;text-align:center}
+.wid svg{display:block;margin:auto;max-width:100%}
+.gross{font-size:23px;font-weight:800;margin-top:10px}
+.st{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px}.st .k{width:56px;padding:0;font-size:26px}.st b{font-size:22px;min-width:92px}
+.log{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;font-size:16px}.log span{background:var(--bg);border-radius:8px;padding:3px 10px}
+.hf{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:330px;margin:auto}
+.hf button{aspect-ratio:1;border:1.5px solid var(--mittel);background:var(--bg);border-radius:5px;padding:0;font-size:12px;font-weight:700}
+.hf .an{background:var(--gold);border-color:var(--goldd);color:#1d2430}
+.bank{text-align:left;margin-top:8px}.bank+.bank{margin-top:20px}.bank .zeile{justify-content:space-between;margin-top:6px}
+.balk{display:flex;height:40px;border:2px solid var(--v);border-radius:9px;overflow:hidden;background:var(--bg);margin-top:6px}
+.balk i{background:var(--gold);border-right:2px solid var(--goldd);font:700 14px/36px "Fira Sans",sans-serif;text-align:center;color:#1d2430}
+.reg{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:6px 0 0}
+.reg::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--mittel)}.reg::-moz-range-track{height:10px;border-radius:5px;background:var(--mittel)}
+.reg::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--v);margin-top:-12px;border:0}.reg::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--v);border:0}
+.kal{display:grid;gap:5px;margin:auto}.kal button{border:2px solid var(--mittel);background:var(--bg);border-radius:8px;min-height:44px;padding:0;font-weight:700;font-size:15px}
+.kal .an{background:var(--gold);border-color:var(--goldd);color:#1d2430}.kal .zuu{opacity:.45;border-style:dashed}
+.mon{grid-template-columns:repeat(4,minmax(0,1fr));max-width:360px}.tag{grid-template-columns:repeat(6,minmax(0,1fr));max-width:360px}
+@keyframes rein{from{transform:translateY(-60px);opacity:0}}.fall{animation:rein .45s ease-in backwards}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- Helfer
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const rd=x=>Math.round((x+Number.EPSILON)*100)/100;
+const za=x=>{x=rd(x);const g=Number.isInteger(x),[a,b]=(g?String(x):x.toFixed(2)).split('.');return a.replace(/\B(?=(\d{3})+$)/g,'.')+(b?','+b:'')};
+const pz=x=>String(x).replace('.',',');                 // Prozentzahl: 2,5
+const eu=x=>za(x)+' €',pr=x=>pz(x)+' %';
+const lies=t=>{t=t.replace(/[€%\s]/g,'').replace(/[A-Za-z]+$/,'');if(!t)return NaN;
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return /^\d*\.?\d+$/.test(t)?+t:NaN};
+const gl=(a,b)=>Math.abs(a-b)<.0051;
+const wähl=a=>a[Math.floor(Math.random()*a.length)];
+const misch=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mon=m=>m==1?'1 Monat':m+' Monate',tag=t=>t==1?'1 Tag':t+' Tage';
+
+// ---------- Dreisatz: rows = [links, Einheit, rechts]; gaps = Felder "Zeile,Spalte" (0 links, 1 rechts)
+const dZ=(K,p)=>({k:['Prozent','Euro'],e:'%',rows:[[100,K],[1,rd(K/100)],[p,rd(K*p/100)]],ops:[': 100','· '+pz(p)],alle:['1,1','2,1']});
+const dP=(K,p)=>({k:['Prozent','Euro'],e:'%',rows:[[100,K],[1,rd(K/100)],[p,rd(K*p/100)]],ops:[': 100','· ?'],alle:['1,1','2,0']});
+const dK=(Z,p)=>({k:['Prozent','Euro'],e:'%',rows:[[p,Z],[1,rd(Z/p)],[100,rd(Z/p*100)]],ops:[': '+pz(p),'· 100'],alle:['1,1','2,1']});
+const dM=(J,m)=>({k:['Zeit','Zinsen'],e:'M',rows:[[12,J],[1,rd(J/12)],[m,rd(J/12*m)]],ops:[': 12','· '+m],alle:['1,1','2,1']});
+const dT=(J,t)=>({k:['Zeit','Zinsen'],e:'T',rows:[[360,J],[1,rd(J/360)],[t,rd(J/360*t)]],ops:[': 360','· '+t],alle:['1,1','2,1']});
+const einh=(d,s,v)=>s?'€':d.e=='%'?'%':d.e=='M'?(v==1?'Monat':'Monate'):(v==1?'Tag':'Tage');
+const zelltext=(d,r,s)=>{const v=d.rows[r][s];return (s?za(v):pz(v))+' '+einh(d,s,v)};
+const pfeil=(re,txt,r)=>`<div class="pf ${re?'re':'li'}" style="--r:${r+2}/span 2;--c:${re?4:1}"><svg viewBox="0 0 58 62" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" ${re?'transform="translate(58) scale(-1 1)"':''}><path d="M54 6C14 10 14 52 50 56M42 50l9 6-9 5"/></g></svg><span>${txt}</span></div>`;
+function dsHtml(d,gaps=[],bis=9){
+  let o=`<div class="ds"><div class="h" style="--r:1;--c:2">${d.k[0]}</div><div class="h" style="--r:1;--c:3">${d.k[1]}</div>`;
+  d.rows.forEach((_,r)=>{if(r>bis)return;[0,1].forEach(s=>{const id=r+','+s,st=`style="--r:${r+2};--c:${s+2}"`;
+    o+=gaps.includes(id)?`<label class="f" ${st}><input data-g="${id}" inputmode="decimal" autocomplete="off" aria-label="${d.k[s]}, Zeile ${r+1}">${einh(d,s,2)}</label>`:`<div class="c${bis==r&&r?' neu':''}" ${st}>${zelltext(d,r,s)}</div>`});
+    if(r)o+=pfeil(0,d.ops[r-1],r-1)+pfeil(1,d.ops[r-1],r-1)});
+  return o+'</div>'}
+
+// ---------- Aufgaben anzeigen. fertig() wird einmal aufgerufen, wenn sie gelöst ist
+let PATZER=0;
+const meld=(e,gut,t)=>{const m=$('.m',e);m.className='m '+(gut?'ja':'nein');m.textContent=t;m.hidden=false};
+const LOB=['Richtig!','Stimmt!','Genau!','Sehr gut!'];
+function aufgabe(box,a,fertig){
+  box.innerHTML=(a.bild?a.zu?'<button class="k l bz">Bild zeigen</button>':a.bild:'')+(a.text?`<p>${a.text}</p>`:'')+'<div class="t"></div><div class="m" role="status" hidden></div>';
+  const bz=$('.bz',box);if(bz)bz.onclick=()=>{bz.outerHTML=a.bild};const t=$('.t',box),ok=x=>{meld(box,1,x||wähl(LOB));fertig()};
+  if(a.ui=='wahl'){
+    t.innerHTML=`<div class="wahl${a.breit?'':' q'}">${(a.fest?a.opts:misch(a.opts)).map(o=>`<button>${o}</button>`).join('')}</div>`;
+    let aus=0;$$('button',t).forEach(b=>b.onclick=()=>{if(aus)return;const r=b.textContent==a.ans;b.className=r?'ja':'nein';
+      if(r){aus=1;ok(a.why)}else{PATZER++;meld(box,0,a.falsch||'Noch nicht. Probiere eine andere Antwort.')}});
+  }else if(a.ui=='zu'){
+    const N=['Kapital','Zinssatz','Zinsen'],w=a.rows.map((r,i)=>a.vor===i?r[1]:null);let aus=0;
+    const mal=(f=[])=>{t.innerHTML=`<div class="zu">${a.rows.map((r,i)=>`<b>${r[0]}</b>`+N.map((n,j)=>`<button data-i="${i}" data-j="${j}" aria-pressed="${w[i]===j}" class="${w[i]===j?(f.includes(i)?'nein':'an'):''}">${n}</button>`).join('')).join('')}</div>`;
+      $$('button',t).forEach(b=>b.onclick=()=>{if(aus)return;w[+b.dataset.i]=+b.dataset.j;
+        if(w.includes(null))return mal();const f=a.rows.map((r,i)=>w[i]===r[1]?-1:i).filter(i=>i>=0);aus=!f.length;if(f.length)PATZER++;mal(f);
+        f.length?meld(box,0,'Schau auf die gestrichelten Felder. Das %-Zeichen gehört zum Zinssatz. Zinsen sind das Geld, das dazukommt.'):ok()})};mal();
+  }else if(a.ui=='ds')dreisatz(t,box,a.ds,a.gaps||a.ds.alle,ok);
+  else{
+    let n=0,zu=0;t.innerHTML=`<form class="zeile"><label class="f"><input inputmode="decimal" autocomplete="off" aria-label="Deine Antwort">${a.unit}</label><button class="k">Prüfen</button></form><div class="hilf"></div>`;
+    const inp=$('input',t),f=$('.f',t);
+    $('form',t).onsubmit=e=>{e.preventDefault();if(zu)return;const v=lies(inp.value);
+      if(isNaN(v))return meld(box,0,'Schreibe eine Zahl in das Feld.');
+      if(gl(v,a.ans)){zu=1;f.className='f ja';inp.readOnly=true;$('form .k',t).remove();$('.hilf',t).innerHTML='';inp.blur();return ok(a.why)}
+      n++;PATZER++;f.className='f nein';const h=(a.diag||[]).find(d=>gl(v,d[0]));
+      meld(box,0,h?h[1]:a.tipp||'Noch nicht. Rechne in kleinen Schritten.');
+      if(n>=2&&a.ds&&!$('.hilf .ds',t)){const h=$('.hilf',t);h.innerHTML='<div class="kasten"><b>Rechne hier Schritt für Schritt:</b><div class="hz"></div></div>';
+        dreisatz($('.hz',h),box,a.ds,a.dsGaps||a.ds.alle,()=>{meld(box,1,a.danach||'Gut! Trage das Ergebnis jetzt oben ein.');})}
+      else if(n>=3&&!a.ds)meld(box,0,(a.zeig||'Die Lösung ist '+za(a.ans)+' '+a.unit+'.')+' Trage sie ein.')};
+  }}
+function dreisatz(t,box,d,gaps,ok){
+  let n=0,zu=0;t.innerHTML=`<form>${dsHtml(d,gaps)}<div class="zeile" style="justify-content:center"><button class="k">Prüfen</button><button type="button" class="k l" hidden>Zeig mir einen Schritt</button></div></form>`;
+  const [pb,zb]=$$('.k',t),soll=i=>{const[r,s]=i.dataset.g.split(',');return d.rows[r][s]};
+  const los=()=>{if(zu)return;let leer=0;const falsch=$$('input',t).filter(i=>{const v=lies(i.value),l=isNaN(v),r=!l&&gl(v,soll(i));if(l)leer=1;i.parentNode.className='f '+(l?'':r?'ja':'nein');return !r});
+    if(!falsch.length){zu=1;$$('input',t).forEach(i=>{i.readOnly=true;i.blur()});pb.parentNode.remove();return ok()}
+    const [r]=falsch[0].dataset.g.split(',');n++;PATZER++;zb.hidden=n<2;
+    meld(box,0,leer&&falsch.every(i=>!i.value)?'Fülle die leeren Felder aus.':d.ops[r-1]&&!d.ops[r-1].includes('?')?`Schau auf Zeile ${+r+1}. Der Pfeil sagt: ${d.ops[r-1]}.`:r==0?'Schau auf Zeile 1. Das sind die Zinsen für das ganze Jahr.':`Wie oft passen ${eu(d.rows[1][1])} in ${eu(d.rows[2][1])}?`)};
+  $('form',t).onsubmit=e=>{e.preventDefault();los()};
+  zb.onclick=()=>{const i=$$('input',t).find(i=>!gl(lies(i.value)||-1,soll(i)));if(i){const s=soll(i);i.value=i.dataset.g.endsWith('0')?pz(s):za(s);los()}}}
+
+// ---------- Aufgaben-Bausteine
+const zinsDiag=(K,p)=>{const Z=rd(K*p/100);return [[K+Z,'Das ist der neue Kontostand. Gefragt sind nur die Zinsen.'],[K/p,`Teile zuerst durch 100, nicht durch ${pz(p)}.`],[K/100,'Das ist erst 1 %. Nimm jetzt mal mit dem Zinssatz.'],[Z*10,'1 % heißt: durch 100 teilen, nicht durch 10.'],[K*p,'Du hast das Teilen durch 100 vergessen.']]};
+const A={
+ Z:(K,p,text)=>({text:text||`Kapital <b>${eu(K)}</b>, Zinssatz <b>${pr(p)}</b>. Wie viel Zinsen gibt es im Jahr?`,unit:'€',ans:rd(K*p/100),diag:zinsDiag(K,p),ds:dZ(K,p),tipp:'Rechne zuerst 1 %. Teile dafür das Kapital durch 100.'}),
+ Kneu:(K,p,text)=>({text,unit:'€',ans:rd(K+K*p/100),diag:[[rd(K*p/100),'Das sind die Zinsen. Zähle sie noch zum Geld vom Anfang dazu.'],...zinsDiag(K,p).slice(1)],ds:dZ(K,p),danach:`Das sind die Zinsen. Rechne jetzt noch ${eu(K)} plus Zinsen.`,tipp:'Rechne erst die Zinsen aus. Zähle sie dann zum Geld vom Anfang dazu.'}),
+ P:(K,p,text)=>{const Z=rd(K*p/100);return {text:text||`Kapital <b>${eu(K)}</b>, Zinsen <b>${eu(Z)}</b> im Jahr. Wie hoch ist der Zinssatz?`,unit:'%',ans:p,diag:[[K/100,'Das ist 1 % in Euro. Wie oft passt es in die Zinsen?'],[p*10,'1 % heißt: durch 100 teilen.'],[p/10,'1 % heißt: durch 100 teilen.'],[K/Z,'Rechne zuerst 1 % vom Kapital. Teile dann die Zinsen durch diese Zahl.']],ds:dP(K,p),tipp:'Rechne zuerst 1 % vom Kapital. Wie oft passt es in die Zinsen?'}},
+ K:(K,p,text)=>{const Z=rd(K*p/100);return {text:text||`Zinsen <b>${eu(Z)}</b> im Jahr, Zinssatz <b>${pr(p)}</b>. Wie hoch ist das Kapital?`,unit:'€',ans:K,diag:[[Z/p,'Das ist erst 1 %. Das Kapital sind 100 %.'],[Z*p/100,`Die ${eu(Z)} sind schon die Zinsen. Gesucht ist das ganze Kapital.`],[Z*p,`Teile die Zinsen durch ${pz(p)}. Dann hast du 1 %.`],[Z*100,`Teile zuerst durch ${pz(p)}. Dann hast du 1 %.`],[K/10,'Fast! 100 % sind 100-mal so viel wie 1 %.']],ds:dK(Z,p),tipp:`Teile die Zinsen durch ${pz(p)}. Dann hast du 1 %.`}},
+ zeit:(J,m,T,text,K,p)=>{const n=T?360:12,w=T?'1 Tag':'1 Monat',g=rd(J/n*m);return {text:text||(K?`<b>${eu(K)}</b> zu <b>${pr(p)}</b> für <b>${T?tag(m):mon(m)}</b>. Wie viel Zinsen gibt es?`:`In 1 Jahr gibt es <b>${eu(J)}</b> Zinsen. Wie viel gibt es für <b>${T?tag(m):mon(m)}</b>?`),unit:'€',ans:g,
+   diag:[[J,'Das sind die Zinsen für ein ganzes Jahr.'],[J/n,`Das sind die Zinsen für ${w}. Nimm jetzt mal ${m}.`],[J*m,`Teile zuerst durch ${n}. Dann hast du ${w}.`],[T?J/365*m:NaN,'Die Bank rechnet mit 360 Tagen im Jahr.'],[T?J/30*m:NaN,'Das ganze Jahr hat bei der Bank 360 Tage, nicht 30.']],
+   ds:(T?dT:dM)(J,m),dsGaps:K?['0,1','1,1','2,1']:undefined,tipp:K?`Schritt 1: Zinsen für ein Jahr. Schritt 2: durch ${n}.`:`Teile die Jahreszinsen durch ${n}. Dann hast du ${w}.`}},
+ ds:(text,ds,gaps)=>({ui:'ds',text,ds,gaps})};
+const zuT=[(K,p,Z)=>`Mila spart ${eu(K)}. Der Zinssatz ist ${pr(p)}. Nach einem Jahr kommen ${eu(Z)} dazu.`,(K,p,Z)=>`Deniz leiht sich ${eu(K)}. Dafür zahlt Deniz im Jahr ${eu(Z)}. Das sind ${pr(p)}.`,(K,p,Z)=>`Die Bank gibt ${pr(p)}. Für ${eu(K)} auf dem Konto sind das ${eu(Z)} im Jahr.`];
+const zuA=(K,p,i,vor)=>{const Z=rd(K*p/100),r=misch([[eu(K),0],[pr(p),1],[eu(Z),2]]);return {ui:'zu',text:zuT[i](K,p,Z)+' Was ist was? Tippe an.',rows:r,vor}};
+const GELD=[['Du hast Geld auf einem Sparkonto.',1],['Du leihst dir Geld für ein Fahrrad.',0],['Dein Konto ist im Minus.',0],['Oma legt 2.000 € bei der Bank an.',1],['Familie Sommer nimmt einen Kredit für ein Auto auf.',0],['Du legst dein Geburtstagsgeld bei der Bank an.',1]];
+const geldA=()=>{const[t,b]=wähl(GELD);return {ui:'wahl',fest:1,text:t+' Was gilt hier?',opts:['Zinsen bekommen','Zinsen zahlen'],ans:b?'Zinsen bekommen':'Zinsen zahlen',falsch:'Überlege: Wird Geld gespart oder geliehen?',why:b?'Richtig! Beim Sparen bekommt man Zinsen.':'Richtig! Wer Geld leiht, zahlt Zinsen.'}};
+const einsA=()=>{const K=wähl([200,300,600,800,1100,1400,250,450]);return {text:`Wie viel ist <b>1 %</b> von <b>${eu(K)}</b>?`,unit:'€',ans:K/100,diag:[[K/10,'Das sind 10 %. Für 1 % teilst du durch 100.']],tipp:'1 % ist ein Hundertstel. Teile durch 100.'}};
+const hu=(a,b)=>100*(a+Math.floor(Math.random()*(b-a+1)));
+const MP=[[800,3],[1200,2],[1200,4],[1800,2],[2400,3],[3000,2],[1600,3],[900,4],[4000,3],[2100,4]],TP=[[1800,2],[2400,3],[3600,3],[4800,3],[7200,5],[900,8],[1200,6],[6000,6]];
+const mm=()=>wähl([2,3,4,5,7,8,9,10,11]),tt=()=>wähl([5,10,15,20,25,40,50,70]);
+
+// ---------- Entdecker-Bilder
+const muenze=(x,y,i=0)=>`<g class="fall" style="animation-delay:${i*40}ms"><ellipse cx="${x}" cy="${y+3}" rx="13" ry="6" fill="#a86f00"/><ellipse cx="${x}" cy="${y}" rx="13" ry="6" fill="#ffc933" stroke="#a86f00" stroke-width="1.5"/></g>`;
+const W={
+ glas(e){let K=100,da=0;const log=new Map();const mal=()=>{const n=K/100,z=n*3;let g='';
+   for(let i=0;i<n;i++)g+=`<rect x="58" y="${196-i*22}" width="104" height="19" rx="3" fill="#6b3fa0" stroke="#cdb8e8" stroke-width="1.5"/><text x="110" y="${210-i*22}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">100 €</text>`;
+   if(da)for(let i=0;i<z;i++)g+=muenze(68+(i%4)*28,188-(n-1)*22-Math.floor(i/4)*9,i);
+   e.innerHTML=`<svg width="220" height="232" viewBox="0 0 220 232" role="img" aria-label="Sparglas mit ${eu(K)}"><path d="M62 14h96v14c18 8 22 18 22 34v142c0 12-8 18-18 18H58c-10 0-18-6-18-18V62c0-16 4-26 22-34z" fill="var(--bg)" stroke="var(--v)" stroke-width="4"/>${g}</svg>
+   <div class="gross">${da?`${eu(K)} + ${eu(z)} = ${eu(K+z)}`:eu(K)+' im Glas'}</div>
+   <div class="st"><button class="k l" aria-label="100 Euro weniger" ${K==100?'disabled':''}>−</button><b>${eu(K)}</b><button class="k l" aria-label="100 Euro mehr" ${K==500?'disabled':''}>+</button></div>
+   <button class="k" style="margin-top:12px" ${da?'disabled':''}>1 Jahr später</button><div class="log">${[...log].sort((a,b)=>a[0]-b[0]).map(([k,z])=>`<span>${eu(k)}: <b>+${eu(z)}</b></span>`).join('')}</div>`;
+   const b=$$('button',e);b[0].onclick=()=>{K-=100;da=0;mal()};b[1].onclick=()=>{K+=100;da=0;mal()};b[2].onclick=()=>{da=1;log.set(K,K/100*3);mal()}};mal()},
+ feld(e){let n=0;const mal=()=>{e.innerHTML=`<p style="margin-bottom:10px"><b>600 €</b> sind auf 100 Felder verteilt.</p><div class="hf">${Array.from({length:100},(_,i)=>`<button aria-label="Feld ${i+1}" class="${i<n?'an':''}">${i<n&&n<=20?'6 €':''}</button>`).join('')}</div><div class="gross">${n?`${n} ${n==1?'Feld':'Felder'} = ${n} % = ${eu(n*6)}`:'Tippe auf ein Feld.'}</div>`;
+   $$('button',e).forEach((b,i)=>b.onclick=()=>{n=n==i+1?i:i+1;mal()})};mal()},
+ banken(e){const B=[['Bank A',500,0],['Bank B',300,0]];const mal=()=>{e.innerHTML=B.map(([n,K,s])=>{const o=K/100,v=s*o;return `<div class="bank"><b>${n}:</b> 15 € Zinsen für ${eu(K)}<div class="balk">${Array.from({length:s},()=>`<i style="width:${o/15*100}%">${o} €</i>`).join('')}</div><div class="zeile"><span>${s} % sind <b>${eu(v)}</b></span><button class="k" ${v>=15?'disabled':''}>${v>=15?'15 € erreicht':'+ 1 %'}</button></div></div>`}).join('');
+   $$('button',e).forEach((b,i)=>b.onclick=()=>{B[i][2]++;mal()})};mal()},
+ schwein(e){e.innerHTML=`<svg width="230" height="150" viewBox="0 0 230 150" role="img" aria-label="Sparschwein"><g stroke="var(--v)" stroke-width="4" stroke-linejoin="round" fill="var(--mittel)"><path d="M70 116v24h20v-20M140 120v20h20v-28"/><path d="M196 62c14-2 16-18 6-20" fill="none" stroke-linecap="round"/><path d="M52 50 46 24l26 12c50-22 128-6 128 42 0 34-36 46-80 46-30 0-52-8-64-24l-22-6V70l16-4c2-6 6-12 12-16z"/><path d="M106 34h40" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/></g><circle cx="62" cy="68" r="4.5" fill="var(--ink)"/><text x="132" y="90" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">?</text></svg>
+   <p style="margin-top:6px">Zinssatz <b>3 %</b>. Es sollen <b>18 €</b> Zinsen herauskommen.</p><input class="reg" id="schieb" type="range" min="100" max="1000" step="100" value="100" aria-label="Kapital"><div class="gross"></div><div class="balk" style="margin-top:12px;position:relative"><i style="border:0"></i><span style="position:absolute;left:60%;top:0;bottom:0;border-left:4px dashed var(--v)"></span></div><p style="padding-left:20%;font-size:16px;margin-top:3px">hier sind 18 €</p>`;
+   const r=$('.reg',e),f=()=>{const z=r.value*3/100;$('.gross',e).textContent=`${eu(+r.value)} bringen ${eu(z)}${z==18?'. Passt!':''}`;$('.balk i',e).style.width=z/30*100+'%'};r.oninput=f;f()},
+ monate(e){let n=0;const M='Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' ');const mal=()=>{e.innerHTML=`<p style="margin-bottom:10px">In <b>12 Monaten</b> gibt es <b>180 €</b> Zinsen.</p><div class="kal mon">${M.map((m,i)=>`<button class="${i<n?'an':i>5?'zuu':''}" ${i>5?'disabled':''}>${m}</button>`).join('')}</div><div class="gross">${n?`${mon(n)}: ${eu(n*15)}`:'Tippe auf einen Monat.'}</div>`;
+   $$('button',e).forEach((b,i)=>b.onclick=()=>{n=n==i+1?i:i+1;mal()})};mal()},
+ tage(e){let n=0;const mal=()=>{e.innerHTML=`<p style="margin-bottom:10px">Bei der Bank hat jeder Monat <b>30 Tage</b>. In einem Monat gibt es <b>90 €</b> Zinsen.</p><div class="kal tag">${Array.from({length:30},(_,i)=>`<button class="${i<n?'an':i>9?'zuu':''}" ${i>9?'disabled':''}>${i+1}</button>`).join('')}</div><div class="gross">${n?`${tag(n)}: ${eu(n*3)}`:'Tippe auf einen Tag.'}</div>`;
+   $$('button',e).forEach((b,i)=>b.onclick=()=>{n=n==i+1?i:i+1;mal()})};mal()}};
+
+// ---------- Die sechs Einheiten
+const mc=(text,ans,b,c,why)=>({ui:'wahl',text,ans,opts:[ans,b,c],falsch:why,why:'Richtig!'});
+const U=[
+{id:'begriffe',t:'Begriffe',u:'Kapital, Zinssatz, Zinsen',wort:'AUS',
+ ent:{t:'Was passiert im Glas?',p:'Lege Geld hinein. Warte ein Jahr. Probiere verschiedene Beträge.',w:'glas',f:[{text:'Wie viel kommt für <b>je 100 €</b> dazu?',unit:'€',ans:3},{text:'Im Glas sind <b>600 €</b>. Wie viel kommt nach 1 Jahr dazu?',unit:'€',ans:18,diag:[[618,'So viel ist dann im Glas. Gefragt ist, was dazukommt.']],why:'Richtig! 6 · 3 € = 18 €.'}],tipp:['Probiere erst 100 €, dann 200 €.','600 € sind 6 Hunderter. Für jeden Hunderter kommt gleich viel dazu.']},
+ mus:{t:'Drei neue Wörter',p:'„Lena spart <b>400 €</b>. Der Zinssatz ist <b>3 %</b>. Lena bekommt <b>12 €</b>.“',s:[['400 €','Kapital K','Das Geld auf dem Konto. Früher: Grundwert.'],['3 %','Zinssatz p %','So viel Prozent gibt es im Jahr. Früher: Prozentsatz.'],['12 €','Zinsen Z','Das Geld, das dazukommt. Früher: Prozentwert.']]},
+ mer:[['Das Geld, das du sparst oder leihst, ist das ','Kapital','.'],['Das Geld, das dazukommt, sind die ','Zinsen','.'],['Die Angabe mit dem %-Zeichen ist der ','Zinssatz','.']],
+ du:()=>[{...zuA(700,2,0,0),rows:[['700 €',0],['2 %',1],['14 €',2]]},{text:'1 % finden: <b>500 € : 100</b> = ?',unit:'€',ans:5,tipp:'Streiche zwei Nullen.'}],
+ al:[()=>zuA(hu(2,9),wähl([2,3,4]),0),einsA,geldA,()=>zuA(hu(10,60),wähl([2,4,5]),wähl([1,2])),einsA],
+ ch:[mc('1.300 € liegen auf dem Konto. Wie heißt dieses Geld?','Kapital','Zinsen','Zinssatz','Das Geld auf dem Konto ist das Ganze.'),mc('Du bekommst im Jahr 26 € dazu. Wie heißt dieses Geld?','Zinsen','Kapital','Zinssatz','Dieses Geld kommt dazu.'),mc('1 % von 900 €','9 €','90 €','0,90 €','Teile 900 durch 100.'),mc('Wer zahlt Zinsen an die Bank?','Wer Geld leiht','Wer Geld spart','Niemand','Leihen kostet etwas.')]},
+{id:'jahreszinsen',t:'Jahreszinsen',u:'Wie viel Geld kommt dazu?',wort:'KLEINEN',
+ ent:{t:'Das Hunderterfeld',p:'Tippe auf die Felder. Was fällt dir auf?',w:'feld',f:[{text:'Wie viel Euro ist <b>1 %</b> von 600 €?',unit:'€',ans:6},{text:'Jetzt sind es <b>800 €</b>. Wie viel sind <b>4 %</b>?',unit:'€',ans:32,diag:[[24,'Das sind 4 % von 600 €. Jetzt sind es aber 800 €.'],[8,'Das ist ein Feld. Du brauchst 4 Felder.']],why:'Richtig! Ein Feld ist 8 € wert, 4 · 8 € = 32 €.'}],tipp:['Tippe nur auf das erste Feld.','800 € auf 100 Felder: Wie viel liegt in einem Feld?']},
+ mus:{t:'Erst 1 %, dann alles',p:'<b>700 €</b> zu <b>3 %</b>. Wie viel Zinsen gibt es im Jahr?',ds:dZ(700,3),s:['Das ganze Kapital sind 100 %.','Für 1 % teilst du durch 100.','Für 3 % nimmst du mal 3. Z = 21 €.']},
+ mer:[['Das ganze Kapital sind ','100 %','.'],['Für 1 % teile ich ','durch 100','.'],['Dann nehme ich mal mit dem ','Zinssatz','.']],
+ du:()=>[A.ds('<b>900 €</b> zu <b>2 %</b>',dZ(900,2),['2,1']),A.ds('<b>400 €</b> zu <b>6 %</b>',dZ(400,6))],
+ al:[()=>{const K=hu(2,9),p=wähl([2,3,4,5]);return A.ds(`<b>${eu(K)}</b> zu <b>${pr(p)}</b>`,dZ(K,p))},()=>A.Z(hu(2,12),wähl([2,3,4,6])),()=>A.Z(wähl([150,250,350,450,650]),wähl([2,4,6])),
+  ()=>{const K=hu(20,60),p=wähl([5,6,7]);return A.Z(K,p,`${wähl(['Familie Brandt leiht sich','Frau Sahin leiht sich','Herr Petrov leiht sich'])} <b>${eu(K)}</b> für ${wähl(['neue Möbel','ein Auto','eine Reise'])}. Der Zinssatz ist <b>${pr(p)}</b>. Wie viel Zinsen kostet das im Jahr?`)},
+  ()=>{const K=hu(3,15),p=wähl([2,3,4]);return A.Kneu(K,p,`${wähl(['Noah','Elif','Sina','Milan'])} spart <b>${eu(K)}</b> zu <b>${pr(p)}</b>. Wie viel Geld ist nach 1 Jahr <b>auf dem Konto</b>?`)}],
+ ch:[mc('300 € zu 4 %: Zinsen im Jahr?','12 €','75 €','120 €','1 % ist 3 €. Nimm dann mal 4.'),mc('1.100 € zu 2 %: Zinsen im Jahr?','22 €','550 €','220 €','1 % ist 11 €. Nimm dann mal 2.'),mc('Das Kapital wird verdoppelt, der Zinssatz bleibt. Die Zinsen …','verdoppeln sich','bleiben gleich','halbieren sich','Denke an das Glas: Für jeden Hunderter kommt gleich viel dazu.'),mc('500 € zu 3 %: Kontostand nach 1 Jahr?','515 €','503 €','15 €','Die Zinsen sind 15 €. Sie kommen zu 500 € dazu.')]},
+{id:'zinssatz',t:'Zinssatz',u:'Wie viel Prozent sind es?',wort:'ZINSEN',
+ ent:{t:'Welche Bank ist besser?',p:'Beide Banken geben 15 €. Tippe auf „+ 1 %“, bis 15 € erreicht sind.',w:'banken',f:[{text:'Zinssatz bei <b>Bank A</b>?',unit:'%',ans:3},{text:'Zinssatz bei <b>Bank B</b>?',unit:'%',ans:5},{ui:'wahl',fest:1,text:'Wo sparst du lieber?',opts:['Bank A','Bank B'],ans:'Bank B',falsch:'Schau auf den höheren Zinssatz.',why:'Genau! Bei Bank B reichen schon 300 € für 15 € Zinsen.'}],tipp:['Zähle, wie oft du tippen musst.','Bank A: 1 % von 500 € sind 5 €. Wie oft passen 5 € in 15 €?']},
+ mus:{t:'Wie oft passt 1 % hinein?',p:'<b>600 €</b> bringen <b>24 €</b> Zinsen im Jahr. Wie hoch ist der Zinssatz?',ds:{...dP(600,4),ops:[': 100','· 4']},s:['Das ganze Kapital sind 100 %.','1 % sind 6 €.','6 € passen 4-mal in 24 €. Also 4 %.']},
+ mer:[['Zuerst berechne ich ','1 %',' vom Kapital.'],['Dann teile ich die ','Zinsen',' durch diese Zahl.'],['Das Ergebnis ist der ','Zinssatz','.']],
+ du:()=>[A.ds('<b>200 €</b> bringen <b>10 €</b> Zinsen.',dP(200,5),['2,0']),A.ds('<b>900 €</b> bringen <b>27 €</b> Zinsen.',dP(900,3))],
+ al:[()=>{const K=hu(2,9),p=wähl([2,3,4,5,6]);return A.ds(`<b>${eu(K)}</b> bringen <b>${eu(K*p/100)}</b> Zinsen.`,dP(K,p))},()=>A.P(hu(2,9),wähl([2,3,4,5])),()=>A.P(hu(11,25),wähl([2,3,4])),
+  ()=>{const K=hu(3,12),p=wähl([2,3,4]);return A.P(K,p,`${wähl(['Lotte','Karim','Jule','Tarek'])} hat <b>${eu(K)}</b> gespart und bekommt im Jahr <b>${eu(K*p/100)}</b> Zinsen. Wie hoch ist der Zinssatz?`)},
+  ()=>{const K=hu(10,40),p=wähl([4,5,6]),Z=K*p/100,a=A.P(K,p,`${wähl(['Frau Albers','Herr Yildiz','Familie Kowalski'])} leiht sich <b>${eu(K)}</b>. Nach 1 Jahr werden <b>${eu(K+Z)}</b> zurückgezahlt. Wie hoch ist der Zinssatz?`);a.diag.push([Z,'Das sind die Zinsen in Euro. Wie viel Prozent sind das?']);a.tipp=`Berechne zuerst die Zinsen: ${eu(K+Z)} − ${eu(K)}.`;return a}],
+ ch:[mc('400 € bringen 8 € Zinsen. Zinssatz?','2 %','8 %','4 %','1 % sind 4 €. Wie oft passt das in 8 €?'),mc('700 € bringen 35 € Zinsen. Zinssatz?','5 %','7 %','20 %','1 % sind 7 €. Wie oft passt das in 35 €?'),mc('Was rechnest du zuerst?','1 % vom Kapital','Kapital plus Zinsen','Kapital mal Zinsen','Mit 1 % kannst du vergleichen.'),mc('Geliehen: 1.000 €. Zurückgezahlt: 1.060 €. Zinssatz?','6 %','60 %','16 %','Die Zinsen sind 60 €. 1 % sind 10 €.')]},
+{id:'kapital',t:'Kapital',u:'Wie viel Geld war auf dem Konto?',wort:'WIRD',
+ ent:{t:'Was ist im Sparschwein?',p:'Schiebe den Regler, bis die Zinsen passen.',w:'schwein',f:[{text:'Welches Kapital passt zu 18 € Zinsen?',unit:'€',ans:600},{text:'Jetzt ohne Regler: <b>3 % sind 24 €</b>. Wie viel ist <b>1 %</b>?',unit:'€',ans:8},{text:'Und wie viel sind dann <b>100 %</b>?',unit:'€',ans:800,why:'Richtig! 8 € · 100 = 800 €. So geht es ohne Probieren.'}],tipp:['Zu wenig Zinsen? Dann brauchst du mehr Kapital.','Von 3 % zu 1 %: durch 3 teilen.']},
+ mus:{t:'Rückwärts bis 100 %',p:'<b>4 %</b> sind <b>28 €</b>. Wie hoch ist das Kapital?',ds:dK(28,4),s:['Die Zinsen kennst du: 4 % sind 28 €.','Für 1 % teilst du durch 4.','Für 100 % nimmst du mal 100. K = 700 €.']},
+ mer:[['Ich teile die Zinsen durch den ','Zinssatz','.'],['So bekomme ich ','1 %','.'],['Dann nehme ich mal ','100','.']],
+ du:()=>[A.ds('<b>2 %</b> sind <b>18 €</b>.',dK(18,2),['2,1']),A.ds('<b>5 %</b> sind <b>20 €</b>.',dK(20,5))],
+ al:[()=>{const K=hu(2,9),p=wähl([2,3,4,5]);return A.ds(`<b>${pr(p)}</b> sind <b>${eu(K*p/100)}</b>.`,dK(K*p/100,p))},()=>A.K(hu(2,9),wähl([2,3,4])),()=>A.K(hu(11,25),wähl([2,3,5])),
+  ()=>{const K=hu(4,15),p=wähl([2,3,4]);return A.K(K,p,`${wähl(['Mats','Aylin','Greta','Rafi'])} bekommt im Jahr <b>${eu(K*p/100)}</b> Zinsen. Der Zinssatz ist <b>${pr(p)}</b>. Wie viel Geld war gespart?`)},
+  ()=>{const K=hu(20,60),p=wähl([5,6]);return A.K(K,p,`${wähl(['Frau Lorenz','Herr Aydin','Familie Neumann'])} zahlt im Jahr <b>${eu(K*p/100)}</b> Zinsen für einen Kredit. Der Zinssatz ist <b>${pr(p)}</b>. Wie hoch ist der Kredit?`)}],
+ ch:[mc('2 % sind 12 €. Kapital?','600 €','24 €','1.200 €','1 % sind 6 €. Nimm dann mal 100.'),mc('5 % sind 45 €. Kapital?','900 €','225 €','9 €','1 % sind 9 €. Nimm dann mal 100.'),mc('Das ganze Kapital sind immer …','100 %','1 %','10 %','Das Ganze sind 100 Prozent.'),mc('4 % sind 44 €. Was ist 1 %?','11 €','176 €','1.100 €','Teile 44 € durch 4.')]},
+{id:'monatszinsen',t:'Monatszinsen',u:'Nur ein paar Monate',wort:'LANGSAM',
+ ent:{t:'Ein Jahr hat 12 Monate',p:'Tippe auf die Monate. Das zweite halbe Jahr bleibt geheim.',w:'monate',f:[{text:'Wie viel gibt es für <b>1 Monat</b>?',unit:'€',ans:15},{text:'Wie viel gibt es für <b>9 Monate</b>?',unit:'€',ans:135,why:'Richtig! 9 · 15 € = 135 €.'}],tipp:['Tippe nur auf „Jan“.','9 Monate sind 9-mal so viel wie 1 Monat.']},
+ mus:{t:'Erst ein Monat, dann alle',p:'<b>1.600 €</b> zu <b>3 %</b> für <b>5 Monate</b>',ds:dM(48,5),s:['Zuerst die Jahreszinsen: 3 % von 1.600 € = 48 €.','Für 1 Monat teilst du durch 12.','Für 5 Monate nimmst du mal 5. Z = 20 €.']},
+ mer:[['Zuerst berechne ich die ','Jahreszinsen','.'],['Für 1 Monat teile ich durch ','12','.'],['Dann nehme ich mal mit der Zahl der ','Monate','.']],
+ du:()=>[A.ds('In 1 Jahr gibt es <b>60 €</b>. Und in <b>4 Monaten</b>?',dM(60,4),['2,1']),A.ds('<b>1.200 €</b> zu <b>2 %</b> für <b>8 Monate</b>. Jahreszinsen: 24 €.',dM(24,8))],
+ al:[()=>{const J=wähl([24,36,48,72,96]),m=mm();return A.ds(`In 1 Jahr gibt es <b>${eu(J)}</b>. Und in <b>${mon(m)}n</b>?`,dM(J,m))},()=>A.zeit(wähl([24,36,48,60,84,120]),mm()),()=>{const[K,p]=wähl(MP);return A.zeit(K*p/100,mm(),0,'',K,p)},
+  ()=>{const[K,p]=wähl(MP),m=mm();return A.zeit(K*p/100,m,0,`${wähl(['Ella','Jamal','Finja','Emil'])} legt <b>${eu(K)}</b> für <b>${mon(m)}</b> an. Der Zinssatz ist <b>${pr(p)}</b>. Wie viel Zinsen gibt es?`,K,p)},
+  ()=>{const[K,p]=wähl([[2000,6],[3000,6],[1500,8],[2400,5],[4000,6]]),m=mm();return A.zeit(K*p/100,m,0,`${wähl(['Frau Otto','Herr Marin','Familie Can'])} leiht sich <b>${eu(K)}</b> für <b>${mon(m)}</b>. Der Zinssatz ist <b>${pr(p)}</b>. Wie viel Zinsen kostet das?`,K,p)}],
+ ch:[mc('1 Jahr: 84 €. Und 1 Monat?','7 €','42 €','84 €','Teile 84 € durch 12.'),mc('1 Jahr: 50 €. Und 6 Monate?','25 €','300 €','6 €','6 Monate sind ein halbes Jahr.'),mc('1 Jahr: 36 €. Und 2 Monate?','6 €','18 €','72 €','1 Monat sind 3 €. Nimm dann mal 2.'),mc('400 € zu 3 % für 5 Monate?','5 €','12 €','60 €','Im Jahr sind es 12 €. Das ist 1 € im Monat.')]},
+{id:'tageszinsen',t:'Tageszinsen',u:'Jeder Tag zählt',wort:'MEHR',
+ ent:{t:'Ein Monat bei der Bank',p:'Tippe auf die Tage. Ab Tag 11 bleibt es geheim.',w:'tage',f:[{text:'Wie viel gibt es für <b>1 Tag</b>?',unit:'€',ans:3},{text:'Wie viel gibt es für <b>20 Tage</b>?',unit:'€',ans:60},{text:'Jeder Monat hat 30 Tage. Wie viele Tage hat dann ein <b>Bankjahr</b>?',unit:'Tage',ans:360,diag:[[365,'Das ist das Jahr im Kalender. Rechne 12 · 30.']],why:'Richtig! 12 · 30 = 360 Tage.'}],tipp:['Tippe nur auf Tag 1.','Ein Jahr hat 12 Monate mit je 30 Tagen.']},
+ mus:{t:'Erst ein Tag, dann alle',p:'<b>3.600 €</b> zu <b>2 %</b> für <b>30 Tage</b>',ds:dT(72,30),s:['Zuerst die Jahreszinsen: 2 % von 3.600 € = 72 €.','Für 1 Tag teilst du durch 360.','Für 30 Tage nimmst du mal 30. Z = 6 €.']},
+ mer:[['Ein Bankjahr hat ','360',' Tage.'],['Für 1 Tag teile ich die ','Jahreszinsen',' durch diese Zahl.'],['Dann nehme ich mal mit der Zahl der ','Tage','.']],
+ du:()=>[A.ds('In 1 Jahr gibt es <b>180 €</b>. Und in <b>20 Tagen</b>?',dT(180,20),['2,1']),A.ds('<b>1.800 €</b> zu <b>2 %</b> für <b>50 Tage</b>. Jahreszinsen: 36 €.',dT(36,50))],
+ al:[()=>{const m=wähl([1,2,3,4]),t=wähl([5,10,12,15,20]);return {text:`Wie viele Zinstage sind <b>${mon(m)} und ${t} Tage</b>?`,unit:'Tage',ans:m*30+t,diag:[[m*30,`Das sind nur die Monate. Zähle noch ${t} Tage dazu.`]],tipp:'Jeder Monat hat bei der Bank 30 Tage.'}},
+  ()=>{const J=wähl([36,72,108,144,180,360]),t=tt();return A.ds(`In 1 Jahr gibt es <b>${eu(J)}</b>. Und in <b>${t} Tagen</b>?`,dT(J,t))},()=>A.zeit(wähl([36,72,108,180,360]),tt(),1),()=>{const[K,p]=wähl(TP);return A.zeit(K*p/100,tt(),1,'',K,p)},
+  ()=>{const[K,p]=wähl([[1200,9],[900,8],[600,12],[1800,10],[400,9]]),t=tt();return A.zeit(K*p/100,t,1,`Das Konto von ${wähl(['Frau Haas','Herrn Demirci','Familie Vogt'])} ist <b>${tag(t)}</b> lang mit <b>${eu(K)}</b> im Minus. Der Zinssatz ist <b>${pr(p)}</b>. Wie viel Zinsen kostet das?`,K,p)}],
+ ch:[mc('Wie viele Tage hat ein Monat bei der Bank?','30','31','28','Jeder Monat ist gleich lang.'),mc('1 Jahr: 720 €. Und 1 Tag?','2 €','60 €','24 €','Teile 720 € durch 360.'),mc('4 Monate sind …','120 Tage','124 Tage','48 Tage','Rechne 4 · 30.'),mc('1 Jahr: 36 €. Und 20 Tage?','2 €','7,20 €','0,10 €','1 Tag sind 0,10 €. Nimm dann mal 20.')]}];
+const WEG=['Entdecke','Muster','Merke','Mit Hilfe','Allein','Check'];
+
+// ---------- Kleine Einheiten: je Thema fünf, jede mit einer Idee
+const STAT=[['⛺','Basislager'],['🌉','Brücke'],['🏠','Hütte'],['🧗','Grat']],STUFE=[0,0,1,2,3];
+const zz=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const B={
+ scheine:(n,z)=>`<div class="bi">${Array.from({length:n},()=>`<span class="sch">100 €<b>${z==null?'? €':'+ '+eu(z)}</b></span>`).join('')}</div>`,
+ balken:(n,t,g)=>`<div class="bi teil">${Array.from({length:n},(_,i)=>`<span>${Array.isArray(t)?t[i]:t}</span>`).join('')}</div>${g?`<div class="kl">zusammen ${g}</div>`:''}`,
+ jahr:m=>`<div class="bi jahr">${Array.from({length:12},(_,i)=>`<span class="${i<m?'an':''}">${i+1}</span>`).join('')}</div>`,
+ feld:t=>`<div class="bi hundert">${Array.from({length:100},(_,i)=>`<span class="${i?'':'an'}"></span>`).join('')}</div><div class="kl">Gelbes Feld: ${t}</div>`,
+ davor:(a,b,c)=>`<div class="bi weg2"><span>vorher<b>${a}</b></span><i>${b}</i><span>nach 1 Jahr<b>${c}</b></span></div>`,
+ monate:n=>`<div class="bi">${Array.from({length:n},(_,i)=>`<span class="sch">${i+1}. Monat<b>30 Tage</b></span>`).join('')}</div>`,
+ bank:'<div class="bi weg2"><span>Du</span><i>100 € →</i><span>Bank</span></div>'};
+const zahl=(bild,text,ans,unit,tipp,diag)=>({bild,text,ans,unit,tipp,diag});
+const NAM=['Kapital','Zinssatz','Zinsen'];
+const wortA=()=>{const K=hu(2,20),p=wähl([2,3,4,5]),i=zz(0,2),t=[`Auf dem Konto liegen <b>${eu(K)}</b>.`,`Die Bank gibt <b>${pr(p)}</b> im Jahr.`,`Nach einem Jahr kommen <b>${eu(K*p/100)}</b> dazu.`][i];
+ return {ui:'wahl',fest:1,text:t+' Welches Wort passt?',opts:NAM,ans:NAM[i],falsch:'Prozentzeichen? Zinssatz. Kommt Geld dazu? Zinsen. Liegt es auf dem Konto? Kapital.',why:'Richtig! Das ist '+['das Kapital','der Zinssatz','der Betrag der Zinsen'][i]+'.'}};
+const dazuA=(K,p)=>{const z=K*p/100;return zahl(B.davor(eu(K),'+ ?',eu(K+z)),`Wie viel ist dazugekommen?`,z,'€',`Rechne ${eu(K+z)} − ${eu(K)}.`)};
+const standA=i=>{const K=hu(2,12),z=K/100*wähl([2,3,4]);return [
+ zahl(B.davor(eu(K),'+ '+eu(z),'?'),`Wie viel Geld ist nach 1 Jahr auf dem Konto?`,K+z,'€','Kapital plus Zinsen.'),
+ zahl(B.davor(eu(K),'+ ?',eu(K+z)),`Wie hoch sind die Zinsen?`,z,'€','Rechne nachher minus vorher.'),
+ zahl(B.davor('?','+ '+eu(z),eu(K+z)),`Wie hoch war das Kapital am Anfang?`,K,'€','Nimm die Zinsen wieder weg.')][i]};
+const jeA=(n,z)=>zahl(B.scheine(n,z),`Für je 100 € gibt es <b>${eu(z)}</b>. Wie viel gibt es für <b>${eu(n*100)}</b>?`,n*z,'€',`${eu(n*100)} sind ${n} Hunderter.`);
+const einA=K=>({...zahl(B.feld('? €'),`<b>${eu(K)}</b> liegen auf 100 Feldern. Wie viel liegt in einem Feld?`,K/100,'€','Teile durch 100.'),diag:[[K/10,'Teile durch 100, nicht durch 10.']]});
+const mehrA=(e,p)=>zahl(B.balken(p,'1 %'),`1 % sind <b>${eu(e)}</b>. Wie viel sind <b>${pr(p)}</b>?`,e*p,'€',`${pr(p)} sind ${p}-mal so viel wie 1 %.`);
+const jeZ=(n,z)=>zahl(B.scheine(n),`<b>${eu(n*100)}</b> bringen zusammen <b>${eu(n*z)}</b>. Wie viel gibt es für <b>je 100 €</b>?`,z,'€',`Verteile ${eu(n*z)} auf ${n} Scheine.`);
+const oftA=(e,n)=>zahl(B.balken(n,Array.from({length:n},(_,i)=>i?'?':eu(e)),eu(e*n)),`Wie oft passen <b>${eu(e)}</b> in <b>${eu(e*n)}</b>?`,n,'mal',`Rechne ${za(e*n)} : ${za(e)}.`);
+const schonA=(e,n)=>zahl(B.balken(n,'1 %',eu(e*n)),`1 % sind <b>${eu(e)}</b>. Es gibt <b>${eu(e*n)}</b> Zinsen. Wie viel Prozent sind das?`,n,'%',`Wie oft passen ${eu(e)} in ${eu(e*n)}?`);
+const teilA=(n,e)=>zahl(B.balken(n,'?',eu(n*e)),`<b>${n} gleiche Teile</b> sind zusammen <b>${eu(n*e)}</b>. Wie viel ist ein Teil?`,e,'€',`Teile durch ${n}.`);
+const hundA=e=>zahl(B.feld(eu(e)),`In jedem Feld liegen <b>${eu(e)}</b>. Wie viel liegt in allen 100 Feldern?`,e*100,'€','Nimm mal 100. Hänge zwei Nullen an.');
+const rückA=(p,e)=>zahl(B.balken(p,'1 %',eu(p*e)),`<b>${pr(p)}</b> sind <b>${eu(p*e)}</b>. Wie viel ist <b>1 %</b>?`,e,'€',`Teile durch ${p}.`);
+const halbA=(J,m)=>zahl(B.jahr(m),`In 12 Monaten gibt es <b>${eu(J)}</b>. Wie viel gibt es in <b>${m} Monaten</b>?`,J*m/12,'€',m==6?'6 Monate sind die Hälfte vom Jahr.':'3 Monate sind ein Viertel vom Jahr. Teile durch 4.');
+const einM=J=>zahl(B.jahr(1),`In 12 Monaten gibt es <b>${eu(J)}</b>. Wie viel gibt es in <b>1 Monat</b>?`,J/12,'€','Teile durch 12.');
+const vielM=(e,m)=>zahl(B.jahr(m),`In 1 Monat gibt es <b>${eu(e)}</b>. Wie viel gibt es in <b>${m} Monaten</b>?`,e*m,'€',`Nimm mal ${m}.`);
+const bankM=n=>zahl(B.monate(n),`Wie viele Zinstage sind <b>${mon(n)}</b>?`,n*30,'Tage','Jeder Monat hat 30 Tage.');
+const vielT=(e,t)=>zahl('',`An 1 Tag gibt es <b>${eu(e)}</b>. Wie viel gibt es für <b>${t} Tage</b>?`,e*t,'€',`Nimm mal ${t}.`);
+const einT=J=>({...zahl('',`In 360 Tagen gibt es <b>${eu(J)}</b>. Wie viel gibt es an <b>1 Tag</b>?`,J/360,'€','Teile durch 360.'),diag:[[J/36,'Fast! Schau auf das Komma.'],[J/3600,'Fast! Schau auf das Komma.']]});
+const dsa=(t,d,g)=>A.ds(t,d,g);
+const kz=(K,p)=>`<b>${eu(K)}</b> zu <b>${pr(p)}</b>`;
+const alK=(i,j)=>U[i].al[j];
+const M={
+begriffe:[
+ {t:'Sparen oder leihen?',m:'Beim Sparen bekommst du Zinsen. Beim Leihen zahlst du Zinsen.',p:()=>({ui:'wahl',fest:1,bild:B.bank,text:'Du bringst 100 € zur Bank. Was machst du?',opts:['Sparen','Leihen'],ans:'Sparen',falsch:'Schau auf den Pfeil: Wohin geht das Geld?'}),g:[geldA,geldA,geldA,geldA]},
+ {t:'Geld kommt dazu',m:'Das Geld, das dazukommt, heißt Zinsen.',p:()=>dazuA(100,3),g:[()=>dazuA(200,wähl([2,3,4])),()=>dazuA(hu(3,5),2),()=>dazuA(hu(3,6),3),()=>dazuA(hu(5,9),wähl([2,4]))]},
+ {t:'Welches Wort passt?',m:'% ist der Zinssatz. Das Geld auf dem Konto ist das Kapital. Das Geld, das dazukommt, sind die Zinsen.',p:()=>({ui:'wahl',fest:1,text:'„Die Bank gibt <b>3 %</b>.“ Welches Wort passt?',opts:NAM,ans:'Zinssatz',falsch:'Welches Wort klingt ähnlich wie Prozentsatz?'}),g:[wortA,wortA,wortA,wortA]},
+ {t:'Drei Wörter in einem Satz',m:'Suche zuerst das %-Zeichen. Das ist der Zinssatz.',p:()=>{const a=zuA(300,2,0,0);a.rows=[[eu(300),0],[pr(2),1],[eu(6),2]];return a},g:[0,2,1,2].map(i=>()=>zuA(hu(4,30),wähl([2,3,4,5]),i))},
+ {t:'Neuer Kontostand',m:'Kapital + Zinsen = neuer Kontostand.',p:()=>zahl(B.davor(eu(400),'+ '+eu(12),'?'),'Wie viel Geld ist nach 1 Jahr auf dem Konto?',412,'€','Zähle zusammen.'),g:[0,1,2,2].map(i=>()=>standA(i))}],
+jahreszinsen:[
+ {t:'Für je 100 €',m:'Zähle die Hunderter. Nimm dann mal.',p:()=>jeA(2,3),g:[()=>jeA(3,2),()=>jeA(zz(3,5),wähl([3,4])),()=>jeA(zz(4,7),2),()=>jeA(zz(5,8),wähl([3,5]))]},
+ {t:'1 % finden',m:'1 % heißt: durch 100 teilen.',p:()=>einA(200),g:[()=>einA(hu(3,6)),()=>einA(hu(7,9)),einsA,einsA]},
+ {t:'Von 1 % zu mehr',m:'Nimm 1 % mal mit dem Zinssatz.',p:()=>mehrA(4,3),g:[()=>mehrA(zz(5,9),2),()=>mehrA(zz(3,9),3),()=>mehrA(zz(6,12),4),()=>mehrA(zz(3,12),5)]},
+ {t:'Beide Schritte',m:'Erst 1 %, dann mal mit dem Zinssatz.',p:()=>dsa(kz(500,3),dZ(500,3),['2,1']),g:[()=>{const K=hu(2,9);return dsa(kz(K,4),dZ(K,4))},()=>alK(1,0)(),()=>A.Z(hu(2,9),wähl([2,3])),()=>A.Z(hu(10,20),wähl([2,3,4]))]},
+ {t:'Zinsen im Alltag',m:'Lies genau: Sind nur die Zinsen gefragt oder der neue Kontostand?',p:()=>A.Kneu(600,2,'Pauline spart <b>600 €</b> zu <b>2 %</b>. Wie viel Geld ist nach 1 Jahr <b>auf dem Konto</b>?'),g:[()=>alK(1,3)(),()=>alK(1,4)(),()=>alK(1,3)(),()=>alK(1,4)()]}],
+zinssatz:[
+ {t:'Für je 100 €',m:'2 € für je 100 € sind 2 %. 5 € für je 100 € sind 5 %.',p:()=>jeZ(2,3),g:[()=>jeZ(3,2),()=>jeZ(zz(3,4),wähl([3,4])),()=>jeZ(zz(3,5),wähl([2,5])),()=>jeZ(zz(5,7),wähl([2,3,4]))]},
+ {t:'Wie oft passt es hinein?',m:'„Wie oft passt es?“ heißt: teilen.',p:()=>oftA(3,4),g:[()=>oftA(2,zz(3,6)),()=>oftA(5,zz(3,6)),()=>oftA(zz(4,7),3),()=>oftA(zz(6,9),wähl([2,4,5]))]},
+ {t:'1 % ist schon da',m:'Teile die Zinsen durch 1 %.',p:()=>schonA(5,4),g:[()=>schonA(3,zz(2,5)),()=>schonA(zz(4,6),3),()=>schonA(zz(7,9),wähl([2,4])),()=>schonA(zz(8,12),wähl([3,5]))]},
+ {t:'Beide Schritte',m:'Erst 1 % vom Kapital. Dann schauen, wie oft es in die Zinsen passt.',p:()=>dsa('<b>400 €</b> bringen <b>12 €</b> Zinsen.',dP(400,3),['2,0']),g:[()=>alK(2,0)(),()=>alK(2,0)(),()=>A.P(hu(2,9),wähl([2,3,4])),()=>A.P(hu(10,20),wähl([2,3,5]))]},
+ {t:'Geld zurückzahlen',m:'Rechne erst die Zinsen aus: zurückgezahlt minus geliehen.',p:()=>zahl('','Tim leiht sich <b>500 €</b>. Nach 1 Jahr zahlt Tim <b>530 €</b> zurück. Wie viel <b>Euro</b> Zinsen sind das?',30,'€','Rechne 530 − 500.'),g:[()=>alK(2,3)(),()=>alK(2,4)(),()=>alK(2,3)(),()=>alK(2,4)()]}],
+kapital:[
+ {t:'Ein Teil vom Ganzen',m:'Teile durch die Zahl der Teile.',p:()=>teilA(3,4),g:[()=>teilA(2,zz(5,9)),()=>teilA(4,zz(3,6)),()=>teilA(3,zz(5,9)),()=>teilA(5,zz(4,9))]},
+ {t:'Von 1 auf 100',m:'Hundertmal so viel: Hänge zwei Nullen an.',p:()=>hundA(3),g:[()=>hundA(zz(4,6)),()=>hundA(zz(7,9)),()=>hundA(zz(11,15)),()=>hundA(zz(16,30))]},
+ {t:'Zurück zu 1 %',m:'Teile die Zinsen durch den Zinssatz.',p:()=>rückA(4,5),g:[()=>rückA(2,zz(3,9)),()=>rückA(3,zz(4,9)),()=>rückA(4,zz(3,9)),()=>rückA(5,zz(6,12))]},
+ {t:'Beide Schritte',m:'Erst zurück zu 1 %, dann mal 100.',p:()=>dsa('<b>3 %</b> sind <b>12 €</b>.',dK(12,3),['2,1']),g:[()=>alK(3,0)(),()=>alK(3,0)(),()=>A.K(hu(2,9),wähl([2,3])),()=>A.K(hu(10,20),wähl([2,4,5]))]},
+ {t:'Wie viel war gespart?',m:'Mach die Probe: Kommen die Zinsen wieder heraus?',p:()=>A.K(500,2,'Mira bekommt im Jahr <b>10 €</b> Zinsen. Der Zinssatz ist <b>2 %</b>. Wie viel Geld war gespart?'),g:[()=>alK(3,3)(),()=>alK(3,4)(),()=>alK(3,3)(),()=>alK(3,4)()]}],
+monatszinsen:[
+ {t:'Halbes Jahr, Vierteljahr',m:'6 Monate sind die Hälfte. 3 Monate sind ein Viertel.',p:()=>halbA(20,6),g:[()=>halbA(wähl([12,40,60]),6),()=>halbA(wähl([80,100,120]),6),()=>halbA(wähl([12,20,40]),3),()=>halbA(wähl([60,80,120]),3)]},
+ {t:'Ein Monat',m:'Für 1 Monat teilst du durch 12.',p:()=>einM(24),g:[()=>einM(36),()=>einM(wähl([12,48])),()=>einM(wähl([60,120])),()=>einM(wähl([72,84,96]))]},
+ {t:'Mehrere Monate',m:'Nimm 1 Monat mal die Zahl der Monate.',p:()=>vielM(4,3),g:[()=>vielM(2,zz(4,9)),()=>vielM(5,zz(4,8)),()=>vielM(3,zz(7,11)),()=>vielM(zz(6,9),zz(3,5))]},
+ {t:'Beide Schritte',m:'Erst durch 12, dann mal die Monate.',p:()=>dsa('In 1 Jahr gibt es <b>36 €</b>. Und in <b>4 Monaten</b>?',dM(36,4),['2,1']),g:[()=>alK(4,0)(),()=>alK(4,0)(),()=>alK(4,1)(),()=>alK(4,1)()]},
+ {t:'Vom Kapital zum Monat',m:'Erst das Jahr, dann 1 Monat, dann alle Monate.',p:()=>A.zeit(24,3,0,'',800,3),g:[()=>alK(4,2)(),()=>alK(4,3)(),()=>alK(4,2)(),()=>alK(4,4)()]}],
+tageszinsen:[
+ {t:'Bankmonate zählen',m:'Bei der Bank hat jeder Monat 30 Tage.',p:()=>bankM(2),g:[()=>bankM(3),()=>bankM(zz(4,5)),()=>bankM(6),()=>U[5].al[0]()]},
+ {t:'Viele Tage',m:'Nimm 1 Tag mal die Zahl der Tage.',p:()=>vielT(2,7),g:[()=>vielT(3,zz(4,9)),()=>vielT(2,wähl([15,20,25])),()=>vielT(5,wähl([10,20,30])),()=>vielT(.5,wähl([4,6,10]))]},
+ {t:'Ein Tag vom Bankjahr',m:'Für 1 Tag teilst du durch 360.',p:()=>einT(360),g:[()=>einT(720),()=>einT(wähl([1080,1800])),()=>einT(180),()=>einT(wähl([36,72,108]))]},
+ {t:'Beide Schritte',m:'Erst durch 360, dann mal die Tage.',p:()=>dsa('In 1 Jahr gibt es <b>720 €</b>. Und in <b>5 Tagen</b>?',dT(720,5),['2,1']),g:[()=>{const t=wähl([10,20,30]);return dsa(`In 1 Jahr gibt es <b>${eu(360)}</b>. Und in <b>${t} Tagen</b>?`,dT(360,t))},()=>alK(5,1)(),()=>alK(5,2)(),()=>alK(5,2)()]},
+ {t:'Vom Kapital zum Tag',m:'Erst das Jahr, dann 1 Tag, dann alle Tage.',p:()=>A.zeit(36,20,1,'',1800,2),g:[()=>alK(5,3)(),()=>alK(5,4)(),()=>alK(5,3)(),()=>alK(5,4)()]}]};
+// Start-Finder: je eine Frage zu Basislager, Brücke, Hütte
+const Q={begriffe:[()=>dazuA(hu(2,5),2),wortA,()=>{const K=hu(4,9);return {ui:'wahl',fest:1,text:`„${eu(K)} Kredit, ${pr(5)}, das macht ${eu(K/20)} im Jahr.“ Was sind die <b>Zinsen</b>?`,opts:[eu(K),pr(5),eu(K/20)],ans:eu(K/20)}}],
+ jahreszinsen:[einsA,()=>mehrA(zz(4,9),3),()=>A.Z(hu(3,9),4)],zinssatz:[()=>oftA(zz(3,6),4),()=>schonA(zz(4,8),3),()=>A.P(hu(3,9),4)],
+ kapital:[()=>hundA(zz(4,9)),()=>rückA(4,zz(3,8)),()=>A.K(hu(3,9),3)],monatszinsen:[()=>einM(wähl([24,36,60])),()=>vielM(zz(3,6),5),()=>A.zeit(wähl([36,48,60]),wähl([5,7]))],
+ tageszinsen:[()=>vielT(3,zz(5,9)),()=>einT(wähl([720,1080])),()=>A.zeit(wähl([360,720]),wähl([20,30]),1)]};
+
+// ---------- Speichern (nur auf diesem Gerät)
+let S={};try{S=JSON.parse(localStorage.getItem('zins8')||'{}')||{}}catch(e){}
+const st=id=>S[id]??={ok:[],hier:0};
+const merk=()=>{try{localStorage.setItem('zins8',JSON.stringify(S))}catch(e){}};
+const app=$('#app');
+
+// ---------- Startseite: sechs Gläser, jede geschaffte Station ist eine Münze
+const glasBild=n=>{let m='';for(let i=0;i<n;i++)m+=`<ellipse cx="60" cy="${113-i*13}" rx="31" ry="9" fill="#a86f00"/><ellipse cx="60" cy="${109-i*13}" rx="31" ry="9" fill="#ffc933" stroke="#a86f00" stroke-width="1.5"/>`;
+ return `<svg viewBox="0 0 120 132" aria-hidden="true"><path d="M28 14h64v10c12 6 16 13 16 24v68c0 10-6 16-15 16H27c-9 0-15-6-15-16V48c0-11 4-18 16-24z" fill="#fff" fill-opacity=".16"/>${m}<path d="M28 14h64v10c12 6 16 13 16 24v68c0 10-6 16-15 16H27c-9 0-15-6-15-16V48c0-11 4-18 16-24z" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="24" y="4" width="72" height="13" rx="4" fill="#cdb8e8"/><path d="M23 50v50" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/></svg>`};
+function start(){document.title='Zinsrechnung zum Üben';
+ const alle=U.every(u=>st(u.id).ok[5]);
+ app.innerHTML=`<div id="start"><div class="in"><h1>Zinsrechnung</h1><p class="u">Fülle die Gläser. Jede kleine Einheit bringt eine Münze.</p><div class="regal">${U.map(u=>{const n=münzen(u);return `<button class="glas" data-u="${u.id}" aria-label="${u.t}, ${n} von 6 Münzen"><b>${u.t}</b><small>${u.u}</small>${glasBild(n)}</button>`}).join('')}</div>
+ <div class="satz">${alle?'<b>Geschafft! Dein Lösungssatz:</b>':'Jeder Abschluss bringt ein Lösungswort.'}<div>${U.map(u=>st(u.id).ok[5]?`<span class="da">${u.wort}</span>`:'<span>?</span>').join('')}</div></div></div></div>`;
+ $$('.glas').forEach(b=>b.onclick=()=>{hin(b.dataset.u)})}
+
+// ---------- Einheit
+const weiter=(e,t,f)=>{const b=document.createElement('button');b.className='k gr';b.textContent=t;b.onclick=f;e.append(b);return b};
+function einheit(u){document.title=u.t+' – Zinsrechnung';const s=st(u.id),i=s.hier;
+ app.innerHTML=`<div class="top"><div class="in"><div class="z"><button class="zur" aria-label="Zurück zur Übersicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button><div><div class="kle">Abschluss</div><h1>${u.t}</h1></div></div><nav class="weg" aria-label="Stationen">${WEG.map((w,j)=>`<button class="${s.ok[j]?'ok ':''}${j==i?'hier':''}" ${j==i?'aria-current="step"':''}><i>${s.ok[j]?'✓':j+1}</i>${w}</button>`).join('')}</nav></div></div><main class="in"></main>`;
+ $('.zur').onclick=()=>hin(u.id);
+ $$('.weg button').forEach((b,j)=>b.onclick=()=>gehe(u,j));
+ [entdecke,muster,merke,mitHilfe,allein,check][i]($('main'),u,()=>{s.ok[i]=1;merk();const b=$$('.weg button')[i];b.classList.add('ok');$('i',b).textContent='✓'})}
+const gehe=(u,j)=>{st(u.id).hier=j;merk();einheit(u);scrollTo(0,0)};
+
+function entdecke(m,u,ok){const e=u.ent;m.innerHTML=`<h2>${e.t}</h2><p>${e.p}</p><div class="wid"></div>${e.f.map(()=>'<div class="frage"></div>').join('')}<div class="tipps"><button class="k l">Tipp 1</button><button class="k l">Tipp 2</button></div><div class="tb"></div>`;
+ W[e.w]($('.wid',m));let n=0;
+ $$('.frage',m).forEach((b,i)=>aufgabe(b,e.f[i],()=>{if(++n==e.f.length){ok();weiter(m,'Weiter zum Muster',()=>gehe(u,1))}}));
+ $$('.tipps button',m).forEach((b,i)=>b.onclick=()=>{b.disabled=true;$('.tb',m).insertAdjacentHTML('beforeend',`<div class="tipp"><b>Tipp ${i+1}:</b> ${e.tipp[i]}</div>`)})}
+
+function muster(m,u,ok){const x=u.mus;let n=0;const mal=()=>{
+  m.innerHTML=`<h2>${x.t}</h2><div class="kasten muster"><p>${x.p}</p>${x.ds?dsHtml(x.ds,[],n)+`<p class="mitte" style="margin-top:14px;font-weight:500">${x.s[n]}</p>`:x.s.slice(0,n+1).map(s=>`<div class="zeile" style="margin-top:16px;flex-wrap:nowrap;align-items:flex-start"><b class="wort1" style="font-size:20px;padding:6px 10px;margin:0;min-width:84px;text-align:center">${s[0]}</b><p><b>${s[1]}</b><br>${s[2]}</p></div>`).join('')}</div>`;
+  if(n<2)weiter(m,'Nächster Schritt',()=>{n++;mal()});else{ok();weiter(m,'Weiter zum Merksatz',()=>gehe(u,2))}};mal()}
+
+function merke(m,u,ok){let i=0,f='';const w=misch(u.mer.map(x=>x[1]));const mal=()=>{
+  m.innerHTML=`<h2>Merksatz</h2><p class="leise">${i<3?'Tippe das Wort für die gelbe Lücke an.':'Fertig!'}</p><div class="kasten">${u.mer.map((x,j)=>`<p>${x[0]}<span class="luecke${j==i?' dran':''}">${j<i?x[1]:'&nbsp;'}</span>${x[2]}</p>`).join('')}</div>${i<3?`<div class="wort">${w.map(x=>`<button ${u.mer.slice(0,i).some(y=>y[1]==x)?'disabled':''}>${x}</button>`).join('')}</div>`:''}<div class="m nein" role="status" ${f?'':'hidden'}>${f}</div>`;
+  $$('.wort button',m).forEach(b=>b.onclick=()=>{if(b.textContent==u.mer[i][1]){i++;f=''}else f='Das passt hier nicht. Lies den Satz noch einmal.';mal()});
+  if(i==3){ok();weiter(m,'Weiter: Mit Hilfe rechnen',()=>gehe(u,3))}};mal()}
+
+function reihe(m,u,titel,liste,punkte,ende){let i=0;const mal=()=>{
+  m.innerHTML=`<h2>${titel}</h2>${punkte?`<div class="punkte" aria-label="${i} von ${liste.length} geschafft">${liste.map((_,j)=>`<i class="${j<i?'da':''}"></i>`).join('')}</div>`:''}<div class="kasten"></div>`;
+  aufgabe($('.kasten',m),liste[i](),()=>{i++;if(punkte)$$('.punkte i',m)[i-1].className='da';i<liste.length?weiter(m,'Nächste Aufgabe',()=>{mal();scrollTo(0,0)}):ende()})};mal()}
+const mitHilfe=(m,u,ok)=>{const d=u.du();reihe(m,u,'Jetzt du: mit Hilfe',d.map(a=>()=>a),0,()=>{ok();weiter(m,'Weiter: Allein rechnen',()=>gehe(u,4))})};
+const allein=(m,u,ok)=>reihe(m,u,'Allein rechnen',u.al,1,()=>{ok();weiter(m,'Weiter zum Check',()=>gehe(u,5));weiter(m,'Noch 5 neue Aufgaben',()=>gehe(u,4)).classList.add('l')});
+
+function check(m,u,ok){let q=[...u.ch],da=0;const mal=()=>{
+  m.innerHTML=`<h2>Check</h2><div class="punkte" aria-label="${da} von 4 geschafft">${[0,1,2,3].map(j=>`<i class="${j<da?'da':''}"></i>`).join('')}</div><div class="kasten"></div>`;
+  const a=q.shift(),box=$('.kasten',m);aufgabe(box,a,()=>{});let zu=0;
+  $$('.wahl button',box).forEach(b=>b.onclick=()=>{if(zu)return;zu=1;const r=b.textContent==a.ans;b.className=r?'ja':'nein';
+   if(r){da++;$$('.punkte i',m)[da-1].className='da';meld(box,1,wähl(LOB))}else{$$('.wahl button',box).find(x=>x.textContent==a.ans).className='ja';meld(box,0,a.falsch+' Die Frage kommt später noch einmal.');q.push(a)}
+   weiter(m,q.length?'Nächste Frage':'Zum Lösungswort',()=>{q.length?mal():fertig();scrollTo(0,0)})})};
+ const fertig=()=>{ok();const s=st(u.id),j=U.indexOf(u),n=U[j+1];const mal=()=>{
+  m.innerHTML=`<div class="mitte"><h2>Geschafft!</h2><p>Dein Lösungswort:</p><div class="wort1">${u.wort}</div></div><div class="kasten"><b>So sicher bin ich:</b><div class="ges">${[['😀','sicher'],['🙂','fast'],['😕','noch nicht']].map(([a,b],k)=>`<button class="${s.g===k?'an':''}" aria-pressed="${s.g===k}"><span>${a}</span>${b}</button>`).join('')}</div>${s.g>0?`<p style="margin-top:14px">${s.g==1?'Übe noch fünf neue Aufgaben.':'Schau dir das Muster noch einmal an. Rechne dann mit Hilfe.'}</p><button class="k l" id="noch" style="margin-top:8px">${s.g==1?'Neue Aufgaben':'Zum Muster'}</button>`:''}</div>`;
+  $$('.ges button',m).forEach((b,k)=>b.onclick=()=>{s.g=k;merk();mal()});const x=$('#noch',m);if(x)x.onclick=()=>gehe(u,s.g==1?4:1);
+  weiter(m,n&&!st(n.id).ok[5]?'Weiter: '+n.t:'Zu den Gläsern',()=>{s.hier=0;merk();hin(n&&!st(n.id).ok[5]?n.id:'')})};mal()};
+ mal()}
+
+// ---------- Themenseite: der Weg vom Basislager bis zum Abschluss
+const mst=u=>st(u.id).m??={};
+const münzen=u=>M[u.id].filter((_,i)=>mst(u)[i]).length+(st(u.id).ok[5]?1:0);
+const zurück='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg>';
+const hin=h=>{if(location.hash=='#'+h||(!h&&!location.hash))zeig();else location.hash=h};
+function kopf(titel,klein,ziel){app.innerHTML=`<div class="top"><div class="in"><div class="z"><button class="zur" aria-label="Zurück">${zurück}</button><div>${klein?`<div class="kle">${klein}</div>`:''}<h1>${titel}</h1></div></div></div></div><main class="in"></main>`;
+ $('.zur').onclick=()=>hin(ziel);return $('main')}
+function thema(u){document.title=u.t+' – Zinsrechnung';const m=kopf(u.t,'',''),d=mst(u),s=st(u.id).start,fertig=st(u.id).ok[5];
+ m.innerHTML=`<p>${u.u}</p><button class="kasten finder" data-z="start"><b>Wo starte ich?</b><span>Drei Fragen zeigen dir deinen Start.</span></button>
+ ${STAT.map(([e,n],k)=>`<h2 class="sta"><span aria-hidden="true">${e}</span>${n}</h2>${M[u.id].map((x,i)=>STUFE[i]==k?`<button class="mini" data-z="${i+1}"><i class="${d[i]?'da':''}">${d[i]?'✓':''}</i><span>${x.t}</span>${s===i?'<em>Dein Start</em>':''}</button>`:'').join('')}`).join('')}
+ <h2 class="sta">Abschluss</h2><button class="mini ab" data-z="abschluss"><i class="${fertig?'da':''}">${fertig?'✓':''}</i><span>Alles zusammen<small>sechs Stationen und dein Lösungswort</small></span></button>`;
+ $$('[data-z]',m).forEach(b=>b.onclick=()=>hin(u.id+'-'+b.dataset.z))}
+
+// ---------- Kleine Einheit: probieren, Regel finden, vier Aufgaben
+function mini(u,i){const x=M[u.id][i],[e,n]=STAT[STUFE[i]];document.title=x.t+' – '+u.t;PATZER=0;
+ const m=kopf(x.t,`${u.t} · ${e} ${n}`,u.id);let k=0;const war=new Set();
+ const punkte=()=>`<div class="punkte" aria-label="${k} von 4 geschafft">${[0,1,2,3].map(j=>`<i class="${j<k?'da':''}"></i>`).join('')}</div>`;
+ const probier=()=>{m.innerHTML='<h2>Probier zuerst</h2><div class="kasten"></div>';const a=x.p();war.add(a.text+(a.bild||''));
+  aufgabe($('.kasten',m),a,()=>{m.insertAdjacentHTML('beforeend',`<div class="kasten muster"><b>So geht es immer:</b><p>${x.m}</p></div>`);weiter(m,'Jetzt du',()=>{nächste();scrollTo(0,0)})})};
+ const nächste=()=>{m.innerHTML=`<h2>Jetzt du</h2>${punkte()}<div class="kasten"></div>`;let a;for(let v=0;v<25;v++){a=x.g[k]();if(!war.has(a.text+(a.bild||'')))break}war.add(a.text+(a.bild||''));
+  if(k>1&&a.bild&&!/\?/.test(a.bild.replace(/<[^>]+>/g,''))||k>1&&/hundert|teil/.test(a.bild||''))a={...a,zu:1};
+  aufgabe($('.kasten',m),a,()=>{k++;$$('.punkte i',m)[k-1].className='da';weiter(m,k<4?'Nächste Aufgabe':'Fertig',()=>{k<4?nächste():ende();scrollTo(0,0)})})};
+ const ende=()=>{mst(u)[i]=1;merk();const schwer=PATZER>=4;
+  m.innerHTML=`<div class="mitte"><svg width="120" height="90" viewBox="0 0 60 45" aria-hidden="true">${muenze(30,28).replace(/ class.*?ms"/,'')}${muenze(30,20).replace(/ class.*?ms"/,'')}</svg><h2>Geschafft!</h2><p>Eine Münze für dein Glas.</p></div><div class="kasten muster"><b>Merke dir:</b><p>${x.m}</p></div>${schwer?'<p style="margin-top:16px">Das war knifflig. Übe es am besten noch einmal.</p>':''}`;
+  const nochmal=l=>weiter(m,'Noch einmal mit neuen Zahlen',()=>{mini(u,i);scrollTo(0,0)}).classList.toggle('l',l);
+  const vor=l=>weiter(m,i<4?'Weiter: '+M[u.id][i+1].t:'Weiter zum Abschluss',()=>hin(u.id+'-'+(i<4?i+2:'abschluss'))).classList.toggle('l',l);
+  if(schwer){nochmal(false);if(i)weiter(m,'Leichter: '+M[u.id][i-1].t,()=>hin(u.id+'-'+i)).classList.add('l');vor(true)}else{vor(false);nochmal(true)}};
+ probier()}
+
+// ---------- Start-Finder: ein Versuch je Frage, beim ersten Stolpern ist der Start gefunden
+function finder(u){document.title='Wo starte ich? – '+u.t;const m=kopf('Wo starte ich?',u.t,u.id);let k=0;
+ const ziel=z=>{st(u.id).start=z;merk();const x=M[u.id][z],[e,n]=STAT[STUFE[z]];
+  m.innerHTML=`<div class="mitte"><p>Dein Start:</p><div class="starte">${e}</div><h2>${n}</h2><p>${x.t}</p></div>`;weiter(m,'Los geht’s',()=>hin(u.id+'-'+(z+1)));weiter(m,'Alle Einheiten ansehen',()=>hin(u.id)).classList.add('l')};
+ const antwort=r=>{if(!r)return ziel([0,2,3][k]),scrollTo(0,0);k++;k==3?ziel(4):frage();scrollTo(0,0)};
+ const frage=()=>{const a=Q[u.id][k]();m.innerHTML=`<h2>Frage ${k+1} von 3</h2><div class="kasten"><p>${k?'':a.bild||''}${a.text}</p>${a.ui=='wahl'?`<div class="wahl q">${a.opts.map(o=>`<button>${o}</button>`).join('')}</div>`:`<form class="zeile"><label class="f"><input inputmode="decimal" autocomplete="off" aria-label="Deine Antwort">${a.unit}</label><button class="k">Fertig</button></form>`}</div>`;
+  weiter(m,'Weiß ich noch nicht',()=>antwort(false)).classList.add('l');
+  $$('.wahl button',m).forEach(b=>b.onclick=()=>antwort(b.textContent==a.ans));
+  const f=$('form',m);if(f)f.onsubmit=e=>{e.preventDefault();const v=lies($('input',f).value);if(!isNaN(v))antwort(gl(v,a.ans))}};
+ frage()}
+
+const zeig=()=>{const h=location.hash.slice(1),u=U.find(u=>h==u.id||h.startsWith(u.id+'-')),z=u&&h.slice(u.id.length+1);
+ !u?start():z=='abschluss'?einheit(u):z=='start'?finder(u):/^[1-5]$/.test(z)?mini(u,z-1):thema(u);scrollTo(0,0)};
+addEventListener('hashchange',zeig);zeig();
+</script>
+</body>
+</html>
