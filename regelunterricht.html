@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regelunterricht – Rechenheld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<script src="qr-share.js?v=20261222"></script>
+<style>
+:root{--bg:#f0f6fb;--card:#fff;--ink:#1e293b;--mut:#64748b;--line:#dbe3ec;--ru:#0f766e;--c5:#1a5fa8;--c6:#7c3aed;--c7:#0891b2;--c8:#16a34a;--c9:#dc2626;--c10:#9a3412}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+header{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:18px max(4vw,16px) 26px}
+header .home{color:#ccfbf1;text-decoration:none;font-weight:800;font-size:.92rem}
+header h1{font-size:2.2rem;margin-top:8px}
+header p{margin:4px 0 0;color:#ccfbf1;max-width:640px}
+main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
+.ks{display:flex;gap:8px;flex-wrap:wrap;margin:-34px 0 20px}
+.ks span{background:#fff;border-radius:12px;padding:8px 14px;font-weight:900;box-shadow:0 2px 8px #0001;color:#94a3b8}
+.ks span.on{color:#fff;background:var(--c8)}
+.klasse{display:flex;align-items:center;gap:12px;margin:10px 0 12px}
+.badge{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font:800 1.3rem "Baloo 2",sans-serif}
+.klasse h2{font-size:1.55rem}
+.unit{background:var(--card);border-radius:18px;box-shadow:0 4px 18px #1a5fa81a;overflow:hidden;margin-bottom:22px}
+.uh{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#ecfdf5;border-bottom:1px solid var(--line)}
+.uh .ic{font-size:2rem}.uh h3{font-size:1.5rem}.uh small{color:var(--mut);font-weight:700;display:block}
+.uh .rhqr-btn{margin-left:auto}
+.phase{padding:14px 18px 6px}
+.phase h4{margin:0 0 8px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:10px}
+.it{position:relative;display:flex;gap:12px;align-items:flex-start;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:12px 48px 12px 12px;background:#fff;transition:transform .12s,border-color .12s}
+.it:hover{transform:translateY(-2px);border-color:#99f6e4}
+.it .nr{width:34px;height:34px;border-radius:50%;background:var(--ru);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
+.it b{display:block;font-size:1.05rem;line-height:1.25}
+.it .d{display:block;color:var(--mut);font-size:.9rem;line-height:1.35;margin-top:2px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:.75rem;font-weight:800;border-radius:7px;padding:1px 7px;background:#f1f5f9;color:#334155}
+.tag.t{background:#fef3c7;color:#92400e}
+.it .rhqr-btn{position:absolute;top:10px;right:10px}
+.tipp{margin:4px 18px 18px;background:#fffbeb;border-left:5px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:.93rem}
+.soon{border:2px dashed var(--line);border-radius:16px;padding:16px;color:var(--mut);text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html">← Rechenheld</a>
+  <h1>🏫 Regelunterricht</h1>
+  <p>Digitale Einheiten für den normalen Mathe-Unterricht – zum Zeigen am Board und zum Arbeiten auf dem Tablet.</p>
+</header>
+<main>
+  <div class="ks" id="ks"></div>
+  <div id="units"></div>
+  <div class="soon">➕ Weitere Klassen und Einheiten folgen.</div>
+</main>
+<script>
+const UNITS=[
+ {k:8,id:'k8-terme-gleichungen',ic:'🔤',t:'Terme & Gleichungen',sub:'Klasse 8 · 5 digitale Bausteine',
+  phases:[
+   ['Terme',[
+    ['1-video-terme.html','Erklärvideo: Terme zusammenfassen','Bewegte Schrift, ca. 1 Minute. Mit „Nach jedem Schritt anhalten“ für langsame Lerner.',['🎬 Video','Board']],
+    ['2-lernsnack-fino.html','Lernsnack: Terme aufräumen mit Fino','Der Term-Fuchs erklärt im Chat, dann wird geübt. Ca. 5 Minuten.',['💬 Lernsnack','Tablet']],
+    ['3-escape-term-labor.html','Escape-Room: Das Term-Labor','Vier Rätsel im Labor lösen, vier Ziffern finden, die Tür öffnen.',['🔐 Escape','Tablet']]]],
+   ['Gleichungen',[
+    ['4-waage-entdecken.html','Die Waage: Gleichungen entdecken','Selbst herausfinden, wie man eine Gleichung löst – in 5 Stufen mit Hilfen.',['🔍 Entdecken','Tablet']],
+    ['5-animation-gleichungswaage.html','Animation: Die Gleichungswaage','3x + 4 = 13 Schritt für Schritt an der Waage – von Hand oder automatisch.',['🎞️ Animation','Board']]]]],
+  tipp:'💡 <b>Vorschlag für den Ablauf:</b> Video am Board als Einstieg ➜ Lernsnack zum Üben ➜ Escape-Room als Abschluss der Terme. Bei den Gleichungen erst selbst an der Waage entdecken lassen, dann mit der Animation gemeinsam sichern.'}
+];
+const KC={5:'var(--c5)',6:'var(--c6)',7:'var(--c7)',8:'var(--c8)',9:'var(--c9)',10:'var(--c10)'};
+const has=new Set(UNITS.map(u=>u.k));
+document.getElementById('ks').innerHTML=[5,6,7,8,9,10].map(k=>`<span class="${has.has(k)?'on':''}" style="${has.has(k)?'background:'+KC[k]:''}">Kl. ${k}</span>`).join('');
+const box=document.getElementById('units');
+[...has].sort().forEach(k=>{
+  box.insertAdjacentHTML('beforeend',`<div class="klasse"><div class="badge" style="background:${KC[k]}">${k}</div><h2>Klasse ${k}</h2></div>`);
+  UNITS.filter(u=>u.k===k).forEach(u=>{
+    const d=document.createElement('section');d.className='unit';d.id=u.id;let n=0;
+    d.innerHTML=`<div class="uh"><span class="ic">${u.ic}</span><div><h3>${u.t}</h3><small>${u.sub}</small></div></div>`+
+      u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="ru/${u.id}/${f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
+      `<div class="tipp">${u.tipp}</div>`;
+    box.append(d);
+    if(window.RHQR){d.querySelector('.uh').append(RHQR.button(u.t,'regelunterricht.html#'+u.id,'Einheit im Regelunterricht'));
+      d.querySelectorAll('.it').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Klasse '+u.k)))}
+  })});
+if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
+</script>
+</body>
+</html>
