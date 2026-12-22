@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prozentrechnung – Regelstandard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0891b2;
+    --primary-light: #cffafe;
+    --primary-dark: #0e7490;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --error: #dc2626;
+    --error-light: #fee2e2;
+    --bg: #f0fdfa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --accent: #0d9488;
+    --accent-light: #ccfbf1;
+    --highlight: #f59e0b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '÷×';
+    position: absolute;
+    font-family: 'Fredoka One', cursive;
+    font-size: 140px;
+    opacity: 0.07;
+    right: -10px;
+    top: -20px;
+  }
+
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.7em;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 700;
+    backdrop-filter: blur(4px);
+  }
+
+  .progress-bar-container {
+    background: white;
+    padding: 12px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82em;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    height: 10px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+
+  .task-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--primary);
+    transition: all 0.3s ease;
+  }
+
+  .task-card.correct { border-left-color: var(--success); background: var(--success-light); }
+  .task-card.wrong { border-left-color: var(--error); background: var(--error-light); }
+
+  .task-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.8em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .task-card.correct .task-number { color: var(--success); }
+  .task-card.wrong .task-number { color: var(--error); }
+
+  .task-type-badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.75em;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+
+  .task-question {
+    font-size: 1.05em;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  /* Dreisatz-Tabelle */
+  .dreisatz-table {
+    width: 100%;
+    max-width: 360px;
+    margin: 14px auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  }
+
+  .dreisatz-table th {
+    background: var(--primary);
+    color: white;
+    padding: 10px 14px;
+    font-size: 0.85em;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .dreisatz-table td {
+    padding: 10px 14px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95em;
+    background: white;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dreisatz-table tr:last-child td { border-bottom: none; }
+
+  .dreisatz-table .arrow-cell {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.85em;
+    width: 60px;
+  }
+
+  .dreisatz-input {
+    width: 80px;
+    padding: 6px 8px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1em;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+
+  .dreisatz-input:focus { border-color: var(--primary); }
+  .dreisatz-input.correct { border-color: var(--success); background: var(--success-light); }
+  .dreisatz-input.wrong { border-color: var(--error); background: var(--error-light); }
+
+  .hint-box {
+    background: #fef3c7;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 0.88em;
+    color: #92400e;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .check-btn {
+    padding: 10px 22px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    margin: 14px auto 0;
+  }
+
+  .check-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .check-btn:disabled { background: #94a3b8; cursor: default; transform: none; }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9em;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: var(--success); }
+  .feedback.wrong { background: var(--error-light); color: var(--error); }
+
+  .solution-steps {
+    margin-top: 10px;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.88em;
+    line-height: 1.7;
+    display: none;
+  }
+
+  .solution-steps.show { display: block; }
+  .solution-steps .step { color: var(--text-light); }
+  .solution-steps .step strong { color: var(--text); }
+
+  .input-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .answer-input {
+    width: 100px;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05em;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+
+  .answer-input:focus { border-color: var(--primary); }
+  .answer-input.correct { border-color: var(--success); background: var(--success-light); }
+  .answer-input.wrong { border-color: var(--error); background: var(--error-light); }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    color: var(--accent);
+    font-size: 1.1em;
+    margin: 28px 0 10px;
+    padding-left: 4px;
+  }
+
+  .result-card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    display: none;
+    margin-top: 20px;
+  }
+
+  .result-card.show { display: block; animation: fadeIn 0.5s ease; }
+  .result-emoji { font-size: 3em; margin-bottom: 10px; }
+  .result-score { font-family: 'Fredoka One', cursive; font-size: 2.2em; color: var(--primary); }
+  .result-text { font-size: 1.05em; font-weight: 600; color: var(--text-light); margin-top: 6px; }
+
+  .retry-btn {
+    margin-top: 20px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05em;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .retry-btn:hover { transform: scale(1.05); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.3em; }
+    .dreisatz-table { font-size: 0.88em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Prozentrechnung</h1>
+  <div class="badge">⭐⭐ Regelstandard</div>
+</div>
+
+<div class="progress-bar-container">
+  <div class="progress-info">
+    <span id="progressLabel">Aufgabe 1 von 10</span>
+    <span id="progressScore">0 Punkte</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container" id="tasksContainer"></div>
+
+<div class="container">
+  <div class="result-card" id="resultCard">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-text" id="resultText"></div>
+    <button class="retry-btn" onclick="location.reload()">🔄 Nochmal versuchen</button>
+  </div>
+</div>
+
+<script>
+const TASKS = [
+  // --- Prozentwert berechnen ---
+  {
+    type: 'dreisatz',
+    section: 'Prozentwert berechnen',
+    badge: 'Prozentwert',
+    question: 'Berechne 25% von 200 €.',
+    hint: 'Dreisatz: Erst auf 1% rechnen (÷ 100), dann auf den gesuchten Prozentsatz (× 25).',
+    table: {
+      headers: ['Wert', 'Prozent'],
+      rows: [
+        ['200 €', '100%'],
+        [null, '1%'],
+        [null, '25%']
+      ]
+    },
+    answers: [2, 50],
+    answerLabels: ['€', '€'],
+    finalAnswer: 50,
+    finalUnit: '€',
+    solution: '200 € ÷ 100 = 2 € (1%) → 2 € × 25 = <strong>50 €</strong>'
+  },
+  {
+    type: 'input-simple',
+    badge: 'Prozentwert',
+    question: 'Eine Schule hat 600 Schüler. 45% davon sind Mädchen. Wie viele Mädchen gibt es?',
+    hint: '600 ÷ 100 = 6 (1%) → 6 × 45 = ?',
+    answer: 270,
+    unit: 'Schülerinnen',
+    solution: '600 ÷ 100 = 6 → 6 × 45 = <strong>270 Schülerinnen</strong>'
+  },
+  {
+    type: 'input-simple',
+    badge: 'Prozentwert',
+    question: 'Ein Fahrrad kostet 350 €. Es gibt 20% Rabatt. Wie viel Euro Rabatt bekommst du?',
+    answer: 70,
+    unit: '€',
+    solution: '350 ÷ 100 = 3,50 → 3,50 × 20 = <strong>70 €</strong>'
+  },
+  // --- Prozentsatz berechnen ---
+  {
+    type: 'dreisatz',
+    section: 'Prozentsatz berechnen',
+    badge: 'Prozentsatz',
+    question: 'Wie viel Prozent sind 60 kg von 200 kg?',
+    hint: 'Dreisatz: Erst auf 1 kg rechnen (÷ 200), dann auf 60 kg (× 60).',
+    table: {
+      headers: ['Menge', 'Prozent'],
+      rows: [
+        ['200 kg', '100%'],
+        ['1 kg', null],
+        ['60 kg', null]
+      ]
+    },
+    answers: [0.5, 30],
+    answerLabels: ['%', '%'],
+    finalAnswer: 30,
+    finalUnit: '%',
+    solution: '100% ÷ 200 = 0,5% (pro kg) → 0,5% × 60 = <strong>30%</strong>'
+  },
+  {
+    type: 'input-simple',
+    badge: 'Prozentsatz',
+    question: 'In einem Kinosaal mit 250 Plätzen sind 200 Plätze belegt. Wie viel Prozent sind belegt?',
+    answer: 80,
+    unit: '%',
+    solution: '100% ÷ 250 = 0,4% → 0,4% × 200 = <strong>80%</strong>'
+  },
+  {
+    type: 'input-simple',
+    badge: 'Prozentsatz',
+    question: 'Von 120 kg Äpfeln hat der Händler bis Mittag 90 kg verkauft. Wie viel Prozent sind das?',
+    answer: 75,
+    unit: '%',
+    solution: '100% ÷ 120 = 0,833...% → × 90 = <strong>75%</strong>'
+  },
+  // --- Grundwert berechnen ---
+  {
+    type: 'dreisatz',
+    section: 'Grundwert berechnen',
+    badge: 'Grundwert',
+    question: '15% sind 45 €. Wie viel sind 100% (der Grundwert)?',
+    hint: 'Dreisatz: Erst auf 1% rechnen (÷ 15), dann auf 100% (× 100).',
+    table: {
+      headers: ['Wert', 'Prozent'],
+      rows: [
+        ['45 €', '15%'],
+        [null, '1%'],
+        [null, '100%']
+      ]
+    },
+    answers: [3, 300],
+    answerLabels: ['€', '€'],
+    finalAnswer: 300,
+    finalUnit: '€',
+    solution: '45 € ÷ 15 = 3 € (1%) → 3 € × 100 = <strong>300 €</strong>'
+  },
+  {
+    type: 'input-simple',
+    badge: 'Grundwert',
+    question: '40% einer Klasse sind 12 Schüler. Wie viele Schüler hat die Klasse insgesamt?',
+    answer: 30,
+    unit: 'Schüler',
+    solution: '12 ÷ 40 = 0,3 (1%) → 0,3 × 100 = <strong>30 Schüler</strong>'
+  },
+  // --- Gemischt ---
+  {
+    type: 'input-simple',
+    section: 'Gemischte Aufgaben',
+    badge: 'Prozentwert',
+    question: 'Eine Familie verdient 2400 € im Monat und gibt 30% für Miete aus. Wie viel Euro sind das?',
+    answer: 720,
+    unit: '€',
+    solution: '2400 ÷ 100 = 24 → 24 × 30 = <strong>720 €</strong>'
+  },
+  {
+    type: 'input-simple',
+    badge: 'Grundwert',
+    question: 'Ein Paar Schuhe kostet im Angebot 36 €. Das sind 60% des Originalpreises. Was war der Originalpreis?',
+    answer: 60,
+    unit: '€',
+    solution: '36 ÷ 60 = 0,60 (1%) → 0,60 × 100 = <strong>60 €</strong>'
+  }
+];
+
+let score = 0;
+let answered = 0;
+const totalTasks = TASKS.length;
+const container = document.getElementById('tasksContainer');
+
+function updateProgress() {
+  document.getElementById('progressLabel').textContent = `Aufgabe ${Math.min(answered + 1, totalTasks)} von ${totalTasks}`;
+  document.getElementById('progressScore').textContent = `${score} Punkt${score !== 1 ? 'e' : ''}`;
+  document.getElementById('progressFill').style.width = `${(answered / totalTasks) * 100}%`;
+}
+
+function taskAnswered(correct) {
+  if (correct) score++;
+  answered++;
+  updateProgress();
+  if (answered === totalTasks) showResult();
+}
+
+function showResult() {
+  const pct = Math.round((score / totalTasks) * 100);
+  const card = document.getElementById('resultCard');
+  card.classList.add('show');
+  document.getElementById('resultScore').textContent = `${score} / ${totalTasks}`;
+
+  let emoji, text;
+  if (pct === 100) { emoji = '🏆'; text = 'Perfekt! Alle Dreisätze sitzen!'; }
+  else if (pct >= 80) { emoji = '🌟'; text = 'Super – du rechnest sicher!'; }
+  else if (pct >= 60) { emoji = '👍'; text = 'Gut, übe die Dreisätze weiter.'; }
+  else { emoji = '💪'; text = 'Wiederhole den Dreisatz nochmal in Ruhe.'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultText').textContent = text;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderTasks() {
+  let html = '';
+  TASKS.forEach((t, i) => {
+    if (t.section) html += `<div class="section-title">${t.section}</div>`;
+    html += `<div class="task-card" id="card${i}">`;
+    html += `<div class="task-number">Aufgabe ${i + 1}</div>`;
+    if (t.badge) html += `<div class="task-type-badge">${t.badge}</div>`;
+    html += `<div class="task-question">${t.question}</div>`;
+    if (t.hint) html += `<div class="hint-box">💡 ${t.hint}</div>`;
+
+    if (t.type === 'dreisatz') {
+      html += `<table class="dreisatz-table">
+        <tr><th>${t.table.headers[0]}</th><th></th><th>${t.table.headers[1]}</th></tr>`;
+      let inputIdx = 0;
+      t.table.rows.forEach((row, ri) => {
+        const arrowText = ri === 0 ? '' : ri === 1 ? '÷' : '×';
+        const col0 = row[0] !== null ? row[0] : `<input class="dreisatz-input" id="di${i}_${inputIdx++}" placeholder="?">`;
+        const col1 = row[1] !== null ? row[1] : `<input class="dreisatz-input" id="di${i}_${inputIdx++}" placeholder="?">`;
+        html += `<tr><td>${col0}</td><td class="arrow-cell">${arrowText}</td><td>${col1}</td></tr>`;
+      });
+      html += `</table>`;
+      html += `<button class="check-btn" id="btn${i}" onclick="checkDreisatz(${i})">Prüfen</button>`;
+    }
+
+    else if (t.type === 'input-simple') {
+      html += `<div class="input-inline">
+        <span style="font-weight:700">Ergebnis:</span>
+        <input type="number" class="answer-input" id="inp${i}" placeholder="?" step="any">
+        <span style="font-weight:700">${t.unit}</span>
+        <button class="check-btn" id="btn${i}" onclick="checkSimple(${i})" style="margin:0">Prüfen</button>
+      </div>`;
+    }
+
+    html += `<div class="feedback" id="fb${i}"></div>`;
+    html += `<div class="solution-steps" id="sol${i}"></div>`;
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function checkDreisatz(idx) {
+  const t = TASKS[idx];
+  const card = document.getElementById(`card${idx}`);
+  const btn = document.getElementById(`btn${idx}`);
+  const fb = document.getElementById(`fb${idx}`);
+  const sol = document.getElementById(`sol${idx}`);
+
+  let allCorrect = true;
+  t.answers.forEach((ans, ai) => {
+    const inp = document.getElementById(`di${idx}_${ai}`);
+    const val = parseFloat(inp.value.replace(',', '.'));
+    inp.disabled = true;
+    if (Math.abs(val - ans) < 0.1) {
+      inp.classList.add('correct');
+    } else {
+      inp.classList.add('wrong');
+      allCorrect = false;
+    }
+  });
+
+  btn.disabled = true;
+  card.classList.add(allCorrect ? 'correct' : 'wrong');
+  fb.className = `feedback show ${allCorrect ? 'correct' : 'wrong'}`;
+  fb.textContent = allCorrect
+    ? `✅ Richtig! Das Ergebnis ist ${t.finalAnswer} ${t.finalUnit}.`
+    : `❌ Nicht ganz richtig. Schau dir den Lösungsweg an:`;
+
+  if (!allCorrect) {
+    sol.innerHTML = `<div class="step">${t.solution}</div>`;
+    sol.classList.add('show');
+  }
+
+  taskAnswered(allCorrect);
+}
+
+function checkSimple(idx) {
+  const t = TASKS[idx];
+  const inp = document.getElementById(`inp${idx}`);
+  const btn = document.getElementById(`btn${idx}`);
+  const card = document.getElementById(`card${idx}`);
+  const fb = document.getElementById(`fb${idx}`);
+  const sol = document.getElementById(`sol${idx}`);
+  const val = parseFloat(inp.value.replace(',', '.'));
+  const correct = Math.abs(val - t.answer) < 0.5;
+
+  inp.disabled = true;
+  btn.disabled = true;
+  inp.classList.add(correct ? 'correct' : 'wrong');
+  card.classList.add(correct ? 'correct' : 'wrong');
+  fb.className = `feedback show ${correct ? 'correct' : 'wrong'}`;
+  fb.textContent = correct
+    ? `✅ Richtig! ${t.answer} ${t.unit}`
+    : `❌ Leider falsch. Richtig ist ${t.answer} ${t.unit}.`;
+
+  if (!correct && t.solution) {
+    sol.innerHTML = `<div class="step">${t.solution}</div>`;
+    sol.classList.add('show');
+  }
+
+  taskAnswered(correct);
+}
+
+renderTasks();
+updateProgress();
+</script>
+</body>
+</html>

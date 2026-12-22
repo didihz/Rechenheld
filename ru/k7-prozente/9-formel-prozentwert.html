@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prozentwert Trainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:#0f172a;color:#f1f5f9;font-family:'Nunito',sans-serif;display:flex;flex-direction:column;align-items:center;padding:36px 16px}
+  h1{font-size:32px;font-weight:900}
+  .subtitle{font-size:12px;letter-spacing:4px;color:#f59e0b;text-transform:uppercase;margin-bottom:10px}
+  .formula{color:#94a3b8;font-size:14px;margin-top:8px}
+  .progress{display:flex;gap:6px;margin:24px 0;flex-wrap:wrap;justify-content:center}
+  .pb{width:34px;height:34px;border-radius:50%;border:2px solid #334155;background:transparent;color:#94a3b8;font-weight:700;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+  .pb.active{border-color:#f59e0b;background:rgba(245,158,11,.2);color:#fcd34d}
+  .pb.done{border-color:#10b981;background:rgba(16,185,129,.15);color:#10b981}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:32px;max-width:620px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .task-box{background:#0f172a;border:1px solid rgba(245,158,11,.2);border-radius:12px;padding:20px 24px;margin-bottom:26px;font-size:17px;line-height:1.75}
+  .task-lbl{font-size:11px;letter-spacing:3px;color:#f59e0b;text-transform:uppercase;display:block;margin-bottom:8px}
+  .sec-lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;margin-top:20px;font-weight:700}
+  .badges{display:flex;gap:10px;flex-wrap:wrap}
+  .badge{padding:8px 18px;border-radius:999px;border:2px solid #334155;background:transparent;color:#94a3b8;font-weight:700;font-size:14px;cursor:pointer;transition:all .18s;font-family:'Nunito',sans-serif}
+  .badge:hover{border-color:#64748b;color:#cbd5e1}
+  .badge.sb{border-color:#0ea5e9;background:rgba(14,165,233,.15);color:#0ea5e9}
+  .badge.sa{border-color:#fcd34d;background:rgba(252,211,77,.15);color:#fcd34d}
+  .hint{font-size:14px;color:#94a3b8;margin-bottom:4px;line-height:1.6}
+  .btn-main{width:100%;padding:13px;border-radius:12px;border:none;background:#f59e0b;color:#000;font-weight:800;font-size:15px;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:20px;transition:opacity .2s}
+  .btn-main:hover{opacity:.9}
+  .alert{border-radius:10px;padding:12px 16px;font-size:14px;margin-top:14px}
+  .alert.red{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#f87171}
+  .alert.green{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#10b981;margin-bottom:20px}
+  .formel-box{background:#0f172a;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px;color:#94a3b8;line-height:1.9}
+  .formel-box strong{color:#f1f5f9}
+  .formel-box .hl{color:#0ea5e9}
+  .inp-row{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .inp-row input{flex:1;padding:13px 16px;border-radius:12px;border:2px solid #334155;background:#0f172a;color:#f1f5f9;font-size:17px;font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s}
+  .inp-row input:focus{border-color:#f59e0b}
+  .inp-row input.ok{border-color:#10b981}
+  .inp-row input.err{border-color:#ef4444}
+  .btn-chk{padding:13px 22px;border-radius:12px;border:none;background:#f59e0b;color:#000;font-weight:800;font-size:15px;cursor:pointer;font-family:'Nunito',sans-serif}
+  .res-ok{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);border-radius:12px;padding:18px}
+  .res-ok .t{color:#10b981;font-weight:800;font-size:17px;margin-bottom:6px}
+  .res-ok .c{color:#94a3b8;font-size:14px}
+  .res-ok .c strong{color:#f1f5f9}
+  .res-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:12px 16px;color:#f87171;font-size:14px}
+  .btn-next{margin-top:14px;background:#10b981;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;font-size:14px}
+  .footer{margin-top:22px;color:#334155;font-size:12px}
+  .all-done{margin-top:10px;color:#f59e0b;font-weight:800;font-size:18px;text-align:center}
+</style>
+</head>
+<body>
+
+<div style="text-align:center;margin-bottom:28px">
+  <div class="subtitle">Prozentrechnung</div>
+  <h1>Prozentwert berechnen</h1>
+  <p class="formula">W = G · p ÷ 100</p>
+</div>
+
+<div class="progress" id="prog"></div>
+<div class="card" id="card"></div>
+<p class="footer" id="foot"></p>
+
+<script>
+const AUF=[
+  {text:"Ein Baby-Eichhörnchen hat 400 Nüsse vergraben und 25% davon nicht wiedergefunden. Wie viele Nüsse blieben unentdeckt?",G:400,p:25,W:100,e:"Nüsse"},
+  {text:"Melanie hat eine Trefferquote von 80% beim Elfmeterschießen. Im Training soll sie 20 Elfmeter schießen. Mit wie vielen Toren kann sie rechnen?",G:20,p:80,W:16,e:"Tore"},
+  {text:"Ein Stadion hat 6000 Plätze und ist zu 60% ausgebucht. Wie viele Plätze sind belegt?",G:6000,p:60,W:3600,e:"Plätze"},
+  {text:"Eine Schule hat 1200 Schülerinnen und Schüler. 58% sind Jungen. Wie viele Jungen sind in der Schule?",G:1200,p:58,W:696,e:"Jungen"},
+  {text:"Ein Pullover kostet 20 €. Er wird 30% billiger angeboten. Wie viel Euro Rabatt bekommt man?",G:20,p:30,W:6,e:"€ Rabatt"},
+  {text:"Von 500 Schülern fahren 40% mit dem Fahrrad zur Schule. Wie viele Schüler sind das?",G:500,p:40,W:200,e:"Schüler"},
+  {text:"Ein Sportverein hat 350 Mitglieder. 60% davon sind unter 18 Jahre alt. Wie viele Jugendliche sind das?",G:350,p:60,W:210,e:"Jugendliche"},
+  {text:"Eine Bäckerei backt täglich 800 Brötchen. 15% bleiben am Abend übrig. Wie viele sind das?",G:800,p:15,W:120,e:"Brötchen"},
+  {text:"Ein Handy kostet 600 €. Beim Kauf bekommt man 12% Rabatt. Wie viel Euro spart man?",G:600,p:12,W:72,e:"€ Ersparnis"},
+  {text:"In einer Klasse mit 25 Schülern sind 84% beim Sportfest dabei. Wie viele Schüler nehmen teil?",G:25,p:84,W:21,e:"Schüler"}
+];
+
+let idx=0, phase='id', gesucht=null, gegeben=[], gelöst=new Set();
+
+function render(){
+  const prog=document.getElementById('prog');
+  prog.innerHTML='';
+  AUF.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='pb'+(i===idx?' active':gelöst.has(i)?' done':'');
+    b.textContent=gelöst.has(i)?'✓':i+1;
+    b.onclick=()=>reset(i);
+    prog.appendChild(b);
+  });
+  document.getElementById('foot').textContent=`Aufgabe ${idx+1} von ${AUF.length} · ${gelöst.size} gelöst`;
+
+  const a=AUF[idx];
+  const card=document.getElementById('card');
+  card.innerHTML='';
+
+  const taskBox=document.createElement('div');
+  taskBox.className='task-box';
+  taskBox.innerHTML=`<span class="task-lbl">Aufgabe ${idx+1}</span>${a.text}`;
+  card.appendChild(taskBox);
+
+  if(phase==='id'){
+    const hint=document.createElement('p');
+    hint.className='hint';
+    hint.innerHTML='Schritt 1: Bestimme zuerst, was <strong>gegeben</strong> und was <strong>gesucht</strong> ist.';
+    card.appendChild(hint);
+
+    // Gegeben
+    const lblG=document.createElement('div');
+    lblG.className='sec-lbl'; lblG.style.color='#0ea5e9'; lblG.textContent='Gegeben ist: (mehrere wählen)';
+    card.appendChild(lblG);
+    const bgv=document.createElement('div'); bgv.className='badges';
+    ['G – Grundwert','p – Prozentsatz','W – Prozentwert'].forEach((l,i)=>{
+      const k=['G','p','W'][i];
+      const b=document.createElement('button');
+      b.className='badge'+(gegeben.includes(k)?' sb':'');
+      b.textContent=l;
+      b.onclick=()=>{
+        gegeben.includes(k)?gegeben=gegeben.filter(x=>x!==k):gegeben.push(k);
+        render();
+      };
+      bgv.appendChild(b);
+    });
+    card.appendChild(bgv);
+
+    // Gesucht
+    const lblQ=document.createElement('div');
+    lblQ.className='sec-lbl'; lblQ.style.color='#fcd34d'; lblQ.textContent='Gesucht ist:';
+    card.appendChild(lblQ);
+    const bgq=document.createElement('div'); bgq.className='badges';
+    ['G – Grundwert','p – Prozentsatz','W – Prozentwert'].forEach((l,i)=>{
+      const k=['G','p','W'][i];
+      const b=document.createElement('button');
+      b.className='badge'+(gesucht===k?' sa':'');
+      b.textContent=l;
+      b.onclick=()=>{gesucht=k;render();};
+      bgq.appendChild(b);
+    });
+    card.appendChild(bgq);
+
+    const errDiv=document.createElement('div'); errDiv.id='id-err';
+    card.appendChild(errDiv);
+
+    const btn=document.createElement('button');
+    btn.className='btn-main'; btn.textContent='Weiter zum Berechnen →';
+    btn.onclick=checkId;
+    card.appendChild(btn);
+
+  } else {
+    // Calc phase
+    const ok=document.createElement('div');
+    ok.className='alert green';
+    ok.innerHTML='✓ Richtig erkannt: Gegeben sind <strong>G</strong> und <strong>p</strong> – gesucht ist <strong>W (Prozentwert)</strong>';
+    card.appendChild(ok);
+
+    const fb=document.createElement('div');
+    fb.className='formel-box';
+    fb.innerHTML=`<strong>Formel:</strong> W = G · p ÷ 100<br><span class="hl">Dreisatz:</span> 100% → ${a.G} ${a.e} &nbsp;|&nbsp; 1% → ${a.G/100} ${a.e} &nbsp;|&nbsp; ${a.p}% → ?`;
+    card.appendChild(fb);
+
+    const row=document.createElement('div'); row.className='inp-row';
+    const inp=document.createElement('input');
+    inp.type='text'; inp.id='inp'; inp.placeholder=`Ergebnis in ${a.e}`;
+    inp.onkeydown=e=>{if(e.key==='Enter')checkAns();};
+    const btn=document.createElement('button');
+    btn.className='btn-chk'; btn.textContent='Prüfen'; btn.onclick=checkAns;
+    row.appendChild(inp); row.appendChild(btn);
+    card.appendChild(row);
+
+    const resDiv=document.createElement('div'); resDiv.id='res';
+    card.appendChild(resDiv);
+  }
+}
+
+function checkId(){
+  const ok=gesucht==='W'&&gegeben.includes('G')&&gegeben.includes('p')&&gegeben.length===2;
+  if(ok){phase='calc';render();}
+  else{
+    document.getElementById('id-err').innerHTML=`<div class="alert red">Nicht ganz. Hinweis: Gegeben sind G und p – gesucht ist W (der Prozentwert).</div>`;
+  }
+}
+
+function checkAns(){
+  const a=AUF[idx];
+  const inp=document.getElementById('inp');
+  const val=parseFloat(inp.value.replace(',','.'));
+  const res=document.getElementById('res');
+  if(val===a.W){
+    gelöst.add(idx); render();
+    const inpNeu=document.getElementById('inp'); inpNeu.value=inp.value; inpNeu.className='ok';
+    const next=idx<AUF.length-1?`<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`:`<div class="all-done">🎉 Alle Aufgaben geschafft!</div>`;
+    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">W = ${a.G} · ${a.p} ÷ 100 = <strong>${a.W} ${a.e}</strong></div>${next}</div>`;
+  } else {
+    inp.className='err';
+    res.innerHTML=`<div class="res-err">Nicht richtig. Tipp: W = ${a.G} · ${a.p} ÷ 100</div>`;
+  }
+}
+
+function reset(i){idx=i;phase='id';gesucht=null;gegeben=[];render();}
+render();
+</script>
+</body>
+</html>

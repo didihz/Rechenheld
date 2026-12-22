@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prozentrechnung – Mindeststandard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --error: #dc2626;
+    --error-light: #fee2e2;
+    --warning: #f59e0b;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --accent: #7c3aed;
+    --accent-light: #ede9fe;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '%';
+    position: absolute;
+    font-family: 'Fredoka One', cursive;
+    font-size: 180px;
+    opacity: 0.08;
+    right: -20px;
+    top: -30px;
+    transform: rotate(15deg);
+  }
+
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.7em;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 700;
+    backdrop-filter: blur(4px);
+  }
+
+  .progress-bar-container {
+    background: white;
+    padding: 12px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82em;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    height: 10px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+
+  .task-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--primary);
+    transition: all 0.3s ease;
+  }
+
+  .task-card.correct {
+    border-left-color: var(--success);
+    background: var(--success-light);
+  }
+
+  .task-card.wrong {
+    border-left-color: var(--error);
+    background: var(--error-light);
+  }
+
+  .task-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.8em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .task-card.correct .task-number { color: var(--success); }
+  .task-card.wrong .task-number { color: var(--error); }
+
+  .task-question {
+    font-size: 1.05em;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .hint-box {
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9em;
+    color: var(--accent);
+    font-weight: 600;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .hint-box .icon { font-size: 1.2em; flex-shrink: 0; }
+
+  /* Grid für 100er-Feld */
+  .grid-100 {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 2px;
+    max-width: 280px;
+    margin: 12px auto 16px;
+    background: var(--border);
+    padding: 2px;
+    border-radius: 8px;
+  }
+
+  .grid-cell {
+    aspect-ratio: 1;
+    background: white;
+    border-radius: 2px;
+    transition: background 0.15s;
+  }
+
+  .grid-cell.filled {
+    background: var(--primary);
+  }
+
+  .grid-cell.filled-accent {
+    background: var(--accent);
+  }
+
+  /* Antwort-Optionen */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .option-btn {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-1px);
+  }
+
+  .option-btn:disabled { cursor: default; opacity: 0.7; }
+  .option-btn.selected-correct {
+    border-color: var(--success);
+    background: var(--success-light);
+    color: var(--success);
+  }
+  .option-btn.selected-wrong {
+    border-color: var(--error);
+    background: var(--error-light);
+    color: var(--error);
+  }
+  .option-btn.reveal-correct {
+    border-color: var(--success);
+    background: var(--success-light);
+    color: var(--success);
+  }
+
+  /* Input-Felder */
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .input-row label {
+    font-weight: 700;
+    font-size: 0.95em;
+  }
+
+  .answer-input {
+    width: 100px;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05em;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .answer-input:focus { border-color: var(--primary); }
+  .answer-input.correct { border-color: var(--success); background: var(--success-light); }
+  .answer-input.wrong { border-color: var(--error); background: var(--error-light); }
+
+  .check-btn {
+    padding: 10px 20px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .check-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+  .check-btn:disabled { background: #94a3b8; cursor: default; transform: none; }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9em;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: var(--success); }
+  .feedback.wrong { background: var(--error-light); color: var(--error); }
+
+  /* Dropdown */
+  .dropdown-select {
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1em;
+    font-weight: 700;
+    outline: none;
+    cursor: pointer;
+    background: white;
+    min-width: 160px;
+  }
+
+  .dropdown-select:focus { border-color: var(--primary); }
+  .dropdown-select.correct { border-color: var(--success); background: var(--success-light); }
+  .dropdown-select.wrong { border-color: var(--error); background: var(--error-light); }
+
+  /* Zuordnung */
+  .matching-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+  }
+
+  .matching-table td {
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.95em;
+  }
+
+  .matching-table .label-cell {
+    background: var(--primary-light);
+    border-radius: 10px 0 0 10px;
+    color: var(--primary);
+    width: 40%;
+    text-align: center;
+  }
+
+  .matching-table .select-cell {
+    background: #f8fafc;
+    border-radius: 0 10px 10px 0;
+  }
+
+  /* Ergebnis */
+  .result-card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    display: none;
+    margin-top: 20px;
+  }
+
+  .result-card.show { display: block; animation: fadeIn 0.5s ease; }
+
+  .result-emoji { font-size: 3em; margin-bottom: 10px; }
+
+  .result-score {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2em;
+    color: var(--primary);
+  }
+
+  .result-text {
+    font-size: 1.05em;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  .retry-btn {
+    margin-top: 20px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05em;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .retry-btn:hover { transform: scale(1.05); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    color: var(--accent);
+    font-size: 1.1em;
+    margin: 24px 0 10px;
+    padding-left: 4px;
+  }
+
+  @media (max-width: 500px) {
+    .options { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.3em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Prozentrechnung</h1>
+  <div class="badge">⭐ Mindeststandard</div>
+</div>
+
+<div class="progress-bar-container">
+  <div class="progress-info">
+    <span id="progressLabel">Aufgabe 1 von 10</span>
+    <span id="progressScore">0 Punkte</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container" id="tasksContainer"></div>
+
+<div class="container">
+  <div class="result-card" id="resultCard">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-text" id="resultText"></div>
+    <button class="retry-btn" onclick="location.reload()">🔄 Nochmal versuchen</button>
+  </div>
+</div>
+
+<script>
+const TASKS = [
+  // 1 – Prozent erklären (Multiple Choice)
+  {
+    type: 'mc',
+    section: 'Grundbegriffe',
+    question: 'Was bedeutet das Wort „Prozent"?',
+    hint: '💡 „Pro centum" kommt aus dem Lateinischen.',
+    options: ['von Tausend', 'von Hundert', 'von Zehn', 'die Hälfte'],
+    correct: 1
+  },
+  // 2 – Prozent ablesen (100er-Feld)
+  {
+    type: 'grid',
+    section: 'Prozente ablesen',
+    question: 'Wie viel Prozent des 100er-Feldes sind blau eingefärbt?',
+    filled: 35,
+    answer: 35,
+    unit: '%'
+  },
+  // 3 – Bruch → Prozent
+  {
+    type: 'mc',
+    question: 'Welcher Prozentsatz entspricht dem Bruch ½?',
+    hint: '💡 Erweitere den Bruch so, dass der Nenner 100 ergibt.',
+    options: ['25%', '50%', '75%', '10%'],
+    correct: 1
+  },
+  // 4 – Dezimalzahl → Prozent
+  {
+    type: 'input',
+    question: 'Wandle die Dezimalzahl 0,25 in Prozent um.',
+    hint: '💡 Multipliziere die Dezimalzahl mit 100.',
+    answer: 25,
+    unit: '%'
+  },
+  // 5 – Prozent → Bruch
+  {
+    type: 'mc',
+    section: 'Umwandlungen',
+    question: 'Welcher Bruch entspricht 20%?',
+    options: ['1/4', '1/5', '1/3', '1/10'],
+    correct: 1
+  },
+  // 6 – Begriffe zuordnen
+  {
+    type: 'matching',
+    section: 'Fachbegriffe',
+    question: 'Ordne die Begriffe der Prozentrechnung den richtigen Beschreibungen zu.',
+    pairs: [
+      { label: 'Grundwert (G)', options: ['das Ganze (100%)', 'der Anteil in %', 'der Anteil als Zahl'], correct: 0 },
+      { label: 'Prozentsatz (p)', options: ['das Ganze (100%)', 'der Anteil in %', 'der Anteil als Zahl'], correct: 1 },
+      { label: 'Prozentwert (W)', options: ['das Ganze (100%)', 'der Anteil in %', 'der Anteil als Zahl'], correct: 2 }
+    ]
+  },
+  // 7 – Begriffe erkennen
+  {
+    type: 'mc',
+    question: '„Von 200 Schülern sind 50 in der Fußball-AG." – Was ist hier der Grundwert?',
+    hint: '💡 Der Grundwert ist immer das Ganze – also 100%.',
+    options: ['50', '200', '25%', 'Fußball-AG'],
+    correct: 1
+  },
+  // 8 – Grid ablesen 2
+  {
+    type: 'grid',
+    section: 'Prozente ablesen',
+    question: 'Wie viel Prozent des 100er-Feldes sind lila eingefärbt?',
+    filled: 60,
+    filledColor: 'accent',
+    answer: 60,
+    unit: '%'
+  },
+  // 9 – Prozent als Schreibweise
+  {
+    type: 'input',
+    section: 'Schreibweisen',
+    question: 'Schreibe 3/4 als Prozentzahl.',
+    hint: '💡 3/4 = 75/100',
+    answer: 75,
+    unit: '%'
+  },
+  // 10 – Prozentwert/Prozentsatz/Grundwert erkennen
+  {
+    type: 'mc',
+    question: '„Ein Pullover kostet 80 €. Er ist um 20 % reduziert. Du sparst 16 €." – Was ist der Prozentwert?',
+    hint: '💡 Der Prozentwert ist der berechnete Anteil in der Einheit (hier €).',
+    options: ['80 €', '20%', '16 €', 'Pullover'],
+    correct: 2
+  }
+];
+
+let score = 0;
+let answered = 0;
+const totalTasks = TASKS.length;
+const container = document.getElementById('tasksContainer');
+
+function updateProgress() {
+  document.getElementById('progressLabel').textContent = `Aufgabe ${Math.min(answered + 1, totalTasks)} von ${totalTasks}`;
+  document.getElementById('progressScore').textContent = `${score} Punkt${score !== 1 ? 'e' : ''}`;
+  document.getElementById('progressFill').style.width = `${(answered / totalTasks) * 100}%`;
+}
+
+function taskAnswered(correct) {
+  if (correct) score++;
+  answered++;
+  updateProgress();
+  if (answered === totalTasks) showResult();
+}
+
+function showResult() {
+  const pct = Math.round((score / totalTasks) * 100);
+  const card = document.getElementById('resultCard');
+  card.classList.add('show');
+  document.getElementById('resultScore').textContent = `${score} / ${totalTasks}`;
+
+  let emoji, text;
+  if (pct === 100) { emoji = '🏆'; text = 'Perfekt! Alle richtig!'; }
+  else if (pct >= 80) { emoji = '🌟'; text = 'Super gemacht!'; }
+  else if (pct >= 60) { emoji = '👍'; text = 'Gut, aber du kannst noch üben.'; }
+  else { emoji = '💪'; text = 'Übe weiter – du schaffst das!'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultText').textContent = text;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderTasks() {
+  let html = '';
+  TASKS.forEach((t, i) => {
+    if (t.section) html += `<div class="section-title">${t.section}</div>`;
+    html += `<div class="task-card" id="card${i}">`;
+    html += `<div class="task-number">Aufgabe ${i + 1}</div>`;
+    html += `<div class="task-question">${t.question}</div>`;
+    if (t.hint) html += `<div class="hint-box"><span class="icon">💡</span><span>${t.hint.replace('💡 ', '')}</span></div>`;
+
+    if (t.type === 'mc') {
+      html += `<div class="options" id="opts${i}">`;
+      t.options.forEach((o, j) => {
+        html += `<button class="option-btn" onclick="checkMC(${i},${j})">${o}</button>`;
+      });
+      html += '</div>';
+    }
+
+    else if (t.type === 'input') {
+      html += `<div class="input-row">
+        <input type="number" class="answer-input" id="inp${i}" placeholder="?">
+        <span style="font-weight:700">${t.unit || ''}</span>
+        <button class="check-btn" id="btn${i}" onclick="checkInput(${i})">Prüfen</button>
+      </div>`;
+    }
+
+    else if (t.type === 'grid') {
+      const colorClass = t.filledColor === 'accent' ? 'filled-accent' : 'filled';
+      html += '<div class="grid-100">';
+      for (let c = 0; c < 100; c++) {
+        html += `<div class="grid-cell ${c < t.filled ? colorClass : ''}"></div>`;
+      }
+      html += '</div>';
+      html += `<div class="input-row" style="justify-content:center">
+        <input type="number" class="answer-input" id="inp${i}" placeholder="?">
+        <span style="font-weight:700">${t.unit || ''}</span>
+        <button class="check-btn" id="btn${i}" onclick="checkInput(${i})">Prüfen</button>
+      </div>`;
+    }
+
+    else if (t.type === 'matching') {
+      html += `<table class="matching-table">`;
+      t.pairs.forEach((p, pi) => {
+        html += `<tr>
+          <td class="label-cell">${p.label}</td>
+          <td class="select-cell">
+            <select class="dropdown-select" id="match${i}_${pi}">
+              <option value="">– wählen –</option>`;
+        p.options.forEach((o, oi) => {
+          html += `<option value="${oi}">${o}</option>`;
+        });
+        html += `</select></td></tr>`;
+      });
+      html += `</table>
+        <div style="text-align:center;margin-top:10px">
+          <button class="check-btn" id="btn${i}" onclick="checkMatching(${i})">Prüfen</button>
+        </div>`;
+    }
+
+    html += `<div class="feedback" id="fb${i}"></div>`;
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+function checkMC(taskIdx, optIdx) {
+  const t = TASKS[taskIdx];
+  const card = document.getElementById(`card${taskIdx}`);
+  const btns = document.querySelectorAll(`#opts${taskIdx} .option-btn`);
+  const fb = document.getElementById(`fb${taskIdx}`);
+  const correct = optIdx === t.correct;
+
+  btns.forEach((b, j) => {
+    b.disabled = true;
+    if (j === t.correct) b.classList.add('reveal-correct');
+    if (j === optIdx && !correct) b.classList.add('selected-wrong');
+    if (j === optIdx && correct) b.classList.add('selected-correct');
+  });
+
+  card.classList.add(correct ? 'correct' : 'wrong');
+  fb.className = `feedback show ${correct ? 'correct' : 'wrong'}`;
+  fb.textContent = correct ? '✅ Richtig!' : `❌ Leider falsch. Richtig ist: ${t.options[t.correct]}`;
+  taskAnswered(correct);
+}
+
+function checkInput(taskIdx) {
+  const t = TASKS[taskIdx];
+  const inp = document.getElementById(`inp${taskIdx}`);
+  const btn = document.getElementById(`btn${taskIdx}`);
+  const card = document.getElementById(`card${taskIdx}`);
+  const fb = document.getElementById(`fb${taskIdx}`);
+  const val = parseFloat(inp.value.replace(',', '.'));
+  const correct = Math.abs(val - t.answer) < 0.01;
+
+  inp.disabled = true;
+  btn.disabled = true;
+  inp.classList.add(correct ? 'correct' : 'wrong');
+  card.classList.add(correct ? 'correct' : 'wrong');
+  fb.className = `feedback show ${correct ? 'correct' : 'wrong'}`;
+  fb.textContent = correct ? '✅ Richtig!' : `❌ Leider falsch. Richtig ist: ${t.answer} ${t.unit || ''}`;
+  taskAnswered(correct);
+}
+
+function checkMatching(taskIdx) {
+  const t = TASKS[taskIdx];
+  const card = document.getElementById(`card${taskIdx}`);
+  const btn = document.getElementById(`btn${taskIdx}`);
+  const fb = document.getElementById(`fb${taskIdx}`);
+  let allCorrect = true;
+
+  t.pairs.forEach((p, pi) => {
+    const sel = document.getElementById(`match${taskIdx}_${pi}`);
+    const chosen = parseInt(sel.value);
+    sel.disabled = true;
+    if (chosen === p.correct) {
+      sel.classList.add('correct');
+    } else {
+      sel.classList.add('wrong');
+      allCorrect = false;
+    }
+  });
+
+  btn.disabled = true;
+  card.classList.add(allCorrect ? 'correct' : 'wrong');
+  fb.className = `feedback show ${allCorrect ? 'correct' : 'wrong'}`;
+  fb.textContent = allCorrect ? '✅ Alles richtig zugeordnet!' : '❌ Nicht alle Zuordnungen stimmen. Schau dir die Markierungen an.';
+  taskAnswered(allCorrect);
+}
+
+renderTasks();
+updateProgress();
+</script>
+</body>
+</html>

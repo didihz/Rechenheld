@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prozentsatz Trainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:#0a0e1a;color:#f1f5f9;font-family:'Nunito',sans-serif;display:flex;flex-direction:column;align-items:center;padding:36px 16px}
+  h1{font-size:32px;font-weight:900;background:linear-gradient(135deg,#a78bfa,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .subtitle{font-size:12px;letter-spacing:4px;color:#a78bfa;text-transform:uppercase;margin-bottom:10px}
+  .formula{color:#94a3b8;font-size:14px;margin-top:8px}
+  .progress{display:flex;gap:7px;margin:24px 0;flex-wrap:wrap;justify-content:center}
+  .pb{width:34px;height:34px;border-radius:50%;border:2px solid #1f2937;background:transparent;color:#94a3b8;font-weight:700;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+  .pb.active{border-color:#8b5cf6;background:rgba(139,92,246,.2);color:#a78bfa}
+  .pb.done{border-color:#10b981;background:rgba(16,185,129,.15);color:#10b981}
+  .bar-wrap{width:100%;max-width:640px;background:#1f2937;border-radius:999px;height:6px;margin-bottom:26px}
+  .bar{height:100%;background:linear-gradient(90deg,#8b5cf6,#06b6d4);border-radius:999px;transition:width .4s ease}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:24px;padding:34px;max-width:640px;width:100%;box-shadow:0 0 60px rgba(139,92,246,.08),0 20px 50px rgba(0,0,0,.5)}
+  .task-box{border-left:4px solid #8b5cf6;padding-left:18px;margin-bottom:28px;font-size:17px;line-height:1.75}
+  .task-lbl{font-size:11px;letter-spacing:3px;color:#a78bfa;text-transform:uppercase;display:block;margin-bottom:8px}
+  .sec-lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;margin-top:20px;font-weight:700}
+  .badges{display:flex;gap:10px;flex-wrap:wrap}
+  .badge{padding:8px 18px;border-radius:999px;border:2px solid #1f2937;background:transparent;color:#94a3b8;font-weight:700;font-size:14px;cursor:pointer;transition:all .18s;font-family:'Nunito',sans-serif}
+  .badge:hover{border-color:#374151;color:#cbd5e1}
+  .badge.sb{border-color:#06b6d4;background:rgba(6,182,212,.15);color:#06b6d4}
+  .badge.sa{border-color:#f59e0b;background:rgba(245,158,11,.15);color:#f59e0b}
+  .hint{font-size:14px;color:#94a3b8;margin-bottom:4px;line-height:1.6}
+  .btn-main{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:20px;letter-spacing:.5px}
+  .alert{border-radius:10px;padding:12px 16px;font-size:14px;margin-top:14px}
+  .alert.red{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35);color:#f87171}
+  .alert.green{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:#10b981;margin-bottom:20px}
+  .formel-box{background:#0a0e1a;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px;color:#94a3b8;line-height:1.9}
+  .formel-box strong{color:#f1f5f9}
+  .formel-box .hl{color:#06b6d4}
+  .inp-row{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .inp-row input{flex:1;padding:13px 16px;border-radius:12px;border:2px solid #1f2937;background:#0a0e1a;color:#f1f5f9;font-size:17px;font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s}
+  .inp-row input:focus{border-color:#8b5cf6}
+  .inp-row input.ok{border-color:#10b981}
+  .inp-row input.err{border-color:#f87171}
+  .btn-chk{padding:13px 22px;border-radius:12px;border:none;background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:'Nunito',sans-serif}
+  .res-ok{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:18px}
+  .res-ok .t{color:#10b981;font-weight:800;font-size:17px;margin-bottom:6px}
+  .res-ok .c{color:#94a3b8;font-size:14px}
+  .res-ok .c strong{color:#f1f5f9}
+  .res-err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.35);border-radius:10px;padding:12px 16px;color:#f87171;font-size:14px}
+  .btn-next{margin-top:14px;background:#10b981;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;font-size:14px}
+  .all-done{margin-top:10px;color:#f59e0b;font-weight:800;font-size:18px;text-align:center}
+  .footer{margin-top:22px;color:#1f2937;font-size:12px}
+</style>
+</head>
+<body>
+
+<div style="text-align:center;margin-bottom:28px">
+  <div class="subtitle">Prozentrechnung</div>
+  <h1>Prozentsatz berechnen</h1>
+  <p class="formula">p = W · 100 ÷ G</p>
+</div>
+
+<div class="progress" id="prog"></div>
+<div class="bar-wrap"><div class="bar" id="bar" style="width:0%"></div></div>
+<div class="card" id="card"></div>
+<p class="footer" id="foot"></p>
+
+<script>
+const AUF=[
+  {text:"In einem Kinosaal sind 150 von 200 Plätzen belegt. Wie viel Prozent der Plätze sind besetzt?",G:200,W:150,p:75,e:"%"},
+  {text:"In einer Klasse sind 25 Schülerinnen und Schüler. 21 haben die Hausaufgaben gemacht. Wie viel Prozent sind das?",G:25,W:21,p:84,e:"%"},
+  {text:"Ein Mädchen erhält bei der Klassensprecherwahl 13 von 20 Stimmen. Wie viel Prozent bekommt sie?",G:20,W:13,p:65,e:"%"},
+  {text:"Fabian wiegt 80 kg. Nach einer Krankheit wiegt er 78 kg. Wie viel Prozent seines ursprünglichen Gewichts hat er noch?",G:80,W:78,p:97.5,e:"%"},
+  {text:"In einer Klasse sind 17 Jungen und 8 Mädchen. Wie viel Prozent der Schüler sind Jungen?",G:25,W:17,p:68,e:"%"},
+  {text:"Von 400 Teilnehmern eines Marathons kommen 320 ins Ziel. Wie viel Prozent schaffen es?",G:400,W:320,p:80,e:"%"},
+  {text:"Ein Schüler löst 18 von 24 Aufgaben richtig. Wie viel Prozent hat er richtig?",G:24,W:18,p:75,e:"%"},
+  {text:"In einem Zug sitzen 180 Fahrgäste. 45 davon haben kein Ticket. Wie viel Prozent haben kein Ticket?",G:180,W:45,p:25,e:"%"},
+  {text:"Eine Mannschaft hat 30 Spiele gespielt und 24 gewonnen. Wie viel Prozent hat sie gewonnen?",G:30,W:24,p:80,e:"%"},
+  {text:"Von 500 befragten Schülern gehen 350 gerne zur Schule. Wie viel Prozent sind das?",G:500,W:350,p:70,e:"%"}
+];
+
+let idx=0, phase='id', gesucht=null, gegeben=[], gelöst=new Set();
+
+function render(){
+  const prog=document.getElementById('prog');
+  prog.innerHTML='';
+  AUF.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='pb'+(i===idx?' active':gelöst.has(i)?' done':'');
+    b.textContent=gelöst.has(i)?'✓':i+1;
+    b.onclick=()=>reset(i);
+    prog.appendChild(b);
+  });
+  document.getElementById('bar').style.width=(gelöst.size/AUF.length*100)+'%';
+  document.getElementById('foot').textContent=`Aufgabe ${idx+1} von ${AUF.length} · ${gelöst.size} gelöst`;
+
+  const a=AUF[idx];
+  const card=document.getElementById('card');
+  card.innerHTML='';
+
+  const tb=document.createElement('div');
+  tb.className='task-box';
+  tb.innerHTML=`<span class="task-lbl">Aufgabe ${idx+1}</span>${a.text}`;
+  card.appendChild(tb);
+
+  if(phase==='id'){
+    const hint=document.createElement('p');
+    hint.className='hint';
+    hint.innerHTML='Schritt 1: Bestimme zuerst, was <strong>gegeben</strong> und was <strong>gesucht</strong> ist.';
+    card.appendChild(hint);
+
+    const lblG=document.createElement('div');
+    lblG.className='sec-lbl'; lblG.style.color='#06b6d4'; lblG.textContent='Gegeben ist: (mehrere wählen)';
+    card.appendChild(lblG);
+    const bgv=document.createElement('div'); bgv.className='badges';
+    ['G – Grundwert','p – Prozentsatz','W – Prozentwert'].forEach((l,i)=>{
+      const k=['G','p','W'][i];
+      const b=document.createElement('button');
+      b.className='badge'+(gegeben.includes(k)?' sb':'');
+      b.textContent=l;
+      b.onclick=()=>{gegeben.includes(k)?gegeben=gegeben.filter(x=>x!==k):gegeben.push(k);render();};
+      bgv.appendChild(b);
+    });
+    card.appendChild(bgv);
+
+    const lblQ=document.createElement('div');
+    lblQ.className='sec-lbl'; lblQ.style.color='#f59e0b'; lblQ.textContent='Gesucht ist:';
+    card.appendChild(lblQ);
+    const bgq=document.createElement('div'); bgq.className='badges';
+    ['G – Grundwert','p – Prozentsatz','W – Prozentwert'].forEach((l,i)=>{
+      const k=['G','p','W'][i];
+      const b=document.createElement('button');
+      b.className='badge'+(gesucht===k?' sa':'');
+      b.textContent=l;
+      b.onclick=()=>{gesucht=k;render();};
+      bgq.appendChild(b);
+    });
+    card.appendChild(bgq);
+
+    const errDiv=document.createElement('div'); errDiv.id='id-err';
+    card.appendChild(errDiv);
+
+    const btn=document.createElement('button');
+    btn.className='btn-main'; btn.textContent='Weiter zum Berechnen →';
+    btn.onclick=checkId;
+    card.appendChild(btn);
+
+  } else {
+    const ok=document.createElement('div');
+    ok.className='alert green';
+    ok.innerHTML='✓ Richtig! Gegeben: <strong>G und W</strong> · Gesucht: <strong>p (Prozentsatz)</strong>';
+    card.appendChild(ok);
+
+    const fb=document.createElement('div');
+    fb.className='formel-box';
+    fb.innerHTML=`<strong>Formel:</strong> p = W · 100 ÷ G<br><span class="hl">Dreisatz:</span> ${a.G} → 100% &nbsp;|&nbsp; 1 → ${(100/a.G).toFixed(2)}% &nbsp;|&nbsp; ${a.W} → ?`;
+    card.appendChild(fb);
+
+    const row=document.createElement('div'); row.className='inp-row';
+    const inp=document.createElement('input');
+    inp.type='text'; inp.id='inp'; inp.placeholder='Prozentsatz in %';
+    inp.onkeydown=e=>{if(e.key==='Enter')checkAns();};
+    const btn=document.createElement('button');
+    btn.className='btn-chk'; btn.textContent='Prüfen'; btn.onclick=checkAns;
+    row.appendChild(inp); row.appendChild(btn);
+    card.appendChild(row);
+
+    const resDiv=document.createElement('div'); resDiv.id='res';
+    card.appendChild(resDiv);
+  }
+}
+
+function checkId(){
+  const ok=gesucht==='p'&&gegeben.includes('G')&&gegeben.includes('W')&&gegeben.length===2;
+  if(ok){phase='calc';render();}
+  else{
+    document.getElementById('id-err').innerHTML=`<div class="alert red">Nicht ganz. Hinweis: Gegeben sind G (Grundwert) und W (Prozentwert) – gesucht ist p (der Prozentsatz).</div>`;
+  }
+}
+
+function checkAns(){
+  const a=AUF[idx];
+  const inp=document.getElementById('inp');
+  const val=parseFloat(inp.value.replace(',','.'));
+  const res=document.getElementById('res');
+  if(Math.abs(val-a.p)<0.1){
+    gelöst.add(idx); render();
+    const inpNeu=document.getElementById('inp'); inpNeu.value=inp.value; inpNeu.className='ok';
+    const next=idx<AUF.length-1?`<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`:`<div class="all-done">🎉 Alle Aufgaben geschafft!</div>`;
+    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">p = ${a.W} · 100 ÷ ${a.G} = <strong>${a.p} %</strong></div>${next}</div>`;
+  } else {
+    inp.className='err';
+    res.innerHTML=`<div class="res-err">Nicht richtig. Tipp: p = ${a.W} · 100 ÷ ${a.G}</div>`;
+  }
+}
+
+function reset(i){idx=i;phase='id';gesucht=null;gegeben=[];render();}
+render();
+</script>
+</body>
+</html>

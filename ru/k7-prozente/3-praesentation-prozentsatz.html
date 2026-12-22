@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prozentrechnung – Den Prozentsatz berechnen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #10151f; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #stage section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; }
+  #stage section:not(.active) { display: none !important; }
+  #stage section.active { animation: fadein .35s ease; }
+  #stage *, #stage *::before, #stage *::after { box-sizing: border-box; }
+  #stage p, #stage h1, #stage h2, #stage h3, #stage table { margin: 0; }
+  #stage table td, #stage table th { font: inherit; }
+  #stage aside { display: none !important; }
+  [data-build-in] { opacity: 0; pointer-events: none; }
+  [data-build-in].shown { opacity: 1; pointer-events: auto; transition: opacity .35s ease, transform .35s ease; }
+  [data-build-in="rise"] { transform: translateY(40px); }
+  [data-build-in="pop"] { transform: scale(.9); }
+  [data-build-in].shown { transform: none; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  #bar { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center; font: 600 15px/1 'Nunito Sans', Arial, sans-serif; color: #c9d3df; z-index: 5; opacity: .35; transition: opacity .2s; }
+  #bar:hover { opacity: 1; }
+  #bar button { background: #1F2A44; color: #FBF7EE; border: 1px solid #3a4866; border-radius: 8px; padding: 8px 12px; font: inherit; cursor: pointer; }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(16,21,31,.94); color: #FBF7EE; font: 20px/1.45 'Nunito Sans', Arial, sans-serif; padding: 18px 28px 56px; display: none; z-index: 4; }
+  #notes.on { display: block; }
+  #notes b { color: #F5A04A; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" style="background:#FBF7EE;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:32px">
+<p style="font-size:32px;font-weight:700;color:#2E7D4F">Prozentrechnung</p>
+<h1 style="font-family:'Fredoka', Verdana, sans-serif;font-size:120px;font-weight:600;line-height:1.05;width:1300px">Den Prozentsatz berechnen</h1>
+<p style="font-size:44px;color:#4A5568">Wie viel Prozent sind das?</p>
+<div style="position:absolute;left:128px;top:840px;width:1664px;height:96px;display:flex">
+<div style="flex:1;background:#F5A04A;border-radius:16px 0 0 16px;display:flex;align-items:center;justify-content:center"><p style="font-size:32px;font-weight:700;color:#1F2A44">? %</p></div>
+<div style="flex:3;background:#DCE7F8;border-radius:0 16px 16px 0;display:flex;align-items:center;justify-content:center"><p style="font-size:32px;font-weight:700;color:#2459B8">vom Ganzen (100 %)</p></div>
+</div>
+<aside>Ziel der Stunde: Wenn der Teil (Prozentwert) und das Ganze (Grundwert) bekannt sind, berechnen wir den Anteil in Prozent. Gerechnet wird nur mit dem Dreisatz. Am Ende stehen alle drei Aufgabentypen im Überblick.</aside>
+</section>
+
+<section id="raetsel" style="background:#EEF3F8;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Das Rätsel</h2>
+<div style="background:#FBF7EE;border-radius:24px;padding:64px;display:flex;flex-direction:column;gap:32px">
+<p style="font-size:44px;line-height:1.3">Jonas will Kopfhörer für <span style="color:#2459B8;font-weight:700">50 €</span>.</p>
+<p style="font-size:72px;font-family:'Fredoka', Verdana, sans-serif;font-weight:600;line-height:1.15">Er hat schon <span style="color:#B85A0E">20 €</span> gespart.</p>
+<p style="font-size:44px;line-height:1.3"><b>Wie viel Prozent hat er schon?</b></p>
+</div>
+<p style="font-size:32px;color:#4A5568">Schätzt zuerst – ohne zu rechnen! Mehr oder weniger als die Hälfte?</p>
+<aside>Schätzungen sammeln. Hilfsfrage: Wie viel wäre die Hälfte? (25 €) Also muss es weniger als 50 % sein. Nicht auflösen – das passiert am Streifen.</aside>
+</section>
+
+<section id="groessen" style="background:#FBF7EE;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Drei Größen</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;background:#DCE7F8;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:16px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:120px;font-weight:600;color:#2459B8;line-height:1">G</p><h3 style="font-size:44px;font-weight:700">Grundwert</h3><p style="font-size:32px;color:#4A5568">das Ganze<br><b>immer 100 %</b></p></div>
+<div style="flex:1;background:#DDF0E3;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:16px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:120px;font-weight:600;color:#2E7D4F;line-height:1">p %</p><h3 style="font-size:44px;font-weight:700">Prozentsatz</h3><p style="font-size:32px;color:#4A5568">der Anteil<br>in Prozent</p></div>
+<div style="flex:1;background:#FDE6CC;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:16px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:120px;font-weight:600;color:#B85A0E;line-height:1">W</p><h3 style="font-size:44px;font-weight:700">Prozentwert</h3><p style="font-size:32px;color:#4A5568">der Teil<br>in €, kg, Kindern …</p></div>
+</div>
+<p style="font-size:44px">Im Rätsel: G = 50 €, W = 20 €. <b style="color:#2E7D4F">Gesucht: p %</b></p>
+<aside>Gleiche Farben wie in den letzten Stunden: blau = G, grün = p %, orange = W. Die Schüler:innen ordnen die Zahlen aus dem Rätsel selbst zu.</aside>
+</section>
+
+<section id="streifen" style="background:#FBF7EE;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Entdeckt es am Streifen</h2>
+<p style="font-size:44px;color:#4A5568">50 € in 5 Teile zu je 10 €. Wie viel Prozent ist ein Teil?</p>
+<p style="position:absolute;left:128px;top:330px;width:1664px;text-align:center;font-size:44px;font-weight:700;color:#2459B8">100 % = 50 €</p>
+<div style="position:absolute;left:128px;top:395px;width:1664px;height:30px;border:4px solid #2459B8;border-bottom:none;border-radius:16px 16px 0 0"></div>
+<div style="position:absolute;left:128px;top:440px;width:1664px;height:180px;display:flex"><div style="flex:1;background:#F5A04A;border:3px solid #1F2A44;border-radius:16px 0 0 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1">10 €</p></div><div style="flex:1;background:#F5A04A;border:3px solid #1F2A44;border-left:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1">10 €</p></div><div style="flex:1;background:#FBF7EE;border:3px solid #1F2A44;border-left:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1;color:#4A5568">10 €</p></div><div style="flex:1;background:#FBF7EE;border:3px solid #1F2A44;border-left:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1;color:#4A5568">10 €</p></div><div style="flex:1;background:#FBF7EE;border:3px solid #1F2A44;border-left:none;border-radius:0 16px 16px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1;color:#4A5568">10 €</p></div></div>
+<div data-build-in="pop" style="position:absolute;left:128px;top:440px;width:1664px;height:180px;display:flex"><div style="flex:1;background:#F5A04A;border:3px solid #1F2A44;border-radius:16px 0 0 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1">10 €</p><p style="font-size:32px;font-weight:700">20 %</p></div><div style="flex:1;background:#F5A04A;border:3px solid #1F2A44;border-left:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1">10 €</p><p style="font-size:32px;font-weight:700">20 %</p></div><div style="flex:1;background:#DDF0E3;border:3px solid #1F2A44;border-left:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1;color:#4A5568">10 €</p><p style="font-size:32px;font-weight:700">20 %</p></div><div style="flex:1;background:#DDF0E3;border:3px solid #1F2A44;border-left:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1;color:#4A5568">10 €</p><p style="font-size:32px;font-weight:700">20 %</p></div><div style="flex:1;background:#DDF0E3;border:3px solid #1F2A44;border-left:none;border-radius:0 16px 16px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1;color:#4A5568">10 €</p><p style="font-size:32px;font-weight:700">20 %</p></div></div>
+<p data-build-in="pop" style="position:absolute;left:128px;top:670px;width:1664px;text-align:center;font-size:44px;font-weight:700">Jonas hat 2 Teile gespart: 2 · 20 %</p>
+<p data-build-in="pop" style="position:absolute;left:128px;top:770px;width:1664px;text-align:center;font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;color:#2E7D4F">p % = 40 %</p>
+<aside>Erst überlegen lassen: 100 % in 5 gleiche Teile – wie viel Prozent ist ein Teil? (20 %) Dann klicken: Die Prozente erscheinen, danach die Rechnung und das Ergebnis. Schätzungen prüfen.</aside>
+</section>
+
+<section id="dreisatz" style="background:#EEF3F8;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Der Dreisatz</h2>
+<p style="position:absolute;left:420px;top:290px;width:400px;text-align:center;font-size:32px;font-weight:700;color:#B85A0E">Euro</p>
+<p style="position:absolute;left:960px;top:290px;width:400px;text-align:center;font-size:32px;font-weight:700;color:#2E7D4F">Prozent</p>
+<div style="position:absolute;left:420px;top:350px;width:400px;height:120px;background:#DCE7F8;border-radius:16px;display:flex;align-items:center;justify-content:center"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;color:#2459B8">50 €</p></div>
+<div style="position:absolute;left:960px;top:350px;width:400px;height:120px;background:#DCE7F8;border-radius:16px;display:flex;align-items:center;justify-content:center"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;color:#2459B8">100 %</p></div>
+<p data-build-in="rise" style="position:absolute;left:128px;top:480px;width:260px;text-align:right;font-size:32px;font-weight:700;color:#4A5568">: 50 ↓</p>
+<p data-build-in="rise" style="position:absolute;left:1392px;top:480px;width:260px;font-size:32px;font-weight:700;color:#4A5568">↓ : 50</p>
+<div data-build-in="rise" style="position:absolute;left:420px;top:530px;width:400px;height:120px;background:#FDE6CC;border-radius:16px;display:flex;align-items:center;justify-content:center"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600">1 €</p></div>
+<div data-build-in="rise" style="position:absolute;left:960px;top:530px;width:400px;height:120px;background:#DDF0E3;border-radius:16px;display:flex;align-items:center;justify-content:center"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600">2 %</p></div>
+<p data-build-in="rise" style="position:absolute;left:128px;top:660px;width:260px;text-align:right;font-size:32px;font-weight:700;color:#4A5568">· 20 ↓</p>
+<p data-build-in="rise" style="position:absolute;left:1392px;top:660px;width:260px;font-size:32px;font-weight:700;color:#4A5568">↓ · 20</p>
+<div data-build-in="rise" style="position:absolute;left:420px;top:710px;width:400px;height:120px;background:#FDE6CC;border:4px solid #2E7D4F;border-radius:16px;display:flex;align-items:center;justify-content:center"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600">20 €</p></div>
+<div data-build-in="rise" style="position:absolute;left:960px;top:710px;width:400px;height:120px;background:#DDF0E3;border:4px solid #2E7D4F;border-radius:16px;display:flex;align-items:center;justify-content:center"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;color:#2E7D4F">40 %</p></div>
+<p style="position:absolute;left:128px;top:870px;width:1664px;text-align:center;font-size:32px;color:#4A5568">Vom Ganzen auf <b>1 €</b> – dann auf den Teil. Links und rechts immer dasselbe rechnen.</p>
+<aside>Neu: Diesmal steht der Euro-Betrag links, weil wir vom Euro auf die Prozente schließen. Vor jedem Klick fragen: „Was rechne ich jetzt?“ Die mittlere Zeile ist wie immer die 1 – hier 1 €.</aside>
+</section>
+
+<section id="formel" style="background:#FBF7EE;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Das Dreisatz-Schema</h2>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:24px;align-items:center;background:#DCE7F8;border-radius:24px;padding:24px 40px">
+<p style="width:80px;font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;color:#2459B8;line-height:1">1</p>
+<p style="flex:1;font-size:32px">Das Ganze ist 100 %</p>
+<p style="width:520px;font-size:44px;font-weight:700;color:#2459B8">50 € = 100 %</p>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#EEF3F8;border-radius:24px;padding:24px 40px">
+<p style="width:80px;font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;color:#4A5568;line-height:1">2</p>
+<p style="flex:1;font-size:32px">Auf 1 € rechnen <b>(: 50)</b></p>
+<p style="width:520px;font-size:44px;font-weight:700">1 € = 2 %</p>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#DDF0E3;border-radius:24px;padding:24px 40px">
+<p style="width:80px;font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;color:#2E7D4F;line-height:1">3</p>
+<p style="flex:1;font-size:32px">Auf den Teil rechnen <b>(· 20)</b></p>
+<p style="width:520px;font-size:44px;font-weight:700;color:#2E7D4F">20 € = 40 %</p>
+</div>
+</div>
+<div style="background:#FDE6CC;border-radius:24px;padding:32px 40px;display:flex;gap:24px;align-items:center">
+<h3 style="font-size:32px;font-weight:700;color:#B85A0E">Probe rückwärts</h3>
+<p style="font-size:32px">100 % = 50 € → 1 % = 0,50 € → 40 % = 20 € <span style="color:#2E7D4F;font-weight:700">✓</span> stimmt</p>
+</div>
+<aside>Das Schema ist für jede Prozentsatz-Aufgabe gleich: Ganzes = 100 % → 1 € (oder 1 Kind, 1 Punkt …) → Teil. Ins Heft übernehmen lassen. Die Probe ist der Dreisatz aus der Prozentwert-Stunde.</aside>
+</section>
+
+<section id="muster" style="background:#EEF3F8;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Ich mache es vor</h2>
+<div style="background:#FBF7EE;border-radius:24px;padding:48px">
+<p style="font-size:44px;line-height:1.3">Die 7b hat <span style="color:#2459B8;font-weight:700">25 Kinder</span>. <span style="color:#B85A0E;font-weight:700">10 Kinder</span> kommen mit dem Rad. <b>Wie viel Prozent sind das?</b></p>
+</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;background:#FBF7EE;border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:12px"><p style="font-size:32px;font-weight:700;color:#4A5568">1</p><h3 style="font-size:32px;font-weight:700">Gegeben</h3><p style="font-size:32px">W = 10 Kinder<br>G = 25 Kinder</p></div>
+<div style="flex:1;background:#FBF7EE;border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:12px"><p style="font-size:32px;font-weight:700;color:#4A5568">2</p><h3 style="font-size:32px;font-weight:700">Gesucht</h3><p style="font-size:32px"><span style="color:#2E7D4F;font-weight:700">p %</span></p></div>
+<div style="flex:1;background:#FBF7EE;border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:12px"><p style="font-size:32px;font-weight:700;color:#4A5568">3</p><h3 style="font-size:32px;font-weight:700">Rechnen</h3><p style="font-size:32px">25 = 100 %<br>1 = 4 %<br>10 = 40 %</p></div>
+<div style="flex:1;background:#DDF0E3;border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:12px"><p style="font-size:32px;font-weight:700;color:#4A5568">4</p><h3 style="font-size:32px;font-weight:700">Antwort</h3><p style="font-size:32px"><b>40 %</b> kommen mit dem Rad.</p></div>
+</div>
+<aside>Laut denken: „Was weiß ich? Was suche ich? Welche Rechnung passt? Passt die Antwort zur Frage?“ Querverbindung: Das ist das Musterbeispiel aus der Prozentwert-Stunde – andersherum gefragt. Im Dreisatz: 25 Kinder = 100 %, 1 Kind = 4 %, 10 Kinder = 40 %.</aside>
+</section>
+
+<section id="forschen" style="background:#FBF7EE;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Forscherauftrag</h2>
+<p style="font-size:44px;color:#4A5568">Das Ganze sind immer 50 €. Nur der Teil ändert sich.</p>
+<div style="position:absolute;left:128px;top:340px;width:304px;height:110px;background:#DCE7F8;border:2px solid #1F2A44;border-radius:16px 0 0 0;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700;color:#2459B8">G</p></div>
+<div style="position:absolute;left:432px;top:340px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px">50 €</p></div>
+<div style="position:absolute;left:772px;top:340px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px">50 €</p></div>
+<div style="position:absolute;left:1112px;top:340px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px">50 €</p></div>
+<div style="position:absolute;left:1452px;top:340px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-left:none;border-radius:0 16px 0 0;display:flex;align-items:center;justify-content:center"><p style="font-size:44px">50 €</p></div>
+<div style="position:absolute;left:128px;top:450px;width:304px;height:110px;background:#FDE6CC;border:2px solid #1F2A44;border-top:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700;color:#B85A0E">W</p></div>
+<div style="position:absolute;left:432px;top:450px;width:340px;height:110px;background:#FDE6CC;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700">5 €</p></div>
+<div style="position:absolute;left:772px;top:450px;width:340px;height:110px;background:#FDE6CC;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700">10 €</p></div>
+<div style="position:absolute;left:1112px;top:450px;width:340px;height:110px;background:#FDE6CC;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700">25 €</p></div>
+<div style="position:absolute;left:1452px;top:450px;width:340px;height:110px;background:#FDE6CC;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700">50 €</p></div>
+<div style="position:absolute;left:128px;top:560px;width:304px;height:110px;background:#DDF0E3;border:2px solid #1F2A44;border-top:none;border-radius:0 0 0 16px;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700;color:#2E7D4F">p %</p></div>
+<div style="position:absolute;left:432px;top:560px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;color:#4A5568">?</p></div>
+<div style="position:absolute;left:772px;top:560px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;color:#4A5568">?</p></div>
+<div style="position:absolute;left:1112px;top:560px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;color:#4A5568">?</p></div>
+<div style="position:absolute;left:1452px;top:560px;width:340px;height:110px;background:#FBF7EE;border:2px solid #1F2A44;border-top:none;border-left:none;border-radius:0 0 16px 0;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;color:#4A5568">?</p></div>
+<div data-build-in="pop" style="position:absolute;left:432px;top:560px;width:340px;height:110px;background:#DDF0E3;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700;color:#2E7D4F">10 %</p></div>
+<div data-build-in="pop" style="position:absolute;left:772px;top:560px;width:340px;height:110px;background:#DDF0E3;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700;color:#2E7D4F">20 %</p></div>
+<div data-build-in="pop" style="position:absolute;left:1112px;top:560px;width:340px;height:110px;background:#DDF0E3;border:2px solid #1F2A44;border-top:none;border-left:none;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700;color:#2E7D4F">50 %</p></div>
+<div data-build-in="pop" style="position:absolute;left:1452px;top:560px;width:340px;height:110px;background:#DDF0E3;border:2px solid #1F2A44;border-top:none;border-left:none;border-radius:0 0 16px 0;display:flex;align-items:center;justify-content:center"><p style="font-size:44px;font-weight:700;color:#2E7D4F">100 %</p></div>
+<p style="position:absolute;left:128px;top:720px;width:1664px;font-size:44px;font-weight:700">Was fällt euch auf?</p>
+<p data-build-in="rise" style="position:absolute;left:128px;top:800px;width:1664px;font-size:44px;color:#2E7D4F;font-weight:700">Doppelter Teil → doppelte Prozente. Teil = Ganzes → 100 %.</p>
+<aside>Partnerarbeit, ca. 5 Minuten. Die Paare rechnen die vier Prozentsätze und suchen Regeln. Erst danach vier Klicks für die Lösungen, fünfter Klick für die Regeln. Weiterdenken: Was kommt heraus, wenn der Teil 100 € ist? (200 %)</aside>
+</section>
+
+<section id="detektiv" style="background:#EEF3F8;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Wonach wird gefragt?</h2>
+<div style="position:absolute;left:128px;top:290px;width:538px;height:400px;background:#FBF7EE;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:16px"><h3 style="font-size:44px;font-weight:700">A</h3><p style="font-size:32px;line-height:1.35">Von 500 € Klassenkasse werden 20 % ausgegeben. Wie viel Euro sind das?</p></div>
+<div style="position:absolute;left:691px;top:290px;width:538px;height:400px;background:#FBF7EE;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:16px"><h3 style="font-size:44px;font-weight:700">B</h3><p style="font-size:32px;line-height:1.35">9 Kinder sind 30 % der Klasse. Wie viele Kinder sind es insgesamt?</p></div>
+<div style="position:absolute;left:1254px;top:290px;width:538px;height:400px;background:#FBF7EE;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:16px"><h3 style="font-size:44px;font-weight:700">C</h3><p style="font-size:32px;line-height:1.35">Ein Bus hat 40 Plätze. 30 sind besetzt. Wie viel Prozent sind das?</p></div>
+<div data-build-in="pop" style="position:absolute;left:128px;top:720px;width:538px;height:96px;background:#FDE6CC;border-radius:48px;display:flex;align-items:center;justify-content:center"><p style="font-size:32px;font-weight:700;color:#1F2A44">W gesucht (100 €)</p></div>
+<div data-build-in="pop" style="position:absolute;left:691px;top:720px;width:538px;height:96px;background:#DCE7F8;border-radius:48px;display:flex;align-items:center;justify-content:center"><p style="font-size:32px;font-weight:700;color:#1F2A44">G gesucht (30 Kinder)</p></div>
+<div data-build-in="pop" style="position:absolute;left:1254px;top:720px;width:538px;height:96px;background:#2E7D4F;border-radius:48px;display:flex;align-items:center;justify-content:center"><p style="font-size:32px;font-weight:700;color:#FBF7EE">p % gesucht (75 %)</p></div>
+<p style="position:absolute;left:128px;top:860px;width:1664px;font-size:32px;color:#4A5568">Teil und Ganzes sind bekannt? Dann ist <b style="color:#2E7D4F">p %</b> gesucht. Achtet auf: <b>wie viel Prozent, welcher Anteil</b>.</p>
+<aside>Karten hochhalten (G / W / p %), dann nacheinander auflösen. Jetzt kennt die Klasse alle drei Aufgabentypen – das ist die wichtigste Fähigkeit: erst erkennen, dann rechnen.</aside>
+</section>
+
+<section id="ueben" style="background:#FBF7EE;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Jetzt ihr!</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;background:#DDF0E3;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:20px"><p style="font-size:24px;font-weight:700;color:#2E7D4F">STUFE 1 · leicht</p><p style="font-size:32px;line-height:1.35">Wie viel Prozent sind 15 € von 25 €?</p></div>
+<div style="flex:1;background:#FDE6CC;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:20px"><p style="font-size:24px;font-weight:700;color:#B85A0E">STUFE 2 · mittel</p><p style="font-size:32px;line-height:1.35">In der Klassenarbeit gibt es 40 Punkte. Lea hat 34.<br><b>Wie viel Prozent hat sie?</b></p></div>
+<div style="flex:1;background:#DCE7F8;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:20px"><p style="font-size:24px;font-weight:700;color:#2459B8">STUFE 3 · knifflig</p><p style="font-size:32px;line-height:1.35">Eine Jacke kostete 80 €. Jetzt kostet sie 60 €.<br><b>Um wie viel Prozent ist sie billiger?</b></p></div>
+</div>
+<p style="font-size:32px;color:#4A5568">Schnell fertig? Erfindet eine eigene Prozentsatz-Aufgabe für euren Nachbarn.</p>
+<aside>Die Schüler:innen wählen ihre Startstufe selbst. Hilfe bei Stufe 3: Was ist hier eigentlich der Teil? (die Ersparnis) Bei Stufe 2 ist die mittlere Zeile „1 Punkt“. Streifen zeichnen hilft.</aside>
+</section>
+
+<section id="kontrolle" style="background:#EEF3F8;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Selbst kontrollieren</h2>
+<table style="width:1664px;border-collapse:separate;border-spacing:0;font-size:32px;background:#FBF7EE;border-radius:24px;overflow:hidden">
+<tr><th style="text-align:left;padding:28px 40px;border-bottom:3px solid #1F2A44">Stufe</th><th style="text-align:left;padding:28px 40px;border-bottom:3px solid #1F2A44">Das Ganze</th><th style="text-align:left;padding:28px 40px;border-bottom:3px solid #1F2A44">Auf 1</th><th style="text-align:left;padding:28px 40px;border-bottom:3px solid #1F2A44;color:#2E7D4F">Auf den Teil = p %</th></tr>
+<tr><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF">1</td><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF">25 € = 100 %</td><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF">1 € = 4 %</td><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF;font-weight:700;color:#2E7D4F">15 € = 60 %</td></tr>
+<tr><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF">2</td><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF">40 Punkte = 100 %</td><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF">1 Punkt = 2,5 %</td><td style="padding:28px 40px;border-bottom:1px solid #C9D3DF;font-weight:700;color:#2E7D4F">34 Punkte = 85 %</td></tr>
+<tr><td style="padding:28px 40px">3</td><td style="padding:28px 40px">80 € = 100 %</td><td style="padding:28px 40px">1 € = 1,25 %</td><td style="padding:28px 40px;font-weight:700;color:#2E7D4F">20 € = 25 %</td></tr>
+</table>
+<p style="font-size:32px;color:#4A5568">Über 100 % herausbekommen? Prüft, ob oben wirklich das Ganze steht.</p>
+<aside>Stufe 3: Erst die Ersparnis berechnen (80 € − 60 € = 20 €), dann der Dreisatz mit 80 € = 100 %. Häufigster Fehler: den Teil in die erste Zeile schreiben statt das Ganze.</aside>
+</section>
+
+<section id="merke" style="background:#1F2A44;color:#FBF7EE;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:48px">
+<p style="font-size:32px;font-weight:700;color:#F5A04A">Merke</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:120px;font-weight:600;line-height:1.1"><span style="color:#9CC0F5">Ganzes</span> → 1 → <span style="color:#F5A04A">Teil</span></p>
+<div style="display:flex;gap:32px">
+<div style="flex:1;border-top:4px solid #9CC0F5;padding-top:24px"><p style="font-size:32px;line-height:1.35"><b>Das Ganze</b> ist 100 %:<br>50 € = 100 %</p></div>
+<div style="flex:1;border-top:4px solid #FBF7EE;padding-top:24px"><p style="font-size:32px;line-height:1.35">Durch das Ganze:<br><b>1 € = 2 %</b></p></div>
+<div style="flex:1;border-top:4px solid #8FD3A8;padding-top:24px"><p style="font-size:32px;line-height:1.35">Mal den Teil:<br><b>20 € = 40 % = p %</b></p></div>
+</div>
+<aside>Ins Heft übertragen, mit den drei Farben. Danach folgt die Überblicksfolie mit allen drei Dreisätzen.</aside>
+</section>
+
+<section id="ueberblick" style="background:#FBF7EE;color:#1F2A44;font-family:'Nunito Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1">Alles auf einen Blick</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;background:#DCE7F8;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:24px">
+<p style="font-size:32px;font-weight:700;color:#2459B8">Das Ganze fehlt (G)</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;line-height:1.3">p %<br>→ 1 %<br>→ 100 %</p>
+</div>
+<div style="flex:1;background:#FDE6CC;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:24px">
+<p style="font-size:32px;font-weight:700;color:#B85A0E">Der Teil fehlt (W)</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;line-height:1.3">100 %<br>→ 1 %<br>→ p %</p>
+</div>
+<div style="flex:1;background:#DDF0E3;border-radius:24px;padding:48px;display:flex;flex-direction:column;gap:24px">
+<p style="font-size:32px;font-weight:700;color:#2E7D4F">Die Prozente fehlen (p %)</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;line-height:1.3">Ganzes = 100 %<br>→ 1 €<br>→ Teil</p>
+</div>
+</div>
+<p style="font-size:44px">Immer gleich: <b>erst auf 1 – dann auf das Gesuchte.</b></p>
+<aside>Abschluss der Reihe: Alle drei Aufgabentypen löst man mit demselben Werkzeug. Merkhilfe: Die mittlere Zeile ist immer die 1. Ausstieg: Jede:r erfindet zu einem der drei Typen eine eigene Aufgabe.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="bar">
+  <button id="prev" title="Zurück (←)">◀</button>
+  <span id="count"></span>
+  <button id="next" title="Weiter (→ / Leertaste)">▶</button>
+  <button id="nbtn" title="Notizen (N)">Notizen</button>
+  <button id="fbtn" title="Vollbild (F)">Vollbild</button>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(stage.querySelectorAll(':scope > section'));
+  var notes = document.getElementById('notes'), count = document.getElementById('count');
+  var cur = 0, step = 0;
+  function builds(i) { return slides[i].querySelectorAll('[data-build-in]'); }
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  function render() {
+    slides.forEach(function (el, i) { el.classList.toggle('active', i === cur); });
+    var b = builds(cur);
+    for (var k = 0; k < b.length; k++) b[k].classList.toggle('shown', k < step);
+    count.textContent = (cur + 1) + ' / ' + slides.length;
+    var a = slides[cur].querySelector('aside');
+    notes.innerHTML = '<b>Folie ' + (cur + 1) + ':</b> ' + (a ? a.innerHTML : '–');
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  }
+  function next() {
+    if (step < builds(cur).length) step++;
+    else if (cur < slides.length - 1) { cur++; step = 0; }
+    render();
+  }
+  function prev() {
+    if (step > 0) step--;
+    else if (cur > 0) { cur--; step = builds(cur).length; }
+    render();
+  }
+  function go(i) { cur = Math.max(0, Math.min(slides.length - 1, i)); step = 0; render(); }
+  function fs() {
+    if (!document.fullscreenElement) { (document.documentElement.requestFullscreen || function(){}).call(document.documentElement); }
+    else if (document.exitFullscreen) { document.exitFullscreen(); }
+  }
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(slides.length - 1);
+    else if (k === 'f' || k === 'F') fs();
+    else if (k === 'n' || k === 'N') notes.classList.toggle('on');
+  });
+  stage.addEventListener('click', next);
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.getElementById('nbtn').onclick = function () { notes.classList.toggle('on'); };
+  document.getElementById('fbtn').onclick = fs;
+  window.addEventListener('resize', fit);
+  var h = parseInt((location.hash || '').slice(1), 10);
+  if (h > 0) cur = Math.min(slides.length - 1, h - 1);
+  fit(); render();
+})();
+</script>
+</body>
+</html>
