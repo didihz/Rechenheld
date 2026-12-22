@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übungsarbeit Zuordnungen</title>
+<meta name="claude:search" content="Interaktive Übungsarbeit zum Thema Zuordnungen für Klasse 7. Schülerinnen und Schüler lösen Aufgaben zu Grundrechenarten, Schaubildern, Wertetabellen, proportionalen und antiproportionalen Zuordnungen und Dreisatz, prüfen ihre Antworten sofort und erzeugen neue Aufgaben mit neuen Zahlen. Blaue Karten mit Fortschrittsbalken, Tipps und Lösungswegen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fc,#0d1830);--card:light-dark(#fff,#16244a);--ink:light-dark(#10213f,#e8eefb);--mut:light-dark(#5a6a85,#9fb0d0);--blue:#1f4e9c;--acc:#ffc61a;--ok:light-dark(#d9f5df,#1b4a2a);--okb:#22a447;--bad:light-dark(#fde0e0,#5a1f24);--badb:#d93a3a;--line:light-dark(#d5ddeb,#2c3d68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding:28px 16px 22px}
+header .in{max-width:980px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+header h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+header p{margin:6px 0 0;opacity:.9}
+.badge7{background:var(--acc);color:#10213f;font-weight:800;border-radius:50%;width:84px;height:84px;display:grid;place-items:center;font-size:30px}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar .in{max-width:980px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.track{flex:1 1 200px;height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--okb);transition:width .4s}
+.bar label{display:flex;gap:6px;align-items:center;font-weight:600;font-size:15px;cursor:pointer}
+.bar input{width:20px;height:20px}
+nav{max-width:980px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:20px;padding:6px 14px;font-weight:600;font-size:15px}
+nav a:hover{border-color:var(--blue)}
+</style>
+<header><div class="in"><div><h1>Übungsarbeit Zuordnungen</h1><p>Löse die Aufgaben. Prüfe deine Antwort. Mit „Neue Zahlen“ bekommst du neue Aufgaben.</p></div><div class="badge7">7.2</div></div></header>
+<div class="bar"><div class="in"><strong>Fortschritt</strong><div class="track"><div class="fill" id="fill"></div></div><span id="ptxt">0 von 0</span><label><input type="checkbox" id="hints"> Tipps zeigen</label></div></div>
+<nav><a href="#teil1">Teil 1: Ohne Hilfsmittel</a><a href="#teil2">Teil 2: Zuordnungen</a><a href="#dreisatz">Dreisatz</a><a href="#zusatz">Zusatz</a></nav>
+
+<style>
+main{max-width:980px;margin:auto;padding:8px 16px 60px}
+.sec{margin-top:34px}
+.sec>h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.sec>p{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 2px 0 var(--line)}
+.card.done{border-color:var(--okb);box-shadow:0 2px 0 var(--okb)}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.nr{background:var(--blue);color:#fff;font-weight:800;border-radius:10px;padding:2px 10px}
+.top h3{font-size:19px;flex:1 1 200px}
+.lvl{font-size:13px;font-weight:800;border-radius:12px;padding:2px 10px}
+.l1{background:#d9f5df;color:#14662c}.l2{background:#fff1c2;color:#7a5800}.l3{background:#ffdcdc;color:#8a1c1c}
+.pts{color:var(--mut);font-size:14px}
+input.f{width:96px;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;text-align:center}
+input.f.w{width:130px}
+input.ok{border-color:var(--okb);background:var(--ok)}input.bad{border-color:var(--badb);background:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 22px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:0;font-weight:800;cursor:pointer}
+.b1{background:var(--blue);color:#fff}.b2{background:var(--acc);color:#10213f}.b3{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fb{margin-top:10px;font-weight:700}
+.fb.ok{color:var(--okb)}.fb.bad{color:var(--badb)}
+.sol{display:none;margin-top:12px;background:var(--bg);border-left:5px solid var(--acc);border-radius:8px;padding:10px 14px}
+.sol.on{display:block}
+.tip{display:none;margin-top:10px;background:light-dark(#eef4ff,#1c2f5c);border-radius:8px;padding:8px 12px;font-size:15px}
+body.hints .tip{display:block}
+table.t{border-collapse:collapse;margin:8px 0}
+table.t td,table.t th{border:2px solid var(--line);padding:6px 8px;text-align:center}
+table.t th{background:light-dark(#e8eef7,#22346a)}
+.scroll{overflow-x:auto}
+.choice{display:flex;gap:6px;flex-wrap:wrap}
+.choice button{min-height:40px;padding:4px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.choice button.sel{border-color:var(--blue);background:var(--blue);color:#fff}
+.choice button.ok{border-color:var(--okb);background:var(--okb);color:#fff}
+.choice button.bad{border-color:var(--badb);background:var(--badb);color:#fff}
+.s9{display:grid;gap:10px}
+.s9>div{border:1px solid var(--line);border-radius:10px;padding:10px}
+.merke{background:var(--blue);color:#fff;border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.merke div{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.merke b{color:var(--acc)}
+svg text{fill:var(--ink);font-family:Nunito,sans-serif}
+.lt{line-height:2.6}
+.end{text-align:center;margin-top:40px;background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--line)}
+</style>
+<main>
+<section class="sec" id="teil1"><h2>Teil 1: Ohne Hilfsmittel</h2><p>Rechne ohne Taschenrechner. Schreibe Kommazahlen mit Komma, zum Beispiel 2,5.</p><div id="t1"></div></section>
+<section class="sec" id="teil2"><h2>Teil 2: Zuordnungen</h2>
+<div class="merke">
+<div><b>Proportional</b><br>Je mehr, desto mehr.<br>Doppelt so viele Hefte → doppelter Preis.<br>Beide Seiten: gleiche Rechnung (· 2 und · 2).</div>
+<div><b>Antiproportional</b><br>Je mehr, desto weniger.<br>Doppelt so viele Arbeiter → halbe Zeit.<br>Gegenrechnung: links · 2, rechts : 2.</div>
+<div><b>Keine Zuordnung</b><br>Kein fester Zusammenhang.<br>Beispiel: Alter und Körpergröße.</div>
+</div>
+<div id="t2"></div></section>
+<section class="sec" id="dreisatz"><h2>Dreisatz</h2><p>Entscheide zuerst: proportional oder antiproportional? Rechne dann über die 1.</p><div id="t3"></div></section>
+<section class="sec" id="zusatz"><h2>Zusatz</h2><div id="t4"></div></section>
+<div class="end" id="end"><h2>Weiter so!</h2><p>Hake auf deiner Checkliste ab, was du schon sicher kannst.</p></div>
+</main>
+
+<script>
+{
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, P=a=>a[R(0,a.length-1)];
+const fmt=n=>{const r=Math.round(n*100)/100;return String(r).replace('.',',')};
+const eur=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',');
+const num=s=>{s=String(s).replace(/€|kg|km|mm|cm|min|h|g|\s/gi,'').replace(',','.');return s===''?NaN:Number(s)};
+const eq=(s,v)=>Math.abs(num(s)-v)<0.006;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const tm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const inp=(id,cls='f',im='decimal')=>`<input class="${cls}" data-k="${id}" inputmode="${im}" autocomplete="off" aria-label="Antwort">`;
+const done=new Set();
+const tasks=[];
+
+function mark(el,good){el.classList.remove('ok','bad');el.classList.add(good?'ok':'bad')}
+function upd(){const n=tasks.length,d=done.size;document.getElementById('fill').style.width=(d/n*100)+'%';document.getElementById('ptxt').textContent=`${d} von ${n} Aufgaben`}
+
+function card(box,t){
+  const c=document.createElement('div');c.className='card';c.id='a'+t.nr;
+  document.getElementById(box).appendChild(c);tasks.push(t);
+  const render=()=>{
+    t.s=t.gen();
+    c.classList.remove('done');done.delete(t.nr);upd();
+    c.innerHTML=`<div class="top"><span class="nr">${t.nr}</span><h3>${t.title}</h3><span class="lvl ${t.l}">${['','Basis','Mittel','Experte'][t.l[1]]}</span><span class="pts">${t.pts}</span></div>
+    ${t.html(t.s)}<div class="tip">💡 ${t.tip}</div>
+    <div class="btns"><button class="btn b1" data-a="check">Prüfen</button><button class="btn b3" data-a="sol">Lösungsweg</button><button class="btn b2" data-a="new">Neue Zahlen</button></div>
+    <div class="fb" role="status"></div><div class="sol">${t.sol(t.s)}</div>`;
+    t.bind&&t.bind(c,t.s);
+  };
+  c.addEventListener('click',e=>{
+    const a=e.target.dataset.a;if(!a)return;
+    if(a==='new')render();
+    if(a==='sol')c.querySelector('.sol').classList.toggle('on');
+    if(a==='check'){
+      const [g,n]=t.check(c,t.s);const fb=c.querySelector('.fb');
+      if(g===n){fb.className='fb ok';fb.textContent=`Super! Alles richtig (${g} von ${n}).`;c.classList.add('done');done.add(t.nr)}
+      else{fb.className='fb bad';fb.textContent=`${g} von ${n} richtig. Rote Felder noch einmal prüfen oder den Lösungsweg ansehen.`;c.classList.remove('done');done.delete(t.nr)}
+      upd();t.after&&t.after(c,t.s,g===n);
+    }
+  });
+  render();
+}
+const val=(c,k)=>c.querySelector(`[data-k="${k}"]`);
+function chk(c,list){let g=0;list.forEach(([k,v])=>{const el=val(c,k);const good=typeof v==='function'?v(el.value):eq(el.value,v);mark(el,good);if(good)g++});return [g,list.length]}
+
+/* ---------- Teil 1 ---------- */
+card('t1',{nr:1,title:'Berechne schriftlich.',l:'l1',pts:'3 P.',tip:'Schreibe die Zahlen stellengerecht untereinander. Bei der Multiplikation: erst mit den Zehnern, dann mit den Einern rechnen und addieren.',
+ gen(){const a=R(3000,9800),b=R(1000,a-500),x=R(120,480),y=R(21,68);return{a,b,x,y}},
+ html:s=>`<div class="grid2"><div class="row"><b>a.</b> ${s.a} – ${s.b} = ${inp('a','f w')}</div><div class="row"><b>b.</b> ${s.x} · ${s.y} = ${inp('b','f w')}</div></div>`,
+ check:(c,s)=>chk(c,[['a',s.a-s.b],['b',s.x*s.y]]),
+ sol:s=>`a. ${s.a} – ${s.b} = <b>${s.a-s.b}</b><br>b. ${s.x} · ${Math.floor(s.y/10)*10} = ${s.x*Math.floor(s.y/10)*10} und ${s.x} · ${s.y%10} = ${s.x*(s.y%10)}<br>zusammen: <b>${s.x*s.y}</b>`});
+
+card('t1',{nr:2,title:'Umfang und Flächeninhalt eines Quadrates',l:'l1',pts:'2 P.',tip:'Umfang: alle 4 Seiten zusammen, also u = 4 · a. Fläche: A = a · a.',
+ gen:()=>({a:R(3,12)}),
+ html:s=>`<p>Seitenlänge a = ${s.a} cm</p><div class="grid2"><div class="row">u = ${inp('u')} cm</div><div class="row">A = ${inp('A')} cm²</div></div>`,
+ check:(c,s)=>chk(c,[['u',4*s.a],['A',s.a*s.a]]),
+ sol:s=>`u = 4 · ${s.a} cm = <b>${4*s.a} cm</b><br>A = ${s.a} cm · ${s.a} cm = <b>${s.a*s.a} cm²</b>`});
+
+card('t1',{nr:3,title:'Wandle um.',l:'l1',pts:'4 P.',tip:'1 cm = 10 mm · 1 km = 1000 m · 1 h = 60 min · 1 kg = 1000 g',
+ gen(){return{cm:R(11,99)/10,m:R(12,95)*100,mi:P([60,90,120,150,180,240,300]),g:R(2,19)*500}},
+ html:s=>`<div class="grid2"><div class="row"><b>a.</b> ${fmt(s.cm)} cm = ${inp('a')} mm</div><div class="row"><b>b.</b> ${s.m} m = ${inp('b')} km</div><div class="row"><b>c.</b> ${s.mi} min = ${inp('c')} h</div><div class="row"><b>d.</b> ${s.g} g = ${inp('d')} kg</div></div>`,
+ check:(c,s)=>chk(c,[['a',s.cm*10],['b',s.m/1000],['c',s.mi/60],['d',s.g/1000]]),
+ sol:s=>`a. ${fmt(s.cm)} · 10 = <b>${fmt(s.cm*10)} mm</b><br>b. ${s.m} : 1000 = <b>${fmt(s.m/1000)} km</b><br>c. ${s.mi} : 60 = <b>${fmt(s.mi/60)} h</b><br>d. ${s.g} : 1000 = <b>${fmt(s.g/1000)} kg</b>`});
+
+const fr=(k)=>`<span style="display:inline-grid;gap:2px;vertical-align:middle">${inp(k+'z')}<span style="border-top:2px solid currentColor"></span>${inp(k+'n')}</span>`;
+const frs=(z,n)=>`<span style="display:inline-grid;text-align:center;vertical-align:middle;line-height:1.1"><span>${z}</span><span style="border-top:2px solid currentColor">${n}</span></span>`;
+card('t1',{nr:4,title:'Multipliziere die Brüche. Kürze, wenn möglich.',l:'l2',pts:'2 P.',tip:'Zähler mal Zähler, Nenner mal Nenner. Dann Zähler und Nenner durch die gleiche Zahl teilen.',
+ gen(){const m=()=>{const a=R(1,7),b=R(a+1,9),c=R(1,7),d=R(c+1,9);return[a,b,c,d]};return{p:m(),q:m()}},
+ html:s=>`<div class="grid2">${['p','q'].map((k,i)=>`<div class="row"><b>${'ab'[i]}.</b> ${frs(s[k][0],s[k][1])} · ${frs(s[k][2],s[k][3])} = ${fr(k)}</div>`).join('')}</div>`,
+ check(c,s){let g=0;['p','q'].forEach(k=>{const [a,b,cc,d]=s[k];const z=a*cc,n=b*d,t=gcd(z,n);const ez=val(c,k+'z'),en=val(c,k+'n');const good=num(ez.value)===z/t&&num(en.value)===n/t;mark(ez,good);mark(en,good);if(good)g++});return[g,2]},
+ sol:s=>['p','q'].map((k,i)=>{const [a,b,c,d]=s[k];const z=a*c,n=b*d,t=gcd(z,n);return `${'ab'[i]}. ${a}·${c} / ${b}·${d} = ${z}/${n}${t>1?` = <b>${z/t}/${n/t}</b> (gekürzt mit ${t})`:` = <b>${z}/${n}</b>`}`}).join('<br>')});
+
+card('t1',{nr:5,title:'Rechne mit negativen Zahlen.',l:'l2',pts:'2 P.',tip:'Zahlenstrahl: + heißt nach rechts gehen. Beim Malnehmen: Plus · Minus = Minus.',
+ gen:()=>({a:-R(2,12),b:R(3,15),x:R(2,9),y:-R(2,9)}),
+ html:s=>`<div class="grid2"><div class="row"><b>a.</b> ${fmt(s.a).replace('-','–')} + ${s.b} = ${inp('a')}</div><div class="row"><b>b.</b> ${s.x} · (${fmt(s.y).replace('-','–')}) = ${inp('b')}</div></div>`,
+ check:(c,s)=>chk(c,[['a',v=>num(v.replace('–','-'))===s.a+s.b],['b',v=>num(v.replace('–','-'))===s.x*s.y]]),
+ sol:s=>`a. Von ${s.a} gehe ${s.b} nach rechts: <b>${s.a+s.b}</b><br>b. ${s.x} · ${Math.abs(s.y)} = ${s.x*Math.abs(s.y)}, Plus · Minus = Minus: <b>${s.x*s.y}</b>`});
+
+/* ---------- Teil 2 ---------- */
+function graph6(s){
+  const x0=s.st-5,x1=s.st+s.tot+10,ym=Math.ceil(s.km+0.5);
+  const W=560,H=300,L=46,B=40,T=12,Rr=14,sx=m=>L+(m-x0)/(x1-x0)*(W-L-Rr),sy=k=>H-B-k/ym*(H-B-T);
+  let g='';for(let m=x0;m<=x1;m+=5)g+=`<line x1="${sx(m)}" x2="${sx(m)}" y1="${T}" y2="${H-B}" stroke="currentColor" opacity=".18"/><text x="${sx(m)}" y="${H-B+18}" font-size="12" text-anchor="middle">${tm(m)}</text>`;
+  for(let k=0;k<=ym;k+=0.5)g+=`<line x1="${L}" x2="${W-Rr}" y1="${sy(k)}" y2="${sy(k)}" stroke="currentColor" opacity="${k%1?.1:.22}"/>${k%1?'':`<text x="${L-8}" y="${sy(k)+4}" font-size="12" text-anchor="end">${k}</text>`}`;
+  const pts=[[s.st,0],[s.st+s.w,.5],[s.st+s.w+s.wa,.5],[s.st+s.tot,.5+s.bus]];
+  g+=`<polyline points="${pts.map(p=>sx(p[0])+','+sy(p[1])).join(' ')}" fill="none" stroke="#1f4e9c" stroke-width="3.5"/>`+pts.map(p=>`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="5" fill="#1f4e9c"/>`).join('');
+  g+=`<text x="${(L+W)/2}" y="${H-4}" font-size="13" text-anchor="middle">Uhrzeit</text><text x="12" y="${(H-B)/2}" font-size="13" transform="rotate(-90 12 ${(H-B)/2})" text-anchor="middle">Weg in km</text>`;
+  return `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;color:inherit">${g}</svg></div>`;
+}
+card('t2',{nr:6,title:'Schulweg: Lies aus dem Schaubild ab und fülle die Lücken.',l:'l2',pts:'7 P.',tip:'Waagerechte Linie = Stillstand (Warten). Steile Linie = schnell (Bus). Ein Kästchen nach rechts = 5 Minuten.',
+ gen(){const st=7*60+P([5,10,15,20]),w=P([5,10]),wa=P([5,10]),bm=P([10,15,20]),bus=R(3,7);return{st,w,wa,bm,bus,km:.5+bus,tot:w+wa+bm,n:P(['Lena','Jan','Aylin','Tom'])}},
+ html:s=>`${graph6(s)}<p class="lt">${s.n} geht um ${inp('a','f w','text')} Uhr los. Für den Weg zur Bushaltestelle braucht ${s.n} ${inp('b')} min. Die Wartezeit beträgt ${inp('c')} min. Mit dem Bus geht es ${inp('d')} km weit. Das dauert ${inp('e')} min. Um ${inp('f','f w','text')} Uhr ist ${s.n} in der Schule. Der ganze Schulweg dauert ${inp('g')} min.</p>`,
+ check(c,s){const t=v=>v.trim().replace('.',':')===tm(s.st)||v.trim().replace('.',':')==='0'+tm(s.st);const t2=v=>v.trim().replace('.',':')===tm(s.st+s.tot);return chk(c,[['a',t],['b',s.w],['c',s.wa],['d',s.bus],['e',s.bm],['f',t2],['g',s.tot]])},
+ sol:s=>`Start: <b>${tm(s.st)} Uhr</b> · Weg zur Haltestelle: <b>${s.w} min</b> · Warten (waagerecht): <b>${s.wa} min</b><br>Bus: von 0,5 km bis ${fmt(s.km)} km = <b>${s.bus} km</b> in <b>${s.bm} min</b><br>Ankunft: <b>${tm(s.st+s.tot)} Uhr</b> · gesamt: ${s.w} + ${s.wa} + ${s.bm} = <b>${s.tot} min</b>`});
+
+function graph7(s){const W=380,H=260,L=46,B=34,T=10,Rr=10,ym=Math.ceil(s.r*7/10)*10+10,sx=x=>L+x/8*(W-L-Rr),sy=y=>H-B-y/ym*(H-B-T);let g='';
+ for(let x=0;x<=8;x++)g+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${T}" y2="${H-B}" stroke="currentColor" opacity=".18"/><text x="${sx(x)}" y="${H-B+16}" font-size="12" text-anchor="middle">${x}</text>`;
+ for(let y=0;y<=ym;y+=10)g+=`<line x1="${L}" x2="${W-Rr}" y1="${sy(y)}" y2="${sy(y)}" stroke="currentColor" opacity=".18"/><text x="${L-6}" y="${sy(y)+4}" font-size="12" text-anchor="end">${y}</text>`;
+ g+=`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(7)}" y2="${sy(7*s.r)}" stroke="#1f4e9c" stroke-width="3"/>`;for(let x=1;x<=7;x++)g+=`<circle cx="${sx(x)}" cy="${sy(x*s.r)}" r="4.5" fill="#1f4e9c"/>`;
+ g+=`<text x="${(L+W)/2}" y="${H-2}" font-size="12" text-anchor="middle">Stunden</text><text x="12" y="${(H-B)/2}" font-size="12" transform="rotate(-90 12 ${(H-B)/2})" text-anchor="middle">Lohn in €</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px">${g}</svg>`}
+card('t2',{nr:7,title:'Nachhilfe: Ergänze die Tabelle.',l:'l2',pts:'7 P.',tip:'Rechne zuerst den Lohn für 1 Stunde aus. Dann immer diesen Betrag dazuzählen.',
+ gen(){const r=P([6,7,8,9,10,12]),h=R(3,6);return{r,h,n:P(['Mia','Charly','Emre','Lea'])}},
+ html:s=>`<p>${s.n} gibt Nachhilfe und bekommt für ${s.h} Stunden ${s.r*s.h} €.</p><div class="scroll"><table class="t"><tr><th>Stunden</th>${[1,2,3,4,5,6,7].map(x=>`<th>${x}</th>`).join('')}</tr><tr><th>Lohn in €</th>${[1,2,3,4,5,6,7].map(x=>`<td>${x===s.h?s.r*x:inp('h'+x).replace('class="f"','class="f" style="width:64px"')}</td>`).join('')}</tr></table></div>
+ <p><b>b.</b> Zeichne den Graphen in dein Heft (x-Achse: 1 cm ≙ 1 Std.; y-Achse: 1 cm ≙ 10 €). Nach dem Prüfen siehst du ihn hier.</p><div class="g7"></div>
+ <p><b>c.</b> Ist die Zuordnung proportional?</p><div class="choice" data-c="c"><button data-v="1">ja, proportional</button><button data-v="0">nein</button></div>`,
+ bind(c){c.querySelectorAll('.choice button').forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className='sel'})},
+ check(c,s){const l=[1,2,3,4,5,6,7].filter(x=>x!==s.h).map(x=>['h'+x,x*s.r]);let [g,n]=chk(c,l);const b=c.querySelector('[data-c] .sel');if(b){const ok=b.dataset.v==='1';b.className=ok?'ok':'bad';if(ok)g++}return[g,n+1]},
+ after:(c,s)=>{c.querySelector('.g7').innerHTML=graph7(s)},
+ sol:s=>`1 Stunde: ${s.r*s.h} € : ${s.h} = <b>${s.r} €</b><br>${[1,2,3,4,5,6,7].map(x=>`${x} h → ${x*s.r} €`).join(' · ')}<br>c. <b>Proportional</b>: Doppelt so viele Stunden → doppelt so viel Lohn. Der Graph ist eine Gerade durch den Nullpunkt.`});
+
+function propTab(){const u=P([2,3,4,5,6]),x0=P([2,3,4,5]),x1=x0*P([2,3]),x2=P([1,6,7,9].filter(v=>v!==x0)),x3=R(10,20);return{u,rows:[[x0,x0*u,0],[x1,x1*u,2],[x2,x2*u,2],[x3,x3*u,1]]}}
+function priceTab(){const u=P([0.02,0.04,0.05]),x0=P([100,200]),x1=x0*3,x3=x0*5;const y2=P([1,2,3]);return{u,rows:[[x0,x0*u,0],[x1,x1*u,2],[Math.round(y2/u),y2,1],[x3,x3*u,2]]}}
+const tab8=(s,k,h1,h2)=>`<table class="t"><tr><th>${h1}</th><th>${h2}</th></tr>${s[k].rows.map((r,i)=>`<tr><td>${r[2]===1?inp(k+i+'x'):fmt(r[0])}</td><td>${r[2]===2?inp(k+i+'y'):(k==='b'?eur(r[1]):fmt(r[1]))}</td></tr>`).join('')}</table>`;
+card('t2',{nr:8,title:'Vervollständige die Tabellen zu proportionalen Zuordnungen.',l:'l2',pts:'6 P.',tip:'Suche den Wert für 1 Stück. Teile dazu den Preis (oder die Masse) durch die Stückzahl.',
+ gen:()=>({a:propTab(),b:priceTab()}),
+ html:s=>`<div class="grid2"><div><b>a.</b>${tab8(s,'a','Stückzahl','Masse in kg')}</div><div><b>b.</b>${tab8(s,'b','Stückzahl','Preis in €')}</div></div>`,
+ check(c,s){const l=[];['a','b'].forEach(k=>s[k].rows.forEach((r,i)=>{if(r[2]===1)l.push([k+i+'x',r[0]]);if(r[2]===2)l.push([k+i+'y',r[1]])}));return chk(c,l)},
+ sol:s=>`a. 1 Stück wiegt ${s.a.rows[0][1]} : ${s.a.rows[0][0]} = <b>${s.a.u} kg</b>. Mal Stückzahl rechnen, oder Masse : ${s.a.u}.<br>${s.a.rows.map(r=>`${r[0]} → ${r[1]} kg`).join(' · ')}<br>b. 1 Stück kostet ${eur(s.b.rows[0][1])} € : ${s.b.rows[0][0]} = <b>${fmt(s.b.u)} €</b>.<br>${s.b.rows.map(r=>`${r[0]} → ${eur(r[1])} €`).join(' · ')}`});
+
+const pool9=[
+ ['Eine Kugel Eis kostet 1,50 €. Wie viel kosten vier Kugeln?','p','Mehr Kugeln → mehr Geld, gleicher Preis pro Kugel.'],
+ ['Ein Auto braucht für 100 km 6 Liter Benzin. Wie viel braucht es für 300 km?','p','Dreifache Strecke → dreifacher Verbrauch.'],
+ ['Ein Heft kostet 0,90 €. Wie viel kosten fünf Hefte?','p','Fünf Hefte → fünffacher Preis.'],
+ ['Mit 10 Litern Farbe streicht man 30 m². Wie viel m² mit 5 Litern?','p','Halbe Farbe → halbe Fläche.'],
+ ['Fünf Pferde haben Futter für 8 Tage. Wie lange reicht es für zehn Pferde?','a','Doppelt so viele Pferde → Futter reicht halb so lange.'],
+ ['Vier Hasen fressen die Möhren in 3 Tagen. Wie lange reichen sie für zwei Hasen?','a','Halb so viele Hasen → doppelt so lange.'],
+ ['Drei Arbeiter streichen eine Wand in 8 Stunden. Wie lange brauchen sechs Arbeiter?','a','Mehr Arbeiter → weniger Zeit.'],
+ ['Eine Pizza wird an 4 Kinder verteilt. Wie groß ist das Stück, wenn 8 Kinder teilen?','a','Mehr Kinder → kleinere Stücke.'],
+ ['Sara ist mit 12 Jahren 38 kg schwer. Wie schwer ist sie mit 24 Jahren?','k','Das Gewicht wächst nicht gleichmäßig mit dem Alter.'],
+ ['Ilona ist mit 10 Jahren 1,40 m groß. Wie groß ist sie mit 30 Jahren?','k','Man wächst nicht immer gleich weiter.'],
+ ['Ein Fußballteam schießt in einem Spiel 2 Tore. Wie viele Tore schießt es in 5 Spielen?','k','Tore kann man nicht vorher berechnen.'],
+ ['Ein Taxi kostet 3,50 € Grundgebühr und 1,80 € pro km. Wie viel kosten 10 km?','k','Wegen der Grundgebühr: doppelte Strecke ist nicht doppelter Preis.']];
+const nm9={p:'proportional',a:'antiproportional',k:'keine Zuordnung'};
+card('t2',{nr:9,title:'Um welche Zuordnung handelt es sich? Wähle aus.',l:'l2',pts:'8 P.',tip:'Frage dich: Wenn ich links verdopple, was passiert rechts? Verdoppelt → proportional. Halbiert → antiproportional. Unklar → keine.',
+ gen(){const s=[...pool9].sort(()=>Math.random()-.5);const it=[s.find(x=>x[1]==='p'),s.find(x=>x[1]==='a'),s.find(x=>x[1]==='k')];it.push(s.find(x=>!it.includes(x)));return{it:it.sort(()=>Math.random()-.5)}},
+ html:s=>`<div class="s9">${s.it.map((x,i)=>`<div><p style="margin:0 0 8px">${x[0]}</p><div class="choice" data-c="${i}">${['p','a','k'].map(v=>`<button data-v="${v}">${nm9[v]}</button>`).join('')}</div><div class="why" style="margin-top:6px;color:var(--mut);font-size:15px"></div></div>`).join('')}</div>`,
+ bind(c){c.querySelectorAll('.choice button').forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className='sel'})},
+ check(c,s){let g=0;s.it.forEach((x,i)=>{const b=c.querySelector(`[data-c="${i}"] .sel`);const w=c.querySelector(`[data-c="${i}"]`).nextElementSibling;if(b){const ok=b.dataset.v===x[1];b.className=ok?'ok':'bad';if(ok){g++;w.textContent='Begründung: '+x[2]}else w.textContent=''}});return[g,s.it.length]},
+ sol:s=>s.it.map(x=>`<b>${nm9[x[1]]}</b>: ${x[2]}`).join('<br>')});
+
+/* ---------- Dreisatz ---------- */
+const tp={
+ p1(){const u=P([0.3,0.4,0.5,0.6,0.8,1.2,1.5]),a=R(2,5),b=R(6,12);return{t:'p',txt:`${P(['Ben','Vanessa','Can'])} kauft ${a} Hefte für ${eur(a*u)} €. Wie viel kosten ${b} Hefte?`,h:['Anzahl Hefte','Preis in €'],a,b,ya:a*u,eu:1,ans:b*u,un:u,as:'€'}},
+ p2(){const u=P([12,15,16,18,20]),a=R(2,5),b=R(6,12);return{t:'p',txt:`Ein Roller fährt mit ${a} Litern Benzin ${a*u} km. Wie weit fährt er mit ${b} Litern?`,h:['Liter','Strecke in km'],a,b,ya:a*u,ans:b*u,un:u,as:'km'}},
+ p3(){const u=P([8,9,10,11,12]),a=R(3,6),b=R(7,15);return{t:'p',txt:`Für ${a} Stunden Gartenarbeit bekommt ${P(['Tim','Jasmin','Leon'])} ${a*u} €. Wie viel Geld gibt es für ${b} Stunden?`,h:['Stunden','Lohn in €'],a,b,ya:a*u,ans:b*u,un:u,as:'€'}},
+ a1(){let a=R(2,6),b=R(2,6);while(b===a)b=R(2,6);const h=b/gcd(a*1,b)*R(1,3);const T=a*h;return{t:'a',txt:`${a} Arbeiter brauchen für einen Gartenzaun ${h} Stunden. Wie lange brauchen ${b} Arbeiter?`,h:['Arbeiter','Stunden'],a,b,ya:h,ans:T/b,un:T,as:'Stunden'}},
+ a2(){const pairs=[[20,30,24],[25,40,24],[30,20,12],[24,36,15],[40,25,15],[32,48,27]];const [a,b,t]=P(pairs);const T=a*t;return{t:'a',txt:`Wenn Paul jeden Tag ${a} Seiten liest, ist er in ${t} Tagen mit dem Buch fertig. Wie viele Tage braucht er bei ${b} Seiten pro Tag?`,h:['Seiten pro Tag','Tage'],a,b,ya:t,ans:T/b,un:T,as:'Tage'}},
+ a3(){let a=P([3,4,5,6]),b=P([2,8,10,12].filter(v=>v!==a));const t=b/gcd(a,b)*R(1,3);const T=a*t;return{t:'a',txt:`Das Futter reicht für ${a} Pferde ${t} Tage. Wie lange reicht es für ${b} Pferde?`,h:['Pferde','Tage'],a,b,ya:t,ans:T/b,un:T,as:'Tage'}}};
+function dsSol(s){const anti=s.t==='a';const L=(x)=>`<td style="border:0;color:#1f4e9c;font-weight:800">${x}</td>`;
+ return `<b>${anti?'Antiproportional':'Proportional'}</b> – ${anti?'je mehr, desto weniger. Gegenrechnung!':'je mehr, desto mehr. Gleiche Rechnung auf beiden Seiten.'}
+ <table class="t"><tr><td style="border:0"></td><th>${s.h[0]}</th><th>${s.h[1]}</th><td style="border:0"></td></tr>
+ <tr><td style="border:0"></td><td>${s.a}</td><td>${fmt(s.ya)}</td><td style="border:0"></td></tr>
+ <tr>${L(': '+s.a)}<td>1</td><td>${fmt(s.un)}</td>${L((anti?'· ':': ')+s.a)}</tr>
+ <tr>${L('· '+s.b)}<td>${s.b}</td><td><b>${fmt(s.ans)}</b></td>${L((anti?': ':'· ')+s.b)}</tr></table>Antwort: Das Ergebnis ist <b>${s.as==='€'?eur(s.ans):fmt(s.ans)} ${s.as}</b>.`}
+function dsCard(nr,keys){card('t3',{nr,title:'Proportional oder antiproportional? Rechne mit dem Dreisatz.',l:'l3',pts:'5 P.',tip:'Schritt 1: auf 1 rechnen. Schritt 2: auf die gesuchte Zahl rechnen. Bei antiproportional rechnest du rechts genau umgekehrt.',
+ gen:()=>tp[P(keys)](),
+ html:s=>`<p>${s.txt}</p><div class="choice" data-c="t"><button data-v="p">proportional</button><button data-v="a">antiproportional</button></div>
+ <table class="t"><tr><th>${s.h[0]}</th><th>${s.h[1]}</th></tr><tr><td>${s.a}</td><td>${s.eu?eur(s.ya):fmt(s.ya)}</td></tr><tr><td>1</td><td>${inp('u')}</td></tr><tr><td>${s.b}</td><td>${inp('x')}</td></tr></table>
+ <div class="row">Antwort: ${inp('ans','f w')} ${s.as}</div>`,
+ bind(c){c.querySelectorAll('.choice button').forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className='sel'})},
+ check(c,s){let [g,n]=chk(c,[['u',s.un],['x',s.ans],['ans',s.ans]]);const b=c.querySelector('[data-c] .sel');if(b){const ok=b.dataset.v===s.t;b.className=ok?'ok':'bad';if(ok)g++}return[g,n+1]},
+ sol:dsSol})}
+dsCard(10,['a1']);dsCard(11,['p1']);dsCard(12,['a2','a3']);dsCard(13,['p2','p3']);
+
+card('t4',{nr:14,title:'Grundgebühr: Achtung, keine proportionale Zuordnung!',l:'l3',pts:'+3 P.',tip:'Erst den Preis für alle Stunden ausrechnen, dann die Grundgebühr dazuzählen.',
+ gen:()=>({g:P([2,3,4,5]),r:P([1.5,2,2.5,3]),h:R(3,8),n:P(['Frau Kaya','Herr Born','Familie Weber'])}),
+ html:s=>`<p>Ein Fahrradverleih verlangt eine Grundgebühr von ${eur(s.g)} €. Für jede Stunde kommen ${eur(s.r)} € dazu. ${s.n} leiht ein Fahrrad für ${s.h} Stunden.</p><div class="row">Preis für die Stunden: ${inp('a')} €</div><div class="row">Gesamtpreis: ${inp('b')} €</div>`,
+ check:(c,s)=>chk(c,[['a',s.h*s.r],['b',s.h*s.r+s.g]]),
+ sol:s=>`${s.h} · ${eur(s.r)} € = ${eur(s.h*s.r)} €<br>${eur(s.h*s.r)} € + ${eur(s.g)} € = <b>${eur(s.h*s.r+s.g)} €</b>`});
+
+document.getElementById('hints').addEventListener('change',e=>document.body.classList.toggle('hints',e.target.checked));
+upd();
+}
+</script>
+</body>
+</html>

@@ -45,6 +45,7 @@ main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 .hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .hi{display:flex;align-items:center;gap:10px;justify-content:space-between;text-decoration:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:8px 10px}
 .hi:hover{background:#ffedd5}.hi b{display:block;font-size:.98rem;line-height:1.25}.hi small{color:var(--mut);font-weight:700;font-size:.8rem;display:block}
+.hi .sw{margin-left:auto;font-size:.72rem;font-weight:900;border:1.5px solid #64748b;color:#334155;border-radius:7px;padding:2px 6px;background:#fff;flex:none}
 .zip{display:block;text-align:center;background:var(--ru);color:#fff;text-decoration:none;font-weight:900;border-radius:12px;padding:12px;margin:4px 0 12px}.zip small{opacity:.85;font-weight:700}
 .soon{border:2px dashed var(--line);border-radius:16px;padding:16px;color:var(--mut);text-align:center;font-weight:700}
 </style>
@@ -62,6 +63,29 @@ main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 </main>
 <script>
 const UNITS=[
+ {k:7,id:'k7-zuordnungen',ic:'🔀',t:'Zuordnungen',sub:'Klasse 7 · 4 digitale Bausteine · 9 Hefte & Blätter',
+  phases:[
+   ['Einstieg & Üben',[
+    ['1-propo-mathe-chat.html','Mathe-Chat mit Propo','Propo erklärt proportionale Zuordnungen im Chat und stellt Fragen.',['💬 Lernsnack','Tablet']],
+    ['2-zuordnungen-ueben.html','Zuordnungen üben','Fachwörter, Wertetabellen, Graphen – jede Übung 3-mal richtig = 3 Sterne.',['⭐ Üben','Tablet']],
+    ['3-proportional-ueben.html','Proportionale Zuordnung üben','Dreisatz und Tabellen mit Namen – am Ende zeigen, was geschafft ist.',['⭐ Üben','Tablet']]]],
+   ['Vor der Klassenarbeit',[
+    ['4-uebungsarbeit.html','Übungsarbeit Zuordnungen','14 Aufgaben wie in der Klassenarbeit, mit Tipps, Lösungsweg und „Neue Zahlen“.',['📝 Übungsarbeit','Tablet']]]]],
+  hefte:[
+   ['👩‍🏫 Für die Lehrkraft',[['stufenplan.pdf','Stufenplan','7 S. · fünf Stationen, Einstufung, Wechselregeln',1]]],
+   ['🧭 Fünf Stationen zum Gipfel',[
+    ['brueckenheft.pdf','🌉 Brücke: Brückenheft','25 S. · vom Starterheft zum Pflichtheft',1],
+    ['pflichtheft.pdf','🏠 Hütte: Pflichtheft','27 S. · Mindeststandard Klasse 7',1],
+    ['aufbauheft.pdf','🧗 Grat: Aufbauheft','23 S. · Aufsteiger von der Hütte',1],
+    ['expertenkarten.pdf','🏔 Gipfel: Expertenkarten','6 S. · Begründen, Fehler finden, Problemlösen',1],
+    ['selbstlernheft.pdf','📗 Selbstlernheft (komplett)','41 S. · Pflichtweg + alle ★★ – für Grat und Gipfel',1]]],
+   ['📝 Übungsblätter',[
+    ['kernaufgaben.pdf','Kernaufgaben','10 S. · die wichtigsten Aufgaben zum Thema',1],
+    ['aufgaben-darstellen.pdf','Zuordnungen erkennen & darstellen','3 S.',1],
+    ['textaufgaben-dreisatz.pdf','Textaufgaben: proportional oder umgekehrt?','6 S. · gemischte Dreisatz-Aufgaben',1]]],
+   ['🎮 Für Blooket',[['blooket-dreisatz-wertetabelle.csv','Blooket-Fragen: Dreisatz & Wertetabelle','CSV-Datei zum Importieren in Blooket']]]],
+  zip:'zuordnungen-kl7-komplett.zip',zipTxt:'⬇️ Alles als ZIP: Hefte farbig + S/W, Word-Dateien, 4 digitale Einheiten <small>(ca. 8 MB)</small>',
+  tipp:'💡 <b>Vorschlag für den Ablauf:</b> Mit Propo im Chat einsteigen ➜ in „Zuordnungen üben“ Sterne sammeln ➜ Dreisatz vertiefen ➜ vor der Klassenarbeit die Übungsarbeit. Die Hefte laufen parallel nach dem Stufenplan. Hinweis: Ein Starterheft für das Basislager war nicht dabei. <b>S/W</b> = Schwarz-Weiß-Fassung zum Kopieren.'},
  {k:8,id:'k8-terme-gleichungen',ic:'🔤',t:'Terme & Gleichungen',sub:'Klasse 8 · 5 digitale Bausteine · 12 Hefte & Blätter',
   phases:[
    ['Terme',[
@@ -86,7 +110,7 @@ const UNITS=[
     ['uebungsaufgaben-terme-zusammenfassen.pdf','Terme zusammenfassen','5 S.'],
     ['zusatzaufgaben-klammern-aufloesen.pdf','Klammern auflösen','8 S. · Kapitel 4'],
     ['zusatzaufgaben-gleichungen-loesen.pdf','Gleichungen lösen','8 S. · Kapitel 5']]]],
-  zip:'terme-gleichungen-kl8-komplett.zip',
+  zip:'terme-gleichungen-kl8-komplett.zip',zipTxt:'⬇️ Alles als ZIP: 12 Hefte & Blätter + 5 digitale Einheiten <small>(ca. 10 MB)</small>',
   tipp:'💡 <b>Vorschlag für den Ablauf:</b> Video am Board als Einstieg ➜ Lernsnack zum Üben ➜ Escape-Room als Abschluss der Terme. Bei den Gleichungen erst selbst an der Waage entdecken lassen, dann mit der Animation gemeinsam sichern.'}
 ];
 const KC={5:'var(--c5)',6:'var(--c6)',7:'var(--c7)',8:'var(--c8)',9:'var(--c9)',10:'var(--c10)'};
@@ -99,13 +123,14 @@ const box=document.getElementById('units');
     const d=document.createElement('section');d.className='unit';d.id=u.id;let n=0;
     d.innerHTML=`<div class="uh"><span class="ic">${u.ic}</span><div><h3>${u.t}</h3><small>${u.sub}</small></div></div>`+
       u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="ru/${u.id}/${f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
-      (u.hefte?`<div class="phase hf"><h4>📘 Hefte & Blätter zum Ausdrucken (PDF)</h4>${u.hefte.map(([g,l])=>`<div class="hg"><b>${g}</b><div class="hl">${l.map(([f,t,d])=>`<a class="hi" href="ru/${u.id}/hefte/${f}" target="_blank" rel="noopener"><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div></div>`).join('')}
-      ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>⬇️ Alles als ZIP: 12 Hefte & Blätter + 5 digitale Einheiten <small>(ca. 10 MB)</small></a>`:''}</div>`:'')+
+      (u.hefte?`<div class="phase hf"><h4>📘 Hefte & Blätter zum Ausdrucken (PDF)</h4>${u.hefte.map(([g,l])=>`<div class="hg"><b>${g}</b><div class="hl">${l.map(([f,t,d,sw])=>`<a class="hi" href="ru/${u.id}/hefte/${f}" target="_blank" rel="noopener"><span><b>${t}</b><small>${d}</small></span>${sw?`<span class="sw" role="link" data-h="ru/${u.id}/hefte/${f.replace('.pdf','-sw.pdf')}" title="Schwarz-Weiß-Fassung">S/W</span>`:''}</a>`).join('')}</div></div>`).join('')}
+      ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>${u.zipTxt}</a>`:''}</div>`:'')+
       `<div class="tipp">${u.tipp}</div>`;
     box.append(d);
     if(window.RHQR){d.querySelectorAll('.hi').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Heft zum Ausdrucken')));d.querySelector('.uh').append(RHQR.button(u.t,'regelunterricht.html#'+u.id,'Einheit im Regelunterricht'));
       d.querySelectorAll('.it').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Klasse '+u.k)))}
   })});
+document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w){e.preventDefault();e.stopPropagation();window.open(w.dataset.h,'_blank','noopener')}},true);
 if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
 </script>
 </body>

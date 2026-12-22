@@ -1,0 +1,433 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Propo Mathe-Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Layout: Ein Chat-Fenster auf Karopapier – Kopfzeile mit Stationen und Sternen, Verlauf, Eingabe unten. */
+:root{
+  --paper:#f4f7fc; --grid:rgba(36,86,201,.075); --ink:#1b2742; --muted:#5b6782;
+  --bubble:#ffffff; --line:#d8e0ef; --blue:#2456c9; --on-blue:#ffffff;
+  --marker:#ffe066; --marker-ink:#3b3000; --ok:#16875a; --ok-bg:#e3f5ec; --try:#b86a00; --try-bg:#fff1dc;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Verdana",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111827; --grid:rgba(120,155,255,.07); --ink:#e7ecf7; --muted:#9aa6c2;
+  --bubble:#1b2438; --line:#2c3852; --blue:#6f95ff; --on-blue:#0d1530;
+  --marker:#e9c63d; --marker-ink:#2a2200; --ok:#5fd39e; --ok-bg:#163428; --try:#f0b25a; --try-bg:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111827; --grid:rgba(120,155,255,.07); --ink:#e7ecf7; --muted:#9aa6c2;
+  --bubble:#1b2438; --line:#2c3852; --blue:#6f95ff; --on-blue:#0d1530;
+  --marker:#e9c63d; --marker-ink:#2a2200; --ok:#5fd39e; --ok-bg:#163428; --try:#f0b25a; --try-bg:#3a2b14; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px}
+.app{height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;padding-inline:16px;box-sizing:border-box}
+
+header{display:flex;align-items:center;gap:12px;padding-block:10px;border-bottom:2px solid var(--line);background:var(--paper)}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;
+  font-family:var(--display);font-weight:800;font-size:20px;flex:none}
+.who{min-width:0;flex:1}
+.who h1{margin:0;font-family:var(--display);font-weight:800;font-size:22px;line-height:1.1}
+.who p{margin:0;color:var(--muted);font-size:13px}
+.stars{font-family:var(--display);font-weight:800;font-size:18px;background:var(--marker);color:var(--marker-ink);
+  padding:2px 12px;border-radius:999px;flex:none;font-variant-numeric:tabular-nums}
+.stars.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.track{display:flex;gap:6px;padding-block:8px}
+.track span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.track span.done{background:var(--ok)}
+.track span.now{background:var(--blue)}
+
+#chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-block:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;animation:pop .25s ease-out;min-width:0;overflow-wrap:anywhere}
+@keyframes pop{from{transform:translateY(6px);opacity:.3}}
+.bot{align-self:flex-start;background:var(--bubble);border:1px solid var(--line);border-bottom-left-radius:6px;position:relative;padding-right:40px}
+.me{align-self:flex-end;background:var(--blue);color:var(--on-blue);border-bottom-right-radius:6px;font-weight:700}
+.say{position:absolute;right:6px;top:6px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.say:hover,.say:focus-visible{background:var(--line);color:var(--ink);outline:none}
+.say svg{width:16px;height:16px}
+.typing{align-self:flex-start;background:var(--bubble);border:1px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:.25;transform:translateY(-3px)}}
+
+.merk{background:var(--marker);color:var(--marker-ink);border-radius:10px;padding:8px 12px;margin-top:4px}
+.merk::before{content:"Merke";display:block;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.station{font-family:var(--display);font-weight:800;font-size:19px;color:var(--blue)}
+.good{background:var(--ok-bg);border-color:var(--ok)}
+.good b{color:var(--ok)}
+.hint{background:var(--try-bg);border-color:var(--try)}
+.hint b{color:var(--try)}
+
+.tab{display:grid;grid-template-columns:auto auto;gap:0;margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:max-content;max-width:100%;font-variant-numeric:tabular-nums}
+.tab.q3{grid-template-columns:auto auto auto}
+.tab>div{padding:5px 16px;text-align:center;border-bottom:1px solid var(--line)}
+.tab>div:nth-child(odd){border-right:1px solid var(--line)}
+.tab.q3>div{border-right:1px solid var(--line)}
+.tab.q3>div:nth-child(3n){border-right:0}
+.tab .th{font-weight:700;background:var(--paper)}
+.tab .op{border-bottom:0;color:var(--blue);font-weight:700;font-size:14px;padding-block:0}
+.tab .ask{background:var(--marker);color:var(--marker-ink);font-weight:700}
+.graphs{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.graphs figure{margin:0;flex:1 1 140px;max-width:220px}
+.graphs figcaption{font-family:var(--display);font-weight:800;text-align:center}
+.graphs svg{width:100%;height:auto;display:block}
+ul.learned{margin:6px 0 0;padding-left:20px}
+ul.learned li{margin-bottom:4px}
+
+footer{padding-block:8px 12px;display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);background:var(--paper)}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+#chips:empty{display:none}
+.chip{font:inherit;font-weight:700;border:2px solid var(--blue);color:var(--blue);background:var(--bubble);border-radius:999px;padding:7px 16px;cursor:pointer;min-height:44px}
+.chip:hover{background:var(--blue);color:var(--on-blue)}
+.chip:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.chip.soft{border-color:var(--line);color:var(--muted)}
+form{display:flex;gap:8px}
+#inp{flex:1;min-width:0;font:inherit;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bubble);color:var(--ink)}
+#inp:focus{outline:none;border-color:var(--blue)}
+#send{font:inherit;font-weight:700;border:0;border-radius:14px;padding:0 18px;background:var(--blue);color:var(--on-blue);cursor:pointer;min-height:44px}
+#send:disabled,#inp:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">P</div>
+    <div class="who"><h1>Propo</h1><p>Dein Mathe-Helfer · Proportionale Zuordnungen</p></div>
+    <div class="stars" id="stars" aria-label="Sterne">★ 0</div>
+  </header>
+  <div class="track" id="track" aria-label="Fortschritt der Stationen"><span></span><span></span><span></span><span></span><span></span></div>
+  <div id="chat" aria-live="polite"></div>
+  <footer>
+    <div id="chips"></div>
+    <form id="form" autocomplete="off">
+      <input id="inp" type="text" placeholder="Schreib hier …" aria-label="Deine Nachricht">
+      <button id="send" type="submit">Senden</button>
+    </form>
+  </footer>
+</div>
+
+<script>
+const chat=document.getElementById('chat'), chipsEl=document.getElementById('chips'), form=document.getElementById('form'), inp=document.getElementById('inp'), sendBtn=document.getElementById('send');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let name='du', stars=0, pending=null, current=0;
+const done=new Set(), score={};
+
+/* ---------- Hilfsfunktionen ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>Number.isInteger(n)?String(n):n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const norm=s=>s.toLowerCase().replace(/[^a-zäöüß0-9 ]/g,'').trim();
+function parseNum(s){const t=s.replace(/[^\d,.\-]/g,'').replace(',', '.');if(!t||!/\d/.test(t))return null;const v=parseFloat(t);return isNaN(v)?null:v}
+const eq=(a,b)=>Math.abs(a-b)<0.006;
+const merk=t=>`<div class="merk">${t}</div>`;
+const PRAISE=['Super! Das ist richtig.','Richtig! Toll gemacht.','Genau! Du hast es verstanden.','Klasse, stimmt!','Stark gerechnet!','Prima, das passt!'];
+const TRY=['Fast!','Noch nicht ganz.','Guter Versuch!','Kein Problem, das schaffst du.'];
+
+function addStar(n=1){stars+=n;const el=document.getElementById('stars');el.textContent='★ '+stars;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+function setTrack(){[...document.querySelectorAll('#track span')].forEach((s,i)=>{s.className=done.has(i+1)?'done':(current===i+1?'now':'')})}
+const scroll=()=>chat.scrollTo({top:chat.scrollHeight,behavior:reduce?'auto':'smooth'});
+
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function speak(text){try{const u=new SpeechSynthesisUtterance(text.replace(/·/g,' mal ').replace(/ : /g,' geteilt durch ').replace(/→/g,', '));u.lang='de-DE';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+async function bot(html,cls=''){
+  const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);scroll();
+  const plain=html.replace(/<[^>]+>/g,'');
+  await sleep(reduce?120:Math.min(1100,350+plain.length*9));
+  t.remove();
+  const m=document.createElement('div');m.className='msg bot '+cls;m.innerHTML=html;
+  const b=document.createElement('button');b.className='say';b.type='button';b.title='Vorlesen';b.setAttribute('aria-label','Vorlesen');b.innerHTML=SPK;
+  b.onclick=()=>speak(m.innerText);m.appendChild(b);
+  chat.appendChild(m);scroll();
+}
+function me(text){const m=document.createElement('div');m.className='msg me';m.textContent=text;chat.appendChild(m);scroll()}
+
+/* ---------- Eingabe ---------- */
+function waitUser({choices=[],input=true,placeholder='Schreib hier …'}={}){
+  return new Promise(res=>{
+    pending={res};chipsEl.innerHTML='';
+    choices.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chip'+(c.soft?' soft':'');b.textContent=c.label;
+      b.onclick=()=>{if(!pending)return;const p=pending;pending=null;chipsEl.innerHTML='';me(c.label);p.res({value:c.value,label:c.label})};chipsEl.appendChild(b)});
+    inp.disabled=!input;sendBtn.disabled=!input;inp.placeholder=placeholder;
+    if(input&&matchMedia('(pointer:fine)').matches)inp.focus();
+  });
+}
+form.addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();if(!v||!pending)return;inp.value='';const p=pending;pending=null;chipsEl.innerHTML='';me(v);p.res({text:v})});
+
+/* ---------- Freie Fragen ---------- */
+const FAQ=[
+  [/dreisatz/,'Der Dreisatz geht in 3 Schritten:<br>1. Schreib auf, was du weißt.<br>2. Rechne auf <b>1 Stück</b> (geteilt).<br>3. Rechne auf die <b>gesuchte Zahl</b> (mal).'],
+  [/proportional|zuordnung/,'Proportional heißt: <b>doppelt so viel → doppelt so viel</b>. Halb so viel → halb so viel.'],
+  [/tabelle/,'In einer Tabelle gilt: Was du <b>links</b> rechnest, rechnest du auch <b>rechts</b>.'],
+  [/quotient/,'Quotient heißt: das Ergebnis vom Teilen. Bei proportionalen Tabellen gilt: rechts : links ist <b>immer gleich</b>.'],
+  [/graph|gerade|koordinat|nullpunkt|ursprung/,'Proportionale Werte liegen auf einer <b>Geraden</b>, die durch den <b>Nullpunkt (0|0)</b> geht.'],
+  [/wofür|wofur|wozu|warum|brauch/,'Das brauchst du ganz oft im Alltag: beim Einkaufen, beim Kochen mit Rezepten, beim Tanken oder beim Taschengeld.'],
+  [/danke/,'Gern geschehen! 😊'],
+  [/^(hi|hallo|hey|moin|servus)\b/,'Hallo! Schön, dass du mitmachst.'],
+];
+const faq=t=>{const n=norm(t);for(const [re,a] of FAQ)if(re.test(n))return a;return null};
+const wantsHelp=t=>/tipp|hilfe|hilf|weiß nicht|weiss nicht|keine ahnung|versteh/.test(t.toLowerCase());
+
+async function askChoice(choices,again='Tippe unten auf eine Antwort.'){
+  while(true){
+    const r=await waitUser({choices,input:true,placeholder:'Antwort antippen oder schreiben …'});
+    if(r.value!==undefined)return r.value;
+    const n=norm(r.text);const hit=choices.find(c=>norm(c.label)===n||norm(c.label).startsWith(n)&&n.length>1);
+    if(hit)return hit.value;
+    const a=faq(r.text);await bot(a||again);if(a)await bot('Jetzt geht es weiter. '+again);
+  }
+}
+async function askNumber(){
+  while(true){
+    const r=await waitUser({choices:[{label:'Tipp bitte',value:'tipp',soft:true}],input:true,placeholder:'Deine Zahl, z. B. 2,40'});
+    if(r.value==='tipp')return{tipp:true};
+    const n=parseNum(r.text);if(n!==null)return{num:n};
+    if(wantsHelp(r.text))return{tipp:true};
+    const a=faq(r.text);
+    if(a){await bot(a);await bot('Und jetzt du: Schreib deine Zahl in das Feld.');}
+    else await bot('Schreib bitte nur die Zahl. Zum Beispiel: <b>2,40</b>');
+  }
+}
+const next=(label='Weiter')=>askChoice([{label,value:'next'}],'Tippe auf „'+label+'“, wenn du bereit bist.');
+
+/* ---------- Aufgaben-Typen ---------- */
+function tally(ok){const s=score[current]||(score[current]={ok:0,all:0});s.all++;if(ok)s.ok++}
+async function numTask({q,ans,hints=[],sol}){
+  await bot(q);let h=0;
+  while(true){
+    const r=await askNumber();
+    if(r.tipp){
+      if(h<hints.length){await bot('<b>Tipp:</b> '+hints[h++],'hint')}
+      else{await bot('So geht die Lösung:<br>'+sol);await bot('Beim nächsten Mal klappt es bestimmt!');tally(false);return false}
+      continue;
+    }
+    if(eq(r.num,ans)){addStar(h===0?2:1);await bot(`<b>${pick(PRAISE)}</b> ${h===0?'+2 Sterne':'+1 Stern'}`,'good');tally(true);return true}
+    if(h<hints.length){await bot(`<b>${pick(TRY)}</b> ${hints[h++]}`,'hint')}
+    else{await bot('Noch nicht. Schau mal, so geht es:<br>'+sol);await bot('Fehler sind okay. So lernt dein Kopf am meisten!');tally(false);return false}
+  }
+}
+async function choiceTask({q,choices,why}){
+  await bot(q);
+  const v=await askChoice(choices.map((c,i)=>({label:c.label,value:i})));
+  const ok=choices[v].ok;
+  if(ok){addStar(2);await bot(`<b>${pick(PRAISE)}</b> +2 Sterne<br>${why}`,'good')}
+  else{await bot(`<b>Nicht ganz.</b> ${why}`,'hint')}
+  tally(ok);return ok;
+}
+
+/* ---------- Darstellungen ---------- */
+function table(hx,hy,rows,opts={}){
+  // rows: [x,y] oder {op:'· 2'}
+  let h=`<div class="tab"><div class="th">${hx}</div><div class="th">${hy}</div>`;
+  rows.forEach(r=>{
+    if(r.op)h+=`<div class="op">↓ ${r.op}</div><div class="op">↓ ${r.op}</div>`;
+    else h+=`<div class="${r[0]==='?'?'ask':''}">${r[0]}</div><div class="${r[1]==='?'?'ask':''}">${r[1]}</div>`;
+  });
+  return h+'</div>';
+}
+function qtable(hx,hy,rows){
+  let h=`<div class="tab q3"><div class="th">${hx}</div><div class="th">${hy}</div><div class="th">${hy} : ${hx}</div>`;
+  rows.forEach(([x,y])=>h+=`<div>${num(x)}</div><div>${num(y)}</div><div>${num(y)} : ${num(x)} = <b>${num(Math.round(y/x*100)/100)}</b></div>`);
+  return h+'</div>';
+}
+function graph(f,label,xl,yl){
+  const W=200,H=150,L=26,B=22,xmax=5,ymax=12;
+  const X=x=>L+x/xmax*(W-L-8), Y=y=>H-B-y/ymax*(H-B-8);
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph ${label}">`;
+  for(let i=1;i<=xmax;i++)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(ymax)}" stroke="var(--line)"/>`;
+  for(let j=2;j<=ymax;j+=2)g+=`<line x1="${X(0)}" y1="${Y(j)}" x2="${X(xmax)}" y2="${Y(j)}" stroke="var(--line)"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(ymax)}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  g+=`<text x="${X(0)-6}" y="${Y(0)+14}" font-size="10" fill="var(--muted)">0</text>`;
+  for(let i=1;i<=xmax;i++)g+=`<text x="${X(i)}" y="${Y(0)+14}" font-size="10" text-anchor="middle" fill="var(--muted)">${i}</text>`;
+  for(let j=4;j<=ymax;j+=4)g+=`<text x="${X(0)-5}" y="${Y(j)+3}" font-size="10" text-anchor="end" fill="var(--muted)">${j}</text>`;
+  // Linie im sichtbaren Bereich
+  let x2=xmax;if(f(x2)>ymax){x2=xmax;while(f(x2)>ymax)x2-=0.05}
+  g+=`<line x1="${X(0)}" y1="${Y(f(0))}" x2="${X(x2)}" y2="${Y(f(x2))}" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/>`;
+  for(let x=1;x<=4;x++)if(f(x)<=ymax)g+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="4" fill="var(--blue)"/>`;
+  g+=`<circle cx="${X(0)}" cy="${Y(f(0))}" r="4" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>`;
+  return `<figure>${g}</svg><figcaption>${label}</figcaption></figure>`;
+}
+
+/* ---------- Stationen ---------- */
+const STATIONS=[
+  {id:1,title:'Was heißt proportional?',learned:'Proportional heißt: <b>doppelt so viel → doppelt so viel</b>, halb so viel → halb so viel.',run:st1},
+  {id:2,title:'Tabellen',learned:'In der Tabelle rechnest du <b>links und rechts gleich</b> (· 2, : 2, · 3 …).',run:st2},
+  {id:3,title:'Dreisatz',learned:'Beim Dreisatz rechnest du <b>erst auf 1</b> (geteilt), <b>dann auf die gesuchte Zahl</b> (mal).',run:st3},
+  {id:4,title:'Proportional oder nicht?',learned:'Prüfen: <b>rechts : links</b> ergibt in jeder Zeile <b>die gleiche Zahl</b>.',run:st4},
+  {id:5,title:'Graphen',learned:'Der Graph ist eine <b>Gerade durch den Nullpunkt (0|0)</b>.',run:st5},
+];
+
+async function st1(){
+  await bot('<span class="station">Station 1: Was heißt proportional?</span>');
+  const p=pick([{e:'Brötchen',m:'Brötchen',c:40},{e:'Kugel Eis',m:'Kugeln Eis',c:150},{e:'Busticket',m:'Bustickets',c:250},{e:'Banane',m:'Bananen',c:30}]);
+  await bot(`Stell dir vor: <b>1 ${p.e}</b> kostet <b>${eur(p.c/100)}</b>.`);
+  await bot(`Dann kosten <b>2 ${p.m}</b> genau <b>${eur(2*p.c/100)}</b>.<br>Doppelt so viele → doppelt so teuer.`);
+  await bot('Das nennt man <b>proportional</b>.'+merk('Doppelt so viel → doppelt so viel.<br>Halb so viel → halb so viel.'));
+  await next('Verstanden');
+  const t=pick([{e:'Heft',m:'Hefte',c:2},{e:'Stift',m:'Stifte',c:3},{e:'Saft',m:'Säfte',c:2},{e:'Kinokarte',m:'Kinokarten',c:7}]);
+  const n=rnd(3,5);const right=n*t.c;
+  const opts=shuffle([{label:right+' €',ok:true},{label:(n+t.c)+' €',ok:false},{label:(right+t.c)+' €',ok:false}]);
+  await choiceTask({q:`Jetzt du! 1 ${t.e} kostet ${t.c} €.<br>Was kosten <b>${n} ${t.m}</b>?`,choices:opts,why:`${n} ${t.m} kosten ${n} · ${t.c} € = <b>${right} €</b>.`});
+  await bot('Jetzt sage ich dir zwei Sachen. Sind sie proportional?');
+  const items=shuffle([
+    ['Anzahl Kugeln Eis → Preis',true,'Jede Kugel kostet gleich viel. Doppelt so viele Kugeln kosten doppelt so viel.'],
+    ['Alter → Körpergröße',false,'Mit 20 Jahren ist man nicht doppelt so groß wie mit 10 Jahren.'],
+    ['Liter Benzin → Preis',true,'Jeder Liter kostet gleich viel. Doppelt so viele Liter kosten doppelt so viel.'],
+    ['Anzahl Spieler → Dauer eines Fußballspiels',false,'Ein Spiel dauert immer 90 Minuten. Egal, wie viele mitspielen.'],
+    ['Anzahl Pizzen → Menge Mehl',true,'Für doppelt so viele Pizzen brauchst du doppelt so viel Mehl.'],
+    ['Schuhgröße → Mathenote',false,'Das hat gar nichts miteinander zu tun.'],
+  ]).slice(0,2);
+  for(const [txt,isP,why] of items){
+    await choiceTask({q:`<b>${txt}</b><br>Ist das proportional?`,choices:[{label:'Ja',ok:isP},{label:'Nein',ok:!isP}],why});
+  }
+}
+
+async function st2(){
+  await bot('<span class="station">Station 2: Tabellen</span>');
+  await bot('Proportionale Zuordnungen kannst du gut in eine <b>Tabelle</b> schreiben.');
+  await bot('Beispiel: Äpfel kaufen.'+table('kg','Preis',[[1,'2,50 €'],{op:'· 2'},[2,'5,00 €'],{op:'· 2'},[4,'10,00 €']]));
+  await bot('Siehst du? Links · 2, also auch rechts · 2.'+merk('Was du <b>links</b> rechnest, rechnest du auch <b>rechts</b>.'));
+  await next('Alles klar');
+  // a) mal 2
+  const a=pick([{x:'Liter',y:'Preis',bx:2,by:300,unit:'€'},{x:'kg',y:'Preis',bx:3,by:450,unit:'€'},{x:'Stück',y:'Preis',bx:2,by:120,unit:'€'}]);
+  const ay=a.by*2/100;
+  await numTask({q:'Aufgabe 1: Fülle das Feld mit dem <b>?</b> aus.'+table(a.x,a.y,[[a.bx,eur(a.by/100)],{op:'· 2'},[a.bx*2,'?']]),
+    ans:ay,hints:['Links steht <b>· 2</b>. Rechne rechts auch <b>· 2</b>.',`Rechne: ${eur(a.by/100)} · 2 = ?`],
+    sol:`${eur(a.by/100)} · 2 = <b>${eur(ay)}</b>`});
+  // b) geteilt durch 2
+  const hrs=rnd(2,4)*2, kmh=pick([4,5,6]);
+  await numTask({q:'Aufgabe 2: Eine Wanderung. Wie viele km sind es?'+table('Stunden','km',[[hrs,hrs*kmh],{op:': 2'},[hrs/2,'?']]),
+    ans:hrs/2*kmh,hints:['Links steht <b>: 2</b>. Also rechts auch <b>: 2</b>.',`Rechne: ${hrs*kmh} : 2 = ?`],
+    sol:`${hrs*kmh} : 2 = <b>${hrs/2*kmh}</b> km`});
+  // c) mal k
+  const k=rnd(3,5), c=pick([150,120,250,80]);
+  await numTask({q:'Aufgabe 3: Jetzt etwas schwerer!'+table('Kugeln Eis','Preis',[[1,eur(c/100)],{op:'· '+k},[k,'?']]),
+    ans:k*c/100,hints:[`Links steht <b>· ${k}</b>. Rechne rechts auch <b>· ${k}</b>.`,`Rechne: ${eur(c/100)} · ${k} = ?`],
+    sol:`${eur(c/100)} · ${k} = <b>${eur(k*c/100)}</b>`});
+}
+
+async function st3(){
+  await bot('<span class="station">Station 3: Dreisatz</span>');
+  await bot('Manchmal geht es nicht mit · 2. Dann hilft der <b>Dreisatz</b>. Ich zeige dir ein Beispiel.');
+  await bot('<b>3 Pizzen kosten 18 €.</b><br>Was kosten 5 Pizzen?');
+  await next('Zeig mir Schritt 1');
+  await bot('<b>Schritt 1:</b> Schreib auf, was du weißt.'+table('Pizzen','Preis',[[3,'18 €']]));
+  await next('Schritt 2');
+  await bot('<b>Schritt 2:</b> Rechne auf <b>1 Pizza</b>. Dafür teilst du durch 3.'+table('Pizzen','Preis',[[3,'18 €'],{op:': 3'},[1,'6 €']]));
+  await next('Schritt 3');
+  await bot('<b>Schritt 3:</b> Rechne auf <b>5 Pizzen</b>. Dafür nimmst du mal 5.'+table('Pizzen','Preis',[[3,'18 €'],{op:': 3'},[1,'6 €'],{op:'· 5'},[5,'30 €']]));
+  await bot('5 Pizzen kosten <b>30 €</b>.'+merk('Erst auf <b>1</b> rechnen (geteilt).<br>Dann auf die <b>gesuchte Zahl</b> (mal).'));
+  await next('Ich probiere es');
+  // halb gelöst
+  const n=rnd(3,5), u=rnd(4,9), m=rnd(6,9);
+  await bot(`Jetzt rechnen wir zusammen. <b>${n} Kinokarten kosten ${n*u} €.</b> Was kosten ${m} Karten?`);
+  await numTask({q:'Schritt 2: Was kostet <b>1 Karte</b>?'+table('Karten','Preis',[[n,n*u+' €'],{op:': '+n},[1,'?']]),
+    ans:u,hints:[`Teile den Preis durch ${n}.`,`Rechne: ${n*u} : ${n} = ?`],sol:`${n*u} : ${n} = <b>${u} €</b>`});
+  await numTask({q:`Schritt 3: Was kosten <b>${m} Karten</b>?`+table('Karten','Preis',[[n,n*u+' €'],{op:': '+n},[1,u+' €'],{op:'· '+m},[m,'?']]),
+    ans:u*m,hints:[`Nimm den Preis für 1 Karte mal ${m}.`,`Rechne: ${u} · ${m} = ?`],sol:`${u} € · ${m} = <b>${u*m} €</b>`});
+  // allein
+  const n2=rnd(3,5), c2=pick([150,120,250,80]), m2=rnd(6,9);
+  const tot=n2*c2/100;
+  await numTask({q:`Jetzt ganz allein! Du schaffst das.<br><b>${n2} Hefte kosten ${eur(tot)}.</b><br>Was kosten <b>${m2} Hefte</b>?`,
+    ans:m2*c2/100,hints:[`Rechne zuerst: Was kostet <b>1 Heft</b>? ${eur(tot)} : ${n2}`,`1 Heft kostet ${eur(c2/100)}. Jetzt rechne · ${m2}.`],
+    sol:table('Hefte','Preis',[[n2,eur(tot)],{op:': '+n2},[1,eur(c2/100)],{op:'· '+m2},[m2,eur(m2*c2/100)]])});
+}
+
+async function st4(){
+  await bot('<span class="station">Station 4: Proportional oder nicht?</span>');
+  await bot('Wie findest du heraus, ob eine Tabelle proportional ist? Teile in jeder Zeile <b>rechts durch links</b>.');
+  await bot('Beispiel: Schokolade.'+qtable('Tafeln','€',[[2,4],[3,6],[5,10]]));
+  await bot('Es kommt immer <b>2</b> heraus. Also ist die Tabelle proportional.'+merk('Rechts : links ist in jeder Zeile <b>gleich</b>? Dann ist es proportional.'));
+  await next('Verstanden');
+  const f=rnd(2,5);const xs=[1,2,4];
+  const prop={rows:xs.map(x=>[x,x*f]),ok:true,ctx:['Stifte','€']};
+  const g=rnd(2,4), base=rnd(2,4);
+  const taxi={rows:xs.map(x=>[x,base+g*x]),ok:false,ctx:['km','€']};
+  const order=shuffle([prop,taxi]);
+  for(const t of order){
+    const tb=table(t.ctx[0],t.ctx[1],t.rows);
+    const why=(t.ok?'Rechne: ':'Rechne: ')+t.rows.map(([x,y])=>`${y} : ${x} = ${num(Math.round(y/x*100)/100)}`).join(', ')+'.<br>'+
+      (t.ok?'Es kommt immer das Gleiche heraus. Also <b>proportional</b>.':'Es kommt nicht immer das Gleiche heraus. Also <b>nicht proportional</b>. (Beim Taxi gibt es eine Grundgebühr.)');
+    await choiceTask({q:(t.ok?'Ein Schreibwarenladen:':'Eine Taxifahrt:')+tb+'Ist diese Tabelle proportional?',choices:[{label:'Ja',ok:t.ok},{label:'Nein',ok:!t.ok}],why});
+  }
+}
+
+async function st5(){
+  await bot('<span class="station">Station 5: Graphen</span>');
+  await bot('Du kannst die Werte auch in ein <b>Koordinatensystem</b> zeichnen.');
+  const k=pick([2,3]);
+  await bot(`Beispiel: 1 Stunde → ${k} km.`+`<div class="graphs">${graph(x=>k*x,'Wandern','h','km')}</div>`);
+  await bot('Alle Punkte liegen auf einer Geraden. Die Gerade startet im Nullpunkt (0|0).'+merk('Proportional: <b>Gerade durch den Nullpunkt (0|0)</b>.'));
+  await next('Verstanden');
+  const m=pick([2,3]), c=pick([2,3,4]);
+  const pFirst=Math.random()<.5;
+  const gA=pFirst?graph(x=>m*x,'A'):graph(x=>c+m*x,'A');
+  const gB=pFirst?graph(x=>c+m*x,'B'):graph(x=>m*x,'B');
+  await choiceTask({q:`Welcher Graph gehört zu einer <b>proportionalen</b> Zuordnung?<div class="graphs">${gA}${gB}</div>`,
+    choices:[{label:'A',ok:pFirst},{label:'B',ok:!pFirst}],
+    why:`Graph ${pFirst?'A':'B'} geht durch den Nullpunkt (0|0). Graph ${pFirst?'B':'A'} fängt weiter oben an.`});
+  const s=pick([2,3]), h=pick([3,4]);
+  await numTask({q:`Lies am Graph ab: 1 Stunde → ${s} km.<div class="graphs">${graph(x=>s*x,'Radfahren')}</div>Wie viele km sind es in <b>${h} Stunden</b>?`,
+    ans:s*h,hints:[`Suche unten die ${h}. Geh nach oben bis zur Linie.`,`Oder rechne: ${s} · ${h} = ?`],sol:`${s} km · ${h} = <b>${s*h} km</b>`});
+}
+
+/* ---------- Ablauf ---------- */
+async function runStation(st){
+  current=st.id;setTrack();
+  await st.run();
+  done.add(st.id);current=0;setTrack();
+  const s=score[st.id];
+  await bot(`Station ${st.id} geschafft! 🎉 ${s?`Du hattest ${s.ok} von ${s.all} Aufgaben richtig.`:''}`,'good');
+}
+async function summary(){
+  current=0;setTrack();
+  const list=STATIONS.filter(s=>done.has(s.id)).map(s=>`<li>${s.learned}</li>`).join('');
+  await bot(`<span class="station">Deine Zusammenfassung</span><br>Super gemacht, ${esc(name)}! Du hast <b>★ ${stars} Sterne</b> gesammelt.`);
+  await bot('<b>Das hast du heute gelernt:</b><ul class="learned">'+list+'</ul>');
+  const open=STATIONS.filter(s=>!done.has(s.id));
+  if(open.length)await bot(`Noch offen: ${open.map(s=>s.title).join(', ')}. Die schaffst du auch!`);
+  else await bot('Du hast alle 5 Stationen geschafft. Du bist jetzt Profi für proportionale Zuordnungen! 🏆');
+  const v=await askChoice([{label:'Nochmal üben',value:'menu'},{label:'Von vorn beginnen',value:'reset'}]);
+  if(v==='reset'){chat.innerHTML='';stars=0;done.clear();for(const k in score)delete score[k];document.getElementById('stars').textContent='★ 0';setTrack();return main()}
+  return menu(false);
+}
+async function menu(first){
+  await bot(first?'Wo möchtest du anfangen?':'Was möchtest du jetzt machen?');
+  const ch=[];
+  const nextOpen=STATIONS.find(s=>!done.has(s.id));
+  if(nextOpen)ch.push({label:first?'Alles der Reihe nach':'Weiter mit Station '+nextOpen.id,value:'seq'});
+  STATIONS.forEach(s=>ch.push({label:(done.has(s.id)?'✓ ':'')+s.id+'. '+s.title,value:s.id}));
+  if(done.size)ch.push({label:'Zusammenfassung',value:'sum'});
+  const v=await askChoice(ch,'Tippe unten auf eine Station.');
+  if(v==='sum')return summary();
+  if(v==='seq'){
+    for(const s of STATIONS){if(done.has(s.id))continue;await runStation(s);
+      const rest=STATIONS.some(x=>!done.has(x.id));
+      if(rest){const w=await askChoice([{label:'Nächste Station',value:'go'},{label:'Pause: Zusammenfassung',value:'stop'}]);if(w==='stop')return summary()}}
+    return summary();
+  }
+  await runStation(STATIONS.find(s=>s.id===v));
+  return menu(false);
+}
+async function main(){
+  await bot('Hallo! Ich bin <b>Propo</b>, dein Mathe-Helfer. 👋');
+  await bot('Heute geht es um <b>proportionale Zuordnungen</b>. Das klingt schwer, ist aber gar nicht so schlimm. Versprochen!');
+  await bot('Wie heißt du?');
+  const r=await waitUser({placeholder:'Dein Vorname'});
+  name=(r.text||'').replace(/[^\p{L} \-]/gu,'').trim().slice(0,20)||'du';
+  await bot(`Schön, dass du da bist, ${esc(name)}!`);
+  await bot('So geht es: Du antwortest mit den Knöpfen unten oder schreibst. Für jede richtige Antwort bekommst du <b>Sterne</b>.<br>Du kannst mich auch fragen, z. B. <i>Was ist Dreisatz?</i> oder <i>Tipp</i>.<br>Mit dem Lautsprecher lese ich dir vor.');
+  return menu(true);
+}
+setTrack();main();
+</script>
+
+</body></html>

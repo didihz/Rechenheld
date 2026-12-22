@@ -1,0 +1,651 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Zuordnungen üben</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: Heftblatt auf Karopapier. Startseite = Übersicht nach Stufen, jede Übung auf eigenem Blatt mit Tutor-Leiste. */
+:root{
+  --paper:#fbfcfe; --sheet:#ffffff; --grid:#dfe7f2; --ink:#1d2733; --muted:#56657a; --line:#9aa8b8;
+  --pen:#d2382b; --blue:#2456c8; --blue-ink:#ffffff; --hl:#fff1a6; --ok:#1f8a4c; --okbg:#e5f5ec; --badbg:#fdecea; --tip:#f3f6fb;
+  --chip:#eef3fb; --chipline:#7f93b5; --gm:#b9c6d6; --gn:#e4eaf2; --bar:#3aa361;
+  --basis:#1f8a4c; --mittel:#b7791f; --experte:#b03a2e;
+  --body:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#11161d; --sheet:#18202a; --grid:#1e2834; --ink:#e7edf4; --muted:#9fb0c3; --line:#4a5a6d;
+  --pen:#ff6f61; --blue:#7fa3ff; --blue-ink:#0d1420; --hl:#4b4313; --ok:#5fd394; --okbg:#173426; --badbg:#3a1d1a; --tip:#1d2733;
+  --chip:#22304a; --chipline:#6d84ad; --gm:#4a5a6d; --gn:#26323f; --bar:#4fbf7c;
+  --basis:#5fd394; --mittel:#f0b45a; --experte:#ff8a7d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11161d; --sheet:#18202a; --grid:#1e2834; --ink:#e7edf4; --muted:#9fb0c3; --line:#4a5a6d;
+  --pen:#ff6f61; --blue:#7fa3ff; --blue-ink:#0d1420; --hl:#4b4313; --ok:#5fd394; --okbg:#173426; --badbg:#3a1d1a; --tip:#1d2733;
+  --chip:#22304a; --chipline:#6d84ad; --gm:#4a5a6d; --gn:#26323f; --bar:#4fbf7c;
+  --basis:#5fd394; --mittel:#f0b45a; --experte:#ff8a7d; color-scheme:dark}
+
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sheet)}
+.bar-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;max-width:760px;margin:0 auto 16px;background:var(--sheet);border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.bar-top b{font-size:.95rem;white-space:nowrap}
+.prog{flex:1;height:10px;border-radius:99px;background:var(--gn);overflow:hidden;min-width:60px}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.prog-txt{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet{max-width:760px;margin:0 auto;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:22px clamp(14px,4vw,30px)}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.7rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+button{font:inherit;cursor:pointer;border-radius:6px;border:2px solid var(--blue);padding:9px 16px;font-weight:600;background:transparent;color:var(--blue)}
+.btn{background:var(--blue);color:var(--blue-ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Stufen */
+.lvl{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:99px;border:2px solid currentColor}
+.lvl.basis{color:var(--basis)} .lvl.mittel{color:var(--mittel)} .lvl.experte{color:var(--experte)}
+.group{display:flex;flex-direction:column;gap:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{text-align:left;border:1.5px solid var(--line);color:var(--ink);background:var(--sheet);padding:12px 14px;display:flex;flex-direction:column;gap:4px;border-radius:8px;font-weight:400}
+.card:hover{border-color:var(--blue)}
+.card strong{font-size:1rem}
+.card small{color:var(--muted);font-size:.85rem;line-height:1.35}
+.stars{font-size:1rem;letter-spacing:2px;color:var(--line)}
+.stars .on{color:var(--mittel)}
+
+/* Erklärung */
+details.learn{border:1.5px solid var(--line);border-radius:8px;background:var(--tip)}
+details.learn summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style-position:inside}
+.learn-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:14px}
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.learn-grid > div{min-width:0}
+dl.terms{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+dl.terms dt{font-weight:700}
+dl.terms dd{margin:0}
+.hand{font-family:var(--hand);font-size:1.3rem;color:var(--pen)}
+
+/* Tabellen */
+.tbl-wrap{overflow-x:auto}
+table.wt{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 auto}
+table.wt th,table.wt td{border:1.5px solid var(--line);padding:6px 8px;text-align:center;min-width:52px}
+table.wt th{background:var(--tip);font-size:.85rem;text-align:left;white-space:nowrap}
+input.in{font:inherit;width:58px;text-align:center;padding:4px 2px;border:2px solid var(--chipline);border-radius:5px;background:var(--sheet);color:var(--ink)}
+input.in.wide{width:76px}
+input.in.ok{border-color:var(--ok);background:var(--okbg)}
+input.in.bad{border-color:var(--pen);background:var(--badbg)}
+
+/* Lücken & Wortspeicher */
+.cloze{font-size:1.1rem;line-height:2.4}
+.gap{min-width:110px;padding:2px 10px;border:2px dashed var(--chipline);color:var(--muted);font-weight:600;border-radius:6px;font-size:1rem}
+.gap.filled{border-style:solid;color:var(--ink);background:var(--chip)}
+.gap.ok{border-color:var(--ok);background:var(--okbg)} .gap.bad{border-color:var(--pen);background:var(--badbg)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--tip)}
+.wb{border:2px dashed var(--chipline);background:var(--chip);color:var(--ink);padding:4px 12px}
+.wb.sel{border-style:solid;border-color:var(--blue);background:var(--hl)}
+.wb.used{visibility:hidden}
+
+/* Auswahl */
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.ch{border:2px solid var(--chipline);color:var(--ink);font-weight:600;padding:6px 12px}
+.ch.on{border-color:var(--blue);background:var(--hl)}
+.ch.ok{border-color:var(--ok);background:var(--okbg)} .ch.bad{border-color:var(--pen);background:var(--badbg)}
+.graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.graphs .ch{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px}
+.graphs svg{width:100%;max-width:200px;height:auto}
+
+/* Diagramme */
+.chart-wrap{overflow-x:auto}
+svg.chart{display:block;width:100%;min-width:320px;max-width:620px;height:auto;margin:0 auto;font-family:var(--body)}
+svg .gm{stroke:var(--gm);stroke-width:1} svg .gn{stroke:var(--gn);stroke-width:1}
+svg .ax{stroke:var(--ink);stroke-width:1.6}
+svg .tl{fill:var(--muted);font-size:12px} svg .tt{fill:var(--ink);font-size:13px;font-weight:600}
+svg .ln{fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linejoin:round}
+svg .lnB{fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linejoin:round}
+svg .pt{fill:var(--pen)} svg .ptB{fill:var(--blue)}
+svg .bar{fill:var(--bar)}
+svg .hit{fill:transparent;cursor:crosshair}
+svg .col-hl{fill:var(--hl);opacity:.6}
+svg .ground{stroke:var(--muted);stroke-width:2}
+svg .trunk{fill:#8a5a32} svg .crown{fill:var(--bar)} svg .shadow{fill:var(--gm)}
+svg .lab{fill:var(--ink);font-size:13px;font-weight:600}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.9rem}
+.legend span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+
+.task-text{font-size:1.05rem;background:var(--tip);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px}
+.q{display:flex;flex-direction:column;gap:6px}
+.q-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+.tutor{display:flex;gap:12px;align-items:flex-start;background:var(--tip);border:1.5px solid var(--line);border-radius:8px;padding:12px 14px}
+.tutor.good{background:var(--okbg);border-color:var(--ok)} .tutor.bad{background:var(--badbg);border-color:var(--pen)}
+.avatar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;font-weight:700}
+.tutor-body{min-width:0}
+.sol{border:2px solid var(--blue);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.sol h3{color:var(--blue)}
+.sol ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.mod-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.counter{font-size:.9rem;color:var(--muted)}
+
+/* Blitzlesen */
+.flash{min-height:110px;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font-size:clamp(1.6rem,6vw,2.4rem);font-weight:700;background:var(--sheet)}
+.done-banner{background:var(--okbg);border:2px solid var(--ok);border-radius:8px;padding:12px 14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="bar-top" role="status">
+  <b>Zuordnungen</b>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+  <span class="prog-txt" id="progTxt"></span>
+</div>
+
+<main class="sheet">
+  <section id="home" class="stack">
+    <span class="eyebrow">Mathe · Klasse 7</span>
+    <h1>Zuordnungen üben</h1>
+    <p class="muted">Wähle eine Übung. Bei jeder Übung kannst du mit „Neue Aufgabe“ neue Zahlen bekommen. Löse jede Übung 3-mal richtig, dann bekommst du 3 Sterne.</p>
+    <div id="doneBanner" class="done-banner" hidden></div>
+
+    <details class="learn" id="learn">
+      <summary>Kurz erklärt: Was ist eine Zuordnung?</summary>
+      <div class="learn-body">
+        <p>Lisa misst am Vormittag die Temperatur. Zu jeder <b>Uhrzeit</b> gehört genau eine <b>Temperatur</b>.</p>
+        <div class="learn-grid">
+          <div class="stack">
+            <div class="tbl-wrap"><table class="wt">
+              <tr><th>Uhrzeit (h)</th><td>8</td><td>9</td><td>10</td><td>11</td></tr>
+              <tr><th>Temperatur (°C)</th><td>12</td><td>14</td><td>17</td><td>18</td></tr>
+            </table></div>
+            <dl class="terms">
+              <dt>Zuordnung</dt><dd>Zu einem Wert gehört ein anderer Wert.</dd>
+              <dt>Wertepaar</dt><dd>Zwei Werte, die zusammengehören: 9 Uhr und 14 °C.</dd>
+              <dt>Wertetabelle</dt><dd>Eine Tabelle mit allen Wertepaaren.</dd>
+              <dt>Graph</dt><dd>Die Wertepaare als Punkte im Koordinatensystem.</dd>
+            </dl>
+          </div>
+          <div id="learnChart"></div>
+        </div>
+        <div class="learn-grid">
+          <div class="stack">
+            <h3>Proportional</h3>
+            <p>Je <b>mehr</b>, desto <b>mehr</b>. Doppelt so viele Äpfel kosten doppelt so viel.</p>
+            <div class="tbl-wrap"><table class="wt"><tr><th>Äpfel</th><td>1</td><td>2</td><td>4</td></tr><tr><th>Preis (€)</th><td>3</td><td>6</td><td>12</td></tr></table></div>
+            <p class="hand">· 2 → · 2</p>
+          </div>
+          <div class="stack">
+            <h3>Umgekehrt proportional</h3>
+            <p>Je <b>mehr</b>, desto <b>weniger</b>. 24 Stücke Kuchen: Doppelt so viele Kinder bekommen nur die Hälfte.</p>
+            <div class="tbl-wrap"><table class="wt"><tr><th>Kinder</th><td>2</td><td>4</td><td>8</td></tr><tr><th>Stücke pro Kind</th><td>12</td><td>6</td><td>3</td></tr></table></div>
+            <p class="hand">· 2 → : 2</p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div id="groups" class="stack"></div>
+    <div class="actions"><button id="resetBtn">Fortschritt löschen</button></div>
+    <p id="resetAsk" hidden class="q-line">Wirklich alle Sterne löschen? <button id="resetYes" class="btn">Ja, löschen</button><button id="resetNo">Nein</button></p>
+  </section>
+
+  <section id="mod" class="stack" hidden>
+    <div class="mod-head">
+      <button id="backBtn">← Übersicht</button>
+      <span id="modLvl" class="lvl"></span>
+    </div>
+    <div class="mod-head">
+      <h2 id="modTitle"></h2>
+      <span id="modCount" class="counter"></span>
+    </div>
+    <div id="modBody" class="stack"></div>
+    <div id="tutor" class="tutor" aria-live="polite">
+      <div class="avatar" aria-hidden="true">T</div>
+      <div class="tutor-body"><p id="tutorText"></p></div>
+    </div>
+    <div id="solBox" class="sol" hidden></div>
+    <div class="actions">
+      <button id="checkBtn" class="btn">Prüfen</button>
+      <button id="tipBtn">Tipp</button>
+      <button id="solBtn" hidden>Lösungsweg zeigen</button>
+      <button id="newBtn">Neue Aufgabe</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- Hilfsfunktionen ---------- */
+const $ = id => document.getElementById(id);
+const R = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pickOne = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const fmt = x => { const r = Math.round(x*100)/100; return r.toLocaleString("de-DE",{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2}); };
+const num = s => { const v = parseFloat(String(s).trim().replace(/\s/g,"").replace("°","").replace(",", ".")); return isNaN(v) ? null : v; };
+const praise = ["Richtig!","Super gemacht!","Genau!","Stark!","Prima!"];
+const inp = (ans, cls="") => `<input class="in ${cls}" inputmode="decimal" autocomplete="off" data-ans="${ans}" aria-label="Antwort">`;
+
+/* Diagramm-Grundgerüst (SVG). Liefert Umrechnungen und Rahmen. */
+function chart(o){
+  const W=o.w||560, H=o.h||300, L=48, Rr=16, T=30, B=42;
+  const sx = x => L + (x-o.x0)/(o.x1-o.x0)*(W-L-Rr);
+  const sy = y => H-B - (y-o.y0)/(o.y1-o.y0)*(H-T-B);
+  let g = "";
+  for (let y=o.y0; y<=o.y1+1e-9; y+=o.yGrid){
+    const major = Math.abs(((y-o.y0)/o.yLab) - Math.round((y-o.y0)/o.yLab)) < 1e-6;
+    g += `<line class="${major?"gm":"gn"}" x1="${L}" x2="${W-Rr}" y1="${sy(y)}" y2="${sy(y)}"/>`;
+    if (major) g += `<text class="tl" x="${L-7}" y="${sy(y)+4}" text-anchor="end">${o.yFmt?o.yFmt(y):fmt(y)}</text>`;
+  }
+  (o.xGrid||[]).forEach(x => g += `<line class="gn" x1="${sx(x)}" x2="${sx(x)}" y1="${T}" y2="${H-B}"/>`);
+  o.xTicks.forEach(([x,lab]) => g += `<line class="gm" x1="${sx(x)}" x2="${sx(x)}" y1="${H-B}" y2="${H-B+5}"/><text class="tl" x="${sx(x)}" y="${H-B+19}" text-anchor="middle">${lab}</text>`);
+  g += `<line class="ax" x1="${L}" x2="${W-Rr}" y1="${sy(o.y0)}" y2="${sy(o.y0)}"/><line class="ax" x1="${L}" x2="${L}" y1="${T-6}" y2="${H-B}"/>`;
+  g += `<text class="tt" x="${L}" y="${T-12}">${o.yTitle}</text><text class="tt" x="${W-Rr}" y="${H-4}" text-anchor="end">${o.xTitle}</text>`;
+  return { sx, sy, W, H, L, Rr, T, B, svg: inner => `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||"Diagramm"}">${g}${inner}</svg>` };
+}
+const poly = (c, pts, cls="ln", pcls="pt") => `<polyline class="${cls}" points="${pts.map(([x,y])=>`${c.sx(x)},${c.sy(y)}`).join(" ")}"/>` + pts.map(([x,y])=>`<circle class="${pcls}" cx="${c.sx(x)}" cy="${c.sy(y)}" r="4"/>`).join("");
+
+/* ---------- Übungen ---------- */
+const M = [];
+
+/* 1 · Begriffe (Lückentext) */
+M.push({ id:"begriffe", level:"basis", title:"Fachwörter einsetzen", short:"Lückentext: Zuordnung, Wertepaar, Graph …",
+  gen(){
+    const V = [
+      {t:"Lisa misst jede Stunde die Temperatur. Zu jeder [Uhrzeit] gehört genau eine [Temperatur]. So etwas nennt man eine [Zuordnung]. Eine Uhrzeit und die passende Temperatur bilden zusammen ein [Wertepaar].", x:["Graph"]},
+      {t:"Beim Einkauf gehört zu jedem [Gewicht] ein [Preis]. Die Werte schreibt man in eine [Wertetabelle]. Zeichnet man die Wertepaare in ein Koordinatensystem, entsteht ein [Graph].", x:["Zuordnung"]},
+      {t:"Ein Koordinatensystem hat zwei Achsen. Die waagerechte Achse heißt [x-Achse]. Die senkrechte Achse heißt [y-Achse]. Jeder [Punkt] im Koordinatensystem gehört zu einem [Wertepaar].", x:["Tabelle"]},
+      {t:"Bei einer [proportionalen] Zuordnung gilt: Doppelt so viele Äpfel kosten [doppelt] so viel. Der Graph ist eine [Gerade] durch den [Nullpunkt].", x:["Hälfte"]},
+      {t:"24 Gummibärchen werden verteilt. Je mehr Kinder es sind, desto [weniger] bekommt jedes Kind. Doppelt so viele Kinder bekommen nur die [Hälfte]. Das ist eine [umgekehrt proportionale] Zuordnung.", x:["doppelt"]}
+    ];
+    return pickOne(V);
+  },
+  render(t){
+    let k = 0; const words = [];
+    const txt = t.t.replace(/\[([^\]]+)\]/g, (_,w) => { words.push(w); return `<button class="gap" data-ans="${w}" data-i="${k++}">______</button>`; });
+    const bank = shuffle(words.concat(t.x)).map(w => `<button class="wb">${w}</button>`).join("");
+    return `<p class="muted">Tippe zuerst ein Wort an und dann die passende Lücke. Ein Wort bleibt übrig.</p><p class="cloze">${txt}</p><div class="bank">${bank}</div>`;
+  },
+  tip(t,n){ return n<2 ? "Lies den ganzen Satz. Welches Wort passt vom Sinn her?" : "Schau dir „Kurz erklärt“ auf der Übersicht an. Dort stehen alle Fachwörter mit Beispiel."; },
+  sol(t){ return `<p>${t.t.replace(/\[([^\]]+)\]/g,"<b>$1</b>")}</p><p class="muted">Übrig bleibt: ${t.x.join(", ")}</p>`; }
+});
+
+/* 2 · Messwerte in Tabelle übertragen */
+M.push({ id:"messwerte", level:"basis", title:"Messwerte in die Tabelle", short:"Werte aus einem Text in eine Wertetabelle übertragen",
+  gen(){
+    const start = R(7,9), step = pickOne([1,2]), n = 6; let v = R(8,14); const temps = [];
+    for (let i=0;i<n;i++){ temps.push(v); v = Math.max(2, v + R(-2,4)); }
+    return {start, step, temps};
+  },
+  render(t){
+    const hrs = t.temps.map((_,i)=>t.start+i*t.step);
+    return `<p class="task-text">Die Klasse misst ab <b>${t.start} Uhr</b> alle <b>${t.step===1?"Stunde":"2 Stunden"}</b> die Temperatur. Sie schreibt auf: <b>${t.temps.map(x=>x+" °C").join("; ")}</b>. Trage die Werte in die Tabelle ein.</p>
+      <div class="tbl-wrap"><table class="wt"><tr><th>Uhrzeit (h)</th>${hrs.map((h,i)=>`<td>${i?inp(h):h}</td>`).join("")}</tr>
+      <tr><th>Temperatur (°C)</th>${t.temps.map((x,i)=>`<td>${i?inp(x):x}</td>`).join("")}</tr></table></div>`;
+  },
+  tip(t,n){ return n<2 ? `Starte bei ${t.start} Uhr und zähle jedes Mal ${t.step} dazu: ${t.start}, ${t.start+t.step}, …` : "Schreib die Temperaturen in genau der Reihenfolge ab, wie sie im Text stehen."; },
+  sol(t){ return `<ol><li>Uhrzeiten: immer + ${t.step} → ${t.temps.map((_,i)=>t.start+i*t.step).join(", ")}</li><li>Temperaturen der Reihe nach: ${t.temps.join(", ")}</li></ol>`; }
+});
+
+/* 3 · Tabelle gleichmäßig fortsetzen */
+M.push({ id:"fortsetzen", level:"basis", title:"Tabelle fortsetzen", short:"Gleichmäßig mehr oder weniger: Tank, Kerze, Sparschwein",
+  gen(){
+    const v = pickOne(["tank","kerze","spar"]);
+    if (v==="tank"){ const d = pickOne([25,50,100]), k = R(6,9), t = pickOne([2,5,10]); const S = d*k;
+      return {v, S, d:-d, t, text:`Ein Wassertank mit ${S} Litern wird gleichmäßig leergepumpt. Nach ${t} Minuten sind noch ${S-d} Liter im Tank.`, xh:"Zeit (min)", yh:"Wasser (l)", unit:"Liter", xunit:"Minuten"}; }
+    if (v==="kerze"){ const d = pickOne([2,3]), S = d*R(7,10);
+      return {v, S, d:-d, t:1, text:`Eine Kerze ist ${S} cm lang. Sie brennt gleichmäßig ab. Nach 1 Stunde ist sie noch ${S-d} cm lang.`, xh:"Zeit (h)", yh:"Länge (cm)", unit:"cm", xunit:"Stunde"}; }
+    const S = pickOne([5,10,15,20]), d = pickOne([5,10,15]);
+    return {v, S, d, t:1, text:`Mia hat ${S} € im Sparschwein. Jede Woche legt sie gleich viel dazu. Nach 1 Woche hat sie ${S+d} €.`, xh:"Zeit (Wochen)", yh:"Geld (€)", unit:"€", xunit:"Woche"};
+  },
+  render(t){
+    const cols = [0,1,2,3,4,5];
+    return `<p class="task-text">${t.text} Ergänze die Wertetabelle.</p>
+      <div class="tbl-wrap"><table class="wt"><tr><th>${t.xh}</th>${cols.map(i=>`<td>${i<2?i*t.t:inp(i*t.t)}</td>`).join("")}</tr>
+      <tr><th>${t.yh}</th>${cols.map(i=>`<td>${i<2?t.S+i*t.d:inp(t.S+i*t.d,"wide")}</td>`).join("")}</tr></table></div>`;
+  },
+  tip(t,n){ return n<2 ? `Vergleiche die ersten beiden Spalten. Wie viel ${t.d<0?"weniger":"mehr"} ist es nach ${t.t} ${t.xunit}?` : `Es sind immer ${Math.abs(t.d)} ${t.unit} ${t.d<0?"weniger":"mehr"}. Oben zählst du immer ${t.t} dazu.`; },
+  sol(t){ return `<ol><li>Oben: immer + ${t.t}</li><li>Unten: ${t.S} → ${t.S+t.d}, also immer ${t.d<0?"− ":"+ "}${Math.abs(t.d)}</li><li>${[0,1,2,3,4,5].map(i=>t.S+i*t.d).join(" → ")}</li></ol>`; }
+});
+
+/* 4 · Balkendiagramm ablesen */
+M.push({ id:"balken", level:"basis", title:"Balkendiagramm ablesen", short:"Notenverteilung aus dem Diagramm in die Tabelle",
+  gen(){ let c; do { c = [R(0,4),R(2,7),R(3,8),R(2,7),R(0,4),R(0,2)]; } while (c.reduce((a,b)=>a+b,0) < 12); return {c}; },
+  render(t){
+    const c = chart({x0:.4,x1:6.6,y0:0,y1:8,yGrid:1,yLab:1,xTicks:[1,2,3,4,5,6].map(x=>[x,x]),xTitle:"Note",yTitle:"Anzahl Schüler",aria:"Balkendiagramm Noten"});
+    const bw = (c.sx(2)-c.sx(1))*.55;
+    const bars = t.c.map((v,i)=>`<rect class="bar" x="${c.sx(i+1)-bw/2}" y="${c.sy(v)}" width="${bw}" height="${c.sy(0)-c.sy(v)}"/>`).join("");
+    return `<p class="task-text">Das Diagramm zeigt die Noten einer Klassenarbeit. Lies ab und trage die Anzahl in die Tabelle ein.</p>
+      <div class="chart-wrap">${c.svg(bars)}</div>
+      <div class="tbl-wrap"><table class="wt"><tr><th>Note</th>${[1,2,3,4,5,6].map(n=>`<td>${n}</td>`).join("")}</tr>
+      <tr><th>Anzahl Schüler</th>${t.c.map(v=>`<td>${inp(v)}</td>`).join("")}</tr></table></div>
+      <p class="q-line">Wie viele Schüler haben mitgeschrieben? ${inp(t.c.reduce((a,b)=>a+b,0))}</p>`;
+  },
+  tip(t,n){ return n<2 ? "Geh mit dem Finger vom oberen Ende des Balkens waagerecht nach links zur Zahl." : "Für die Gesamtzahl addierst du alle Anzahlen aus der Tabelle."; },
+  sol(t){ return `<ol><li>${t.c.map((v,i)=>`Note ${i+1}: ${v}`).join(" · ")}</li><li>Zusammen: ${t.c.join(" + ")} = ${t.c.reduce((a,b)=>a+b,0)}</li></ol>`; }
+});
+
+/* 5 · Liniendiagramm Fahrradtour */
+M.push({ id:"linie", level:"mittel", title:"Fahrradtour ablesen", short:"Werte aus dem Graphen ablesen, steilsten Abschnitt finden",
+  gen(){
+    let inc, best;
+    do { inc = Array.from({length:6},()=>R(0,4)); const mx = Math.max(...inc); best = inc.indexOf(mx);
+    } while (inc.filter(x=>x===Math.max(...inc)).length>1 || inc.reduce((a,b)=>a+b,0)>16 || inc.reduce((a,b)=>a+b,0)<8);
+    const ys = [0]; inc.forEach(d=>ys.push(ys.at(-1)+d));
+    return {ys, best};
+  },
+  render(t){
+    const xs = [0,10,20,30,40,50,60];
+    const c = chart({x0:0,x1:60,y0:0,y1:16,yGrid:1,yLab:2,xGrid:[5,10,15,20,25,30,35,40,45,50,55,60],xTicks:xs.map(x=>[x,x]),xTitle:"Zeit in min",yTitle:"Weg in km",aria:"Liniendiagramm Fahrradtour"});
+    return `<p class="task-text">Tim fährt mit dem Fahrrad. Der Graph zeigt, wie weit er schon gefahren ist.</p>
+      <div class="chart-wrap">${c.svg(poly(c, xs.map((x,i)=>[x,t.ys[i]])))}</div>
+      <div class="tbl-wrap"><table class="wt"><tr><th>Zeit (min)</th>${xs.map(x=>`<td>${x}</td>`).join("")}</tr>
+      <tr><th>Weg (km)</th>${t.ys.map((y,i)=>`<td>${i?inp(y):y}</td>`).join("")}</tr></table></div>
+      <div class="q"><p>In welchem Abschnitt ist Tim die weiteste Strecke gefahren?</p>
+      <div class="choices">${xs.slice(0,6).map((x,i)=>`<button class="ch" data-g="a" data-ok="${i===t.best?1:0}">${x}–${x+10} min</button>`).join("")}</div></div>`;
+  },
+  tip(t,n){ return n<2 ? "Such den Punkt über der Zeit und lies dann waagerecht links den Weg ab." : "Die weiteste Strecke fährt Tim dort, wo der Graph am steilsten ist. Rechne für jeden Abschnitt: späterer Wert minus früherer Wert."; },
+  sol(t){ const d = t.ys.slice(1).map((y,i)=>y-t.ys[i]);
+    return `<ol><li>Abgelesen: ${t.ys.join(", ")} km</li><li>Strecke pro Abschnitt: ${d.map((x,i)=>`${i*10}–${i*10+10}: ${x} km`).join(" · ")}</li><li>Am meisten: ${t.best*10}–${t.best*10+10} min (${d[t.best]} km)</li></ol>`; }
+});
+
+/* 6 · Gäste im Schaubild */
+M.push({ id:"gaeste", level:"mittel", title:"Gäste in der Gartenschau", short:"Größte und kleinste Zahl, Unterschied ablesen",
+  gen(){
+    const hrs = [9,10,11,12,13,14,15,16,17,18,19,20]; let v, drops;
+    do { v = hrs.map(()=>R(1,10)*20); drops = v.map((x,i)=>i<v.length-1 && v[i+1]<x ? i : -1).filter(i=>i>=0);
+    } while (v.filter(x=>x===Math.max(...v)).length>1 || v.filter(x=>x===Math.min(...v)).length>1 || !drops.length);
+    const a = R(1,10), d = pickOne(drops);
+    return {hrs, v, a, d};
+  },
+  render(t){
+    const c = chart({x0:9,x1:20,y0:0,y1:200,yGrid:20,yLab:20,xTicks:t.hrs.map(h=>[h,h]),xGrid:t.hrs,xTitle:"Uhrzeit",yTitle:"Anzahl Gäste",aria:"Liniendiagramm Gäste"});
+    const mx = Math.max(...t.v), mn = Math.min(...t.v);
+    return `<p class="task-text">Das Schaubild zeigt, wie viele Gäste in der Gartenschau sind.</p>
+      <div class="chart-wrap">${c.svg(poly(c, t.hrs.map((h,i)=>[h,t.v[i]])))}</div>
+      <div class="q">
+        <p class="q-line">a) Um ${t.hrs[t.a]} Uhr waren ${inp(t.v[t.a])} Gäste da.</p>
+        <p class="q-line">b) Die kleinste Zahl ist ${inp(mn)}, die größte Zahl ist ${inp(mx)}.</p>
+        <p class="q-line">c) Um ${t.hrs[t.d+1]} Uhr waren ${inp(t.v[t.d]-t.v[t.d+1])} Gäste weniger da als um ${t.hrs[t.d]} Uhr.</p>
+      </div>`;
+  },
+  tip(t,n){ return n<2 ? "Die Linien im Hintergrund gehen in 20er-Schritten: 20, 40, 60 …" : `Für c) liest du beide Werte ab und rechnest: Wert um ${t.hrs[t.d]} Uhr minus Wert um ${t.hrs[t.d+1]} Uhr.`; },
+  sol(t){ return `<ol><li>a) ${t.hrs[t.a]} Uhr: ${t.v[t.a]} Gäste</li><li>b) tiefster Punkt: ${Math.min(...t.v)}, höchster Punkt: ${Math.max(...t.v)}</li><li>c) ${t.v[t.d]} − ${t.v[t.d+1]} = ${t.v[t.d]-t.v[t.d+1]}</li></ol>`; }
+});
+
+/* 7 · Werte ins Diagramm eintragen */
+const MON = ["Jan","Feb","Mär","Apr","Mai","Jun"];
+M.push({ id:"eintragen", level:"mittel", title:"Werte ins Diagramm eintragen", short:"Punkte setzen und größten Unterschied finden",
+  gen(){
+    const cities = pickOne([["Hamburg","Rom"],["Berlin","Madrid"],["Köln","Lissabon"]]);
+    let a, b, diff;
+    do { a = []; let v = R(1,3)*2; for (let i=0;i<6;i++){ a.push(v); v = Math.min(22, v + R(0,3)*2); }
+         diff = a.map(()=>R(2,6)*2); b = a.map((x,i)=>x+diff[i]);
+    } while (diff.filter(x=>x===Math.max(...diff)).length>1 || Math.max(...b)>30);
+    return {cities, a, b, diff, user:[null,null,null,null,null,null]};
+  },
+  render(t){
+    return `<p class="task-text">Die Tabelle zeigt Durchschnittstemperaturen. ${t.cities[1]} ist schon eingezeichnet. Tippe für <b>${t.cities[0]}</b> in jedem Monat auf die richtige Höhe.</p>
+      <div class="tbl-wrap"><table class="wt"><tr><th>Monat</th>${MON.map(m=>`<td>${m}</td>`).join("")}</tr>
+      <tr><th style="color:var(--pen)">${t.cities[0]} (°C)</th>${t.a.map(x=>`<td>${x}</td>`).join("")}</tr>
+      <tr><th style="color:var(--blue)">${t.cities[1]} (°C)</th>${t.b.map(x=>`<td>${x}</td>`).join("")}</tr></table></div>
+      <div class="legend"><span style="--c:var(--pen)">${t.cities[0]}</span><span style="--c:var(--blue)">${t.cities[1]}</span></div>
+      <div class="chart-wrap" id="plotWrap"></div>
+      <div class="q"><p>In welchem Monat ist der Unterschied zwischen den Städten am größten?</p>
+      <div class="choices">${MON.map((m,i)=>`<button class="ch" data-g="m" data-ok="${t.diff[i]===Math.max(...t.diff)?1:0}">${m}</button>`).join("")}</div>
+      <p class="q-line">Der größte Unterschied beträgt ${inp(Math.max(...t.diff))} °C.</p></div>`;
+  },
+  after(t, root){
+    const c = chart({x0:-.5,x1:5.5,y0:0,y1:30,yGrid:2,yLab:10,xTicks:MON.map((m,i)=>[i,m]),xGrid:[0,1,2,3,4,5],xTitle:"Monat",yTitle:"Temperatur in °C",aria:"Diagramm zum Eintragen",h:330});
+    const wrap = root.querySelector("#plotWrap");
+    const draw = () => {
+      const pts = t.user.map((v,i)=>v===null?null:[i,v]).filter(Boolean);
+      const cw = c.sx(1)-c.sx(0);
+      const hits = MON.map((_,i)=>`<rect class="hit" x="${c.sx(i)-cw/2}" y="${c.T}" width="${cw}" height="${c.sy(0)-c.T}"/>`).join("");
+      wrap.innerHTML = c.svg(poly(c, t.b.map((v,i)=>[i,v]), "lnB", "ptB") + (pts.length>1?poly(c,pts):pts.map(([x,y])=>`<circle class="pt" cx="${c.sx(x)}" cy="${c.sy(y)}" r="5"/>`).join("")) + hits);
+      const svg = wrap.querySelector("svg");
+      svg.addEventListener("pointerdown", e => {
+        const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+        const q = p.matrixTransform(svg.getScreenCTM().inverse());
+        const i = Math.round((q.x - c.sx(0)) / cw);
+        if (i<0 || i>5 || q.y < c.T-10 || q.y > c.sy(0)+10) return;
+        const val = Math.max(0, Math.min(30, Math.round(((c.sy(0)-q.y)/(c.sy(0)-c.sy(30)))*30/2)*2));
+        t.user[i] = val; draw();
+      });
+    };
+    draw();
+  },
+  check(t, root){
+    const plotOk = t.user.every((v,i)=>v===t.a[i]);
+    const rest = genericCheck(root);
+    const wrongM = t.user.map((v,i)=>v===t.a[i]?null:MON[i]).filter(Boolean);
+    return {ok: plotOk && rest.ok, msg: plotOk ? rest.msg : `Im Diagramm stimmen diese Monate noch nicht: ${wrongM.join(", ")}. Tippe dort noch einmal auf die richtige Höhe.`};
+  },
+  tip(t,n){ return n<2 ? "Jede dünne Linie im Diagramm bedeutet 2 °C. Die dicken Linien sind 0, 10, 20 und 30." : "Für den Unterschied rechnest du in jedem Monat: obere Zahl minus untere Zahl. Wo ist das Ergebnis am größten?"; },
+  sol(t){ const mx = Math.max(...t.diff), i = t.diff.indexOf(mx);
+    return `<ol><li>Punkte für ${t.cities[0]}: ${t.a.map((x,i)=>`${MON[i]} ${x} °C`).join(" · ")}</li><li>Unterschiede: ${t.diff.map((d,i)=>`${MON[i]} ${t.b[i]} − ${t.a[i]} = ${d}`).join(" · ")}</li><li>Am größten im ${MON[i]}: ${mx} °C</li></ol>`; }
+});
+
+/* 8 · Schatten und Baumhöhe (proportional) */
+M.push({ id:"schatten", level:"mittel", title:"Schatten und Baumhöhe", short:"Proportional rechnen: Schatten ist immer gleich oft so lang",
+  gen(){
+    const f = pickOne([2,3]); const h0 = pickOne([4,5,6,8,10,12]);
+    const hs = shuffle([3,7,9,11,14,15,16,18,20].filter(h=>h!==h0)).slice(0,3);
+    return {f, h0, hs};
+  },
+  render(t){
+    const s0 = t.h0*t.f;
+    const art = `<svg class="chart" viewBox="0 0 420 150" role="img" aria-label="Baum und Schatten" style="max-width:420px;min-width:0">
+      <line class="ground" x1="10" y1="130" x2="410" y2="130"/>
+      <polygon class="shadow" points="70,124 ${70+40*t.f+120},128 ${70+40*t.f+120},134 70,136"/>
+      <rect class="trunk" x="62" y="80" width="16" height="50"/><circle class="crown" cx="70" cy="62" r="34"/>
+      <text class="lab" x="16" y="70">${t.h0} m</text><text class="lab" x="${120+20*t.f}" y="122">${s0} m Schatten</text></svg>`;
+    return `<p class="task-text">Ein Baum ist <b>${t.h0} m</b> hoch. Sein Schatten ist <b>${s0} m</b> lang. Zur gleichen Zeit werden die Schatten von drei anderen Bäumen gemessen. Wie hoch sind die Bäume?</p>
+      ${art}
+      <div class="tbl-wrap"><table class="wt"><tr><th>Schatten (m)</th><td>${s0}</td>${t.hs.map(h=>`<td>${h*t.f}</td>`).join("")}</tr>
+      <tr><th>Höhe (m)</th><td>${t.h0}</td>${t.hs.map(h=>`<td>${inp(h)}</td>`).join("")}</tr></table></div>`;
+  },
+  tip(t,n){ return n<2 ? `Wie oft ist der Schatten so lang wie der Baum? Rechne ${t.h0*t.f} : ${t.h0}.` : `Der Schatten ist ${t.f}-mal so lang wie der Baum. Teile also jede Schattenlänge durch ${t.f}.`; },
+  sol(t){ return `<ol><li>${t.h0*t.f} : ${t.h0} = ${t.f}, der Schatten ist ${t.f}-mal so lang.</li>${t.hs.map(h=>`<li>${h*t.f} : ${t.f} = ${h} m</li>`).join("")}</ol>`; }
+});
+
+/* 9 · Schokolade teilen (umgekehrt proportional) */
+M.push({ id:"schoko", level:"experte", title:"Schokolade teilen", short:"Umgekehrt proportional: mehr Kinder, weniger Stücke",
+  gen(){
+    const [r,p] = pickOne([[6,4],[4,3],[6,6],[4,6],[3,4],[6,3]]); const tot = r*p;
+    const divs = []; for (let d=2; d<=tot/2; d++) if (tot%d===0) divs.push(d);
+    const kids = divs.length>6 ? divs.slice(0,6) : divs; const m = R(1, kids.length-2);
+    return {r, p, tot, kids, m};
+  },
+  render(t){
+    return `<p class="task-text">Eine Tafel Schokolade wird in <b>${t.r} Riegel</b> geteilt. Jeder Riegel wird noch einmal in <b>${t.p} Stücke</b> gebrochen. Die Stücke werden gerecht verteilt. Wie viele Stücke bekommt jedes Kind?</p>
+      <p class="q-line">1. So viele Stücke sind es insgesamt: ${inp(t.tot)}</p>
+      <p>2. Ergänze die Tabelle.</p>
+      <div class="tbl-wrap"><table class="wt"><tr><th>Anzahl Kinder</th>${t.kids.map((k,i)=>`<td>${i===t.m?inp(k):k}</td>`).join("")}</tr>
+      <tr><th>Stücke pro Kind</th>${t.kids.map((k,i)=>`<td>${i===t.m?t.tot/k:inp(t.tot/k)}</td>`).join("")}</tr></table></div>`;
+  },
+  tip(t,n){ return n<2 ? `Erst die Gesamtzahl: ${t.r} Riegel · ${t.p} Stücke. Dann teilst du die Gesamtzahl durch die Anzahl der Kinder.` : `Es gilt immer: Kinder · Stücke pro Kind = ${t.tot}. Bei der Lücke oben fragst du: Wie viele Kinder, wenn jedes ${t.tot/t.kids[t.m]} Stücke bekommt? ${t.tot} : ${t.tot/t.kids[t.m]}`; },
+  sol(t){ return `<ol><li>${t.r} · ${t.p} = ${t.tot} Stücke</li>${t.kids.map(k=>`<li>${t.tot} : ${k} = ${t.tot/k}</li>`).join("")}<li>Probe: Kinder · Stücke ist immer ${t.tot}.</li></ol>`; }
+});
+
+/* 10 · Passender Graph zur Geschichte */
+const STORIES = [
+  {s:["u","f","u"], t:"Friedo geht von zu Hause los. Unterwegs bleibt er stehen und redet mit einer Freundin. Dann geht er weiter."},
+  {s:["u","d"], t:"Friedo geht zum Briefkasten und danach sofort wieder nach Hause."},
+  {s:["u","f","d"], t:"Friedo geht zum Bäcker. Dort wartet er eine Weile. Dann geht er wieder nach Hause."},
+  {s:["f","u"], t:"Friedo wartet erst zu Hause auf seinen Bruder. Dann gehen sie zusammen los."},
+  {s:["u","U"], t:"Friedo geht langsam los. Dann merkt er, dass er zu spät ist, und rennt."},
+  {s:["U","u"], t:"Friedo rennt los. Dann wird er müde und geht langsam weiter."},
+  {s:["u","d","u"], t:"Friedo geht los. Er hat sein Handy vergessen und geht zurück nach Hause. Dann geht er wieder los."}
+];
+function storySvg(segs){
+  const step = {u:1,U:2,f:0,d:-1}; let y = 0; const pts = [[0,0]];
+  segs.forEach((s,i) => { y = s==="d" ? 0 : y + step[s]; pts.push([i+1, y]); });
+  const W=180,H=120,L=22,B=20, mx = Math.max(2,...pts.map(p=>p[1])), n = segs.length;
+  const sx = x => L + x/n*(W-L-8), sy = v => H-B - v/mx*(H-B-12);
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="ax" x1="${L}" y1="${H-B}" x2="${W-4}" y2="${H-B}"/><line class="ax" x1="${L}" y1="${H-B}" x2="${L}" y2="6"/>
+    <text class="tl" x="${W-4}" y="${H-5}" text-anchor="end">Zeit</text><text class="tl" x="4" y="12" style="font-size:10px">Weg</text>
+    <polyline class="ln" points="${pts.map(([x,v])=>`${sx(x)},${sy(v)}`).join(" ")}"/></svg>`;
+}
+M.push({ id:"geschichte", level:"basis", title:"Welcher Graph passt?", short:"Geschichte lesen und den passenden Graphen finden",
+  gen(){ const all = shuffle(STORIES.map((_,i)=>i)); const right = all[0]; return {right, opts: shuffle(all.slice(0,4))}; },
+  render(t){
+    return `<p class="task-text">${STORIES[t.right].t}</p>
+      <p class="muted">Der Graph zeigt die Entfernung von zu Hause. Welcher Graph passt?</p>
+      <div class="choices graphs">${t.opts.map((o,k)=>`<button class="ch" data-g="g" data-ok="${o===t.right?1:0}" aria-label="Graph ${"ABCD"[k]}">${storySvg(STORIES[o].s)}<span>${"ABCD"[k]}</span></button>`).join("")}</div>`;
+  },
+  tip(t,n){ return n<2 ? "Geht der Graph nach oben, entfernt sich Friedo von zu Hause. Waagerecht heißt: Er bleibt stehen." : "Geht der Graph nach unten, kommt Friedo wieder näher nach Hause. Steiler heißt: schneller."; },
+  sol(t){ const w = {u:"geht weg (Linie steigt)",U:"rennt (Linie steigt steil)",f:"bleibt stehen (Linie waagerecht)",d:"geht zurück (Linie fällt)"};
+    return `<ol>${STORIES[t.right].s.map(s=>`<li>Friedo ${w[s]}</li>`).join("")}</ol>`; }
+});
+
+/* 11 · Blitzlesen Fachwörter */
+const BLITZ = [
+  ["Zuordnung","Zuordnen","Ordnung","Zuteilung"],["Wertepaar","Wertpapier","Werteplan","Wortpaar"],
+  ["Wertetabelle","Wertetafel","Wertestelle","Wettertabelle"],["Graph","Graf","Grab","Grad"],
+  ["Koordinatensystem","Koordinationssystem","Koordinatenstern","Kontrollsystem"],["proportional","prozentual","Proportion","portionieren"],
+  ["Diagramm","Diagonale","Telegramm","Programm"],["Achse","Asche","Acker","Achsel"]
+];
+M.push({ id:"blitz", level:"basis", title:"Blitzlesen: Fachwörter", short:"Wort kurz ansehen und richtig wiedererkennen",
+  gen(){ const w = pickOne(BLITZ); return {w, opts: shuffle(w), speed: (M.find(m=>m.id==="blitz").speed)||1400}; },
+  render(t){
+    return `<div class="q-line">Lesetempo: <button class="ch sp ${t.speed===1400?"on":""}" data-sp="1400">langsam</button><button class="ch sp ${t.speed===700?"on":""}" data-sp="700">normal</button></div>
+      <div class="flash" id="flash"><button class="btn" id="flashGo">Wort zeigen</button></div>
+      <div class="choices" id="flashOpts" hidden>${t.opts.map(o=>`<button class="ch" data-g="w" data-ok="${o===t.w[0]?1:0}">${o}</button>`).join("")}</div>`;
+  },
+  after(t, root){
+    root.querySelectorAll(".sp").forEach(b => b.addEventListener("click", () => {
+      M.find(m=>m.id==="blitz").speed = t.speed = +b.dataset.sp;
+      root.querySelectorAll(".sp").forEach(x=>x.classList.toggle("on", x===b));
+    }));
+    root.querySelector("#flashGo").addEventListener("click", () => {
+      const f = root.querySelector("#flash"); f.textContent = t.w[0];
+      setTimeout(() => { if (cur.t !== t) return; f.textContent = "Welches Wort war das?"; root.querySelector("#flashOpts").hidden = false; }, t.speed);
+    });
+    say("Tippe auf „Wort zeigen“. Das Wort ist nur kurz zu sehen. Wähle danach das richtige Wort aus.");
+  },
+  tip(t,n){ return "Achte auf den Anfang und das Ende des Wortes. Die falschen Wörter sehen sehr ähnlich aus."; },
+  sol(t){ return `<p>Das Wort war: <b>${t.w[0]}</b></p>`; }
+});
+
+/* ---------- Fortschritt ---------- */
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem("zuordnungen-prog")||"{}"); } catch(e){ prog = {}; }
+const save = () => { try { localStorage.setItem("zuordnungen-prog", JSON.stringify(prog)); } catch(e){} };
+const stars = id => Math.min(3, prog[id]||0);
+function updateTop(){
+  const total = M.length*3, got = M.reduce((a,m)=>a+stars(m.id),0);
+  $("progBar").style.width = (got/total*100)+"%";
+  $("progTxt").textContent = `${got} / ${total} Sterne`;
+}
+
+/* ---------- Übersicht ---------- */
+const LV = {basis:"Basis", mittel:"Mittel", experte:"Experte"};
+function renderHome(){
+  $("groups").innerHTML = Object.keys(LV).map(l => `<div class="group"><span class="lvl ${l}">${l==="basis"?"●":l==="mittel"?"●●":"●●●"} ${LV[l]}</span>
+    <div class="cards">${M.filter(m=>m.level===l).map(m=>`<button class="card" data-id="${m.id}"><strong>${m.title}</strong><small>${m.short}</small>
+    <span class="stars" aria-label="${stars(m.id)} von 3 Sternen">${[0,1,2].map(i=>`<span class="${i<stars(m.id)?"on":""}">★</span>`).join("")}</span></button>`).join("")}</div></div>`).join("");
+  $("groups").querySelectorAll(".card").forEach(b => b.addEventListener("click", () => openMod(b.dataset.id)));
+  const all = M.every(m=>stars(m.id)===3);
+  $("doneBanner").hidden = !all;
+  $("doneBanner").textContent = "Alle Übungen mit 3 Sternen geschafft! Du kannst Zuordnungen lesen, eintragen und berechnen.";
+  updateTop();
+}
+$("resetBtn").addEventListener("click", () => $("resetAsk").hidden = false);
+$("resetNo").addEventListener("click", () => $("resetAsk").hidden = true);
+$("resetYes").addEventListener("click", () => { prog = {}; save(); $("resetAsk").hidden = true; renderHome(); });
+
+/* ---------- Übung ---------- */
+let cur = null;
+function say(text, mood){ $("tutorText").textContent = text; $("tutor").className = "tutor" + (mood?" "+mood:""); }
+function openMod(id){
+  const m = M.find(x=>x.id===id); cur = {m};
+  $("home").hidden = true; $("mod").hidden = false;
+  $("modTitle").textContent = m.title;
+  $("modLvl").className = "lvl " + m.level; $("modLvl").textContent = LV[m.level];
+  newTask(); window.scrollTo({top:0});
+}
+function newTask(){
+  const m = cur.m; cur.t = m.gen(); cur.wrong = 0; cur.tips = 0; cur.done = false; cur.helped = false;
+  const body = $("modBody"); body.innerHTML = m.render(cur.t);
+  $("solBox").hidden = true; $("solBtn").hidden = true; $("checkBtn").hidden = false;
+  $("modCount").textContent = `★ ${stars(m.id)} / 3`;
+  say("Löse die Aufgabe. Wenn du nicht weiterkommst, tippe auf „Tipp“.");
+  wireInputs(body);
+  if (m.after) m.after(cur.t, body);
+}
+function wireInputs(root){
+  // Wortspeicher: Wort antippen, dann Lücke
+  let sel = null;
+  root.querySelectorAll(".wb").forEach(w => w.addEventListener("click", () => { sel?.classList.remove("sel"); sel = sel===w ? null : w; sel?.classList.add("sel"); }));
+  root.querySelectorAll(".gap").forEach(g => g.addEventListener("click", () => {
+    g.classList.remove("ok","bad");
+    if (g.dataset.val){ // Wort zurück in den Speicher
+      root.querySelectorAll(".wb").forEach(w => { if (w.dataset.gap===g.dataset.i){ w.classList.remove("used"); delete w.dataset.gap; } });
+      delete g.dataset.val; g.textContent = "______"; g.classList.remove("filled");
+    }
+    if (!sel) return;
+    g.dataset.val = sel.textContent; g.textContent = sel.textContent; g.classList.add("filled");
+    sel.classList.add("used"); sel.classList.remove("sel"); sel.dataset.gap = g.dataset.i; sel = null;
+  }));
+  // Auswahl: eine Antwort pro Gruppe
+  root.querySelectorAll(".ch[data-g]").forEach(b => b.addEventListener("click", () => {
+    root.querySelectorAll(`.ch[data-g="${b.dataset.g}"]`).forEach(x => x.classList.remove("on","ok","bad"));
+    b.classList.add("on");
+  }));
+  root.querySelectorAll("input.in").forEach(i => {
+    i.addEventListener("input", () => i.classList.remove("ok","bad"));
+    i.addEventListener("keydown", e => { if (e.key==="Enter") check(); });
+  });
+}
+function genericCheck(root){
+  let ok = true, empty = 0;
+  root.querySelectorAll("input.in").forEach(i => {
+    const v = num(i.value), a = num(i.dataset.ans);
+    if (v===null) empty++;
+    const good = v!==null && Math.abs(v-a) < 0.01;
+    i.classList.toggle("ok", good); i.classList.toggle("bad", !good); if (!good) ok = false;
+  });
+  root.querySelectorAll(".gap").forEach(g => {
+    if (!g.dataset.val) empty++;
+    const good = g.dataset.val === g.dataset.ans;
+    g.classList.toggle("ok", good); g.classList.toggle("bad", !good); if (!good) ok = false;
+  });
+  const groups = new Set([...root.querySelectorAll(".ch[data-g]")].map(b=>b.dataset.g));
+  groups.forEach(gn => {
+    const on = root.querySelector(`.ch[data-g="${gn}"].on`);
+    if (!on){ empty++; ok = false; return; }
+    const good = on.dataset.ok==="1"; on.classList.toggle("ok", good); on.classList.toggle("bad", !good); if (!good) ok = false;
+  });
+  return {ok, msg: empty ? "Es fehlen noch Antworten. Fülle alle Felder aus." : "Die roten Antworten stimmen noch nicht. Die grünen sind schon richtig."};
+}
+function check(){
+  if (cur.done) return;
+  const m = cur.m, root = $("modBody");
+  const res = m.check ? m.check(cur.t, root) : genericCheck(root);
+  if (res.ok){
+    cur.done = true;
+    if (!cur.helped){ prog[m.id] = (prog[m.id]||0) + 1; save(); }
+    $("modCount").textContent = `★ ${stars(m.id)} / 3`; updateTop();
+    say(cur.helped ? "Richtig! Diese Aufgabe zählt nicht als Stern, weil du den Lösungsweg angesehen hast. Probier eine neue Aufgabe." :
+      `${pickOne(praise)} ${stars(m.id)>=3 ? "Du hast alle 3 Sterne für diese Übung. Weiter so!" : "Mach gleich eine neue Aufgabe."}`, "good");
+    $("checkBtn").hidden = true; $("solBtn").hidden = true; $("newBtn").focus();
+    return;
+  }
+  cur.wrong++;
+  say(res.msg + " " + (cur.wrong>=1 ? "Tipp: " + m.tip(cur.t, cur.wrong) : ""), "bad");
+  if (cur.wrong >= 2) $("solBtn").hidden = false;
+}
+$("checkBtn").addEventListener("click", check);
+$("tipBtn").addEventListener("click", () => { cur.tips++; say("Tipp: " + cur.m.tip(cur.t, cur.tips)); if (cur.tips>=2) $("solBtn").hidden = false; });
+$("solBtn").addEventListener("click", () => { cur.helped = true; $("solBox").innerHTML = `<h3>Lösungsweg</h3>${cur.m.sol(cur.t)}<p class="muted">Trage die Lösung jetzt selbst ein und prüfe.</p>`; $("solBox").hidden = false; });
+$("newBtn").addEventListener("click", newTask);
+$("backBtn").addEventListener("click", () => { $("mod").hidden = true; $("home").hidden = false; renderHome(); window.scrollTo({top:0}); });
+
+/* Beispielgraph in der Erklärung */
+(() => { const c = chart({x0:7.5,x1:11.5,y0:0,y1:20,yGrid:2,yLab:4,xTicks:[[8,8],[9,9],[10,10],[11,11]],xTitle:"Uhrzeit",yTitle:"Temperatur in °C",aria:"Beispielgraph Temperatur",h:240});
+  $("learnChart").innerHTML = `<div class="chart-wrap">${c.svg(poly(c,[[8,12],[9,14],[10,17],[11,18]]))}</div>`; })();
+renderHome();
+</script>
+
+</body></html>

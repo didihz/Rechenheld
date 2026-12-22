@@ -1,0 +1,633 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Proportionale Zuordnung üben</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: Heftblatt auf Karopapier. Anmeldung → Übersicht nach Stufen → Übung mit Tutor. Nachweis-Code für die Lehrkraft. */
+:root{
+  --paper:#fbfcfe; --sheet:#ffffff; --grid:#dfe7f2; --ink:#1d2733; --muted:#56657a; --line:#9aa8b8;
+  --pen:#d2382b; --blue:#2456c8; --blue-ink:#ffffff; --hl:#fff1a6; --ok:#1f8a4c; --okbg:#e5f5ec; --badbg:#fdecea; --tip:#f3f6fb;
+  --chip:#eef3fb; --chipline:#7f93b5; --gm:#b9c6d6; --gn:#e4eaf2; --bar:#3aa361;
+  --basis:#1f8a4c; --mittel:#b7791f; --experte:#b03a2e;
+  --body:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#11161d; --sheet:#18202a; --grid:#1e2834; --ink:#e7edf4; --muted:#9fb0c3; --line:#4a5a6d;
+  --pen:#ff6f61; --blue:#7fa3ff; --blue-ink:#0d1420; --hl:#4b4313; --ok:#5fd394; --okbg:#173426; --badbg:#3a1d1a; --tip:#1d2733;
+  --chip:#22304a; --chipline:#6d84ad; --gm:#4a5a6d; --gn:#26323f; --bar:#4fbf7c;
+  --basis:#5fd394; --mittel:#f0b45a; --experte:#ff8a7d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11161d; --sheet:#18202a; --grid:#1e2834; --ink:#e7edf4; --muted:#9fb0c3; --line:#4a5a6d;
+  --pen:#ff6f61; --blue:#7fa3ff; --blue-ink:#0d1420; --hl:#4b4313; --ok:#5fd394; --okbg:#173426; --badbg:#3a1d1a; --tip:#1d2733;
+  --chip:#22304a; --chipline:#6d84ad; --gm:#4a5a6d; --gn:#26323f; --bar:#4fbf7c;
+  --basis:#5fd394; --mittel:#f0b45a; --experte:#ff8a7d; color-scheme:dark}
+
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sheet)}
+.bar-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;max-width:780px;margin:0 auto 16px;background:var(--sheet);border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.bar-top b{font-size:.95rem;white-space:nowrap}
+.prog{flex:1;height:10px;border-radius:99px;background:var(--gn);overflow:hidden;min-width:60px}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.prog-txt{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet{max-width:780px;margin:0 auto;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:22px clamp(14px,4vw,30px)}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.7rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.stack{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+button{font:inherit;cursor:pointer;border-radius:6px;border:2px solid var(--blue);padding:9px 16px;font-weight:600;background:transparent;color:var(--blue)}
+.btn{background:var(--blue);color:var(--blue-ink)}
+.link{border:none;padding:4px 0;text-decoration:underline;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;min-width:0}
+.field label{font-weight:600}
+.field input,textarea{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);min-width:0}
+textarea{width:100%;box-sizing:border-box;font-size:.85rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+.err{color:var(--pen);font-size:.9rem;min-height:1.4em}
+.who{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px}
+
+.lvl{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:99px;border:2px solid currentColor}
+.lvl.basis{color:var(--basis)} .lvl.mittel{color:var(--mittel)} .lvl.experte{color:var(--experte)}
+.group{display:flex;flex-direction:column;gap:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{text-align:left;border:1.5px solid var(--line);color:var(--ink);background:var(--sheet);padding:12px 14px;display:flex;flex-direction:column;gap:4px;border-radius:8px;font-weight:400}
+.card:hover{border-color:var(--blue)}
+.card strong{font-size:1rem}
+.card small{color:var(--muted);font-size:.85rem;line-height:1.35}
+.stars{font-size:1rem;letter-spacing:2px;color:var(--line)}
+.stars .on{color:var(--mittel)}
+
+details.learn{border:1.5px solid var(--line);border-radius:8px;background:var(--tip)}
+details.learn summary{cursor:pointer;padding:12px 14px;font-weight:700}
+.learn-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:14px}
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.learn-grid > div{min-width:0}
+.rule{border-left:4px solid var(--ok);padding:4px 0 4px 12px}
+.hand{font-family:var(--hand);font-size:1.3rem;color:var(--pen)}
+
+.tbl-wrap{overflow-x:auto}
+.tbls{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.tbls > div{min-width:0}
+table.wt{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 auto}
+table.wt th,table.wt td{border:1.5px solid var(--line);padding:6px 8px;text-align:center;min-width:48px}
+table.wt th{background:var(--tip);font-size:.85rem;text-align:left;white-space:nowrap}
+table.wt caption{font-weight:600;padding-bottom:4px}
+table.wt td.arrow{border:none;color:var(--pen);font-family:var(--hand);font-size:1.2rem;padding:0 4px;min-width:0}
+input.in{font:inherit;width:62px;text-align:center;padding:4px 2px;border:2px solid var(--chipline);border-radius:5px;background:var(--sheet);color:var(--ink)}
+input.in.sm{width:40px}
+input.in.ok{border-color:var(--ok);background:var(--okbg)}
+input.in.bad{border-color:var(--pen);background:var(--badbg)}
+
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.ch{border:2px solid var(--chipline);color:var(--ink);font-weight:600;padding:6px 12px}
+.ch.on{border-color:var(--blue);background:var(--hl)}
+.ch.ok{border-color:var(--ok);background:var(--okbg)} .ch.bad{border-color:var(--pen);background:var(--badbg)}
+.rows{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.row > span{min-width:0;flex:1 1 220px}
+
+.chart-wrap{overflow-x:auto}
+svg.chart{display:block;width:100%;min-width:320px;max-width:600px;height:auto;margin:0 auto;font-family:var(--body)}
+svg .gm{stroke:var(--gm);stroke-width:1} svg .gn{stroke:var(--gn);stroke-width:1}
+svg .ax{stroke:var(--ink);stroke-width:1.6}
+svg .tl{fill:var(--muted);font-size:12px} svg .tt{fill:var(--ink);font-size:13px;font-weight:600}
+svg .ln{fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linejoin:round}
+svg .lnB{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-dasharray:6 5}
+svg .pt{fill:var(--pen)} svg .ptB{fill:var(--blue)}
+svg .lab{fill:var(--ink);font-size:13px;font-weight:700}
+
+/* Rechentabelle mit Bögen */
+.rt{width:max-content;display:grid;grid-template-columns:auto 80px 80px auto;align-items:center;justify-items:center;gap:0;margin:0 auto;font-variant-numeric:tabular-nums}
+.rt .c{border:1.5px solid var(--line);width:80px;height:46px;display:grid;place-items:center;margin:-.75px;background:var(--sheet)}
+.rt .h{font-size:.8rem;font-weight:600;background:var(--tip);text-align:center;line-height:1.2}
+.rt .side{display:flex;align-items:center;gap:2px;font-family:var(--hand);font-size:1.3rem;color:var(--pen);padding:0 6px}
+
+.task-text{font-size:1.05rem;background:var(--tip);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px}
+.q{display:flex;flex-direction:column;gap:8px}
+.q-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tutor{display:flex;gap:12px;align-items:flex-start;background:var(--tip);border:1.5px solid var(--line);border-radius:8px;padding:12px 14px}
+.tutor.good{background:var(--okbg);border-color:var(--ok)} .tutor.bad{background:var(--badbg);border-color:var(--pen)}
+.avatar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;font-weight:700}
+.tutor-body{min-width:0}
+.sol{border:2px solid var(--blue);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.sol h3{color:var(--blue)}
+.sol ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.mod-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.counter{font-size:.9rem;color:var(--muted)}
+.done-banner{background:var(--okbg);border:2px solid var(--ok);border-radius:8px;padding:12px 14px;font-weight:600}
+
+/* Nachweis */
+.proof{border:2px solid var(--ink);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.proof-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.proof-head strong{font-size:1.2rem}
+table.res{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+table.res td.n{text-align:center}
+table.res th{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.bad-code{color:var(--pen);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="bar-top" role="status">
+  <b>Proportional</b>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+  <span class="prog-txt" id="progTxt"></span>
+</div>
+
+<main class="sheet">
+  <!-- Anmeldung -->
+  <section id="login" class="stack" hidden>
+    <span class="eyebrow">Mathe · Klasse 7</span>
+    <h1>Proportionale Zuordnung üben</h1>
+    <p class="muted">Gib deinen Namen ein. Am Ende kannst du deiner Lehrkraft zeigen, welche Übungen du geschafft hast.</p>
+    <div class="actions">
+      <div class="field"><label for="inName">Vorname und Nachname</label><input id="inName" autocomplete="name" placeholder="z. B. Ali Demir"></div>
+      <div class="field" style="flex:0 1 120px"><label for="inClass">Klasse</label><input id="inClass" placeholder="7b"></div>
+    </div>
+    <p id="loginErr" class="err" aria-live="polite"></p>
+    <div class="actions"><button id="loginBtn" class="btn">Los geht's</button></div>
+  </section>
+
+  <!-- Übersicht -->
+  <section id="home" class="stack" hidden>
+    <span class="eyebrow">Mathe · Klasse 7</span>
+    <h1>Proportionale Zuordnung üben</h1>
+    <div class="who"><span>Angemeldet: <b id="whoName"></b></span><button class="link" id="changeName">Name ändern</button><button class="btn" id="proofBtn">Mein Nachweis</button></div>
+    <p class="muted">Wähle eine Übung. Mit „Neue Aufgabe“ bekommst du neue Zahlen. Löse jede Übung 3-mal richtig, dann hast du 3 Sterne.</p>
+    <div id="doneBanner" class="done-banner" hidden></div>
+
+    <details class="learn">
+      <summary>Kurz erklärt: Wann ist eine Zuordnung proportional?</summary>
+      <div class="learn-body">
+        <p>Ein Schokoriegel kostet 0,50 €. Wie viel kosten mehrere Riegel?</p>
+        <div class="learn-grid">
+          <div class="stack">
+            <div class="tbl-wrap"><table class="wt">
+              <tr><th>Anzahl Riegel</th><td>1</td><td>2</td><td>4</td><td>6</td></tr>
+              <tr><th>Preis (€)</th><td>0,50</td><td>1,00</td><td>2,00</td><td>3,00</td></tr>
+            </table></div>
+            <p class="rule"><b>Je mehr, desto mehr.</b> Doppelt so viele Riegel kosten doppelt so viel. Dreimal so viele kosten dreimal so viel.</p>
+            <p class="rule"><b>Der Quotient ist immer gleich.</b> Preis : Anzahl = 0,50 € bei jedem Wertepaar.</p>
+            <p class="rule"><b>Der Graph ist eine Gerade</b>, die im Nullpunkt anfängt.</p>
+          </div>
+          <div id="learnChart"></div>
+        </div>
+        <div class="stack">
+          <h3>Rechnen mit dem Dreisatz</h3>
+          <p>4 Riegel kosten 2 €. Wie viel kosten 6 Riegel?</p>
+          <p class="hand">4 Riegel → 2,00 € &nbsp; | : 4<br>1 Riegel → 0,50 € &nbsp; | · 6<br>6 Riegel → 3,00 €</p>
+          <p class="muted">Links und rechts rechnest du immer mit derselben Zahl.</p>
+        </div>
+        <div class="stack">
+          <h3>Nicht proportional</h3>
+          <p>Alter eines Kindes → Körpergröße: Mit 10 Jahren ist man nicht doppelt so groß wie mit 5 Jahren.</p>
+        </div>
+      </div>
+    </details>
+
+    <div id="groups" class="stack"></div>
+    <div class="actions">
+      <button class="link" id="teacherBtn">Für Lehrkräfte: Nachweis-Codes auswerten</button>
+    </div>
+  </section>
+
+  <!-- Übung -->
+  <section id="mod" class="stack" hidden>
+    <div class="mod-head"><button id="backBtn">← Übersicht</button><span id="modLvl" class="lvl"></span></div>
+    <div class="mod-head"><h2 id="modTitle"></h2><span id="modCount" class="counter"></span></div>
+    <div id="modBody" class="stack"></div>
+    <div id="tutor" class="tutor" aria-live="polite"><div class="avatar" aria-hidden="true">T</div><div class="tutor-body"><p id="tutorText"></p></div></div>
+    <div id="solBox" class="sol" hidden></div>
+    <div class="actions">
+      <button id="checkBtn" class="btn">Prüfen</button>
+      <button id="tipBtn">Tipp</button>
+      <button id="solBtn" hidden>Lösungsweg zeigen</button>
+      <button id="newBtn">Neue Aufgabe</button>
+    </div>
+  </section>
+
+  <!-- Nachweis für Schüler -->
+  <section id="proof" class="stack" hidden>
+    <div class="mod-head"><button class="back-home">← Übersicht</button></div>
+    <h2>Mein Nachweis</h2>
+    <div class="proof">
+      <div class="proof-head"><div><strong id="pfName"></strong><br><span class="muted" id="pfClass"></span></div><div class="muted" id="pfDate"></div></div>
+      <div class="tbl-wrap"><table class="res" id="pfTable"></table></div>
+      <p id="pfSum"></p>
+    </div>
+    <h3>Nachweis-Code</h3>
+    <p class="muted">Kopiere diesen Code und schicke ihn deiner Lehrkraft, zum Beispiel über die Lernplattform oder per Nachricht. Du kannst auch einen Screenshot von dieser Seite machen.</p>
+    <textarea id="pfCode" rows="4" readonly aria-label="Nachweis-Code"></textarea>
+    <div class="actions"><button id="copyBtn" class="btn">Code kopieren</button><span id="copyMsg" class="muted small" aria-live="polite"></span></div>
+  </section>
+
+  <!-- Auswertung für Lehrkräfte -->
+  <section id="teacher" class="stack" hidden>
+    <div class="mod-head"><button class="back-home">← Übersicht</button></div>
+    <h2>Nachweis-Codes auswerten</h2>
+    <p class="muted">Füge die Codes der Schülerinnen und Schüler ein, einen pro Zeile. Die App zeigt dann, wer welche Übung geschafft hat. Geänderte Codes werden rot markiert.</p>
+    <textarea id="tcIn" rows="7" aria-label="Codes einfügen" placeholder="PZ1-…"></textarea>
+    <div class="actions"><button id="tcBtn" class="btn">Auswerten</button></div>
+    <div class="tbl-wrap"><table class="res" id="tcTable"></table></div>
+    <p class="muted small" id="tcLegend"></p>
+  </section>
+</main>
+
+<script>
+const APP = {id:"PZ1", title:"Proportionale Zuordnung", store:"prop-zuordnung"};
+
+/* ---------- Hilfsfunktionen ---------- */
+const $ = id => document.getElementById(id);
+const R = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pickOne = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const rd = x => Math.round(x*100)/100;
+const fmt = x => { const r = rd(x); return r.toLocaleString("de-DE",{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2}); };
+const eur = x => rd(x).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = s => { const v = parseFloat(String(s).trim().replace(/\s/g,"").replace("€","").replace(",", ".")); return isNaN(v) ? null : v; };
+const praise = ["Richtig!","Super gemacht!","Genau!","Stark!","Prima!"];
+const inp = (ans, cls="") => `<input class="in ${cls}" inputmode="decimal" autocomplete="off" data-ans="${rd(ans)}" aria-label="Antwort">`;
+
+function chart(o){
+  const W=o.w||560, H=o.h||300, L=52, Rr=16, T=30, B=42;
+  const sx = x => L + (x-o.x0)/(o.x1-o.x0)*(W-L-Rr);
+  const sy = y => H-B - (y-o.y0)/(o.y1-o.y0)*(H-T-B);
+  let g = "";
+  for (let y=o.y0; y<=o.y1+1e-9; y+=o.yGrid){
+    const major = Math.abs(((y-o.y0)/o.yLab) - Math.round((y-o.y0)/o.yLab)) < 1e-6;
+    g += `<line class="${major?"gm":"gn"}" x1="${L}" x2="${W-Rr}" y1="${sy(y)}" y2="${sy(y)}"/>`;
+    if (major) g += `<text class="tl" x="${L-7}" y="${sy(y)+4}" text-anchor="end">${fmt(y)}</text>`;
+  }
+  for (let x=o.x0; x<=o.x1+1e-9; x+=o.xGrid){
+    const major = Math.abs(((x-o.x0)/o.xLab) - Math.round((x-o.x0)/o.xLab)) < 1e-6;
+    g += `<line class="${major?"gm":"gn"}" x1="${sx(x)}" x2="${sx(x)}" y1="${T}" y2="${H-B}"/>`;
+    if (major) g += `<text class="tl" x="${sx(x)}" y="${H-B+19}" text-anchor="middle">${fmt(x)}</text>`;
+  }
+  g += `<line class="ax" x1="${L}" x2="${W-Rr}" y1="${sy(o.y0)}" y2="${sy(o.y0)}"/><line class="ax" x1="${L}" x2="${L}" y1="${T-6}" y2="${H-B}"/>`;
+  g += `<text class="tt" x="${L}" y="${T-12}">${o.yTitle}</text><text class="tt" x="${W-Rr}" y="${H-4}" text-anchor="end">${o.xTitle}</text>`;
+  return { sx, sy, svg: inner => `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||"Diagramm"}">${g}${inner}</svg>` };
+}
+const line = (c,x0,y0,x1,y1,cls="ln") => `<line class="${cls}" x1="${c.sx(x0)}" y1="${c.sy(y0)}" x2="${c.sx(x1)}" y2="${c.sy(y1)}"/>`;
+const dot = (c,x,y,cls="pt",lab="") => `<circle class="${cls}" cx="${c.sx(x)}" cy="${c.sy(y)}" r="5"/>` + (lab?`<text class="lab" x="${c.sx(x)+8}" y="${c.sy(y)-8}">${lab}</text>`:"");
+
+/* ---------- Übungen ---------- */
+const M = [];
+
+/* B1 · Proportional oder nicht? */
+const POOL = [
+  ["Gewicht von Käse → Preis", 1, "Doppelt so viel Käse kostet doppelt so viel."],
+  ["Anzahl Brötchen → Preis", 1, "Jedes Brötchen kostet gleich viel."],
+  ["Liter Benzin → Preis", 1, "Jeder Liter kostet gleich viel."],
+  ["Anzahl Ziegelsteine → Gewicht", 1, "Jeder Ziegel wiegt gleich viel."],
+  ["Anzahl Hefte → Preis", 1, "Jedes Heft kostet gleich viel."],
+  ["Fahrzeit → Strecke (immer gleich schnell)", 1, "In doppelter Zeit fährt man doppelt so weit."],
+  ["Menge Mehl → Anzahl Pfannkuchen", 1, "Mit doppelt so viel Mehl backt man doppelt so viele."],
+  ["Alter eines Menschen → Körpergröße", 0, "Mit 20 Jahren ist man nicht doppelt so groß wie mit 10."],
+  ["Alter eines Baumes → Höhe", 0, "Ein Baum wächst nicht jedes Jahr gleich viel."],
+  ["Seitenlänge eines Quadrats → Fläche", 0, "Doppelte Seite gibt die 4-fache Fläche."],
+  ["Gewicht eines Briefes → Porto", 0, "Das Porto steigt in Stufen, nicht gleichmäßig."],
+  ["Uhrzeit → Temperatur", 0, "Die Temperatur steigt und fällt."],
+  ["Anzahl Kinder → Stücke Kuchen pro Kind", 0, "Mehr Kinder bekommen weniger. Das ist umgekehrt proportional."]
+];
+M.push({ id:"B1", level:"basis", title:"Proportional oder nicht?", short:"Zuordnungen aus dem Alltag einordnen",
+  gen(){ const y = shuffle(POOL.filter(p=>p[1])).slice(0,3), n = shuffle(POOL.filter(p=>!p[1])).slice(0,3); return {items: shuffle(y.concat(n))}; },
+  render(t){ return `<p class="task-text">Ist die Zuordnung proportional? Frag dich: Wird aus dem Doppelten auch das Doppelte?</p>
+    <div class="rows">${t.items.map((it,i)=>`<div class="row"><span>${it[0]}</span><div class="choices">
+      <button class="ch" data-g="r${i}" data-ok="${it[1]?1:0}">proportional</button><button class="ch" data-g="r${i}" data-ok="${it[1]?0:1}">nicht proportional</button></div></div>`).join("")}</div>`; },
+  tip(t,n){ return n<2 ? "Stell dir vor, die erste Größe wird verdoppelt. Wird die zweite Größe dann auch genau verdoppelt?" : "Bei proportional kostet, wiegt oder dauert jedes Stück gleich viel."; },
+  sol(t){ return `<ol>${t.items.map(it=>`<li>${it[0]}: <b>${it[1]?"proportional":"nicht proportional"}</b>. ${it[2]}</li>`).join("")}</ol>`; }
+});
+
+/* B2 · Tabelle nach Regel (y = 2x, 3x, ½x …) */
+const RULES = [[2,"doppelt so groß wie x"],[3,"dreimal so groß wie x"],[4,"viermal so groß wie x"],[5,"fünfmal so groß wie x"],[10,"zehnmal so groß wie x"],[.5,"halb so groß wie x"]];
+M.push({ id:"B2", level:"basis", title:"Tabellen nach Regel", short:"y ist doppelt, dreimal oder halb so groß wie x",
+  gen(){ const rs = shuffle(RULES).slice(0,3); return {rs}; },
+  render(t){
+    return `<p class="task-text">Fülle die Tabellen nach der Regel aus.</p><div class="tbls">${t.rs.map(([f,txt],k)=>{
+      const xs = f===.5 ? [2,4,6,8,10] : [1,2,3,4,5];
+      return `<div class="tbl-wrap"><table class="wt"><caption>${"abc"[k]}) y ist ${txt}</caption><tr><th>x</th><th>y</th></tr>
+      ${xs.map((x,i)=>`<tr><td>${x}</td><td>${i?inp(x*f):fmt(x*f)}</td></tr>`).join("")}</table></div>`; }).join("")}</div>`;
+  },
+  tip(t,n){ return n<2 ? "Lies die Regel: „doppelt so groß“ heißt mal 2, „halb so groß“ heißt geteilt durch 2." : `Rechne für jede Zeile: ${t.rs.map(([f])=>f===.5?"x : 2":"x · "+f).join(", ")}.`; },
+  sol(t){ return `<ol>${t.rs.map(([f,txt])=>`<li>${txt}: ${(f===.5?[2,4,6,8,10]:[1,2,3,4,5]).map(x=>`${x} → ${fmt(x*f)}`).join(", ")}</li>`).join("")}</ol>`; }
+});
+
+/* B3 · Von 1 aus weiterrechnen (Rohr, Brötchen, Saft) */
+const UNIT = [
+  {t:"Ein Meter Rohr wiegt {p} kg.", xh:"Länge (m)", yh:"Gewicht (kg)", ps:[1.5,2.5,0.5,3,1.2]},
+  {t:"Ein Brötchen kostet {p} €.", xh:"Anzahl Brötchen", yh:"Preis (€)", ps:[0.4,0.5,0.6,0.8,0.35]},
+  {t:"Ein Liter Saft kostet {p} €.", xh:"Liter", yh:"Preis (€)", ps:[1.2,1.5,2,1.8]},
+  {t:"Ein Paket Papier wiegt {p} kg.", xh:"Anzahl Pakete", yh:"Gewicht (kg)", ps:[2.5,1.5,3]}
+];
+M.push({ id:"B3", level:"basis", title:"Von 1 aus weiterrechnen", short:"Der Wert für 1 ist bekannt: Tabelle ausfüllen",
+  gen(){ const u = pickOne(UNIT); return {u, p: pickOne(u.ps)}; },
+  render(t){ const xs=[1,2,3,4,5,6,8,10];
+    return `<p class="task-text">${t.u.t.replace("{p}",fmt(t.p))} Ergänze die Tabelle.</p>
+    <div class="tbl-wrap"><table class="wt"><tr><th>${t.u.xh}</th>${xs.map(x=>`<td>${x}</td>`).join("")}</tr>
+    <tr><th>${t.u.yh}</th>${xs.map((x,i)=>`<td>${i?inp(x*t.p):fmt(t.p)}</td>`).join("")}</tr></table></div>`; },
+  tip(t,n){ return n<2 ? `Für 2 rechnest du ${fmt(t.p)} · 2, für 3 rechnest du ${fmt(t.p)} · 3 …` : `Du kannst auch immer ${fmt(t.p)} dazuzählen: ${fmt(t.p)}, ${fmt(2*t.p)}, ${fmt(3*t.p)} …`; },
+  sol(t){ return `<ol>${[2,3,4,5,6,8,10].map(x=>`<li>${fmt(t.p)} · ${x} = ${fmt(t.p*x)}</li>`).join("")}</ol>`; }
+});
+
+/* B4 · Flugzeug: Graph ablesen */
+M.push({ id:"B4", level:"basis", title:"Flugzeug: Graph ablesen", short:"Strecke nach 1, 2, 3 … Stunden ablesen",
+  gen(){ return {v: pickOne([400,600,800])}; },
+  render(t){
+    const c = chart({x0:0,x1:5,y0:0,y1:4000,yGrid:200,yLab:1000,xGrid:.5,xLab:1,xTitle:"Zeit in h",yTitle:"Strecke in km",aria:"Graph Flugzeug",h:320});
+    return `<p class="task-text">Ein Flugzeug fliegt immer gleich schnell. Lies ab, wie weit es nach 1, 2, 3, 4 und 5 Stunden geflogen ist.</p>
+    <div class="chart-wrap">${c.svg(line(c,0,0,5,5*t.v))}</div>
+    <div class="tbl-wrap"><table class="wt"><tr><th>Zeit (h)</th>${[1,2,3,4,5].map(h=>`<td>${h}</td>`).join("")}</tr>
+    <tr><th>Strecke (km)</th>${[1,2,3,4,5].map(h=>`<td>${inp(h*t.v,"")}</td>`).join("")}</tr></table></div>`; },
+  tip(t,n){ return n<2 ? "Geh bei 1 h nach oben bis zur Linie und dann nach links. Jede dünne Linie bedeutet 200 km." : `Nach 1 Stunde sind es ${t.v} km. Nach 2 Stunden ist es doppelt so viel.`; },
+  sol(t){ return `<ol><li>Nach 1 h: ${t.v} km</li><li>Dann immer + ${t.v}: ${[1,2,3,4,5].map(h=>h*t.v).join(", ")} km</li></ol>`; }
+});
+
+/* M1 · Ein Wertepaar gegeben: Tabelle ergänzen */
+const PAIR = [["Kekse (Packungen)","Preis (€)"],["Schokoriegel (Anzahl)","Preis (€)"],["Kuchen (Anzahl)","Preis (€)"],["Kinokarten (Anzahl)","Preis (€)"]];
+M.push({ id:"M1", level:"mittel", title:"Ein Wertepaar ist gegeben", short:"Über den Wert für 1 die ganze Tabelle füllen",
+  gen(){ const [xh,yh] = pickOne(PAIR); const u = pickOne([0.5,0.8,1.2,1.5,2.5,0.9,1.1,3]); const k = pickOne([2,3,4,6]); return {xh,yh,u,k}; },
+  render(t){ const xs=[1,2,3,4,5,6];
+    return `<p class="task-text">${t.k} ${t.xh.split(" ")[0]} kosten ${eur(t.k*t.u)} €. Ergänze die Tabelle.</p>
+    <div class="tbl-wrap"><table class="wt"><tr><th>${t.xh}</th><th>${t.yh}</th></tr>
+    ${xs.map(x=>`<tr><td>${x}</td><td>${x===t.k?eur(t.k*t.u):inp(x*t.u)}</td></tr>`).join("")}</table></div>`; },
+  tip(t,n){ return n<2 ? `Rechne zuerst den Preis für 1: ${eur(t.k*t.u)} : ${t.k}.` : `Für 1 kostet es ${eur(t.u)} €. Für jede Zeile rechnest du ${eur(t.u)} · Anzahl.`; },
+  sol(t){ return `<ol><li>Für 1: ${eur(t.k*t.u)} € : ${t.k} = ${eur(t.u)} €</li>${[1,2,3,4,5,6].filter(x=>x!==t.k).map(x=>`<li>${x}: ${eur(t.u)} · ${x} = ${eur(t.u*x)} €</li>`).join("")}</ol>`; }
+});
+
+/* M2 · Tabelle mit Rechenpfeilen */
+M.push({ id:"M2", level:"mittel", title:"Tabelle mit Rechenpfeilen", short:"Mit · und : von einem Wertepaar zum nächsten",
+  gen(){
+    const r = pickOne([1.5,2,2.5,3,4,6]);
+    const base = pickOne([[1,2,6,12,18,24],[2,4,8,16,24,40],[1,3,6,12,24,48],[2,6,12,24,36,60]]);
+    // erste Spalte voll gegeben, sonst abwechselnd oben oder unten leer
+    const hide = base.map((_,i)=> i===0 ? "" : (i%2 ? "y" : "x"));
+    return {r, xs: base, hide};
+  },
+  render(t){
+    const f = t.xs.map((x,i)=> i===0 ? "" : (t.xs[i]%t.xs[i-1]===0 ? "· "+(t.xs[i]/t.xs[i-1]) : ""));
+    return `<p class="task-text">Die Zuordnung ist proportional. Ergänze die fehlenden Werte. Die roten Pfeile zeigen, wie du rechnen kannst.</p>
+    <div class="tbl-wrap"><table class="wt">
+      <tr><th></th>${f.map(s=>`<td class="arrow">${s?s+" →":""}</td>`).join("")}</tr>
+      <tr><th>1. Größe</th>${t.xs.map((x,i)=>`<td>${t.hide[i]==="x"?inp(x):x}</td>`).join("")}</tr>
+      <tr><th>2. Größe</th>${t.xs.map((x,i)=>`<td>${t.hide[i]==="y"?inp(x*t.r):fmt(x*t.r)}</td>`).join("")}</tr>
+      <tr><th></th>${f.map(s=>`<td class="arrow">${s?s+" →":""}</td>`).join("")}</tr>
+    </table></div>`; },
+  tip(t,n){ return n<2 ? "Was du oben rechnest, rechnest du unten auch. Steht oben · 2, dann rechnest du unten auch · 2." : `Die 2. Größe ist immer ${fmt(t.r)}-mal so groß wie die 1. Größe. Unten: · ${fmt(t.r)}. Oben: : ${fmt(t.r)}.`; },
+  sol(t){ return `<ol><li>Faktor: ${fmt(t.xs[0]*t.r)} : ${t.xs[0]} = ${fmt(t.r)}</li>${t.xs.map((x,i)=>t.hide[i]==="y"?`<li>${x} · ${fmt(t.r)} = ${fmt(x*t.r)}</li>`:t.hide[i]==="x"?`<li>${fmt(x*t.r)} : ${fmt(t.r)} = ${x}</li>`:"").join("")}</ol>`; }
+});
+
+/* M3 · Sind die Tabellen proportional? */
+M.push({ id:"M3", level:"mittel", title:"Tabellen prüfen", short:"Mit dem Quotienten prüfen, ob es proportional ist",
+  gen(){
+    const mk = (prop) => {
+      const r = pickOne([0.5,1.5,2,2.5,3,4]); const xs = shuffle([1,2,3,4,5,6,8,10]).slice(0,4).sort((a,b)=>a-b);
+      let ys = xs.map(x=>x*r);
+      if (!prop){ if (Math.random()<.5){ const i=R(1,3); ys[i] = ys[i] + pickOne([1,-1,2]) * (r<1?0.5:1); } else { const c = R(1,3); ys = xs.map(x=>x+c); } }
+      return {xs, ys, prop, h:pickOne([["Anzahl","Preis (€)"],["Länge (m)","Gewicht (kg)"],["x","y"],["Zeit (min)","Weg (km)"]])};
+    };
+    const props = shuffle([true,false,Math.random()<.5]);
+    return {tb: props.map(mk)};
+  },
+  render(t){ return `<p class="task-text">Ist die Tabelle proportional? Rechne bei jedem Wertepaar: 2. Wert : 1. Wert. Ist das Ergebnis immer gleich?</p>
+    ${t.tb.map((b,k)=>`<div class="row"><div class="tbl-wrap"><table class="wt"><tr><th>${b.h[0]}</th>${b.xs.map(x=>`<td>${fmt(x)}</td>`).join("")}</tr><tr><th>${b.h[1]}</th>${b.ys.map(y=>`<td>${fmt(y)}</td>`).join("")}</tr></table></div>
+    <div class="choices"><button class="ch" data-g="t${k}" data-ok="${b.prop?1:0}">proportional</button><button class="ch" data-g="t${k}" data-ok="${b.prop?0:1}">nicht proportional</button></div></div>`).join("")}`; },
+  tip(t,n){ const b=t.tb[0]; return n<2 ? `Beispiel erste Tabelle: ${fmt(b.ys[0])} : ${fmt(b.xs[0])} = ${fmt(b.ys[0]/b.xs[0])}. Rechne genauso für die anderen Paare.` : "Wenn nur ein einziges Paar ein anderes Ergebnis hat, ist die Tabelle nicht proportional."; },
+  sol(t){ return `<ol>${t.tb.map((b,k)=>`<li>${"abc"[k]}) Quotienten: ${b.xs.map((x,i)=>fmt(b.ys[i]/x)).join(", ")} → <b>${b.prop?"proportional":"nicht proportional"}</b></li>`).join("")}</ol>`; }
+});
+
+/* M4 · Graph: Farbe und Wandfläche */
+M.push({ id:"M4", level:"mittel", title:"Farbe und Wandfläche", short:"Am Graphen in beide Richtungen ablesen",
+  gen(){ const k = pickOne([4,5]); const a = k*R(2,8), l = R(2,9); return {k, a, l}; },
+  render(t){
+    const c = chart({x0:0,x1:10*t.k,y0:0,y1:10,yGrid:1,yLab:2,xGrid:t.k,xLab:2*t.k,xTitle:"Wandfläche in m²",yTitle:"Farbe in Liter",aria:"Graph Farbe",h:320});
+    return `<p class="task-text">Der Graph zeigt, wie viel Farbe man für eine Wand braucht.</p>
+    <div class="chart-wrap">${c.svg(line(c,0,0,10*t.k,10))}</div>
+    <div class="q"><p class="q-line">a) Für ${t.a} m² Wandfläche braucht man ${inp(t.a/t.k)} Liter Farbe.</p>
+    <p class="q-line">b) ${t.l} Liter Farbe reichen für ${inp(t.l*t.k)} m² Wandfläche.</p></div>`; },
+  tip(t,n){ return n<2 ? `Für a) suchst du ${t.a} m² unten, gehst nach oben zur Linie und dann nach links. Jede senkrechte Linie bedeutet ${t.k} m².` : `Für b) gehst du andersherum: links bei ${t.l} Liter starten, nach rechts zur Linie, dann nach unten. 1 Liter reicht für ${t.k} m².`; },
+  sol(t){ return `<ol><li>1 Liter reicht für ${t.k} m².</li><li>a) ${t.a} : ${t.k} = ${t.a/t.k} Liter</li><li>b) ${t.l} · ${t.k} = ${t.l*t.k} m²</li></ol>`; }
+});
+
+/* M5 · Punkte auf einer Geraden */
+M.push({ id:"M5", level:"mittel", title:"Punkte auf der Geraden", short:"Fehlende Koordinaten mit dem Faktor finden",
+  gen(){
+    const m = pickOne([0.5,2,1.5,3]);
+    const xsOk = [1,2,3,4,5,6,7,8,9,10,12,14,16].filter(x=>Number.isInteger(x*m) && x*m<=16 && x*m>0);
+    const [ax,b1,b2,c3] = shuffle(xsOk).slice(0,4);
+    return {m, ax, b1, b2, c3};
+  },
+  render(t){
+    const c = chart({x0:0,x1:16,y0:0,y1:16,yGrid:1,yLab:2,xGrid:1,xLab:2,xTitle:"x",yTitle:"y",aria:"Gerade durch A",w:420,h:420});
+    const xe = Math.min(16, 16/t.m);
+    return `<p class="task-text">Der Punkt A liegt auf einer Geraden durch den Nullpunkt. Die Punkte B, C und D liegen auf derselben Geraden. Ergänze die fehlenden Koordinaten.</p>
+    <div class="chart-wrap">${c.svg(line(c,0,0,xe,xe*t.m,"lnB")+dot(c,0,0,"ptB")+dot(c,t.ax,t.ax*t.m,"pt","A"))}</div>
+    <div class="q"><p class="q-line"><b>A(${t.ax} | ${fmt(t.ax*t.m)})</b></p>
+    <p class="q-line">B(${t.b1} | ${inp(t.b1*t.m,"sm")})</p>
+    <p class="q-line">C(${t.b2} | ${inp(t.b2*t.m,"sm")})</p>
+    <p class="q-line">D(${inp(t.c3,"sm")} | ${fmt(t.c3*t.m)})</p></div>`; },
+  tip(t,n){ return n<2 ? `Bei A gilt: y : x = ${fmt(t.ax*t.m)} : ${t.ax} = ${fmt(t.m)}. Das gilt für jeden Punkt auf der Geraden.` : `Also: y = x · ${fmt(t.m)}. Bei D rechnest du andersherum: x = y : ${fmt(t.m)}.`; },
+  sol(t){ return `<ol><li>Faktor: ${fmt(t.ax*t.m)} : ${t.ax} = ${fmt(t.m)}</li><li>B: ${t.b1} · ${fmt(t.m)} = ${fmt(t.b1*t.m)}</li><li>C: ${t.b2} · ${fmt(t.m)} = ${fmt(t.b2*t.m)}</li><li>D: ${fmt(t.c3*t.m)} : ${fmt(t.m)} = ${t.c3}</li></ol>`; }
+});
+
+/* M6 · Rechentabelle (Dreisatz mit Bögen) */
+const RT = [
+  {t:"Aus einem Wasserhahn strömen {a} Liter Wasser in {A} Sekunden. Wie lange dauert es, bis ein {b}-Liter-Eimer voll ist?", l:"Liter", r:"Zeit (s)", ans:"Der Eimer ist nach {x} Sekunden voll.", u:[2,3,4,5]},
+  {t:"Ein Drucker druckt {a} Seiten in {A} Sekunden. Wie lange braucht er für {b} Seiten?", l:"Seiten", r:"Zeit (s)", ans:"Für {b} Seiten braucht er {x} Sekunden.", u:[2,3,4,5,6]},
+  {t:"{a} Hefte kosten {A} €. Wie viel kosten {b} Hefte?", l:"Hefte", r:"Preis (€)", ans:"{b} Hefte kosten {x} €.", u:[2,3,4]},
+  {t:"{a} Kisten Äpfel wiegen {A} kg. Wie viel wiegen {b} Kisten?", l:"Kisten", r:"Gewicht (kg)", ans:"{b} Kisten wiegen {x} kg.", u:[5,6,8,12]}
+];
+M.push({ id:"M6", level:"mittel", title:"Rechentabelle mit Bögen", short:"Dreisatz: links und rechts mit der gleichen Zahl rechnen",
+  gen(){ const c = pickOne(RT); const u = pickOne(c.u); const a = pickOne([3,4,5,6,7,8]); let b; do { b = R(2,20); } while (b===a); return {c,u,a,b,A:a*u}; },
+  render(t){
+    const side = (sym, cls) => `<span class="side">${sym}${inp(sym===":"?t.a:t.b,"sm")}</span>`;
+    return `<p class="task-text">${t.c.t.replace("{a}",t.a).replace("{A}",t.A).replace("{b}",t.b)}</p>
+    <p class="muted">Fülle die Rechentabelle aus. Links und rechts rechnest du immer mit derselben Zahl.</p>
+    <div class="tbl-wrap"><div class="rt">
+      <span></span><div class="c h">${t.c.l}</div><div class="c h">${t.c.r}</div><span></span>
+      <span></span><div class="c">${t.a}</div><div class="c">${t.A}</div><span></span>
+      ${side(":")}<div class="c">1</div><div class="c">${inp(t.u,"sm")}</div>${side(":")}
+      ${side("·")}<div class="c">${t.b}</div><div class="c">${inp(t.u*t.b,"sm")}</div>${side("·")}
+    </div></div>
+    <p class="q-line">Antwort: ${t.c.ans.replace("{b}",t.b).replace("{x}",inp(t.u*t.b))}</p>`; },
+  tip(t,n){ return n<2 ? `Erst auf 1 rechnen: links ${t.a} : ${t.a} = 1. Rechts rechnest du auch : ${t.a}.` : `Dann von 1 auf ${t.b}: links · ${t.b}, rechts auch · ${t.b}.`; },
+  sol(t){ return `<ol><li>${t.a} → ${t.A} &nbsp; | : ${t.a}</li><li>1 → ${t.u} &nbsp; | · ${t.b}</li><li>${t.b} → ${t.u*t.b}</li></ol>`; }
+});
+
+/* E1 · Dreisatz-Textaufgaben mit Kommazahlen */
+const TX = [
+  {t:"Ein Laden bietet {a} kg Kartoffeln für {A} € an. Wie viel kosten {b} kg?", one:"1 kg kostet", res:"{b} kg kosten", unit:"€", us:[0.45,0.63,0.8,1.2,0.9], as:[5,10], bs:[3,4,6,7,8]},
+  {t:"Eine Lehrerin zahlt für {a} Kinder Eis. Das kostet {A} €. Wie viel kostet das Eis für {b} Kinder?", one:"1 Kind kostet", res:"{b} Kinder kosten", unit:"€", us:[1.2,1.5,2.4,1.8], as:[10,12,15,16,20], bs:[18,24,25,27]},
+  {t:"{a} m Stoff kosten {A} €. Wie viel kosten {b} m?", one:"1 m kostet", res:"{b} m kosten", unit:"€", us:[4.5,6.5,3.2,7.5], as:[3,4,5], bs:[2,6,7,8]},
+  {t:"Für {a} Liter Saft zahlt man {A} €. Wie viel kosten {b} Liter?", one:"1 Liter kostet", res:"{b} Liter kosten", unit:"€", us:[1.15,1.35,0.95], as:[4,6], bs:[3,5,9,10]}
+];
+M.push({ id:"E1", level:"experte", title:"Textaufgaben mit Kommazahlen", short:"Dreisatz mit Geldbeträgen und Zwischenschritt",
+  gen(){ const c = pickOne(TX); const u = pickOne(c.us), a = pickOne(c.as), b = pickOne(c.bs); return {c,u,a,b,A:rd(a*u)}; },
+  render(t){ const T = s => s.replace("{a}",t.a).replace("{A}",eur(t.A)).replace("{b}",t.b);
+    return `<p class="task-text">${T(t.c.t)}</p>
+    <div class="q"><p class="q-line">1. ${t.c.one} ${inp(t.u)} ${t.c.unit}.</p>
+    <p class="q-line">2. ${T(t.c.res)} ${inp(t.u*t.b)} ${t.c.unit}.</p></div>`; },
+  tip(t,n){ return n<2 ? `Erst auf 1 rechnen: ${eur(t.A)} : ${t.a}. Tipp: Rechne in Cent, das ist oft leichter.` : `Für 1 sind es ${eur(t.u)} €. Jetzt · ${t.b}.`; },
+  sol(t){ return `<ol><li>${eur(t.A)} € : ${t.a} = ${eur(t.u)} €</li><li>${eur(t.u)} € · ${t.b} = ${eur(t.u*t.b)} €</li></ol>`; }
+});
+
+/* ======================================================================
+   Gemeinsamer Rahmen: Anmeldung, Fortschritt, Nachweis, Lehrkraft-Ansicht
+   ====================================================================== */
+const LV = {basis:"Basis", mittel:"Mittel", experte:"Experte"};
+let S = {name:"", klasse:"", prog:{}};
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(APP.store)||"{}")); } catch(e){}
+const save = () => { try { localStorage.setItem(APP.store, JSON.stringify(S)); } catch(e){} };
+const P = id => (S.prog[id] = S.prog[id] || {s:0,h:0,w:0});
+const stars = id => Math.min(3, (S.prog[id]||{}).s||0);
+const show = id => { ["login","home","mod","proof","teacher"].forEach(s => $(s).hidden = s!==id); window.scrollTo({top:0}); };
+
+function updateTop(){
+  const total = M.length*3, got = M.reduce((a,m)=>a+stars(m.id),0);
+  $("progBar").style.width = (got/total*100)+"%"; $("progTxt").textContent = `${got} / ${total} Sterne`;
+}
+
+/* Anmeldung */
+function doLogin(){
+  const n = $("inName").value.trim().replace(/\s+/g," ");
+  if (n.length < 3 || !n.includes(" ")){ $("loginErr").textContent = "Bitte schreib deinen Vornamen und Nachnamen."; $("inName").focus(); return; }
+  S.name = n; S.klasse = $("inClass").value.trim(); save(); renderHome(); show("home");
+}
+$("loginBtn").addEventListener("click", doLogin);
+["inName","inClass"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key==="Enter") doLogin(); }));
+$("changeName").addEventListener("click", () => { $("inName").value = S.name; $("inClass").value = S.klasse; show("login"); });
+
+/* Übersicht */
+function renderHome(){
+  $("whoName").textContent = S.name + (S.klasse ? " · " + S.klasse : "");
+  $("groups").innerHTML = Object.keys(LV).map(l => `<div class="group"><span class="lvl ${l}">${l==="basis"?"●":l==="mittel"?"●●":"●●●"} ${LV[l]}</span>
+    <div class="cards">${M.filter(m=>m.level===l).map(m=>`<button class="card" data-id="${m.id}"><strong>${m.title}</strong><small>${m.short}</small>
+    <span class="stars" aria-label="${stars(m.id)} von 3 Sternen">${[0,1,2].map(i=>`<span class="${i<stars(m.id)?"on":""}">★</span>`).join("")}</span></button>`).join("")}</div></div>`).join("");
+  $("groups").querySelectorAll(".card").forEach(b => b.addEventListener("click", () => openMod(b.dataset.id)));
+  $("doneBanner").hidden = !M.every(m=>stars(m.id)===3);
+  $("doneBanner").textContent = `Alle Übungen mit 3 Sternen geschafft, ${S.name.split(" ")[0]}! Zeig deinen Nachweis deiner Lehrkraft.`;
+  updateTop();
+}
+document.querySelectorAll(".back-home").forEach(b => b.addEventListener("click", () => { renderHome(); show("home"); }));
+
+/* Übung */
+let cur = null;
+function say(text, mood){ $("tutorText").textContent = text; $("tutor").className = "tutor" + (mood?" "+mood:""); }
+function openMod(id){
+  const m = M.find(x=>x.id===id); cur = {m};
+  $("modTitle").textContent = m.title; $("modLvl").className = "lvl " + m.level; $("modLvl").textContent = LV[m.level];
+  show("mod"); newTask();
+}
+function newTask(){
+  const m = cur.m; cur.t = m.gen(); cur.wrong = 0; cur.tips = 0; cur.done = false; cur.helped = false;
+  const body = $("modBody"); body.innerHTML = m.render(cur.t);
+  $("solBox").hidden = true; $("solBtn").hidden = true; $("checkBtn").hidden = false;
+  $("modCount").textContent = `★ ${stars(m.id)} / 3`;
+  say("Löse die Aufgabe. Wenn du nicht weiterkommst, tippe auf „Tipp“.");
+  body.querySelectorAll(".ch[data-g]").forEach(b => b.addEventListener("click", () => {
+    body.querySelectorAll(`.ch[data-g="${b.dataset.g}"]`).forEach(x => x.classList.remove("on","ok","bad")); b.classList.add("on"); }));
+  body.querySelectorAll("input.in").forEach(i => { i.addEventListener("input", () => i.classList.remove("ok","bad")); i.addEventListener("keydown", e => { if (e.key==="Enter") check(); }); });
+  if (m.after) m.after(cur.t, body);
+}
+function genericCheck(root){
+  let ok = true, empty = 0;
+  root.querySelectorAll("input.in").forEach(i => {
+    const v = num(i.value), a = num(i.dataset.ans); if (v===null) empty++;
+    const good = v!==null && Math.abs(v-a) < 0.006;
+    i.classList.toggle("ok", good); i.classList.toggle("bad", !good); if (!good) ok = false;
+  });
+  new Set([...root.querySelectorAll(".ch[data-g]")].map(b=>b.dataset.g)).forEach(gn => {
+    const on = root.querySelector(`.ch[data-g="${gn}"].on`);
+    if (!on){ empty++; ok = false; return; }
+    const good = on.dataset.ok==="1"; on.classList.toggle("ok", good); on.classList.toggle("bad", !good); if (!good) ok = false;
+  });
+  return {ok, msg: empty ? "Es fehlen noch Antworten. Fülle alle Felder aus." : "Die roten Antworten stimmen noch nicht. Die grünen sind schon richtig."};
+}
+function check(){
+  if (cur.done) return;
+  const m = cur.m, res = m.check ? m.check(cur.t, $("modBody")) : genericCheck($("modBody")), p = P(m.id);
+  if (res.ok){
+    cur.done = true;
+    if (cur.helped) p.h++; else p.s++;
+    S.last = Date.now(); save();
+    $("modCount").textContent = `★ ${stars(m.id)} / 3`; updateTop();
+    say(cur.helped ? "Richtig! Diese Aufgabe zählt nicht als Stern, weil du den Lösungsweg angesehen hast. Probier eine neue Aufgabe." :
+      `${pickOne(praise)} ${stars(m.id)>=3 ? "Du hast alle 3 Sterne für diese Übung." : "Mach gleich eine neue Aufgabe."}`, "good");
+    $("checkBtn").hidden = true; $("solBtn").hidden = true; $("newBtn").focus();
+    return;
+  }
+  cur.wrong++; p.w++; save();
+  say(res.msg + " Tipp: " + m.tip(cur.t, cur.wrong), "bad");
+  if (cur.wrong >= 2) $("solBtn").hidden = false;
+}
+$("checkBtn").addEventListener("click", check);
+$("tipBtn").addEventListener("click", () => { cur.tips++; say("Tipp: " + cur.m.tip(cur.t, cur.tips)); if (cur.tips>=2) $("solBtn").hidden = false; });
+$("solBtn").addEventListener("click", () => { cur.helped = true; $("solBox").innerHTML = `<h3>Lösungsweg</h3>${cur.m.sol(cur.t)}<p class="muted">Trage die Lösung jetzt selbst ein und prüfe.</p>`; $("solBox").hidden = false; });
+$("newBtn").addEventListener("click", newTask);
+$("backBtn").addEventListener("click", () => { renderHome(); show("home"); });
+
+/* Nachweis-Code: Daten + Prüfsumme, damit Änderungen auffallen */
+const SALT = "mathe7-zuordnung-§k";
+function hash(s){ let h = 0x811c9dc5; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h>>>0).toString(36).toUpperCase().padStart(7,"0"); }
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(s)));
+function makeCode(){
+  const data = {n:S.name, k:S.klasse, t:Date.now(), p:M.map(m=>{ const q=S.prog[m.id]||{s:0,h:0,w:0}; return [q.s,q.h,q.w]; })};
+  const js = JSON.stringify(data);
+  return `${APP.id}-${b64e(js)}-${hash(js+SALT)}`;
+}
+function readCode(code){
+  const parts = code.trim().split("-");
+  if (parts.length !== 3 || parts[0] !== APP.id) return {err:"Kein Code für diese App"};
+  try { const js = b64d(parts[1]); const d = JSON.parse(js); return {d, valid: hash(js+SALT)===parts[2]}; }
+  catch(e){ return {err:"Code unvollständig"}; }
+}
+const dt = t => new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const starStr = n => "★".repeat(Math.min(3,n)) + "☆".repeat(3-Math.min(3,n));
+
+$("proofBtn").addEventListener("click", () => {
+  $("pfName").textContent = S.name; $("pfClass").textContent = (S.klasse ? "Klasse " + S.klasse + " · " : "") + APP.title;
+  $("pfDate").textContent = "Stand: " + dt(Date.now());
+  $("pfTable").innerHTML = `<tr><th>Übung</th><th>Stufe</th><th class="n">Sterne</th><th class="n">richtig</th><th class="n">mit Lösungsweg</th></tr>` +
+    M.map(m=>{ const q=S.prog[m.id]||{s:0,h:0}; return `<tr><td>${m.title}</td><td>${LV[m.level]}</td><td class="n">${starStr(q.s)}</td><td class="n">${q.s}</td><td class="n">${q.h}</td></tr>`; }).join("");
+  const got = M.reduce((a,m)=>a+stars(m.id),0), solved = M.reduce((a,m)=>a+((S.prog[m.id]||{}).s||0),0);
+  $("pfSum").innerHTML = `<b>${got} von ${M.length*3} Sternen</b> · ${solved} Aufgaben selbst richtig gelöst · ${M.filter(m=>stars(m.id)===3).length} von ${M.length} Übungen komplett`;
+  $("pfCode").value = makeCode(); $("copyMsg").textContent = "";
+  show("proof");
+});
+$("copyBtn").addEventListener("click", () => {
+  const ta = $("pfCode");
+  const fallback = () => { ta.focus(); ta.select(); $("copyMsg").textContent = "Der Code ist markiert. Kopiere ihn jetzt mit Strg+C oder lange drücken → Kopieren."; };
+  try { navigator.clipboard.writeText(ta.value).then(() => $("copyMsg").textContent = "Kopiert!", fallback); } catch(e){ fallback(); }
+});
+
+/* Lehrkraft-Ansicht */
+$("teacherBtn").addEventListener("click", () => show("teacher"));
+$("tcBtn").addEventListener("click", () => {
+  const lines = $("tcIn").value.split(/\s+/).map(s=>s.trim()).filter(Boolean);
+  const rows = lines.map(readCode);
+  const ok = rows.filter(r=>r.d).sort((a,b)=>a.d.n.localeCompare(b.d.n,"de"));
+  $("tcTable").innerHTML = `<tr><th>Name</th><th>Klasse</th>${M.map(m=>`<th class="n" title="${m.title}">${m.id}</th>`).join("")}<th class="n">Sterne</th><th>Stand</th></tr>` +
+    ok.map(r=>{ const d=r.d, tot=d.p.reduce((a,q)=>a+Math.min(3,q[0]),0);
+      return `<tr><td>${d.n.replace(/</g,"&lt;")}${r.valid?"":` <span class="bad-code">(Code verändert!)</span>`}</td><td>${(d.k||"").replace(/</g,"&lt;")}</td>
+      ${d.p.map(q=>`<td class="n" title="${q[0]} richtig, ${q[1]} mit Lösungsweg, ${q[2]} Fehlversuche">${starStr(q[0])}</td>`).join("")}<td class="n"><b>${tot}</b> / ${M.length*3}</td><td>${dt(d.t)}</td></tr>`; }).join("") +
+    rows.filter(r=>r.err).map(r=>`<tr><td colspan="${M.length+4}" class="bad-code">Ein Code konnte nicht gelesen werden: ${r.err}</td></tr>`).join("");
+  $("tcLegend").textContent = M.map(m=>`${m.id} = ${m.title}`).join(" · ") + ". Fahre mit der Maus über die Sterne für Details.";
+});
+
+/* Beispielgraph */
+(() => { const c = chart({x0:0,x1:6,y0:0,y1:3,yGrid:.5,yLab:1,xGrid:1,xLab:1,xTitle:"Anzahl Riegel",yTitle:"Preis in €",aria:"Graph Schokoriegel",h:240});
+  $("learnChart").innerHTML = `<div class="chart-wrap">${c.svg(line(c,0,0,6,3)+[1,2,4,6].map(x=>dot(c,x,x/2)).join(""))}</div>`; })();
+
+if (S.name){ renderHome(); show("home"); } else { show("login"); updateTop(); }
+</script>
+
+</body></html>

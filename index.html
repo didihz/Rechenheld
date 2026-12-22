@@ -322,11 +322,11 @@
     <input type="search" id="searchInput" placeholder="Thema suchen, z. B. „Brüche" oder „Gleichungen" …" oninput="filterTopics()">
   </div>
 
-  <a class="train-banner" href="regelunterricht.html?v=20261222" style="background:linear-gradient(135deg,#0f766e,#115e59)">
+  <a class="train-banner" href="regelunterricht.html?v=20261222b" style="background:linear-gradient(135deg,#0f766e,#115e59)">
     <div class="tb-icon">🏫</div>
     <div class="tb-text">
       <strong>Regelunterricht</strong>
-      <span>Digitale Einheiten für den Unterricht · neu: Klasse 8 – Terme &amp; Gleichungen</span>
+      <span>Digitale Einheiten &amp; Hefte · Kl. 7 Zuordnungen · Kl. 8 Terme &amp; Gleichungen</span>
     </div>
     <div class="tb-go">Öffnen →</div>
   </a>
@@ -725,7 +725,7 @@
         const kb=mk('span','kb',d.k);kb.style.background='var(--c'+d.k+')';const tx=mk('span');tx.append(mk('strong',null,d.name),mk('small',null,'Lernmodul '+m));a.append(kb,mk('span','si',d.icon),tx);st.append(a)});p.append(st);
       const mo=mk('div','th-more');mo.append(mk('b',null,'🎯 Üben in der Trainings-Werkstatt:'));t.w.forEach(([k,n])=>{const a=mk('a',null,n);a.href='trainings-werkstatt.html#thema-'+k;mo.append(a)});p.append(mo);
       const mr=mk('div','th-more');mr.append(mk('b',null,'📌 Regeln dazu im Regel-Spicker:'));t.r.forEach(([k,n])=>{const a=mk('a',null,n);a.href='mathe-regeln.html#regel-'+k;mr.append(a)});p.append(mr);
-      if(t.id==='funk'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a=mk('a',null,'Kl. 8 · Terme & Gleichungen (Video, Lernsnack, Escape, Waage)');a.href='regelunterricht.html#k8-terme-gleichungen';ru.append(a);p.append(ru);}
+      if(t.id==='funk'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a0=mk('a',null,'Kl. 7 · Zuordnungen (Chat, Üben, Übungsarbeit, Hefte)');a0.href='regelunterricht.html#k7-zuordnungen';ru.append(a0);const a=mk('a',null,'Kl. 8 · Terme & Gleichungen (Video, Lernsnack, Escape, Waage)');a.href='regelunterricht.html#k8-terme-gleichungen';ru.append(a);p.append(ru);}
       const hs=[...new Set(t.m.filter(m=>HM[m]).map(m=>HM[m][0]))].sort();
       if(hs.length){const mh=mk('div','th-more th-heft');mh.append(mk('b',null,'📘 Wiederholungshefte zum Ausdrucken (PDF):'));hs.forEach(h=>{const nm=Object.values(HM).find(v=>v[0]===h)[1];const a=mk('a',null,'Heft '+h+' · '+nm);a.href='hefte/heft-'+h+'.pdf';a.target='_blank';a.rel='noopener';mh.append(a)});p.append(mh);}
       det.append(p);try{localStorage.setItem('rhTheme',id)}catch(e){}}
