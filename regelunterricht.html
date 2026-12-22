@@ -19,8 +19,16 @@ header h1{font-size:2.2rem;margin-top:8px}
 header p{margin:4px 0 0;color:#ccfbf1;max-width:640px}
 main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 .ks{display:flex;gap:8px;flex-wrap:wrap;margin:-34px 0 20px}
-.ks span{background:#fff;border-radius:12px;padding:8px 14px;font-weight:900;box-shadow:0 2px 8px #0001;color:#94a3b8}
-.ks span.on{color:#fff;background:var(--c8)}
+.ks button{border:0;font:inherit;cursor:pointer;background:#fff;border-radius:14px;padding:10px 18px;font-weight:900;font-size:1.05rem;box-shadow:0 2px 8px #0001;color:var(--kc);border:3px solid transparent}
+.ks button:not(:disabled):hover{border-color:var(--kc)}
+.ks button.on{color:#fff;background:var(--kc)}
+.ks button:disabled{color:#b6c2d0;cursor:default;box-shadow:none;background:#ffffffb3}
+.ks small{display:block;font-size:.65rem;font-weight:800;line-height:1}
+.pick{text-align:center;font-weight:800;color:var(--mut);padding:30px 10px;font-size:1.1rem}
+.bk{display:inline-block;margin:0 0 12px;font-weight:800;text-decoration:none;color:var(--ru)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:22px}
+.tcard{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #1a5fa81a;border-top:6px solid var(--kc);transition:transform .12s}
+.tcard:hover{transform:translateY(-3px)}.tcard .ic{font-size:2.2rem}.tcard b{font:800 1.45rem "Baloo 2",sans-serif}.tcard small{color:var(--mut);font-weight:700}.tcard .go{margin-top:8px;font-weight:900;color:var(--kc)}
 .klasse{display:flex;align-items:center;gap:12px;margin:10px 0 12px}
 .badge{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font:800 1.3rem "Baloo 2",sans-serif}
 .klasse h2{font-size:1.55rem}
@@ -59,7 +67,7 @@ main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 <main>
   <div class="ks" id="ks"></div>
   <div id="units"></div>
-  <div class="soon">➕ Weitere Klassen und Einheiten folgen.</div>
+  
 </main>
 <script>
 const UNITS=[
@@ -115,23 +123,35 @@ const UNITS=[
 ];
 const KC={5:'var(--c5)',6:'var(--c6)',7:'var(--c7)',8:'var(--c8)',9:'var(--c9)',10:'var(--c10)'};
 const has=new Set(UNITS.map(u=>u.k));
-document.getElementById('ks').innerHTML=[5,6,7,8,9,10].map(k=>`<span class="${has.has(k)?'on':''}" style="${has.has(k)?'background:'+KC[k]:''}">Kl. ${k}</span>`).join('');
-const box=document.getElementById('units');
-[...has].sort().forEach(k=>{
-  box.insertAdjacentHTML('beforeend',`<div class="klasse"><div class="badge" style="background:${KC[k]}">${k}</div><h2>Klasse ${k}</h2></div>`);
-  UNITS.filter(u=>u.k===k).forEach(u=>{
+const box=document.getElementById('units'),ks=document.getElementById('ks');
+ks.innerHTML=[5,6,7,8,9,10].map(k=>`<button data-k="${k}" ${has.has(k)?'':'disabled'} style="--kc:${KC[k]}">Kl. ${k}${has.has(k)?'':'<small>bald</small>'}</button>`).join('');
+ks.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)location.hash='k'+b.dataset.k});
+function unitEl(u){
     const d=document.createElement('section');d.className='unit';d.id=u.id;let n=0;
     d.innerHTML=`<div class="uh"><span class="ic">${u.ic}</span><div><h3>${u.t}</h3><small>${u.sub}</small></div></div>`+
       u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="ru/${u.id}/${f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
       (u.hefte?`<div class="phase hf"><h4>📘 Hefte & Blätter zum Ausdrucken (PDF)</h4>${u.hefte.map(([g,l])=>`<div class="hg"><b>${g}</b><div class="hl">${l.map(([f,t,d,sw])=>`<a class="hi" href="ru/${u.id}/hefte/${f}" target="_blank" rel="noopener"><span><b>${t}</b><small>${d}</small></span>${sw?`<span class="sw" role="link" data-h="ru/${u.id}/hefte/${f.replace('.pdf','-sw.pdf')}" title="Schwarz-Weiß-Fassung">S/W</span>`:''}</a>`).join('')}</div></div>`).join('')}
       ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>${u.zipTxt}</a>`:''}</div>`:'')+
       `<div class="tipp">${u.tipp}</div>`;
-    box.append(d);
     if(window.RHQR){d.querySelectorAll('.hi').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Heft zum Ausdrucken')));d.querySelector('.uh').append(RHQR.button(u.t,'regelunterricht.html#'+u.id,'Einheit im Regelunterricht'));
       d.querySelectorAll('.it').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Klasse '+u.k)))}
-  })});
+    return d}
+function render(){
+  const h=location.hash.slice(1);let u=UNITS.find(x=>x.id===h),k=u?u.k:(+(h.match(/^k(\d+)$/)||[])[1]||0);
+  if(!has.has(k)){try{k=+localStorage.getItem('rhRuK')||0}catch(e){}if(!has.has(k))k=0}
+  if(k)try{localStorage.setItem('rhRuK',k)}catch(e){}
+  ks.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
+  box.innerHTML='';
+  if(!k){box.innerHTML='<div class="pick">👆 Wähle oben eine Klasse.</div>';return}
+  const head=document.createElement('div');head.className='klasse';head.innerHTML=`<div class="badge" style="background:${KC[k]}">${k}</div><h2>Klasse ${k}${u?' · '+u.t:''}</h2>`;box.append(head);
+  if(u){const bk=document.createElement('a');bk.className='bk';bk.href='#k'+k;bk.textContent='← Alle Themen Klasse '+k;box.append(bk,unitEl(u));window.scrollTo(0,0);return}
+  const g=document.createElement('div');g.className='tgrid';
+  UNITS.filter(x=>x.k===k).forEach(x=>{const nd=x.phases.reduce((a,p)=>a+p[1].length,0),nh=(x.hefte||[]).reduce((a,p)=>a+p[1].length,0);
+    g.insertAdjacentHTML('beforeend',`<a class="tcard" href="#${x.id}" style="--kc:${KC[k]}"><span class="ic">${x.ic}</span><b>${x.t}</b><small>💻 ${nd} digitale Bausteine${nh?' · 📘 '+nh+' Hefte & Blätter':''}</small><span class="go">Öffnen →</span></a>`)});
+  box.append(g);
+}
+window.addEventListener('hashchange',render);render();
 document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w){e.preventDefault();e.stopPropagation();window.open(w.dataset.h,'_blank','noopener')}},true);
-if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
 </script>
 </body>
 </html>
