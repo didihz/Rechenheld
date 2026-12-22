@@ -94,6 +94,24 @@ const UNITS=[
    ['🎮 Für Blooket',[['blooket-dreisatz-wertetabelle.csv','Blooket-Fragen: Dreisatz & Wertetabelle','CSV-Datei zum Importieren in Blooket']]]],
   zip:'zuordnungen-kl7-komplett.zip',zipTxt:'⬇️ Alles als ZIP: Hefte farbig + S/W, Word-Dateien, 4 digitale Einheiten <small>(ca. 8 MB)</small>',
   tipp:'💡 <b>Vorschlag für den Ablauf:</b> Mit Propo im Chat einsteigen ➜ in „Zuordnungen üben“ Sterne sammeln ➜ Dreisatz vertiefen ➜ vor der Klassenarbeit die Übungsarbeit. Die Hefte laufen parallel nach dem Stufenplan. Hinweis: Ein Starterheft für das Basislager war nicht dabei. <b>S/W</b> = Schwarz-Weiß-Fassung zum Kopieren.'},
+ {k:7,id:'k7-prozente',ic:'%',t:'Prozente',sub:'Klasse 7 · 7 Hefte & Blätter · passende Rechenheld-Bausteine',
+  phases:[
+   ['Passend aus dem Rechenheld',[
+    ['/7.3.1_Einfuehrung.html','Lernmodule 7.3.1–7.3.6','Einführung, Begriffe, Prozentwert, Grundwert, Prozentsatz, gemischt.',['📚 Lernmodul','Tablet']],
+    ['/mathe-snacks.html#s=pro','Mathe-Snack: Prozentrechnung','5 Minuten im Chat: erinnern, mitrechnen, entdecken, üben.',['💬 Lernsnack','Tablet']],
+    ['/trainings-werkstatt.html#thema-pro','Trainings-Werkstatt: Prozent','Arbeitsblätter drucken oder online üben, mit QR-Code.',['🎯 Üben','Tablet/Druck']],
+    ['/mathe-regeln.html#regel-pdr','Regel-Spicker: Prozent-Dreieck','Die Regel auf einen Blick – auch als Karteikarte.',['📌 Regel','Board']]]]],
+  hefte:[
+   ['👩‍🏫 Für die Lehrkraft',[['stufenplan-einstufung.pdf','Stufenplan & Einstufung','5 S. · fünf Stationen, Wechselregeln']]],
+   ['🧭 Fünf Stationen zum Gipfel',[
+    ['starterheft.pdf','⛺ Basislager: Starterheft','42 S. · Schritt für Schritt'],
+    ['brueckenheft.pdf','🌉 Brücke: Brückenheft','24 S. · Prozente mit Komma und krummen Zahlen'],
+    ['pflichtheft.pdf','🏠 Hütte: Pflichtheft','56 S. · verstehen, umwandeln, berechnen'],
+    ['aufbauheft.pdf','🧗 Grat: Aufbauheft','30 S. · schließt an das Pflichtheft an'],
+    ['expertenkarten.pdf','🏔 Gipfel: Expertenkarten','6 S. · für schnelle, sichere Kinder'],
+    ['selbstlernheft.pdf','📗 Selbstlernheft (komplett)','64 S. · Pflicht- und Aufbauheft in einem']]]],
+  zip:'prozente-kl7-komplett.zip',zipTxt:'⬇️ Alles als ZIP: 7 Hefte als PDF + Word <small>(ca. 7 MB)</small>',
+  tipp:'💡 <b>Vorschlag:</b> Einstufung nach dem Stufenplan, dann arbeitet jedes Kind in seinem Heft. Die Rechenheld-Bausteine oben passen zu allen Stationen – zum Nachschlagen, Üben und Wiederholen.'},
  {k:8,id:'k8-terme-gleichungen',ic:'🔤',t:'Terme & Gleichungen',sub:'Klasse 8 · 5 digitale Bausteine · 12 Hefte & Blätter',
   phases:[
    ['Terme',[
@@ -129,7 +147,7 @@ ks.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disa
 function unitEl(u){
     const d=document.createElement('section');d.className='unit';d.id=u.id;let n=0;
     d.innerHTML=`<div class="uh"><span class="ic">${u.ic}</span><div><h3>${u.t}</h3><small>${u.sub}</small></div></div>`+
-      u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="ru/${u.id}/${f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
+      u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="${f[0]==='/'?f.slice(1):'ru/'+u.id+'/'+f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
       (u.hefte?`<div class="phase hf"><h4>📘 Hefte & Blätter zum Ausdrucken (PDF)</h4>${u.hefte.map(([g,l])=>`<div class="hg"><b>${g}</b><div class="hl">${l.map(([f,t,d,sw])=>`<a class="hi" href="ru/${u.id}/hefte/${f}" target="_blank" rel="noopener"><span><b>${t}</b><small>${d}</small></span>${sw?`<span class="sw" role="link" data-h="ru/${u.id}/hefte/${f.replace('.pdf','-sw.pdf')}" title="Schwarz-Weiß-Fassung">S/W</span>`:''}</a>`).join('')}</div></div>`).join('')}
       ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>${u.zipTxt}</a>`:''}</div>`:'')+
       `<div class="tipp">${u.tipp}</div>`;
