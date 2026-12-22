@@ -41,6 +41,11 @@ main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 .tag.t{background:#fef3c7;color:#92400e}
 .it .rhqr-btn{position:absolute;top:10px;right:10px}
 .tipp{margin:4px 18px 18px;background:#fffbeb;border-left:5px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:.93rem}
+.hg{margin:6px 0 12px}.hg>b{display:block;font-size:.95rem;margin-bottom:6px}
+.hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.hi{display:flex;align-items:center;gap:10px;justify-content:space-between;text-decoration:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:8px 10px}
+.hi:hover{background:#ffedd5}.hi b{display:block;font-size:.98rem;line-height:1.25}.hi small{color:var(--mut);font-weight:700;font-size:.8rem;display:block}
+.zip{display:block;text-align:center;background:var(--ru);color:#fff;text-decoration:none;font-weight:900;border-radius:12px;padding:12px;margin:4px 0 12px}.zip small{opacity:.85;font-weight:700}
 .soon{border:2px dashed var(--line);border-radius:16px;padding:16px;color:var(--mut);text-align:center;font-weight:700}
 </style>
 </head>
@@ -57,7 +62,7 @@ main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 </main>
 <script>
 const UNITS=[
- {k:8,id:'k8-terme-gleichungen',ic:'🔤',t:'Terme & Gleichungen',sub:'Klasse 8 · 5 digitale Bausteine',
+ {k:8,id:'k8-terme-gleichungen',ic:'🔤',t:'Terme & Gleichungen',sub:'Klasse 8 · 5 digitale Bausteine · 12 Hefte & Blätter',
   phases:[
    ['Terme',[
     ['1-video-terme.html','Erklärvideo: Terme zusammenfassen','Bewegte Schrift, ca. 1 Minute. Mit „Nach jedem Schritt anhalten“ für langsame Lerner.',['🎬 Video','Board']],
@@ -66,6 +71,22 @@ const UNITS=[
    ['Gleichungen',[
     ['4-waage-entdecken.html','Die Waage: Gleichungen entdecken','Selbst herausfinden, wie man eine Gleichung löst – in 5 Stufen mit Hilfen.',['🔍 Entdecken','Tablet']],
     ['5-animation-gleichungswaage.html','Animation: Die Gleichungswaage','3x + 4 = 13 Schritt für Schritt an der Waage – von Hand oder automatisch.',['🎞️ Animation','Board']]]]],
+  hefte:[
+   ['👩‍🏫 Für die Lehrkraft',[['stufenplan-einstufung.pdf','Stufenplan & Einstufung','6 S. · welche Station passt zu wem, Wechselregeln']]],
+   ['🧭 Fünf Stationen zum Gipfel',[
+    ['starterheft.pdf','⛺ Basislager: Starterheft','45 S. · Schritt für Schritt, Kapitel 1–5'],
+    ['brueckenheft.pdf','🌉 Brücke: Brückenheft','25 S. · Rechnen mit Minus (B1–B4), nach dem Starterheft'],
+    ['pflichtheft.pdf','🏠 Hütte: Pflichtheft','62 S. · Basis Klasse 8 mit Blitz-Checks'],
+    ['aufbauheft.pdf','🧗 Grat: Aufbauheft','44 S. · ★★-Aufgaben zusätzlich zum Pflichtheft'],
+    ['expertenkarten.pdf','🏔 Gipfel: Expertenkarten','6 S. · E1–E12 für schnelle, sichere Kinder'],
+    ['selbstlernheft.pdf','📗 Selbstlernheft (komplett)','77 S. · Pflicht- und Aufbauheft in einem – für Start bei Grat oder Gipfel']]],
+   ['🔍 Entdecken',[['forscherheft-die-waage.pdf','Forscherheft: Die Waage','11 S. · Begleitheft zu Baustein 4']]],
+   ['📝 Übungsblätter',[
+    ['zusatzaufgaben-termwerte.pdf','Termwerte berechnen','5 S. · Kapitel 1'],
+    ['uebungsaufgaben-terme-zusammenfassen.pdf','Terme zusammenfassen','5 S.'],
+    ['zusatzaufgaben-klammern-aufloesen.pdf','Klammern auflösen','8 S. · Kapitel 4'],
+    ['zusatzaufgaben-gleichungen-loesen.pdf','Gleichungen lösen','8 S. · Kapitel 5']]]],
+  zip:'terme-gleichungen-kl8-komplett.zip',
   tipp:'💡 <b>Vorschlag für den Ablauf:</b> Video am Board als Einstieg ➜ Lernsnack zum Üben ➜ Escape-Room als Abschluss der Terme. Bei den Gleichungen erst selbst an der Waage entdecken lassen, dann mit der Animation gemeinsam sichern.'}
 ];
 const KC={5:'var(--c5)',6:'var(--c6)',7:'var(--c7)',8:'var(--c8)',9:'var(--c9)',10:'var(--c10)'};
@@ -78,9 +99,11 @@ const box=document.getElementById('units');
     const d=document.createElement('section');d.className='unit';d.id=u.id;let n=0;
     d.innerHTML=`<div class="uh"><span class="ic">${u.ic}</span><div><h3>${u.t}</h3><small>${u.sub}</small></div></div>`+
       u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="ru/${u.id}/${f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
+      (u.hefte?`<div class="phase hf"><h4>📘 Hefte & Blätter zum Ausdrucken (PDF)</h4>${u.hefte.map(([g,l])=>`<div class="hg"><b>${g}</b><div class="hl">${l.map(([f,t,d])=>`<a class="hi" href="ru/${u.id}/hefte/${f}" target="_blank" rel="noopener"><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div></div>`).join('')}
+      ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>⬇️ Alles als ZIP: 12 Hefte & Blätter + 5 digitale Einheiten <small>(ca. 10 MB)</small></a>`:''}</div>`:'')+
       `<div class="tipp">${u.tipp}</div>`;
     box.append(d);
-    if(window.RHQR){d.querySelector('.uh').append(RHQR.button(u.t,'regelunterricht.html#'+u.id,'Einheit im Regelunterricht'));
+    if(window.RHQR){d.querySelectorAll('.hi').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Heft zum Ausdrucken')));d.querySelector('.uh').append(RHQR.button(u.t,'regelunterricht.html#'+u.id,'Einheit im Regelunterricht'));
       d.querySelectorAll('.it').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Klasse '+u.k)))}
   })});
 if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
