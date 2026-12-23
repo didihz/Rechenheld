@@ -326,7 +326,7 @@
     <div class="tb-icon">🏫</div>
     <div class="tb-text">
       <strong>Regelunterricht</strong>
-      <span>Digitale Einheiten &amp; Hefte · Kl. 6 alle sechs Themen · Kl. 7 Zuordnungen, Prozente · Kl. 8 Terme &amp; Gleichungen, Zinsrechnung</span>
+      <span>Digitale Einheiten &amp; Hefte · Kl. 6 alle sechs Themen · Kl. 7 Zuordnungen, Prozente · Kl. 8 Terme &amp; Gleichungen, Zinsrechnung, Lineare Funktionen</span>
     </div>
     <div class="tb-go">Öffnen →</div>
   </a>
@@ -728,7 +728,7 @@
       const R6={zahl:[['zahlen-teilbarkeit','Zahlen, Größen und Teilbarkeit']],bruch:[['brueche','Rechnen mit Brüchen'],['dezimalzahlen','Dezimalzahlen']],flaeche:[['flaechen-rauminhalt','Flächen- und Rauminhalt']],geo:[['kreise-winkel-symmetrien','Kreise, Winkel und Symmetrien']],daten:[['daten-zufall','Daten und Zufall']]}[t.id];
       if(R6){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));R6.forEach(([k,n])=>{const a=mk('a',null,'Kl. 6 · '+n+' (7 Hefte nach Stationen)');a.href='regelunterricht.html#k6-'+k;ru.append(a)});({flaeche:[['flaechenberechnung','Flächenberechnung']]}[t.id]||[]).forEach(([k,n])=>{const a=mk('a',null,'Kl. 8 · '+n+' (7 Hefte nach Stationen)');a.href='regelunterricht.html#k8-'+k;ru.append(a)});p.append(ru);}
       if(t.id==='prozent'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a=mk('a',null,'Kl. 7 · Prozente (7 Hefte nach Stationen)');a.href='regelunterricht.html#k7-prozente';ru.append(a);const a2=mk('a',null,'Kl. 8 · Zinsrechnung (digitale Einheiten + 7 Hefte nach Stationen)');a2.href='regelunterricht.html#k8-zinsrechnung';ru.append(a2);p.append(ru);}
-      if(t.id==='funk'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a0=mk('a',null,'Kl. 7 · Zuordnungen (Chat, Üben, Übungsarbeit, Hefte)');a0.href='regelunterricht.html#k7-zuordnungen';ru.append(a0);const a=mk('a',null,'Kl. 8 · Terme & Gleichungen (Video, Lernsnack, Escape, Waage)');a.href='regelunterricht.html#k8-terme-gleichungen';ru.append(a);p.append(ru);}
+      if(t.id==='funk'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a0=mk('a',null,'Kl. 7 · Zuordnungen (Chat, Üben, Übungsarbeit, Hefte)');a0.href='regelunterricht.html#k7-zuordnungen';ru.append(a0);const a=mk('a',null,'Kl. 8 · Terme & Gleichungen (Video, Lernsnack, Escape, Waage)');a.href='regelunterricht.html#k8-terme-gleichungen';ru.append(a);const a3=mk('a',null,'Kl. 8 · Lineare Funktionen (7 Hefte nach Stationen)');a3.href='regelunterricht.html#k8-lineare-funktionen';ru.append(a3);p.append(ru);}
       const hs=[...new Set(t.m.filter(m=>HM[m]).map(m=>HM[m][0]))].sort();
       if(hs.length){const mh=mk('div','th-more th-heft');mh.append(mk('b',null,'📘 Wiederholungshefte zum Ausdrucken (PDF):'));hs.forEach(h=>{const nm=Object.values(HM).find(v=>v[0]===h)[1];const a=mk('a',null,'Heft '+h+' · '+nm);a.href='hefte/heft-'+h+'.pdf';a.target='_blank';a.rel='noopener';mh.append(a)});p.append(mh);}
       det.append(p);try{localStorage.setItem('rhTheme',id)}catch(e){}}
