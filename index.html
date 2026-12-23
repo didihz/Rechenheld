@@ -322,11 +322,11 @@
     <input type="search" id="searchInput" placeholder="Thema suchen, z. B. „Brüche" oder „Gleichungen" …" oninput="filterTopics()">
   </div>
 
-  <a class="train-banner" href="regelunterricht.html?v=20261222e" style="background:linear-gradient(135deg,#0f766e,#115e59)">
+  <a class="train-banner" href="regelunterricht.html?v=20261223a" style="background:linear-gradient(135deg,#0f766e,#115e59)">
     <div class="tb-icon">🏫</div>
     <div class="tb-text">
       <strong>Regelunterricht</strong>
-      <span>Digitale Einheiten &amp; Hefte · Kl. 7 Zuordnungen, Prozente · Kl. 8 Terme &amp; Gleichungen, Zinsrechnung</span>
+      <span>Digitale Einheiten &amp; Hefte · Kl. 6 alle sechs Themen · Kl. 7 Zuordnungen, Prozente · Kl. 8 Terme &amp; Gleichungen, Zinsrechnung</span>
     </div>
     <div class="tb-go">Öffnen →</div>
   </a>
@@ -725,6 +725,8 @@
         const kb=mk('span','kb',d.k);kb.style.background='var(--c'+d.k+')';const tx=mk('span');tx.append(mk('strong',null,d.name),mk('small',null,'Lernmodul '+m));a.append(kb,mk('span','si',d.icon),tx);st.append(a)});p.append(st);
       const mo=mk('div','th-more');mo.append(mk('b',null,'🎯 Üben in der Trainings-Werkstatt:'));t.w.forEach(([k,n])=>{const a=mk('a',null,n);a.href='trainings-werkstatt.html#thema-'+k;mo.append(a)});p.append(mo);
       const mr=mk('div','th-more');mr.append(mk('b',null,'📌 Regeln dazu im Regel-Spicker:'));t.r.forEach(([k,n])=>{const a=mk('a',null,n);a.href='mathe-regeln.html#regel-'+k;mr.append(a)});p.append(mr);
+      const R6={zahl:[['zahlen-teilbarkeit','Zahlen, Größen und Teilbarkeit']],bruch:[['brueche','Rechnen mit Brüchen'],['dezimalzahlen','Dezimalzahlen']],flaeche:[['flaechen-rauminhalt','Flächen- und Rauminhalt']],geo:[['kreise-winkel-symmetrien','Kreise, Winkel und Symmetrien']],daten:[['daten-zufall','Daten und Zufall']]}[t.id];
+      if(R6){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));R6.forEach(([k,n])=>{const a=mk('a',null,'Kl. 6 · '+n+' (7 Hefte nach Stationen)');a.href='regelunterricht.html#k6-'+k;ru.append(a)});p.append(ru);}
       if(t.id==='prozent'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a=mk('a',null,'Kl. 7 · Prozente (7 Hefte nach Stationen)');a.href='regelunterricht.html#k7-prozente';ru.append(a);const a2=mk('a',null,'Kl. 8 · Zinsrechnung (digitale Einheiten + 7 Hefte nach Stationen)');a2.href='regelunterricht.html#k8-zinsrechnung';ru.append(a2);p.append(ru);}
       if(t.id==='funk'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a0=mk('a',null,'Kl. 7 · Zuordnungen (Chat, Üben, Übungsarbeit, Hefte)');a0.href='regelunterricht.html#k7-zuordnungen';ru.append(a0);const a=mk('a',null,'Kl. 8 · Terme & Gleichungen (Video, Lernsnack, Escape, Waage)');a.href='regelunterricht.html#k8-terme-gleichungen';ru.append(a);p.append(ru);}
       const hs=[...new Set(t.m.filter(m=>HM[m]).map(m=>HM[m][0]))].sort();
