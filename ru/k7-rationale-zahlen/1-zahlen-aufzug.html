@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Der Zahlen-Aufzug – Rechnen mit negativen Zahlen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nacht:#16212c;
+  --schacht:#1d2b39;
+  --panel:#243546;
+  --stahl:#dfe5ea;
+  --stahl2:#c3ccd5;
+  --led:#ffc247;
+  --auf:#e89a35;
+  --ab:#4f8ff7;
+  --ok:#2c9e68;
+  --no:#d9544a;
+  --papier:#eef1f4;
+  --tinte:#1c2630;
+  --grau:#5d6b78;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--papier);
+  color:var(--tinte);
+  font-family:'Source Sans 3',system-ui,sans-serif;
+  font-size:17px;
+  line-height:1.55;
+}
+h1,h2,h3,h4,button,.led,.num{font-family:'Archivo',system-ui,sans-serif}
+h2{font-size:1.5rem;margin:0 0 .2em;letter-spacing:-.01em}
+h3{font-size:1.12rem;margin:1.6em 0 .4em}
+p{margin:.5em 0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 80px}
+
+/* ---------- Kopf ---------- */
+header{
+  background:var(--nacht);
+  color:var(--stahl);
+  padding:26px 16px 0;
+  border-bottom:6px solid var(--panel);
+}
+.kopf{max-width:1080px;margin:0 auto;display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap}
+.kopf h1{font-size:1.7rem;margin:0 0 2px;line-height:1.15;font-weight:700}
+.kopf p{color:#93a5b5;margin:0 0 18px;font-size:.97rem}
+.tafel{
+  background:#0d151d;border:3px solid #33475b;border-radius:8px;
+  padding:8px 14px;margin-bottom:16px;
+}
+.tafel .led{font-family:'Share Tech Mono',monospace;color:var(--led);font-size:2rem;line-height:1;text-shadow:0 0 12px rgba(255,194,71,.55)}
+.tafel small{display:block;color:#6d8296;font-size:.7rem;letter-spacing:.06em}
+
+/* ---------- Bedienfeld / Navigation ---------- */
+nav{background:var(--panel);position:sticky;top:0;z-index:30;box-shadow:0 3px 14px rgba(20,32,43,.28)}
+.feld{max-width:1080px;margin:0 auto;display:flex;gap:10px;padding:10px 12px;overflow-x:auto;scrollbar-width:thin}
+.knopf{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  background:#1a2836;color:#b9c7d3;border:2px solid #3a5069;
+  border-radius:999px;padding:7px 14px 7px 8px;cursor:pointer;
+  font-size:.9rem;font-weight:600;white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.knopf .kreis{
+  width:26px;height:26px;border-radius:50%;background:#33475b;color:#dce5ec;
+  display:grid;place-items:center;font-size:.85rem;font-family:'Share Tech Mono',monospace;
+}
+.knopf:hover{border-color:var(--led);color:#fff}
+.knopf.an{background:var(--led);color:#22160a;border-color:#ffd985}
+.knopf.an .kreis{background:#22160a;color:var(--led)}
+.knopf.fertig .kreis::after{content:'✓';position:absolute;transform:translate(11px,-11px);font-size:.7rem;color:var(--ok)}
+
+/* ---------- Abschnitte ---------- */
+section{display:none;padding-top:26px}
+section.an{display:block;animation:rein .28s ease}
+@keyframes rein{from{opacity:0}to{opacity:1}}
+.sub{color:var(--grau);margin:0 0 18px}
+.karte{background:#fff;border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 0 #d7dee5}
+.karte.akzent{border-left:6px solid var(--led)}
+.split{display:grid;grid-template-columns:250px 1fr;gap:24px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+
+/* ---------- Aufzugschacht ---------- */
+.schachtbox{position:sticky;top:78px}
+.anzeige{
+  background:#0d151d;border:3px solid #33475b;border-bottom:none;
+  border-radius:8px 8px 0 0;padding:6px 12px;display:flex;justify-content:space-between;align-items:baseline;
+}
+.anzeige .led{font-family:'Share Tech Mono',monospace;color:var(--led);font-size:1.6rem;text-shadow:0 0 10px rgba(255,194,71,.5)}
+.anzeige .ort{color:#7d92a6;font-size:.78rem}
+.schacht{
+  position:relative;height:430px;background:var(--schacht);
+  border:3px solid #33475b;border-radius:0 0 8px 8px;overflow:hidden;
+}
+.etage{
+  display:flex;align-items:center;gap:8px;padding-left:10px;
+  border-bottom:1px dashed rgba(255,255,255,.13);color:#8fa3b5;font-size:.78rem;
+}
+.etage:last-child{border-bottom:none}
+.etage.eg{background:rgba(255,194,71,.09);border-top:2px solid var(--led);border-bottom:2px solid var(--led)}
+.et-num{font-family:'Share Tech Mono',monospace;font-size:.95rem;width:32px;color:#b6c6d4}
+.et-num.pos{color:var(--auf)}
+.et-num.neg{color:var(--ab)}
+.et-num.nul{color:var(--led)}
+.kabine{
+  position:absolute;left:52%;right:10px;bottom:0;
+  background:linear-gradient(180deg,#f0f4f7,#c9d4dd);
+  border-radius:5px;display:grid;place-items:center;
+  color:#1b2a37;font-family:'Share Tech Mono',monospace;font-size:1.1rem;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);
+  transition:bottom .85s cubic-bezier(.4,0,.25,1);
+}
+@media(prefers-reduced-motion:reduce){.kabine{transition:none}}
+
+/* ---------- Bedienelemente ---------- */
+button{font-family:'Archivo',sans-serif}
+.btn{
+  background:var(--panel);color:#fff;border:none;border-radius:9px;
+  padding:10px 18px;font-size:.95rem;font-weight:600;cursor:pointer;
+}
+.btn:hover{background:#2f4459}
+.btn.haupt{background:var(--led);color:#22160a}
+.btn.haupt:hover{background:#ffd166}
+.btn.leise{background:#fff;color:var(--panel);border:2px solid #c8d2db}
+.btn.leise:hover{background:#f4f7f9}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.knopf:focus-visible,.chip:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input[type=number],input[type=text]{
+  font-family:'Share Tech Mono',monospace;font-size:1.05rem;
+  padding:9px 10px;border:2px solid #c8d2db;border-radius:8px;width:100px;background:#fff;
+}
+input.richtig{border-color:var(--ok);background:#eefaf3}
+input.falsch{border-color:var(--no);background:#fdeeed}
+label{font-size:.9rem;color:var(--grau);font-weight:600}
+
+/* ---------- Stufen ---------- */
+.stufen{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stufe{
+  border:2px solid #c8d2db;background:#fff;border-radius:999px;
+  padding:7px 15px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--grau);
+}
+.stufe.an{background:var(--tinte);color:#fff;border-color:var(--tinte)}
+.stufe .sterne{color:var(--led)}
+
+/* ---------- Aufgabenliste ---------- */
+.aufgabe{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid #e6ebef}
+.aufgabe:last-child{border-bottom:none}
+.aufgabe .term{font-family:'Share Tech Mono',monospace;font-size:1.15rem;min-width:170px}
+.weg{flex-basis:100%;font-size:.92rem;color:var(--grau);background:#f4f7f9;border-radius:8px;padding:8px 12px;margin-top:2px}
+.weg b{color:var(--tinte)}
+
+/* ---------- Blitzlesen ---------- */
+.blitz{background:var(--nacht);color:#fff;border-radius:14px;padding:26px 20px;text-align:center;min-height:190px;display:grid;place-content:center;gap:14px}
+.blitzwort{font-family:'Archivo';font-size:1.5rem;font-weight:600;line-height:1.25}
+.balken{height:7px;background:#33475b;border-radius:4px;overflow:hidden;margin:0 auto;width:min(320px,80%)}
+.balken i{display:block;height:100%;background:var(--led);width:100%}
+.blitzwahl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.bw{border:none;border-radius:10px;padding:13px 26px;font-size:1.05rem;font-weight:700;cursor:pointer;color:#fff}
+.bw.plus{background:var(--auf)}
+.bw.minus{background:var(--ab)}
+
+/* ---------- Lückentext ---------- */
+.luecke{
+  font-family:'Share Tech Mono',monospace;font-size:1rem;
+  border:none;border-bottom:2px solid var(--grau);background:#f7f9fb;
+  padding:3px 4px;border-radius:4px 4px 0 0;color:var(--tinte);
+}
+.luecke.richtig{border-color:var(--ok);background:#eefaf3;color:#1c7a4e}
+.luecke.falsch{border-color:var(--no);background:#fdeeed}
+.text-gross{font-size:1.08rem;line-height:2.1}
+
+/* ---------- Zuordnen ---------- */
+.zu{display:grid;grid-template-columns:1fr 150px;gap:12px}
+@media(max-width:640px){.zu{grid-template-columns:1fr}}
+.chip{
+  display:block;width:100%;text-align:left;background:#fff;border:2px solid #c8d2db;
+  border-radius:10px;padding:11px 13px;margin-bottom:9px;cursor:pointer;font-size:.95rem;
+  font-family:'Source Sans 3',sans-serif;
+}
+.chip.mono{font-family:'Share Tech Mono',monospace;text-align:center;font-size:1.05rem}
+.chip.aktiv{border-color:var(--led);background:#fff8e8}
+.chip.fest{border-color:var(--ok);background:#eefaf3;cursor:default;color:#1c7a4e}
+.chip.schlecht{border-color:var(--no);background:#fdeeed}
+.chip.weg{opacity:.35;cursor:default}
+
+/* ---------- Quiz ---------- */
+.antwort{display:block;width:100%;text-align:left;background:#fff;border:2px solid #c8d2db;border-radius:10px;padding:12px 14px;margin-bottom:9px;cursor:pointer;font-size:1rem;font-family:'Source Sans 3',sans-serif}
+.antwort:hover{border-color:var(--panel)}
+.antwort.gut{border-color:var(--ok);background:#eefaf3}
+.antwort.schlecht{border-color:var(--no);background:#fdeeed}
+.zaehler{font-family:'Share Tech Mono',monospace;color:var(--grau);font-size:.9rem}
+
+/* ---------- Rückmeldung ---------- */
+.info{border-radius:10px;padding:11px 14px;margin:12px 0;font-size:.95rem}
+.info.gut{background:#eefaf3;color:#1c7a4e;border-left:5px solid var(--ok)}
+.info.schlecht{background:#fdeeed;color:#9e332a;border-left:5px solid var(--no)}
+.info.neutral{background:#eaf1fb;color:#27496f;border-left:5px solid var(--ab)}
+
+/* ---------- Wortspeicher ---------- */
+.woerter{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.wort{background:#fff;border:2px solid #dbe3ea;border-radius:10px;padding:9px 13px;font-size:.9rem;max-width:250px}
+.wort b{display:block;color:var(--panel)}
+
+/* ---------- Spiel ---------- */
+.tacho{display:flex;gap:20px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace}
+.tacho div span{display:block;font-size:1.5rem;color:var(--tinte)}
+.tacho div small{color:var(--grau);font-size:.72rem;letter-spacing:.05em}
+.merk{background:#fff8e8;border:2px dashed var(--led);border-radius:12px;padding:14px 16px;margin:14px 0}
+.merk b{font-size:1.05rem}
+table.temp{border-collapse:collapse;width:100%;font-size:.95rem}
+table.temp th,table.temp td{border:1px solid #d7dee5;padding:8px 10px;text-align:center}
+table.temp th{background:#f4f7f9;text-align:left;font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kopf">
+    <div class="tafel"><small>ETAGE</small><span class="led" id="kopfLed">0</span></div>
+    <div>
+      <h1>Der Zahlen-Aufzug</h1>
+      <p>Rechnen mit negativen Zahlen – Schritt für Schritt, mit Übungen und Spiel.</p>
+    </div>
+  </div>
+</header>
+
+<nav><div class="feld" id="feld"></div></nav>
+
+<div class="wrap">
+
+<!-- ================= 1 VERSTEHEN ================= -->
+<section id="s1">
+  <h2>Der Aufzug ist eine Zahlengerade</h2>
+  <p class="sub">Das Erdgeschoss ist die Null. Nach oben zählst du plus, nach unten minus.</p>
+
+  <div class="split">
+    <div class="schachtbox">
+      <div class="anzeige"><span class="led" id="led1">0</span><span class="ort" id="ort1">Erdgeschoss</span></div>
+      <div class="schacht" id="schacht1"></div>
+    </div>
+    <div>
+      <div class="karte akzent">
+        <h3 style="margin-top:0">So liest du die Etagen</h3>
+        <p>Im Haus gibt es Etagen über und unter dem Erdgeschoss.</p>
+        <ul>
+          <li><b>3. Obergeschoss</b> → die Zahl <span class="et-num pos">+3</span> (drei Etagen über der Null)</li>
+          <li><b>Erdgeschoss</b> → die Zahl <span class="et-num nul">0</span></li>
+          <li><b>4. Untergeschoss</b> → die Zahl <span class="et-num neg">−4</span> (vier Etagen unter der Null)</li>
+        </ul>
+        <div class="reihe">
+          <button class="btn leise" onclick="zeigeEtage(3)">+3 zeigen</button>
+          <button class="btn leise" onclick="zeigeEtage(0)">0 zeigen</button>
+          <button class="btn leise" onclick="zeigeEtage(-4)">−4 zeigen</button>
+        </div>
+      </div>
+
+      <div class="karte">
+        <h3 style="margin-top:0">Gegenzahl und Betrag</h3>
+        <p><b>Gegenzahl:</b> Sie liegt genau gleich weit von der Null entfernt – nur auf der anderen Seite.
+          Die Gegenzahl von <span class="et-num pos">+5</span> ist <span class="et-num neg">−5</span>.</p>
+        <p><b>Betrag:</b> Er sagt, <i>wie viele</i> Etagen eine Zahl von der Null entfernt ist. Das Vorzeichen spielt dabei keine Rolle.
+          Der Betrag von −5 ist 5. Der Betrag von +5 ist auch 5.</p>
+        <div class="reihe">
+          <button class="btn leise" onclick="gegenzahlZeigen()">Gegenzahl vorführen</button>
+        </div>
+      </div>
+
+      <div class="karte">
+        <h3 style="margin-top:0">Welche Zahl ist kleiner?</h3>
+        <p>Je weiter unten im Aufzug, desto kleiner ist die Zahl.</p>
+        <p class="text-gross" style="font-family:'Share Tech Mono',monospace">−8 &lt; −3 &lt; 0 &lt; 2 &lt; 7</p>
+        <p style="color:var(--grau);font-size:.93rem">Achtung: <b>−8 ist kleiner als −3</b>, obwohl 8 größer als 3 ist. Das 8. Untergeschoss liegt tiefer als das 3. Untergeschoss.</p>
+      </div>
+
+      <div class="karte">
+        <h3 style="margin-top:0">Wortspeicher</h3>
+        <div class="woerter">
+          <div class="wort"><b>positive Zahl</b>Zahl über null, z. B. +7</div>
+          <div class="wort"><b>negative Zahl</b>Zahl unter null, z. B. −7</div>
+          <div class="wort"><b>Zahlengerade</b>Linie mit allen Zahlen der Reihe nach</div>
+          <div class="wort"><b>Gegenzahl</b>gleicher Abstand zur Null, anderes Vorzeichen</div>
+          <div class="wort"><b>Betrag</b>Abstand zur Null, immer ohne Vorzeichen</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 RECHNEN LERNEN ================= -->
+<section id="s2">
+  <h2>Plus heißt rauf, Minus heißt runter</h2>
+  <p class="sub">Drei Beispiele, langsam vorgeführt. Klicke dich Schritt für Schritt durch.</p>
+
+  <div class="split">
+    <div class="schachtbox">
+      <div class="anzeige"><span class="led" id="led2">0</span><span class="ort" id="ort2">Erdgeschoss</span></div>
+      <div class="schacht" id="schacht2"></div>
+    </div>
+    <div>
+      <div class="karte akzent" id="bsp1">
+        <h3 style="margin-top:0">Beispiel 1: nach unten fahren</h3>
+        <p><b>Der Aufzug startet im 2. Obergeschoss und fährt 5 Etagen nach unten.</b></p>
+        <div id="bsp1out"></div>
+        <div class="reihe"><button class="btn haupt" onclick="bsp(1)">Nächster Schritt</button>
+        <button class="btn leise" onclick="bspReset(1)">Von vorn</button></div>
+      </div>
+
+      <div class="karte" id="bsp2">
+        <h3 style="margin-top:0">Beispiel 2: aus dem Keller nach oben</h3>
+        <p><b>Der Aufzug startet im 4. Untergeschoss und fährt 6 Etagen nach oben.</b></p>
+        <div id="bsp2out"></div>
+        <div class="reihe"><button class="btn haupt" onclick="bsp(2)">Nächster Schritt</button>
+        <button class="btn leise" onclick="bspReset(2)">Von vorn</button></div>
+      </div>
+
+      <div class="karte" id="bsp3">
+        <h3 style="margin-top:0">Beispiel 3: zwei Minus hintereinander</h3>
+        <p><b>Rechnung: −3 − (−7)</b></p>
+        <div id="bsp3out"></div>
+        <div class="reihe"><button class="btn haupt" onclick="bsp(3)">Nächster Schritt</button>
+        <button class="btn leise" onclick="bspReset(3)">Von vorn</button></div>
+      </div>
+
+      <div class="merk">
+        <b>Merke: Klammern auflösen</b>
+        <p style="font-family:'Share Tech Mono',monospace;margin:.4em 0">+ (+5) = + 5 &nbsp;&nbsp;→ 5 Etagen rauf<br>
+        + (−5) = − 5 &nbsp;&nbsp;→ 5 Etagen runter<br>
+        − (+5) = − 5 &nbsp;&nbsp;→ 5 Etagen runter<br>
+        − (−5) = + 5 &nbsp;&nbsp;→ 5 Etagen rauf</p>
+        <p style="margin:.4em 0 0">Kurz: <b>Gleiche Zeichen → Plus. Verschiedene Zeichen → Minus.</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 STEUERN ================= -->
+<section id="s3">
+  <h2>Aufzug selbst steuern</h2>
+  <p class="sub">Stelle eine Fahrt ein und sieh dir die Rechnung dazu an. Danach kommen Aufgaben.</p>
+
+  <div class="split">
+    <div class="schachtbox">
+      <div class="anzeige"><span class="led" id="led3">0</span><span class="ort" id="ort3">Erdgeschoss</span></div>
+      <div class="schacht" id="schacht3"></div>
+    </div>
+    <div>
+      <div class="karte akzent">
+        <h3 style="margin-top:0">Fahrt einstellen</h3>
+        <div class="reihe">
+          <label>Start (Etage)</label><input type="number" id="simStart" value="0" min="-4" max="8">
+          <label>Bewegung</label><input type="number" id="simMove" value="3" min="-12" max="12">
+          <button class="btn haupt" onclick="simFahren()">Losfahren</button>
+          <button class="btn leise" onclick="simReset()">Zurück ins EG</button>
+        </div>
+        <div id="simOut" class="info neutral">Eine positive Bewegung fährt nach oben, eine negative nach unten.</div>
+      </div>
+
+      <div class="karte">
+        <h3 style="margin-top:0">Aufgabe zur Fahrt</h3>
+        <p id="simFrage" style="font-size:1.05rem"></p>
+        <div class="reihe">
+          <input type="number" id="simAnt" placeholder="Etage">
+          <button class="btn" onclick="simPruefen()">Prüfen</button>
+          <button class="btn leise" onclick="simNeu()">Neue Aufgabe</button>
+          <button class="btn leise" onclick="simZeigen()">Fahrt zeigen</button>
+        </div>
+        <div id="simFb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 BLITZLESEN ================= -->
+<section id="s4">
+  <h2>Blitzlesen: rauf oder runter?</h2>
+  <p class="sub">Ein Satz erscheint kurz. Entscheide schnell: Bedeutet er <b>plus</b> (rauf, mehr) oder <b>minus</b> (runter, weniger)?</p>
+
+  <div class="karte">
+    <div class="stufen" id="blitzTempo">
+      <button class="stufe an" onclick="setTempo(4200,this)">Langsam</button>
+      <button class="stufe" onclick="setTempo(2600,this)">Normal</button>
+      <button class="stufe" onclick="setTempo(1500,this)">Schnell</button>
+    </div>
+    <div class="blitz">
+      <div class="blitzwort" id="blitzWort">Bereit? Drücke auf Start.</div>
+      <div class="balken"><i id="blitzBalken" style="width:0"></i></div>
+      <div class="blitzwahl">
+        <button class="bw plus" onclick="blitzWahl(1)">+ rauf / mehr</button>
+        <button class="bw minus" onclick="blitzWahl(-1)">− runter / weniger</button>
+      </div>
+    </div>
+    <div class="reihe">
+      <button class="btn haupt" onclick="blitzStart()">Start</button>
+      <span class="zaehler" id="blitzScore">richtig 0 · falsch 0</span>
+    </div>
+    <div id="blitzFb"></div>
+  </div>
+</section>
+
+<!-- ================= 5 LÜCKENTEXT ================= -->
+<section id="s5">
+  <h2>Lückentext: Sätze vervollständigen</h2>
+  <p class="sub">Wähle in jeder Lücke das passende Wort aus.</p>
+
+  <div class="karte akzent">
+    <h3 style="margin-top:0">Etagen und Zahlen</h3>
+    <p class="text-gross" id="lt1"></p>
+  </div>
+  <div class="karte">
+    <h3 style="margin-top:0">Rechnen mit dem Aufzug</h3>
+    <p class="text-gross" id="lt2"></p>
+  </div>
+  <div class="reihe">
+    <button class="btn haupt" onclick="ltPruefen()">Prüfen</button>
+    <button class="btn leise" onclick="ltReset()">Noch einmal</button>
+  </div>
+  <div id="ltFb"></div>
+</section>
+
+<!-- ================= 6 ZUORDNEN ================= -->
+<section id="s6">
+  <h2>Zuordnen: Situation und Rechnung</h2>
+  <p class="sub">Klicke links auf eine Situation und dann rechts auf die passende Rechnung.</p>
+
+  <div class="karte">
+    <div class="zu">
+      <div id="zuLinks"></div>
+      <div id="zuRechts"></div>
+    </div>
+    <div class="reihe">
+      <button class="btn leise" onclick="zuNeu()">Neue Runde</button>
+      <span class="zaehler" id="zuScore">0 von 5 Paaren</span>
+    </div>
+    <div id="zuFb"></div>
+  </div>
+</section>
+
+<!-- ================= 7 ÜBEN ================= -->
+<section id="s7">
+  <h2>Üben in drei Stufen</h2>
+  <p class="sub">Wähle deine Stufe. Mit „Neue Aufgaben“ bekommst du jedes Mal andere Zahlen.</p>
+
+  <div class="karte akzent">
+    <div class="stufen">
+      <button class="stufe an" id="st1" onclick="setStufe(1,this)"><span class="sterne">★</span> Basis</button>
+      <button class="stufe" id="st2" onclick="setStufe(2,this)"><span class="sterne">★★</span> Mittel</button>
+      <button class="stufe" id="st3" onclick="setStufe(3,this)"><span class="sterne">★★★</span> Experte</button>
+    </div>
+    <p class="sub" id="stufeInfo" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="karte">
+    <div id="uebListe"></div>
+    <div class="reihe">
+      <button class="btn haupt" onclick="uebPruefen()">Alles prüfen</button>
+      <button class="btn leise" onclick="uebNeu()">Neue Aufgaben</button>
+      <button class="btn leise" onclick="uebLoesung()">Lösungswege zeigen</button>
+    </div>
+    <div id="uebFb"></div>
+  </div>
+</section>
+
+<!-- ================= 8 QUIZ ================= -->
+<section id="s8">
+  <h2>Quiz</h2>
+  <p class="sub">Acht Fragen. Nach jeder Antwort bekommst du eine Erklärung.</p>
+  <div class="karte" id="quizKarte"></div>
+</section>
+
+<!-- ================= 9 SPIEL ================= -->
+<section id="s9">
+  <h2>Etagen-Sprint</h2>
+  <p class="sub">60 Sekunden. Wie viele Fahrten schaffst du? Gib die Bewegung mit Vorzeichen ein, z. B. <b>7</b> oder <b>−5</b>.</p>
+
+  <div class="split">
+    <div class="schachtbox">
+      <div class="anzeige"><span class="led" id="led9">0</span><span class="ort" id="ort9">Erdgeschoss</span></div>
+      <div class="schacht" id="schacht9"></div>
+    </div>
+    <div>
+      <div class="karte akzent">
+        <div class="tacho">
+          <div><small>ZEIT</small><span id="spZeit">60</span></div>
+          <div><small>PUNKTE</small><span id="spPunkte">0</span></div>
+          <div><small>SERIE</small><span id="spSerie">0</span></div>
+        </div>
+      </div>
+      <div class="karte">
+        <p id="spFrage" style="font-size:1.1rem">Drücke auf Start.</p>
+        <div class="reihe">
+          <input type="text" id="spAnt" placeholder="z. B. -5" inputmode="text">
+          <button class="btn" onclick="spPruefen()">Senden</button>
+          <button class="btn haupt" onclick="spStart()">Start</button>
+        </div>
+        <div id="spFb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* =========================================================
+   Grundlagen: Schacht bauen
+   ========================================================= */
+const MIN=-4, MAX=8;
+function etagenName(f){
+  if(f===0) return 'Erdgeschoss';
+  if(f>0) return f+'. Obergeschoss';
+  return (-f)+'. Untergeschoss';
+}
+function vz(n){ return n>0 ? '+'+zahl(n) : zahl(n); }
+function zahl(n){
+  const s = (Math.round(n*100)/100).toString().replace('.',',');
+  return s.replace('-','−');
+}
+function bauSchacht(id){
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  const n=MAX-MIN+1, h=100/n;
+  for(let f=MAX;f>=MIN;f--){
+    const r=document.createElement('div');
+    r.className='etage'+(f===0?' eg':'');
+    r.style.height=h+'%';
+    const k = f>0?'pos':(f<0?'neg':'nul');
+    r.innerHTML='<span class="et-num '+k+'">'+(f>0?'+'+f:(f<0?'−'+(-f):'0'))+'</span><span class="et-name">'+etagenName(f)+'</span>';
+    el.appendChild(r);
+  }
+  const k=document.createElement('div');
+  k.className='kabine'; k.style.height=h+'%'; k.innerHTML='<span>0</span>';
+  k.style.bottom=((0-MIN)*h)+'%';
+  el.appendChild(k);
+  return k;
+}
+const kab={}, ledEl={}, ortEl={};
+['1','2','3','9'].forEach(i=>{
+  if(document.getElementById('schacht'+i)){
+    kab[i]=bauSchacht('schacht'+i);
+    ledEl[i]=document.getElementById('led'+i);
+    ortEl[i]=document.getElementById('ort'+i);
+  }
+});
+function fahre(i,f){
+  f=Math.max(MIN,Math.min(MAX,f));
+  const h=100/(MAX-MIN+1);
+  kab[i].style.bottom=((f-MIN)*h)+'%';
+  kab[i].querySelector('span').textContent = f>0?'+'+f:(f<0?'−'+(-f):'0');
+  ledEl[i].textContent = f>0?'+'+f:(f<0?'−'+(-f):'0');
+  ortEl[i].textContent = etagenName(f);
+  document.getElementById('kopfLed').textContent = f>0?'+'+f:(f<0?'−'+(-f):'0');
+}
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+const module=[
+  {id:'s1',nr:'1',name:'Verstehen'},
+  {id:'s2',nr:'2',name:'Rechnen lernen'},
+  {id:'s3',nr:'3',name:'Aufzug steuern'},
+  {id:'s4',nr:'4',name:'Blitzlesen'},
+  {id:'s5',nr:'5',name:'Lückentext'},
+  {id:'s6',nr:'6',name:'Zuordnen'},
+  {id:'s7',nr:'7',name:'Üben'},
+  {id:'s8',nr:'8',name:'Quiz'},
+  {id:'s9',nr:'9',name:'Spiel'}
+];
+const feld=document.getElementById('feld');
+module.forEach((m,i)=>{
+  const b=document.createElement('button');
+  b.className='knopf'+(i===0?' an':'');
+  b.innerHTML='<span class="kreis">'+m.nr+'</span>'+m.name;
+  b.onclick=()=>zeigeModul(m.id,b);
+  feld.appendChild(b);
+});
+function zeigeModul(id,btn){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('an'));
+  document.getElementById(id).classList.add('an');
+  document.querySelectorAll('.knopf').forEach(k=>k.classList.remove('an'));
+  btn.classList.add('an');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('s1').classList.add('an');
+
+/* =========================================================
+   1 Verstehen
+   ========================================================= */
+function zeigeEtage(f){ fahre('1',f); }
+function gegenzahlZeigen(){
+  fahre('1',5);
+  setTimeout(()=>fahre('1',-5),1200);
+  setTimeout(()=>fahre('1',0),2600);
+}
+
+/* =========================================================
+   2 Beispiele Schritt für Schritt
+   ========================================================= */
+const beispiele={
+  1:{start:2,schritte:[
+      {t:'Der Aufzug steht im 2. Obergeschoss. Das ist die Zahl <b>+2</b>.',f:2},
+      {t:'„5 Etagen nach unten“ bedeutet <b>− 5</b>.',f:2},
+      {t:'Die Rechnung lautet: <b>2 − 5</b>',f:2},
+      {t:'Der Aufzug fährt an der Null vorbei nach unten. Ergebnis: <b>2 − 5 = −3</b><br>Das ist das 3. Untergeschoss.',f:-3}
+    ]},
+  2:{start:-4,schritte:[
+      {t:'Der Aufzug steht im 4. Untergeschoss. Das ist die Zahl <b>−4</b>.',f:-4},
+      {t:'„6 Etagen nach oben“ bedeutet <b>+ 6</b>.',f:-4},
+      {t:'Die Rechnung lautet: <b>−4 + 6</b>',f:-4},
+      {t:'Ergebnis: <b>−4 + 6 = 2</b><br>Der Aufzug hält im 2. Obergeschoss.',f:2}
+    ]},
+  3:{start:-3,schritte:[
+      {t:'Der Aufzug startet bei <b>−3</b>, also im 3. Untergeschoss.',f:-3},
+      {t:'Vor der Klammer steht ein Minus, in der Klammer auch: <b>− (−7)</b>.',f:-3},
+      {t:'Zwei gleiche Zeichen ergeben ein <b>Plus</b>. Aus −3 − (−7) wird <b>−3 + 7</b>.',f:-3},
+      {t:'Der Aufzug fährt 7 Etagen nach oben. Ergebnis: <b>−3 + 7 = 4</b>',f:4}
+    ]}
+};
+const bspPos={1:0,2:0,3:0};
+function bsp(n){
+  const b=beispiele[n];
+  if(bspPos[n]>=b.schritte.length){ bspReset(n); return; }
+  const s=b.schritte[bspPos[n]];
+  const out=document.getElementById('bsp'+n+'out');
+  const d=document.createElement('div');
+  d.className='weg';
+  d.innerHTML='<b>Schritt '+(bspPos[n]+1)+':</b> '+s.t;
+  out.appendChild(d);
+  fahre('2',s.f);
+  bspPos[n]++;
+}
+function bspReset(n){
+  bspPos[n]=0;
+  document.getElementById('bsp'+n+'out').innerHTML='';
+  fahre('2',beispiele[n].start);
+}
+
+/* =========================================================
+   3 Simulator
+   ========================================================= */
+function simFahren(){
+  const a=parseInt(document.getElementById('simStart').value)||0;
+  const b=parseInt(document.getElementById('simMove').value)||0;
+  const e=a+b;
+  fahre('3',a);
+  setTimeout(()=>fahre('3',e),450);
+  const richt = b>=0 ? b+' Etagen nach oben' : (-b)+' Etagen nach unten';
+  document.getElementById('simOut').className='info neutral';
+  document.getElementById('simOut').innerHTML=
+    'Start: '+etagenName(a)+' · '+richt+'<br><b style="font-family:\'Share Tech Mono\',monospace;font-size:1.1rem">'
+    +zahl(a)+' '+(b>=0?'+':'−')+' '+Math.abs(b)+' = '+zahl(e)+'</b><br>Halt: '+etagenName(e);
+}
+function simReset(){
+  document.getElementById('simStart').value=0;
+  document.getElementById('simMove').value=0;
+  fahre('3',0);
+  document.getElementById('simOut').className='info neutral';
+  document.getElementById('simOut').textContent='Eine positive Bewegung fährt nach oben, eine negative nach unten.';
+}
+let simA=0,simB=0;
+function simNeu(){
+  simA=zufall(MIN,MAX);
+  do{ simB=zufall(-8,8); }while(simB===0 || simA+simB<MIN || simA+simB>MAX);
+  document.getElementById('simFrage').innerHTML=
+    'Der Aufzug startet im <b>'+etagenName(simA)+'</b> und fährt <b>'+Math.abs(simB)+' Etagen '+(simB>0?'nach oben':'nach unten')+'</b>.<br>In welcher Etage hält er?';
+  document.getElementById('simAnt').value='';
+  document.getElementById('simAnt').className='';
+  document.getElementById('simFb').innerHTML='';
+  fahre('3',simA);
+}
+function simPruefen(){
+  const w=parseInt(document.getElementById('simAnt').value);
+  const inp=document.getElementById('simAnt');
+  const fb=document.getElementById('simFb');
+  if(isNaN(w)){ fb.innerHTML='<div class="info neutral">Trage zuerst eine Zahl ein.</div>'; return; }
+  if(w===simA+simB){
+    inp.className='richtig';
+    fb.innerHTML='<div class="info gut">Richtig! '+zahl(simA)+' '+(simB>0?'+':'−')+' '+Math.abs(simB)+' = '+zahl(simA+simB)+'</div>';
+    simZeigen();
+    setTimeout(simNeu,2200);
+  }else{
+    inp.className='falsch';
+    fb.innerHTML='<div class="info schlecht">Noch nicht. Tipp: Starte bei '+zahl(simA)+' und zähle '+Math.abs(simB)+' Etagen '+(simB>0?'nach oben':'nach unten')+'.</div>';
+  }
+}
+function simZeigen(){
+  fahre('3',simA);
+  setTimeout(()=>fahre('3',simA+simB),500);
+}
+function zufall(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+simNeu();
+
+/* =========================================================
+   4 Blitzlesen
+   ========================================================= */
+const blitzSaetze=[
+  ['Die Temperatur steigt um 4 °C',1],
+  ['Der Preis sinkt um 12 €',-1],
+  ['Du hast 30 € Guthaben',1],
+  ['Du hast 20 € Schulden',-1],
+  ['Der Aufzug fährt 3 Etagen nach oben',1],
+  ['Der Aufzug fährt 7 Etagen nach unten',-1],
+  ['Der Wagen hält im 2. Untergeschoss',-1],
+  ['Der Wagen hält im 5. Obergeschoss',1],
+  ['Es wird 3 °C kälter',-1],
+  ['Es wird 6 °C wärmer',1],
+  ['Ein Gewinn von 8 €',1],
+  ['Ein Verlust von 8 €',-1],
+  ['200 m über dem Meeresspiegel',1],
+  ['15 m unter dem Meeresspiegel',-1],
+  ['Oma überweist dir 50 €',1],
+  ['Du gibst 10 € aus',-1],
+  ['Die Stiefel werden 40 € günstiger',-1],
+  ['Du leihst dir 9 € von einer Freundin',-1],
+  ['Der Wasserstand steigt',1],
+  ['Der Wasserstand fällt',-1]
+];
+let blitzTempoMs=4200, blitzIdx=null, blitzTimer=null, blitzOk=0, blitzNo=0, blitzAktiv=false;
+function setTempo(ms,btn){
+  blitzTempoMs=ms;
+  document.querySelectorAll('#blitzTempo .stufe').forEach(s=>s.classList.remove('an'));
+  btn.classList.add('an');
+}
+function blitzStart(){
+  blitzAktiv=true;
+  blitzNaechste();
+}
+function blitzNaechste(){
+  clearInterval(blitzTimer);
+  blitzIdx=Math.floor(Math.random()*blitzSaetze.length);
+  document.getElementById('blitzWort').textContent=blitzSaetze[blitzIdx][0];
+  document.getElementById('blitzFb').innerHTML='';
+  const balken=document.getElementById('blitzBalken');
+  let rest=blitzTempoMs;
+  balken.style.width='100%';
+  blitzTimer=setInterval(()=>{
+    rest-=60;
+    balken.style.width=Math.max(0,rest/blitzTempoMs*100)+'%';
+    if(rest<=0){
+      clearInterval(blitzTimer);
+      document.getElementById('blitzWort').textContent='Zeit vorbei';
+      document.getElementById('blitzFb').innerHTML='<div class="info neutral">Richtig wäre: <b>'+(blitzSaetze[blitzIdx][1]>0?'+ rauf':'− runter')+'</b>. Versuch es nochmal mit mehr Zeit.</div>';
+      blitzIdx=null;
+      setTimeout(()=>{ if(blitzAktiv) blitzNaechste(); },2200);
+    }
+  },60);
+}
+function blitzWahl(w){
+  if(blitzIdx===null) return;
+  clearInterval(blitzTimer);
+  const richtig = blitzSaetze[blitzIdx][1]===w;
+  const satz=blitzSaetze[blitzIdx][0];
+  if(richtig){ blitzOk++; document.getElementById('blitzFb').innerHTML='<div class="info gut">Richtig: „'+satz+'“ bedeutet '+(w>0?'plus':'minus')+'.</div>'; }
+  else{ blitzNo++; document.getElementById('blitzFb').innerHTML='<div class="info schlecht">„'+satz+'“ bedeutet <b>'+(blitzSaetze[blitzIdx][1]>0?'plus (rauf)':'minus (runter)')+'</b>.</div>'; }
+  document.getElementById('blitzScore').textContent='richtig '+blitzOk+' · falsch '+blitzNo;
+  blitzIdx=null;
+  setTimeout(()=>{ if(blitzAktiv) blitzNaechste(); },1500);
+}
+
+/* =========================================================
+   5 Lückentext
+   ========================================================= */
+const lt1=[
+  {vor:'Das Erdgeschoss bekommt die Zahl ',opt:['0','1','−1'],ok:'0'},
+  {vor:'. Eine Etage über dem Erdgeschoss ist die Zahl ',opt:['+1','−1','0'],ok:'+1'},
+  {vor:'. Das 3. Untergeschoss ist die Zahl ',opt:['−3','+3','3.'],ok:'−3'},
+  {vor:'. Zahlen unter null heißen ',opt:['negative','positive','ganze'],ok:'negative'},
+  {vor:' Zahlen. Die Zahl −6 liegt ',opt:['tiefer','höher'],ok:'tiefer'},
+  {vor:' als die Zahl −2.',opt:[],ok:null}
+];
+const lt2=[
+  {vor:'Ein Plus bedeutet: Der Aufzug fährt ',opt:['nach oben','nach unten'],ok:'nach oben'},
+  {vor:'. Ein Minus bedeutet: Der Aufzug fährt ',opt:['nach unten','nach oben'],ok:'nach unten'},
+  {vor:'. Bei −4 − (−9) stehen zwei ',opt:['Minus','Plus'],ok:'Minus'},
+  {vor:' hintereinander. Daraus wird ein ',opt:['Plus','Minus'],ok:'Plus'},
+  {vor:'. Man rechnet also −4 + 9 = ',opt:['5','−5','13'],ok:'5'},
+  {vor:'.',opt:[],ok:null}
+];
+function ltBau(id,daten){
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  daten.forEach((d,i)=>{
+    el.appendChild(document.createTextNode(d.vor));
+    if(d.ok!==null){
+      const s=document.createElement('select');
+      s.className='luecke';
+      s.dataset.ok=d.ok;
+      const leer=document.createElement('option'); leer.value=''; leer.textContent='—'; s.appendChild(leer);
+      mischen(d.opt.slice()).forEach(o=>{
+        const op=document.createElement('option'); op.value=o; op.textContent=o; s.appendChild(op);
+      });
+      el.appendChild(s);
+    }
+  });
+}
+function mischen(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+ltBau('lt1',lt1); ltBau('lt2',lt2);
+function ltPruefen(){
+  let ok=0,ges=0;
+  document.querySelectorAll('#s5 .luecke').forEach(s=>{
+    ges++;
+    if(s.value===s.dataset.ok){ s.className='luecke richtig'; ok++; }
+    else{ s.className='luecke falsch'; }
+  });
+  const fb=document.getElementById('ltFb');
+  if(ok===ges) fb.innerHTML='<div class="info gut">Alles richtig – '+ok+' von '+ges+' Lücken.</div>';
+  else fb.innerHTML='<div class="info schlecht">'+ok+' von '+ges+' Lücken sind richtig. Die roten Lücken kannst du noch einmal versuchen.</div>';
+}
+function ltReset(){
+  document.querySelectorAll('#s5 .luecke').forEach(s=>{ s.value=''; s.className='luecke'; });
+  document.getElementById('ltFb').innerHTML='';
+}
+
+/* =========================================================
+   6 Zuordnen
+   ========================================================= */
+const zuAlle=[
+  ['Start im 3. Obergeschoss, 7 Etagen nach unten','3 − 7'],
+  ['Start im 4. Untergeschoss, 6 Etagen nach oben','−4 + 6'],
+  ['Guthaben von 8 €, es kommen 5 € dazu','8 + 5'],
+  ['12 € Schulden, dazu 9 € neue Schulden','−12 − 9'],
+  ['Es ist −5 °C, es wird 8 °C wärmer','−5 + 8'],
+  ['Es ist 2 °C, es wird 9 °C kälter','2 − 9'],
+  ['Start im Erdgeschoss, 4 Etagen nach unten','0 − 4'],
+  ['20 € Schulden, du zahlst 20 € zurück','−20 + 20']
+];
+let zuPaare=[],zuAktiv=null,zuTreffer=0;
+function zuNeu(){
+  zuPaare=mischen(zuAlle.slice()).slice(0,5);
+  zuTreffer=0; zuAktiv=null;
+  document.getElementById('zuFb').innerHTML='';
+  document.getElementById('zuScore').textContent='0 von 5 Paaren';
+  const L=document.getElementById('zuLinks'), R=document.getElementById('zuRechts');
+  L.innerHTML=''; R.innerHTML='';
+  zuPaare.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.className='chip'; b.textContent=p[0]; b.dataset.i=i;
+    b.onclick=()=>zuKlickL(b);
+    L.appendChild(b);
+  });
+  mischen(zuPaare.map((p,i)=>({t:p[1],i:i}))).forEach(o=>{
+    const b=document.createElement('button');
+    b.className='chip mono'; b.textContent=o.t; b.dataset.i=o.i;
+    b.onclick=()=>zuKlickR(b);
+    R.appendChild(b);
+  });
+}
+function zuKlickL(b){
+  if(b.classList.contains('fest')) return;
+  document.querySelectorAll('#zuLinks .chip').forEach(c=>c.classList.remove('aktiv'));
+  b.classList.add('aktiv');
+  zuAktiv=b;
+}
+function zuKlickR(b){
+  if(b.classList.contains('fest')) return;
+  const fb=document.getElementById('zuFb');
+  if(!zuAktiv){ fb.innerHTML='<div class="info neutral">Wähle zuerst links eine Situation aus.</div>'; return; }
+  if(b.dataset.i===zuAktiv.dataset.i){
+    b.classList.add('fest'); zuAktiv.classList.remove('aktiv'); zuAktiv.classList.add('fest');
+    zuTreffer++;
+    document.getElementById('zuScore').textContent=zuTreffer+' von 5 Paaren';
+    fb.innerHTML='<div class="info gut">Passt zusammen.</div>';
+    if(zuTreffer===5) fb.innerHTML='<div class="info gut">Alle fünf Paare gefunden. Starte eine neue Runde für andere Aufgaben.</div>';
+  }else{
+    fb.innerHTML='<div class="info schlecht">Das passt noch nicht. Lies die Situation noch einmal: Geht es rauf oder runter?</div>';
+    b.classList.add('schlecht');
+    setTimeout(()=>b.classList.remove('schlecht'),600);
+  }
+  zuAktiv=null;
+}
+zuNeu();
+
+/* =========================================================
+   7 Üben – Generator mit drei Stufen
+   ========================================================= */
+let stufe=1, uebAufgaben=[];
+const stufenText={
+  1:'Kleine Zahlen. Plus und Minus ohne Klammern. Der Aufzug hilft beim Zählen.',
+  2:'Größere Zahlen. Das Ergebnis liegt oft im Minusbereich.',
+  3:'Mit Klammern und Kommazahlen. Zuerst Klammern auflösen, dann rechnen.'
+};
+function setStufe(s,btn){
+  stufe=s;
+  document.querySelectorAll('#s7 .stufe').forEach(b=>b.classList.remove('an'));
+  btn.classList.add('an');
+  uebNeu();
+}
+function macheAufgabe(){
+  if(stufe===1){
+    let a,b;
+    do{ a=zufall(-9,9); b=zufall(-9,9); }while(b===0 || Math.abs(a+b)>12);
+    return {
+      text: zahl(a)+' '+(b>0?'+':'−')+' '+Math.abs(b),
+      erg: a+b,
+      weg: 'Start bei '+zahl(a)+'. Dann '+Math.abs(b)+' Etagen '+(b>0?'nach oben':'nach unten')+'. Ergebnis: <b>'+zahl(a+b)+'</b>'
+    };
+  }
+  if(stufe===2){
+    let a,b;
+    do{ a=zufall(-90,90); b=zufall(-90,90); }while(b===0||a===0);
+    return {
+      text: zahl(a)+' '+(b>0?'+':'−')+' '+Math.abs(b),
+      erg: a+b,
+      weg: (a<0&&b<0) ? 'Beide Zahlen sind negativ. Du fährst zweimal nach unten: '+Math.abs(a)+' + '+Math.abs(b)+' = '+Math.abs(a+b)+' Etagen unter null → <b>'+zahl(a+b)+'</b>'
+           : 'Start bei '+zahl(a)+'. Dann '+Math.abs(b)+' '+(b>0?'nach oben':'nach unten')+'. Ergebnis: <b>'+zahl(a+b)+'</b>'
+    };
+  }
+  // Stufe 3
+  const art=zufall(1,5);
+  if(art===5){
+    let a=zufall(-90,90)/10, b=zufall(-90,90)/10;
+    a=Math.round(a*10)/10; b=Math.round(b*10)/10;
+    if(b===0) b=1.5;
+    const erg=Math.round((a+b)*10)/10;
+    return {
+      text: zahl(a)+' '+(b>0?'+':'−')+' '+zahl(Math.abs(b)),
+      erg: erg,
+      weg: 'Auch bei Kommazahlen gilt: Start bei '+zahl(a)+', dann '+zahl(Math.abs(b))+' '+(b>0?'nach oben':'nach unten')+'. Ergebnis: <b>'+zahl(erg)+'</b>'
+    };
+  }
+  let a, b;
+  do{ a=zufall(-30,30); b=zufall(1,25); }while(a===0);
+  const vorz = art<=2 ? '+' : '−';
+  const innen = (art===1||art===3) ? '+' : '−';
+  const wirk = (vorz===innen) ? 1 : -1;   // gleiche Zeichen → plus
+  const erg = a + wirk*b;
+  return {
+    text: zahl(a)+' '+vorz+' ('+innen+zahl(b)+')',
+    erg: erg,
+    weg: vorz+' ('+innen+zahl(b)+') wird zu <b>'+(wirk>0?'+':'−')+' '+zahl(b)+'</b>. '
+         +'Also '+zahl(a)+' '+(wirk>0?'+':'−')+' '+zahl(b)+' = <b>'+zahl(erg)+'</b> '
+         +'(Der Aufzug fährt '+zahl(b)+' Etagen '+(wirk>0?'nach oben':'nach unten')+'.)'
+  };
+}
+function uebNeu(){
+  uebAufgaben=[];
+  for(let i=0;i<6;i++) uebAufgaben.push(macheAufgabe());
+  document.getElementById('stufeInfo').textContent=stufenText[stufe];
+  const l=document.getElementById('uebListe');
+  l.innerHTML='';
+  uebAufgaben.forEach((a,i)=>{
+    const d=document.createElement('div');
+    d.className='aufgabe';
+    d.innerHTML='<span class="term">'+String.fromCharCode(97+i)+') &nbsp;'+a.text+' =</span>'
+      +'<input type="text" inputmode="text" id="ueb'+i+'" placeholder="?">'
+      +'<div class="weg" id="weg'+i+'" style="display:none">'+a.weg+'</div>';
+    l.appendChild(d);
+  });
+  document.getElementById('uebFb').innerHTML='';
+}
+function leseZahl(s){
+  if(s===undefined||s===null) return NaN;
+  s=s.toString().trim().replace('−','-').replace(',','.').replace(/\s/g,'');
+  if(s==='') return NaN;
+  return parseFloat(s);
+}
+function uebPruefen(){
+  let ok=0;
+  uebAufgaben.forEach((a,i)=>{
+    const inp=document.getElementById('ueb'+i);
+    const w=leseZahl(inp.value);
+    if(!isNaN(w) && Math.abs(w-a.erg)<0.001){ inp.className='richtig'; ok++; document.getElementById('weg'+i).style.display='none'; }
+    else{ inp.className='falsch'; document.getElementById('weg'+i).style.display='block'; }
+  });
+  const fb=document.getElementById('uebFb');
+  if(ok===uebAufgaben.length) fb.innerHTML='<div class="info gut">Alle '+ok+' Aufgaben richtig. Hol dir neue Aufgaben oder wechsle die Stufe.</div>';
+  else fb.innerHTML='<div class="info schlecht">'+ok+' von '+uebAufgaben.length+' richtig. Unter den falschen Aufgaben steht jetzt der Lösungsweg.</div>';
+}
+function uebLoesung(){
+  uebAufgaben.forEach((a,i)=>{ document.getElementById('weg'+i).style.display='block'; });
+}
+uebNeu();
+
+/* =========================================================
+   8 Quiz
+   ========================================================= */
+const quizAlle=[
+  {f:'Der Aufzug startet im 2. Obergeschoss und fährt 5 Etagen nach unten. Wo hält er?',
+   o:['3. Untergeschoss','7. Obergeschoss','3. Obergeschoss','7. Untergeschoss'],k:0,
+   e:'2 − 5 = −3. Die Zahl −3 ist das 3. Untergeschoss.'},
+  {f:'Welche Zahl passt zum 4. Untergeschoss?',o:['−4','+4','0','−14'],k:0,
+   e:'Vier Etagen unter der Null: −4.'},
+  {f:'Berechne: −7 + 3',o:['−4','4','−10','10'],k:0,
+   e:'Start bei −7, dann 3 Etagen nach oben: −7 + 3 = −4.'},
+  {f:'Was bedeutet „− (−6)“?',o:['6 Etagen nach oben','6 Etagen nach unten','gar keine Bewegung','12 Etagen nach unten'],k:0,
+   e:'Zwei gleiche Zeichen ergeben Plus: − (−6) = + 6.'},
+  {f:'Die höchste Temperatur war 5 °C, die niedrigste −3 °C. Wie groß ist der Unterschied?',
+   o:['8 °C','2 °C','−8 °C','15 °C'],k:0,
+   e:'Von −3 bis 5 sind es 3 + 5 = 8 Schritte auf der Zahlengeraden.'},
+  {f:'Auf dem Konto stehen 20 € Schulden. Welche Zahl beschreibt das?',o:['−20 €','+20 €','0 €','−2 €'],k:0,
+   e:'Schulden liegen unter der Null, also −20 €.'},
+  {f:'Berechne: −12 + (−7)',o:['−19','−5','19','5'],k:0,
+   e:'+ (−7) wird zu − 7. Also −12 − 7 = −19.'},
+  {f:'Berechne: −10 − (−17)',o:['7','−27','−7','27'],k:0,
+   e:'− (−17) wird zu + 17. Also −10 + 17 = 7.'},
+  {f:'Welche Zahl ist kleiner?',o:['−8,8','−8,08','beide gleich','−0,88'],k:0,
+   e:'−8,8 liegt tiefer als −8,08. Je weiter unten, desto kleiner.'},
+  {f:'Der Aufzug fährt vom 3. Untergeschoss ins 4. Obergeschoss. Wie viele Etagen sind das?',
+   o:['7 Etagen','1 Etage','12 Etagen','4 Etagen'],k:0,
+   e:'Von −3 bis 0 sind 3 Etagen, von 0 bis +4 sind 4 Etagen. Zusammen 7.'},
+  {f:'Zu einem Guthaben von 360 € kommen 275 € dazu. Welche Rechnung passt?',
+   o:['360 + 275','360 − 275','−360 + 275','−360 − 275'],k:0,
+   e:'Guthaben ist positiv, „kommt dazu“ heißt plus.'},
+  {f:'Ordne richtig: Welche Reihe beginnt mit der kleinsten Zahl?',
+   o:['−5; −3; 2; 8; 16','−3; −5; 2; 8; 16','16; 8; 2; −3; −5','2; −3; −5; 8; 16'],k:0,
+   e:'Die kleinste Zahl liegt am tiefsten: −5, dann −3, dann 2, 8, 16.'}
+];
+let quizSet=[],quizNr=0,quizPunkte=0;
+function quizStart(){
+  quizSet=mischen(quizAlle.slice()).slice(0,8).map(q=>{
+    const richtigText=q.o[q.k];
+    const opts=mischen(q.o.slice());
+    return {f:q.f,o:opts,k:opts.indexOf(richtigText),e:q.e};
+  });
+  quizNr=0; quizPunkte=0;
+  quizZeige();
+}
+function quizZeige(){
+  const box=document.getElementById('quizKarte');
+  if(quizNr>=quizSet.length){
+    let text = quizPunkte===quizSet.length ? 'Alles richtig. Stark!'
+      : quizPunkte>=6 ? 'Sehr gut gemacht.'
+      : quizPunkte>=4 ? 'Guter Anfang. Schau dir Abschnitt 2 noch einmal an.'
+      : 'Geh noch einmal zu „Rechnen lernen“ und übe dann weiter.';
+    box.innerHTML='<h3 style="margin-top:0">Ergebnis</h3><p style="font-size:1.2rem">'+quizPunkte+' von '+quizSet.length+' richtig.</p>'
+      +'<p>'+text+'</p><button class="btn haupt" onclick="quizStart()">Neues Quiz</button>';
+    return;
+  }
+  const q=quizSet[quizNr];
+  box.innerHTML='<div class="zaehler">Frage '+(quizNr+1)+' von '+quizSet.length+' · '+quizPunkte+' richtig</div>'
+    +'<h3 style="margin-top:.3em">'+q.f+'</h3><div id="quizOpt"></div><div id="quizFb"></div>';
+  const opt=document.getElementById('quizOpt');
+  q.o.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='antwort'; b.textContent=o;
+    b.onclick=()=>quizWahl(i,b);
+    opt.appendChild(b);
+  });
+}
+function quizWahl(i,btn){
+  const q=quizSet[quizNr];
+  const btns=document.querySelectorAll('#quizOpt .antwort');
+  btns.forEach(b=>b.onclick=null);
+  if(i===q.k){ btn.classList.add('gut'); quizPunkte++; }
+  else{ btn.classList.add('schlecht'); btns[q.k].classList.add('gut'); }
+  document.getElementById('quizFb').innerHTML='<div class="info '+(i===q.k?'gut':'neutral')+'">'+q.e+'</div>'
+    +'<button class="btn haupt" onclick="quizWeiter()">Weiter</button>';
+}
+function quizWeiter(){ quizNr++; quizZeige(); }
+quizStart();
+
+/* =========================================================
+   9 Spiel: Etagen-Sprint
+   ========================================================= */
+let spZiel=0,spStartE=0,spPunkte=0,spSerie=0,spZeit=60,spTimer=null,spLaeuft=false;
+function spStart(){
+  if(spLaeuft) return;
+  spLaeuft=true; spPunkte=0; spSerie=0; spZeit=60;
+  document.getElementById('spPunkte').textContent='0';
+  document.getElementById('spSerie').textContent='0';
+  document.getElementById('spFb').innerHTML='';
+  spNeu();
+  spTimer=setInterval(()=>{
+    spZeit--;
+    document.getElementById('spZeit').textContent=spZeit;
+    if(spZeit<=0) spEnde();
+  },1000);
+}
+function spNeu(){
+  do{ spStartE=zufall(MIN,MAX); spZiel=zufall(MIN,MAX); }while(spStartE===spZiel);
+  fahre('9',spStartE);
+  document.getElementById('spFrage').innerHTML=
+    'Start: <b>'+etagenName(spStartE)+'</b> ('+zahl(spStartE)+')<br>Ziel: <b>'+etagenName(spZiel)+'</b> ('+zahl(spZiel)+')<br>Welche Bewegung brauchst du?';
+  document.getElementById('spAnt').value='';
+  document.getElementById('spAnt').focus();
+}
+function spPruefen(){
+  if(!spLaeuft){ document.getElementById('spFb').innerHTML='<div class="info neutral">Drücke zuerst auf Start.</div>'; return; }
+  const w=leseZahl(document.getElementById('spAnt').value);
+  const soll=spZiel-spStartE;
+  const fb=document.getElementById('spFb');
+  if(w===soll){
+    spPunkte++; spSerie++;
+    fb.innerHTML='<div class="info gut">Richtig: '+zahl(spStartE)+' '+(soll>0?'+':'−')+' '+Math.abs(soll)+' = '+zahl(spZiel)+'</div>';
+    fahre('9',spZiel);
+    document.getElementById('spPunkte').textContent=spPunkte;
+    document.getElementById('spSerie').textContent=spSerie;
+    setTimeout(()=>{ if(spLaeuft) spNeu(); },900);
+  }else{
+    spSerie=0;
+    document.getElementById('spSerie').textContent='0';
+    fb.innerHTML='<div class="info schlecht">Nicht ganz. Zähle die Etagen von '+zahl(spStartE)+' bis '+zahl(spZiel)+'. Geht es rauf oder runter?</div>';
+  }
+}
+function spEnde(){
+  clearInterval(spTimer); spLaeuft=false;
+  document.getElementById('spFrage').textContent='Zeit vorbei.';
+  document.getElementById('spFb').innerHTML='<div class="info gut">Du hast <b>'+spPunkte+'</b> Fahrten geschafft. Noch einmal?</div>';
+  document.getElementById('spZeit').textContent='60';
+}
+document.getElementById('spAnt').addEventListener('keydown',e=>{ if(e.key==='Enter') spPruefen(); });
+document.getElementById('simAnt').addEventListener('keydown',e=>{ if(e.key==='Enter') simPruefen(); });
+</script>
+</body>
+</html>

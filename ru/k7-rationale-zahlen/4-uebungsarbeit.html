@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Übungsarbeit Rationale Zahlen</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f3f0;color:#1d2430;font:18px/1.5 "Fira Sans",system-ui,sans-serif}
+header{background:#b4471d;color:#fff;padding:22px 16px}header .in,main,nav{max-width:860px;margin:auto}header h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.1}header p{margin:6px 0 0;opacity:.92}
+.leiste{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}#sterne{background:#fff3;border-radius:20px;padding:4px 14px;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px 0}.tab{border:2px solid #e3d3c9;background:#fff;border-radius:22px;padding:7px 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:#1d2430}.tab.an{background:#1d2430;color:#fff;border-color:#1d2430}
+main{padding:14px 16px 60px}.karte,#box>.kopfz{background:#fff}#box{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 1px 0 #e3d3c9}.arbeit #box{background:none;box-shadow:none;padding:0}
+.karte{border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 0 #e3d3c9}
+.kopfz{display:flex;justify-content:space-between;align-items:center;gap:10px}.kopfz h2{margin:0;font-size:22px;color:#b4471d}.lv{color:#b4471d;font-weight:700;white-space:nowrap}
+.nr{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#b4471d;color:#fff;font-size:17px}
+.kl{color:#5f6879;font-size:15px}.gr{font-size:24px;font-weight:600;margin:.4em 0}.kl2 .gr{font-size:19px;margin:0}.kl2 p{margin:.2em 0}.mitte{text-align:center}
+.fort{display:flex;gap:6px;align-items:center;margin:8px 0}.fort i{width:26px;height:10px;border-radius:5px;background:#eadfd8}.fort i.ok{background:#2c9e68}.fort span{font-size:14px;color:#5f6879;margin-left:6px}
+.reihe,.wahl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,select{font:inherit;font-size:20px;padding:8px 10px;border:2px solid #c8ccd4;border-radius:10px;width:8em;background:#fff}input.richtig,select.richtig{border-color:#2c9e68;background:#eefaf3}input.falsch,select.falsch{border-color:#d9544a;background:#fdeeed}
+.btn{font:inherit;font-weight:700;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;background:#1d2430;color:#fff}.btn.haupt{background:#b4471d}.btn.leise{background:#fff;color:#1d2430;border:2px solid #c8ccd4}.btn.wo{background:#fff;color:#1d2430;border:2px solid #c8ccd4;font-size:21px;min-width:72px}
+.btn.wo.gut{border-color:#2c9e68;background:#eefaf3}.btn.wo.schlecht{border-color:#d9544a;background:#fdeeed}.btn.wo:disabled{opacity:.35}
+.info{border-radius:10px;padding:10px 14px;margin:10px 0}.gut{background:#eefaf3;border-left:5px solid #2c9e68}.schlecht{background:#fdeeed;border-left:5px solid #d9544a}.neutral{background:#fdf0e8;border-left:5px solid #b4471d}
+.zeile{display:grid;grid-template-columns:28px 1fr auto;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid #f0e6e0}.zeile .weg{grid-column:2/4;background:#fdf0e8;border-radius:8px;padding:6px 10px;font-size:15px}.ab{color:#b4471d;font-weight:700}
+.zeile svg{max-width:420px}.zeile .mitte svg{width:80px}
+details{margin-top:8px}footer{text-align:center;color:#5f6879;font-size:14px;padding:20px}
+@media(max-width:560px){.zeile{grid-template-columns:24px 1fr}.zeile input,.zeile select{grid-column:2}}</style></head>
+<body class="arbeit"><header><div class="in"><h1>Übungsarbeit Rationale Zahlen</h1><p>12 Aufgaben wie in der Klassenarbeit · mit Tipps, Lösungsweg und „Neue Zahlen“</p><div class="leiste"><button class="btn" id="pr" style="background:#fff;color:#b4471d">Alles prüfen</button><button class="btn" id="neu" style="background:#fff3">Neue Zahlen</button><button class="btn" id="lw" style="background:#fff3">Lösungswege zeigen</button></div></div></header>
+<nav id="nav"></nav><main><div id="box"></div><div id="erg"></div></main><footer>Rationale Zahlen · Klasse 7 · Rechenheld</footer>
+<script>// Rationale Zahlen Klasse 7 – Aufgaben-Generatoren und Oberflaeche (offline, ohne Bibliotheken)
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, PICK=a=>a[R(0,a.length-1)];
+const Z=(x,plus)=>{x=Math.round(x*100)/100;let s=String(Math.abs(x)).replace('.',',');return x<0?'−'+s:(plus&&x>0?'+'+s:s);};
+const K=x=>x<0?'('+Z(x)+')':Z(x);              // Klammer um negative Zahl
+const LESE=s=>{if(s==null)return NaN;s=String(s).trim().replace(/[−–]/g,'-').replace(',','.').replace(/\s/g,'').replace(/°C|€|m$/g,'');return s===''?NaN:Number(s);};
+const MIX=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const O='#b4471d';
+function thermoSVG(v){const lo=-20,hi=30,top=10,bot=150,y=t=>bot-(t-lo)/(hi-lo)*(bot-top);let s=`<svg viewBox="0 0 90 190" width="120" role="img" aria-label="Thermometer"><rect x="40" y="${top-6}" width="16" height="${bot-top+16}" rx="8" fill="#fff" stroke="#38435a" stroke-width="1.4"/><circle cx="48" cy="${bot+18}" r="14" fill="${O}" stroke="#38435a" stroke-width="1.4"/><rect x="43.5" y="${y(v)}" width="9" height="${bot+12-y(v)}" fill="${O}"/>`;
+ for(let t=lo;t<=hi;t+=2){const big=t%10==0;s+=`<path d="M56 ${y(t)}H${big?68:63}" stroke="#38435a" stroke-width="${big?1.4:.8}"/>`;if(big)s+=`<text x="35" y="${y(t)+4}" text-anchor="end" font-size="12" ${t==0?'font-weight="700"':''}>${Z(t)}</text>`;}return s+'</svg>';}
+function zgSVG(lo,hi,step,every,marks,pts){const W=600,x0=24,x1=576,X=v=>x0+(v-lo)/(hi-lo)*(x1-x0),n=Math.round((hi-lo)/step);let s=`<svg viewBox="0 0 ${W} 90" width="100%" role="img" aria-label="Zahlengerade"><path d="M8 50H592" stroke="#38435a" stroke-width="2"/><path d="M584 43L594 50L584 57" fill="none" stroke="#38435a" stroke-width="2"/>`;
+ for(let i=0;i<=n;i++){const v=lo+i*step,big=i%every==0;s+=`<path d="M${X(v)} ${big?40:44}V${big?60:56}" stroke="#38435a" stroke-width="${big?2:1}"/>`;if(big)s+=`<text x="${X(v)}" y="80" text-anchor="middle" font-size="16" ${Math.abs(v)<1e-9?'font-weight="700"':''}>${Z(v)}</text>`;}
+ (marks||[]).forEach(([l,v])=>{s+=`<path d="M${X(v)} 8V34" stroke="${O}" stroke-width="3"/><path d="M${X(v)-6} 28L${X(v)} 36L${X(v)+6} 28" fill="none" stroke="${O}" stroke-width="3"/><text x="${X(v)+8}" y="18" font-size="17" font-weight="700" fill="${O}">${l}</text>`;});
+ (pts||[]).forEach(v=>{s+=`<circle cx="${X(v)}" cy="50" r="6" fill="${O}"/>`;});return s+'</svg>';}
+
+// ---------- Generatoren: liefern {q, a, art:'num'|'wahl'|'ordne', o, tip, weg}
+const G={
+ vorzeichen(){const L=[['Es ist {n} Grad unter null.',-1,'°C'],['Es ist {n} Grad über null.',1,'°C'],['Auf dem Konto sind {n} € Schulden.',-1,'€'],['Oma überweist dir {n} €.',1,'€'],['Der Taucher ist {n} m unter Wasser.',-1,'m'],['Das Flugzeug fliegt {n} m über dem Boden.',1,'m'],['Der Aufzug hält im {n}. Untergeschoss.',-1,''],['Der Preis sinkt um {n} €.',-1,'€'],['Die Temperatur steigt um {n} Grad.',1,'°C'],['Du hast {n} € Guthaben.',1,'€']];
+  const [t,s,e]=PICK(L),n=t.includes('Untergeschoss')?R(1,5):R(2,60);const r=Z(s*n,true)+(e?' '+e:''),f=Z(-s*n,true)+(e?' '+e:'');
+  return{q:`<p class="gr">${t.replace('{n}',n)}</p><p>Welche Zahl passt?</p>`,art:'wahl',o:MIX([r,f]),a:r,tip:'Unter null, Schulden, sinken, nach unten → <b>Minus</b>.',weg:`${t.replace('{n}',n)} → <b>${r}</b>`};},
+ thermometer(){const v=R(-10,14)*2;return{q:`<div class="mitte">${thermoSVG(v)}</div><p>Welche Temperatur zeigt das Thermometer? (in °C)</p>`,art:'num',a:v,tip:'Ein kleiner Strich = 2 Grad. Zähle von der nächsten Zehnerzahl aus.',weg:`Die Säule endet bei <b>${Z(v)} °C</b>.`};},
+ ablesen(){const v=R(-10,10);return{q:zgSVG(-10,10,1,1,[['?',v]])+'<p>Welche Zahl zeigt der Pfeil?</p>',art:'num',a:v,tip:'Zeig auf die 0. Zähle die Striche bis zum Pfeil. Links von 0 → Minus.',weg:`Der Pfeil steht ${Math.abs(v)} Striche ${v<0?'links':'rechts'} von 0 → <b>${Z(v)}</b>`};},
+ ablesen2(){const v=R(-10,10)/2;return{q:zgSVG(-5,5,.5,2,[['?',v]])+'<p>Welche Zahl zeigt der Pfeil? (Ein Strich = 0,5)</p>',art:'num',a:v,tip:'Zwischen zwei ganzen Zahlen liegt die Mitte: z. B. −2,5.',weg:`<b>${Z(v)}</b>`};},
+ vergleich(){let a,b;const t=R(0,3);if(t<2){a=R(-15,15);b=R(-15,15);}else{a=R(-99,99)/10;b=(R(0,1)?-a:Math.round((a+R(-9,9)/100)*100)/100);}if(a==b&&R(0,2))b=a-1;const r=a<b?'<':a>b?'>':'=';
+  return{q:`<p class="gr">${Z(a)} &nbsp;?&nbsp; ${Z(b)}</p><p>Setze das richtige Zeichen.</p>`,art:'wahl',o:['<','>','='],a:r,tip:'Denk an die Zahlengerade: Die Zahl weiter <b>links</b> ist kleiner. −8 ist kleiner als −3.',weg:`<b>${Z(a)} ${r} ${Z(b)}</b>`};},
+ ordne(){const s=new Set();while(s.size<5)s.add(R(0,3)?R(-20,20):R(-99,99)/10);const a=[...s],srt=a.slice().sort((x,y)=>x-y);
+  return{q:'<p>Tippe die Zahlen der Reihe nach an. Beginne mit der <b>kleinsten</b>.</p>',art:'ordne',o:MIX(a.map(x=>Z(x))),a:srt.map(x=>Z(x)),tip:'Die negativen Zahlen kommen zuerst. Bei ihnen ist die Zahl mit dem größeren Betrag kleiner.',weg:'<b>'+srt.map(x=>Z(x)).join(' &lt; ')+'</b>'};},
+ betrag(){const v=R(-30,30)||-7;return R(0,1)?{q:`<p class="gr">|${Z(v)}| = ?</p><p>Bestimme den Betrag.</p>`,art:'num',a:Math.abs(v),tip:'Der Betrag ist der Abstand zur 0 – immer ohne Minus.',weg:`|${Z(v)}| = <b>${Math.abs(v)}</b>`}
+  :{q:`<p class="gr">Gegenzahl von ${Z(v)} = ?</p>`,art:'num',a:-v,tip:'Gegenzahl: gleicher Abstand zur 0, auf der anderen Seite.',weg:`Gegenzahl von ${Z(v)} ist <b>${Z(-v)}</b>`};},
+ aufzug(){let s,m;do{s=R(-4,6);m=R(-8,8);}while(!m||s+m<-6||s+m>8);const n=f=>f==0?'Erdgeschoss':f>0?f+'. Obergeschoss':(-f)+'. Untergeschoss';
+  return{q:`<p class="gr">Start: ${n(s)}<br>${Math.abs(m)} ${Math.abs(m)==1?'Etage':'Etagen'} ${m>0?'nach oben':'nach unten'}</p><p>In welcher Etage hält der Aufzug? (als Zahl)</p>`,art:'num',a:s+m,tip:'Oben = plus, unten = minus. Erdgeschoss = 0.',weg:`${Z(s)} ${m>0?'+':'−'} ${Math.abs(m)} = <b>${Z(s+m)}</b> (${n(s+m)})`};},
+ plusminus(){const a=R(-30,30),b=R(1,30),p=R(0,1),e=p?a+b:a-b;return{q:`<p class="gr">${Z(a)} ${p?'+':'−'} ${b} = ?</p>`,art:'num',a:e,tip:'Plus heißt nach rechts (rauf), Minus nach links (runter). Über die 0 in zwei Schritten.',weg:`Start bei ${Z(a)}, dann ${b} ${p?'rauf':'runter'} → <b>${Z(e)}</b>`};},
+ klammer(){const a=R(-20,20),b=R(1,20),au=R(0,1)?'+':'−',in_=R(0,1)?'+':'−',w=au==in_?1:-1,e=a+w*b;
+  return{q:`<p class="gr">${Z(a)} ${au} (${in_}${b}) = ?</p>`,art:'num',a:e,tip:'Gleiche Zeichen → Plus. Verschiedene Zeichen → Minus.',weg:`${au} (${in_}${b}) wird zu ${w>0?'+':'−'} ${b}: &nbsp; ${Z(a)} ${w>0?'+':'−'} ${b} = <b>${Z(e)}</b>`};},
+ temperatur(){const h=R(-5,15),l=h-R(3,25);return{q:`<p class="gr">höchste Temperatur: ${Z(h)} °C<br>niedrigste Temperatur: ${Z(l)} °C</p><p>Wie groß ist der Unterschied? (in Grad)</p>`,art:'num',a:h-l,tip:'Zähle von der niedrigsten Temperatur bis zur 0 und dann weiter bis zur höchsten.',weg:l<0&&h>0?`${-l} Grad bis 0, dann ${h} Grad weiter: <b>${h-l} Grad</b>`:`${Z(h)} − ${K(l)} = <b>${h-l} Grad</b>`};},
+ text(){const T=[()=>{const a=R(5,30),b=R(3,25);return[`Ali hat ${a} € Schulden. Er leiht sich noch ${b} €. Wie ist sein Kontostand?`,-a-b,`−${a} − ${b} = `]},
+  ()=>{const a=R(2,15),b=R(5,20);return[`Es sind −${a} °C. Es wird ${b} Grad wärmer. Wie warm ist es jetzt?`,b-a,`−${a} + ${b} = `]},
+  ()=>{const a=R(10,40),b=R(3,9);return[`Ein Taucher ist auf −${a} m. Er steigt ${b} m auf. Wo ist er jetzt?`,b-a,`−${a} + ${b} = `]},
+  ()=>{const a=R(10,50),b=a+R(5,40);return[`Auf dem Konto sind ${a} €. Lena kauft für ${b} € ein. Wie ist der Kontostand?`,a-b,`${a} − ${b} = `]},
+  ()=>{const a=R(1,4),b=a+R(2,5);return[`Der Aufzug ist im ${a}. Obergeschoss und fährt ${b} Etagen nach unten. Wo hält er? (als Zahl)`,a-b,`${a} − ${b} = `]}];
+  const [q,e,w]=PICK(T)();return{q:`<p class="gr" style="font-size:1.15em">${q}</p>`,art:'num',a:e,tip:'Schreib erst die Rechnung auf. Schulden und abwärts sind Minus.',weg:w+'<b>'+Z(e)+'</b>'};},
+ mal(){const a=R(-12,12)||-3,b=R(-12,12)||4,e=a*b,g=(a<0)==(b<0);return{q:`<p class="gr">${K(a)} · ${K(b)} = ?</p>`,art:'num',a:e,tip:'Erst das Vorzeichen: gleiche Zeichen → Plus, verschiedene → Minus. Dann rechnen.',weg:`${g?'gleiche':'verschiedene'} Zeichen → ${e<0?'Minus':'Plus'}: <b>${Z(e)}</b>`};},
+ geteilt(){const b=R(-12,12)||-4,e=R(-12,12)||5,a=b*e,g=(a<0)==(b<0);return{q:`<p class="gr">${Z(a)} : ${K(b)} = ?</p>`,art:'num',a:e,tip:'Beim Teilen gilt dieselbe Regel wie beim Malnehmen.',weg:`${g?'gleiche':'verschiedene'} Zeichen → ${e<0?'Minus':'Plus'}: <b>${Z(e)}</b>`};},
+ komma(){const a=R(-99,99)/10,b=R(1,99)/10,p=R(0,1),e=Math.round((p?a+b:a-b)*10)/10;return{q:`<p class="gr">${Z(a)} ${p?'+':'−'} ${Z(b)} = ?</p>`,art:'num',a:e,tip:'Wie bei ganzen Zahlen: Plus nach rechts, Minus nach links.',weg:`<b>${Z(e)}</b>`};},
+ punkt(){const a=R(-9,9)||2,b=R(-9,9)||-3,c=R(-20,20),e=a*b+c;return{q:`<p class="gr">${K(a)} · ${K(b)} ${c<0?'−':'+'} ${Math.abs(c)} = ?</p>`,art:'num',a:e,tip:'Punkt vor Strich: erst malnehmen, dann plus oder minus.',weg:`${Z(a*b)} ${c<0?'−':'+'} ${Math.abs(c)} = <b>${Z(e)}</b>`};},
+ zeichen(){const a=R(5,60);let b;do{b=R(5,60);}while(b==a);const sa=PICK([1,-1]),sb=PICK([1,-1]),e=sa*a+sb*b;return{q:`<p class="gr">(? ${a}) + (? ${b}) = ${Z(e)}</p><p>Welche Vorzeichen passen?</p>`,art:'wahl',o:['+ und +','+ und −','− und +','− und −'],a:(sa>0?'+':'−')+' und '+(sb>0?'+':'−'),tip:'Probiere die Möglichkeiten aus. Ist das Ergebnis negativ, muss die größere Zahl ein Minus haben.',weg:`(${Z(sa*a,true)}) + (${Z(sb*b,true)}) = <b>${Z(e)}</b>`};},
+};
+
+// ---------- Ueben-Oberflaeche mit Sternen
+function ueben(liste){
+ const KEY='rz7-'+document.title;let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+ const nav=document.getElementById('nav'),box=document.getElementById('box');let akt=0,auf=null,ord=[];
+ function sterne(){const n=liste.filter(u=>(st[u.id]||0)>=3).length;document.getElementById('sterne').textContent='⭐ '+n+' von '+liste.length;
+  nav.innerHTML=liste.map((u,i)=>`<button class="tab ${i==akt?'an':''}" data-i="${i}">${(st[u.id]||0)>=3?'⭐':'☆'} ${u.t}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{akt=+b.dataset.i;neu();});}
+ function neu(){const u=liste[akt];auf=G[u.g]();ord=[];sterne();const n=st[u.id]||0;
+  let h=`<div class="kopfz"><h2>${u.t}</h2><span class="lv">${u.lv||'★'}</span></div><p class="kl">${u.info||''}</p><div class="fort">${[0,1,2].map(i=>`<i class="${i<n?'ok':''}"></i>`).join('')}<span>${n>=3?'Geschafft! Weiter üben oder nächste Übung.':'3-mal richtig = ⭐'}</span></div><div class="aufg">${auf.q}</div>`;
+  if(auf.art=='num')h+=`<div class="reihe"><input id="ein" inputmode="text" autocomplete="off" placeholder="Ergebnis"><button class="btn haupt" id="pr">Prüfen</button></div>`;
+  if(auf.art=='wahl')h+=`<div class="wahl">${auf.o.map(o=>`<button class="btn wo">${o}</button>`).join('')}</div>`;
+  if(auf.art=='ordne')h+=`<div class="wahl">${auf.o.map(o=>`<button class="btn wo">${o}</button>`).join('')}</div><p class="gr" id="reihe" style="min-height:1.6em"></p><div class="reihe"><button class="btn leise" id="zu">Von vorn</button></div>`;
+  h+=`<div class="reihe"><button class="btn leise" id="tp">💡 Tipp</button><button class="btn leise" id="nx">Neue Aufgabe</button></div><div id="fb"></div>`;
+  box.innerHTML=h;const fb=document.getElementById('fb');
+  const ende=ok=>{if(ok){st[u.id]=(st[u.id]||0)+1;save();fb.innerHTML=`<div class="info gut">Richtig! ${auf.weg}</div>`;setTimeout(neu,1600);}else fb.innerHTML=`<div class="info schlecht">Noch nicht. Versuch es nochmal oder nimm einen Tipp.</div>`;};
+  document.getElementById('tp').onclick=()=>fb.innerHTML=`<div class="info neutral">💡 ${auf.tip}</div>`;
+  document.getElementById('nx').onclick=neu;
+  if(auf.art=='num'){const e=document.getElementById('ein');e.focus();const p=()=>{const w=LESE(e.value);if(isNaN(w)){fb.innerHTML='<div class="info neutral">Trage zuerst eine Zahl ein. Minus: einfach - tippen.</div>';return;}const ok=Math.abs(w-auf.a)<1e-6;e.className=ok?'richtig':'falsch';ende(ok);};
+   document.getElementById('pr').onclick=p;e.onkeydown=k=>{if(k.key=='Enter')p();};}
+  if(auf.art=='wahl')box.querySelectorAll('.wo').forEach(b=>b.onclick=()=>{const ok=b.textContent==auf.a;b.classList.add(ok?'gut':'schlecht');ende(ok);});
+  if(auf.art=='ordne'){box.querySelectorAll('.wo').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;ord.push(b.textContent);document.getElementById('reihe').textContent=ord.join('  <  ');
+     if(ord.length==auf.a.length)ende(ord.join()==auf.a.join());});
+   document.getElementById('zu').onclick=()=>{ord=[];box.querySelectorAll('.wo').forEach(b=>b.disabled=false);document.getElementById('reihe').textContent='';fb.innerHTML='';};}
+ }
+ document.getElementById('reset').onclick=()=>{st={};save();neu();};
+ neu();
+}
+
+// ---------- Uebungsarbeit: alle Aufgaben auf einer Seite
+function arbeit(teile){
+ const box=document.getElementById('box');let A=[];
+ function neu(){A=[];let h='';teile.forEach((t,ti)=>{h+=`<section class="karte"><div class="kopfz"><h2><span class="nr">${ti+1}</span> ${t.t}</h2><span class="lv">${t.p} P.</span></div>`;
+  for(let k=0;k<t.n;k++){const a=G[t.g]();const id=A.length;A.push(a);
+   h+=`<div class="zeile"><span class="ab">${'abcdefgh'[k]})</span><div class="aufg kl2">${a.q}</div>`;
+   if(a.art=='num')h+=`<input id="e${id}" inputmode="text" autocomplete="off" placeholder="?">`;
+   else if(a.art=='wahl')h+=`<select id="e${id}"><option value="">—</option>${a.o.map(o=>`<option>${o}</option>`).join('')}</select>`;
+   else h+=`<input id="e${id}" placeholder="z. B. −3; −1; 2" style="width:14em">`;
+   h+=`<div class="weg" id="w${id}" hidden>${a.weg}</div></div>`;}
+  h+=`<details class="kl"><summary>💡 Tipp</summary>${G[t.g]().tip}</details></section>`;});
+  box.innerHTML=h;document.getElementById('erg').innerHTML='';}
+ function pruefen(){let ok=0;A.forEach((a,i)=>{const e=document.getElementById('e'+i);let r;
+  if(a.art=='num')r=Math.abs(LESE(e.value)-a.a)<1e-6;else if(a.art=='wahl')r=e.value==a.a;else r=e.value.split(/[;<]+/).map(s=>LESE(s)).join()==a.a.map(s=>LESE(s)).join();
+  e.className=r?'richtig':'falsch';document.getElementById('w'+i).hidden=r;if(r)ok++;});
+  document.getElementById('erg').innerHTML=`<div class="info ${ok==A.length?'gut':'neutral'}">${ok} von ${A.length} Teilaufgaben richtig. ${ok==A.length?'Super!':'Unter den falschen steht jetzt der Lösungsweg.'}</div>`;}
+ document.getElementById('pr').onclick=pruefen;document.getElementById('neu').onclick=neu;
+ document.getElementById('lw').onclick=()=>A.forEach((a,i)=>document.getElementById('w'+i).hidden=false);
+ neu();
+}
+
+document.getElementById("nav").remove();arbeit([{"t": "Plus oder Minus?", "g": "vorzeichen", "n": 4, "p": 2}, {"t": "Thermometer ablesen", "g": "thermometer", "n": 2, "p": 2}, {"t": "Temperaturunterschied", "g": "temperatur", "n": 3, "p": 3}, {"t": "Zahlen ablesen", "g": "ablesen", "n": 3, "p": 3}, {"t": "Ordnen (mit ; trennen)", "g": "ordne", "n": 2, "p": 4}, {"t": "Vergleichen", "g": "vergleich", "n": 3, "p": 3}, {"t": "Plus und Minus", "g": "plusminus", "n": 6, "p": 6}, {"t": "Klammern auflösen", "g": "klammer", "n": 4, "p": 4}, {"t": "Textaufgaben", "g": "text", "n": 3, "p": 6}, {"t": "Malnehmen", "g": "mal", "n": 4, "p": 4}, {"t": "Teilen", "g": "geteilt", "n": 4, "p": 4}, {"t": "ZUSATZ: Vorzeichen finden", "g": "zeichen", "n": 2, "p": 2}]);</script></body></html>

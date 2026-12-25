@@ -1,0 +1,32 @@
+"Blooket
+Import Template",,,,,,,
+Question #,Question Text,Answer 1,Answer 2,"Answer 3
+(Optional)","Answer 4
+(Optional)","Time Limit (sec)
+(Max: 300 seconds)","Correct Answer(s)
+(Only include Answer #)"
+1,Es ist 6 Grad unter null. Welche Zahl passt?,−6 °C,+6 °C,6 °C,−60 °C,20,1
+2,Welche Zahl passt zu 15 € Schulden?,+15 €,15 €,−15 €,"−1,5 €",20,3
+3,Welche Zahl gehört zum 3. Untergeschoss?,+3,−3,3,−30,20,2
+4,Welche Zahl ist am kleinsten?,−2,0,4,−9,20,4
+5,Welche Temperatur ist kälter?,−8 °C,−12 °C,−1 °C,3 °C,20,2
+6,−7 ? −3,−7 > −3,−7 = −3,−3 < −7,−7 < −3,20,4
+7,"−8,8 ? −8,08","−8,8 < −8,08","−8,8 > −8,08",gleich groß,"−8,08 < −8,8",30,1
+8,Ordne von klein nach groß: 2; −5; 0; −1,−1 < −5 < 0 < 2,0 < −1 < 2 < −5,−5 < −1 < 0 < 2,2 < 0 < −1 < −5,30,3
+9,Was ist der Betrag von −14?,−14,0,"1,4",14,20,4
+10,Was ist die Gegenzahl von 9?,−9,9,0,1/9,20,1
+11,"Start im 2. Obergeschoss, 5 Etagen nach unten. Wo hält der Aufzug?",3,7,−3,−7,30,3
+12,−4 + 9 = ?,−13,5,13,−5,20,2
+13,3 − 11 = ?,−8,8,14,−14,20,1
+14,−6 − 7 = ?,13,1,−1,−13,20,4
+15,−12 + (−7) = ?,−5,−19,5,19,30,2
+16,−10 − (−17) = ?,−27,27,7,−7,30,3
+17,"Höchste Temperatur 5 °C, niedrigste −3 °C. Unterschied?",2 Grad,−8 Grad,8 Grad,15 Grad,30,3
+18,"12 € Schulden, dazu 9 € geliehen. Kontostand?",−21 €,−3 €,3 €,21 €,30,1
+19,Es sind −6 °C. Es wird 11 Grad wärmer.,−17 °C,17 °C,−5 °C,5 °C,30,4
+20,(−4) · 6 = ?,24,−24,2,−10,20,2
+21,(−7) · (−8) = ?,−56,−15,15,56,20,4
+22,−36 : 4 = ?,9,−9,−40,−32,20,2
+23,−48 : (−6) = ?,8,−8,−42,54,20,1
+24,Gleiche Vorzeichen beim Malnehmen ergeben …,Minus,Null,Plus,Das kommt darauf an,20,3
+25,(−3) · 4 + (−2) · (−5) = ?,−22,−2,2,22,45,2
