@@ -56,3 +56,8 @@ body{background:#fff;font-size:12.5pt;line-height:1.4}header,main{display:none}#
 #druck .kontr{background:#eee;padding:2mm 4mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 #druck .loes{break-before:page;font-size:11pt}#druck .loes p{margin:0}#druck .lz{display:flex;gap:3mm;break-inside:avoid;margin:0 0 2.2mm}#druck .hilfe{padding:0}
 }
+.gross{font-size:1.25em;font-weight:600}.bru{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.9em;margin:0 2px}.bru>span:first-child{border-bottom:1.6px solid currentColor;padding:0 4px 1px}.bru>span:last-child{padding:1px 4px 0}
+sup{line-height:0;font-size:.72em}.plan.gut{outline:3px solid var(--ok);border-radius:8px}.plan.schlecht{outline:3px solid var(--no);border-radius:8px}.w button svg{margin:auto}
+.wt{border-collapse:collapse;font-size:1.1em;margin:2px 0}.wt th,.wt td{border:1.5px solid #8a94a6;padding:4px 12px;text-align:center;min-width:2.4em}.wt th{background:#e9f5f6}@media(max-width:600px){.wt th,.wt td{padding:4px 7px}}
+.ur{display:inline-block;background:#fff;border:1.5px solid #c3cbd4;border-radius:8px;padding:6px 10px;margin-top:4px;white-space:normal;line-height:1.7}
+.gitter.plan{display:block;margin-top:4px}
