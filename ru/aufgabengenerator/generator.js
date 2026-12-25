@@ -2,11 +2,11 @@
    Das Thema steht in einer eigenen Datei (z. B. pythagoras.js) in window.GENERATOR:
    {titel, heftnamen, kapitel:{A:{3:'…'},S:{…},B:{B3:'…'}}, aufgaben:[{nr,heft,stern,titel,info,gen,e,zusatz,hilfe}]}
    gen() liefert {bild, text, f:[Felder], tipps:[2], weg, tausch, platz}.
-   Feld: Zahl {s, vor, nach, genau, auch, tol, fehler:[[Wert,Hinweis]]} · {text:'x'} · {wahl:[…], s} · {gitter:[x,y], s:[a,b]} */
+   Feld: Zahl {s, vor, nach, genau, auch, tol, fehler:[[Wert,Hinweis]]} · {text:'x'} · {wahl:[…], s} · {gitter:[x,y], s:[a,b]} · {plan:'punkt'|'gerade'|'saeulen', …} (siehe werkzeug.js) */
 (function(){
 const TH=window.GENERATOR,$=q=>document.querySelector(q);
-const lies=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.').replace(/(cm²|cm|dm|km|mm|m)$/i,'');return s===''?NaN:Number(s)};
-const zahl=x=>String(Math.round(x*1e4)/1e4).replace('.',',');
+const lies=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.').replace(/^(-?\d{1,3})(\.\d{3}){2,}$/,x=>x.replace(/\./g,'')).replace(/((cm|dm|km|mm|m)[²³]?|kg|g|€|%|°|l|liter)$/i,'');return s===''?NaN:Number(s)};
+const zahl=x=>String(Math.round(x*1e4)/1e4).replace('.',',').replace('-','−').replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
 const HN={A:'🏠 Arbeitsheft',S:'⛺ Starterheft',B:'🌉 Brückenheft'};
 const E='<span class="ek">E-Kurs</span>';
 let blatt=[],akt=null,fertigGezeigt=false;
@@ -33,12 +33,12 @@ function wuerfeln(){
 
 /* ---------- Anzeigen ---------- */
 const buch=i=>i<26?String.fromCharCode(97+i)+')':(i+1)+')';
-function feldHTML(f,i){
+function feldHTML(f,i,minus){
   const v=f.vor?`<span>${f.vor}</span>`:'',n=f.nach?`<span>${f.nach}</span>`:'',br=f.br?'<span class="br"></span>':'';
   const name=(f.vor||f.nach||'Antwort').replace(/<[^>]+>/g,'');
-  if(f.gitter)return br+gitter(f,i);
+  if(f.gitter||f.plan)return br+feldbild(f,i);
   if(f.wahl)return br+v+`<span class="w" data-i="${i}" role="group" aria-label="${name}">${f.wahl.map(o=>`<button type="button" aria-pressed="false">${o}</button>`).join('')}</span>`+n;
-  return br+v+`<input data-i="${i}" ${f.text?'class="k" maxlength="2" autocapitalize="off"':'inputmode="decimal"'} autocomplete="off" aria-label="${name}">`+n;
+  return br+v+`<input data-i="${i}" ${f.text?'class="k" maxlength="2" autocapitalize="off"':`inputmode="${minus||f.minus?'text':'decimal'}"`} autocomplete="off" aria-label="${name}">`+n;
 }
 function gitter(f,i,druck,loes){
   const [w,h]=[13,9],[x,y]=f.gitter,z=5;let s='';
@@ -46,8 +46,22 @@ function gitter(f,i,druck,loes){
   const P=(a,b)=>`${a*z} ${(h-b)*z}`,[r,o]=f.s;
   return `<svg class="gitter" data-i="${i}" viewBox="-1 -1 ${w*z+2} ${h*z+2}" width="${(w*z+2)*(druck?1:1.35)}mm" role="img" aria-label="Karogitter mit Startpunkt"><path d="${s}" stroke="#b5c3d0" stroke-width=".25" fill="none"/><g class="zg">${loes?`<path d="M${P(x,y)}L${P(x+r,y)}L${P(x,y+o)}Z" fill="#cfe8ea" fill-opacity=".6" stroke="#0a434a" stroke-width=".7"/>`:''}</g><circle cx="${x*z}" cy="${(h-y)*z}" r="1.3" fill="#1d2430"/></svg>`;
 }
+/* Antippfeld: Punkt, Gerade oder Säulen */
+const PX=(f,x)=>(x/f.xs-f.g[0])*f.e,PY=(f,y)=>(f.g[3]-y/f.ys)*f.eh;
+function planTeil(f,w,c){
+  if(f.plan==='saeulen')return w.map((v,i)=>v==null?'':`<rect x="${(i+.2)*f.e}" y="${PY(f,v)}" width="${f.e*.6}" height="${v/f.ys*f.eh}" fill="#9fd0d5" stroke="${c}" stroke-width=".55"/>`).join('');
+  let o='';
+  if(f.plan==='gerade'&&w.length>1){const [[a,b],[p,q]]=w,m=p===a?null:(q-b)/(p-a),r=[];
+    if(m===null)r.push([a,f.g[2]*f.ys],[a,f.g[3]*f.ys]);else{const n=b-m*a,l=f.g[2]*f.ys,h=f.g[3]*f.ys;[f.g[0]*f.xs,f.g[1]*f.xs].forEach(x=>{const y=m*x+n;if(y>=l&&y<=h)r.push([x,y])});if(m)[l,h].forEach(y=>{const x=(y-n)/m;if(x>=f.g[0]*f.xs&&x<=f.g[1]*f.xs&&!r.some(t=>Math.abs(t[0]-x)<1e-6))r.push([x,y])})}
+    if(r.length>1)o+=`<path d="M${PX(f,r[0][0])} ${PY(f,r[0][1])}L${PX(f,r[1][0])} ${PY(f,r[1][1])}" stroke="${c}" stroke-width="1" fill="none"/>`}
+  return o+w.map(p=>`<circle cx="${PX(f,p[0])}" cy="${PY(f,p[1])}" r="1.5" fill="${c}"/>`).join('');
+}
+const planLoes=f=>f.plan==='gerade'?(f.zeige||[[0,f.s[1]],[1,f.s[0]+f.s[1]]]):f.plan==='punkt'?[f.s]:f.s;
+function planbild(f,i,druck,loes){return `<svg class="gitter plan" data-i="${i}" viewBox="${f.vb.map(v=>v.toFixed(1)).join(' ')}" width="${(f.vb[2]*(druck?1.05:1.35)).toFixed(1)}mm" font-family="Fira Sans,system-ui,sans-serif" role="img" aria-label="Zeichenfeld zum Antippen">${f.grund}<g class="zg">${loes?planTeil(f,planLoes(f),'#0a434a'):''}</g></svg>`}
+const feldbild=(f,i,druck,loes)=>(f.plan?planbild:gitter)(f,i,druck,loes);
+const loesbild=(t,druck)=>t.f.filter(f=>f.gitter||f.plan).map(f=>feldbild(f,0,druck,true).replace(/ data-i="0"/,'').replace('class="gitter','class="')).join('');
 const teil=(t,mitte,b)=>`<div class="zwei">${b?`<span class="b">${b}</span>`:''}${t.bild||''}<div class="tx">${t.text?`<p>${t.text}</p>`:''}${mitte}</div></div>`;
-const musterWeg=(g,druck)=>`<div class="weg">${g.muster.weg}${g.muster.f[0].gitter?gitter(g.muster.f[0],0,druck,true).replace('class="gitter" data-i="0"',''):''}</div>`;
+const musterWeg=(g,druck)=>`<div class="weg">${g.muster.weg}${loesbild(g.muster,druck)}</div>`;
 const musterHTML=(g,auf)=>`<details class="muster" ${auf?'open':''}><summary>Muster</summary>${teil(g.muster,musterWeg(g))}</details>`;
 const sterne=n=>`<span aria-label="${n} von 3 Sternen" style="color:var(--h);white-space:nowrap">${'★'.repeat(n)}<span style="color:#c3cbd4">${'★'.repeat(3-n)}</span></span>`;
 
@@ -64,7 +78,7 @@ function zeige(){
     if(g.a.info)o+=`<p class="info">${g.a.info}</p>`;
     if(g.a.hilfe)o+=`<p class="hilfe">${g.a.hilfe}</p>`;
     o+=musterHTML(g,einzel);
-    g.t.forEach((t,ti)=>{o+=`<article class="auf" data-t="${ti}">${teil(t,`<div class="fz">${t.f.map(feldHTML).join('')}</div>`,buch(n++))}<div class="akt"><button class="btn v" data-a="pruef">Prüfen</button><button class="btn" data-a="tipp">Tipp 1</button></div><p class="ms" aria-live="polite"></p><div class="hf"></div></article>`});
+    g.t.forEach((t,ti)=>{o+=`<article class="auf" data-t="${ti}">${teil(t,`<div class="fz">${t.f.map((f,i)=>feldHTML(f,i,TH.minus&&g.a.heft!=='S')).join('')}</div>`,buch(n++))}<div class="akt"><button class="btn v" data-a="pruef">Prüfen</button><button class="btn" data-a="tipp">Tipp 1</button></div><p class="ms" aria-live="polite"></p><div class="hf"></div></article>`});
     o+='</section>';
   });
   o+='<div id="fertig"></div>';
@@ -81,8 +95,8 @@ function stand(){
 
 /* ---------- Prüfen ---------- */
 function wert(el,f){
-  if(f.gitter)return el.dataset.w?JSON.parse(el.dataset.w):null;
-  if(f.wahl){const b=el.querySelector('[aria-pressed=true]');return b?b.textContent:null}
+  if(f.gitter||f.plan)return el.dataset.w?JSON.parse(el.dataset.w):null;
+  if(f.wahl){const k=[...el.children].findIndex(b=>b.getAttribute('aria-pressed')==='true');return k<0?null:f.wahl[k]}
   return el.value.trim()||null;
 }
 function zahlOk(x,f){
@@ -92,10 +106,13 @@ function zahlOk(x,f){
 }
 function pruefe(f,w){
   if(f.gitter){const [a,b]=w;return a[0]===f.s[0]&&b[1]===f.s[1]?[true]:[false,'Zähle die Kästchen noch einmal vom Punkt aus.']}
+  if(f.plan==='punkt')return[w[0][0]===f.s[0]&&w[0][1]===f.s[1],w[0][0]===f.s[1]&&w[0][1]===f.s[0]?'Erst nach rechts oder links, dann nach oben oder unten.':'Zähle die Kästchen noch einmal ab 0.'];
+  if(f.plan==='gerade')return[w.every(p=>Math.abs(f.s[0]*p[0]+f.s[1]-p[1])<1e-6),f.hinweis||'Ein Punkt passt noch nicht. Tippe zwei neue Punkte.'];
+  if(f.plan==='saeulen')return[w.every((v,i)=>v===f.s[i]),'Eine Säule passt noch nicht. Schau auf die Zahlen links.'];
   if(f.wahl)return[w===f.s,f.hinweis];
   if(f.text)return[w.toLowerCase()===f.text];
   const x=lies(w);if(isNaN(x))return[false,'Schreib hier nur eine Zahl.'];
-  if(zahlOk(x,f))return[true];
+  if(zahlOk(x,f)||/^-?\d{1,3}\.\d{3}$/.test(String(w).trim())&&zahlOk(x*1000,f))return[true];
   for(const [z,t] of f.fehler||[])if(Math.abs(x-z)<.0101)return[false,t];
   const d=(String(w).split(/[.,]/)[1]||'').replace(/\D/g,'').length;
   if(f.genau!==undefined&&d<2&&Math.abs(x-f.genau)<=.5*10**-d+1e-9)return[false,'Fast! Schreib 2 Stellen nach dem Komma.'];
@@ -115,13 +132,13 @@ function checke(art,t){
 function tipp(art,t,knopf){
   const box=art.querySelector('.hf'),n=(t.tp||0)+1;t.tp=n;
   if(n<=t.tipps.length){box.insertAdjacentHTML('beforeend',`<div class="tp"><p>💡 ${t.tipps[n-1]}</p></div>`);knopf.textContent=n<t.tipps.length?'Tipp '+(n+1):'Lösung zeigen'}
-  else{box.insertAdjacentHTML('beforeend',`<div class="weg">${t.weg}${t.f[0].gitter?gitter(t.f[0],0,false,true).replace('class="gitter" data-i="0"',''):''}</div>`);knopf.remove()}
+  else{box.insertAdjacentHTML('beforeend',`<div class="weg">${t.weg}${loesbild(t)}</div>`);knopf.remove()}
 }
 
 /* ---------- Drucken ---------- */
 function druckFeld(f){
   const br=f.br?'<span class="br"></span>':'';
-  if(f.gitter)return gitter(f,0,true);
+  if(f.gitter||f.plan)return feldbild(f,0,true);
   return br+(f.vor?`<span>${f.vor}</span>`:'')+(f.wahl?f.wahl.map(o=>`<span>☐ ${o}&ensp;</span>`).join(''):`<span class="lin ${f.text?'k':''}"></span>`)+(f.nach?`<span>${f.nach}</span>`:'');
 }
 const karo=h=>`<svg class="karo" width="100%" height="${h+.3}mm"><defs><pattern id="kk" width="5mm" height="5mm" patternUnits="userSpaceOnUse"><path d="M0 0H18.9M0 0V18.9" stroke="#aebccb" stroke-width="1" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#kk)"/></svg>`;
@@ -177,15 +194,24 @@ function zurueck(m){artikel().forEach(([k,a])=>{const w=m.get(k);if(!w)return;co
   a.querySelectorAll('[data-i]').forEach((e,i)=>{if(e.matches('.w')){if(w[i]>=0)e.children[w[i]].setAttribute('aria-pressed',true)}else if(e.matches('svg')){if(w[i]){e.dataset.w=w[i];gitterMal(e,JSON.parse(w[i]),t.f[i])}}else e.value=w[i]});
   t.tp=0;for(let i=0;i<n;i++)tipp(a,t,a.querySelector('[data-a=tipp]'));if(t.ok)checke(a,t)})}
 function gitterMal(g,p,f){
+  if(f.plan){g.querySelector('.zg').innerHTML=planTeil(f,p,'#0a434a');return}
   const z=5,h=9,[x,y]=f.gitter,q=(a,b)=>`${a*z} ${(h-b)*z}`,[r,o]=p;
   g.querySelector('.zg').innerHTML=(r?`<path d="M${q(x,y)}L${q(x+r[0],y)}" stroke="#0a434a" stroke-width=".9"/>`:'')+(o?`<path d="M${q(x,y)}L${q(x,y+o[1])}" stroke="#0a434a" stroke-width=".9"/>`:'')+(r&&o?`<path d="M${q(x+r[0],y)}L${q(x,y+o[1])}" stroke="#b3372c" stroke-width="1"/>`:'');
 }
 function gitterKlick(g,e){
-  const art=g.closest('.auf'),f=blatt[g.closest('[data-g]').dataset.g].t[art.dataset.t].f[0],r=g.getBoundingClientRect();
+  const art=g.closest('.auf'),f=blatt[g.closest('[data-g]').dataset.g].t[art.dataset.t].f[g.dataset.i],r=g.getBoundingClientRect();
+  if(f.plan)return planKlick(g,f,f.vb[0]+(e.clientX-r.left)/r.width*f.vb[2],f.vb[1]+(e.clientY-r.top)/r.height*f.vb[3]);
   const gx=Math.round(((e.clientX-r.left)/r.width*67-1)/5)-f.gitter[0],gy=9-Math.round(((e.clientY-r.top)/r.height*47-1)/5)-f.gitter[1];
   const p=g._p||(g._p=g.dataset.w?JSON.parse(g.dataset.w):[null,null]);
   if(gx>0&&gx>=gy)p[0]=[gx,0];else if(gy>0)p[1]=[0,gy];else return;
   g.classList.remove('gut','schlecht');gitterMal(g,p,f);if(p[0]&&p[1])g.dataset.w=JSON.stringify(p);
+}
+function planKlick(g,f,mx,my){
+  const p=g._p||(g._p=g.dataset.w?JSON.parse(g.dataset.w):[]),grenz=(v,a,b)=>Math.max(a,Math.min(b,v)),y=grenz(f.g[3]-Math.round(my/f.eh),f.g[2],f.g[3])*f.ys;
+  if(f.plan==='saeulen'){const i=grenz(Math.floor(mx/f.e),0,f.s.length-1);for(let k=0;k<f.s.length;k++)if(p[k]===undefined)p[k]=null;p[i]=y}
+  else{const x=grenz(f.g[0]+Math.round(mx/f.e),f.g[0],f.g[1])*f.xs;if(f.plan==='punkt'||p.length>1)p.length=0;if(!p.some(q=>q[0]===x&&q[1]===y))p.push([x,y])}
+  g.classList.remove('gut','schlecht');gitterMal(g,p,f);
+  if(f.plan==='gerade'?p.length>1:!p.includes(null))g.dataset.w=JSON.stringify(p);else delete g.dataset.w;
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.fz input')){e.preventDefault();const a=e.target.closest('.auf'),L=[...a.querySelectorAll('input')],n=L[L.indexOf(e.target)+1];if(n&&!n.value)n.focus();else a.querySelector('[data-a=pruef]').click()}});
 document.addEventListener('input',e=>{if(e.target.matches('.fz input'))e.target.classList.remove('gut','schlecht')});
