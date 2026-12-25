@@ -55,6 +55,8 @@ main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 .hi:hover{background:#ffedd5}.hi b{display:block;font-size:.98rem;line-height:1.25}.hi small{color:var(--mut);font-weight:700;font-size:.8rem;display:block}
 .hi .sw{margin-left:auto;font-size:.72rem;font-weight:900;border:1.5px solid #64748b;color:#334155;border-radius:7px;padding:2px 6px;background:#fff;flex:none}
 .zip{display:block;text-align:center;background:var(--ru);color:#fff;text-decoration:none;font-weight:900;border-radius:12px;padding:12px;margin:4px 0 12px}.zip small{opacity:.85;font-weight:700}
+.gen{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#e9f5f6;border:2px solid #0f6b75;border-radius:14px;padding:12px 14px;margin:0 0 12px}.gen b{display:block;font-size:1.1rem;line-height:1.25}.gen span{flex:1 1 230px}.gen small{color:var(--mut);font-weight:700}
+.gen input{width:5em;font:800 1.3rem Nunito,system-ui,sans-serif;text-align:center;padding:7px;border:2px solid #0f6b75;border-radius:10px}.gen button{border:0;border-radius:10px;background:#0f6b75;color:#fff;font:900 1.05rem Nunito,system-ui,sans-serif;padding:11px 16px;cursor:pointer}
 .soon{border:2px dashed var(--line);border-radius:16px;padding:16px;color:var(--mut);text-align:center;font-weight:700}
 </style>
 </head>
@@ -676,6 +678,7 @@ const UNITS=[
     ['starterheft.pdf','⛺ Basislager: Starterheft','43 S. · Schritt für Schritt mit Bildern, Kapitel 1–5',1],
     ['brueckenheft.pdf','🌉 Brücke: Brückenheft','25 S. · Wurzel, Runden, Einsetzen, Planfigur (B1–B4)',1],
     ['arbeitsheft.pdf','🏠 Hütte: Arbeitsheft Satz des Pythagoras','60 S. · Dreieck, Hypotenuse, Kathete, Alltag · E-Kurs: Figuren und Körper, Katheten- und Höhensatz',1]]]],
+  gen:'aufgabengenerator.html',
   zip:'pythagoras-kl9-komplett.zip',zipTxt:'⬇️ Alles als ZIP: drei Hefte farbig + S/W und Lösungen <small>(ca. 8 MB)</small>',
   tipp:'💡 <b>So sind die Hefte gedacht:</b> Das Starterheft beginnt ganz von vorn, das Brückenheft führt zum Arbeitsheft. Im Arbeitsheft gilt: Aufgaben mit dem Kästchen „E-Kurs“ sind für den E-Kurs, im G-Kurs sind sie freiwillig. Vor dem Austeilen beim Starter- und Brückenheft die letzte Seite abtrennen, dort stehen die Lösungen für die Lehrkraft. Bitte mit 100 % drucken („Tatsächliche Größe“), denn im Arbeitsheft wird in Aufgabe 1.3 gemessen. <b>S/W</b> = Schwarz-Weiß-Fassung zum Kopieren.'},
  {k:9,id:'k9-potenzen-wurzeln',ic:'√',t:'Potenzen und Wurzeln',sub:'Klasse 9 · 3 Hefte (G-Kurs mit E-Kurs-Aufgaben) · passende Rechenheld-Bausteine',
@@ -756,7 +759,7 @@ function unitEl(u){
     d.innerHTML=`<div class="uh"><span class="ic">${u.ic}</span><div><h3>${u.t}</h3><small>${u.sub}</small></div></div>`+
       u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="${f[0]==='/'?f.slice(1):'ru/'+u.id+'/'+f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
       (u.hefte?`<div class="phase hf"><h4>📘 Hefte & Blätter zum Ausdrucken (PDF)</h4>${u.hefte.map(([g,l])=>`<div class="hg"><b>${g}</b><div class="hl">${l.map(([f,t,d,sw])=>`<a class="hi" href="ru/${u.id}/hefte/${f}" target="_blank" rel="noopener"><span><b>${t}</b><small>${d}</small></span>${sw?`<span class="sw" role="link" data-h="ru/${u.id}/hefte/${f.replace('.pdf','-sw.pdf')}" title="Schwarz-Weiß-Fassung">S/W</span>`:''}</a>`).join('')}</div></div>`).join('')}
-      ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>${u.zipTxt}</a>`:''}</div>`:'')+
+      ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>${u.zipTxt}</a>`:''}${u.gen?`<form class="gen" data-g="ru/${u.id}/${u.gen}"><span><b>🎲 Mehr Aufgaben zum Heft</b><small>Nummer eingeben, neue Zahlen bekommen</small></span><input aria-label="Nummer aus dem Heft" placeholder="B3" maxlength="9" autocomplete="off"><button>Los</button></form>`:''}</div>`:'')+
       `<div class="tipp">${u.tipp}</div>`;
     if(window.RHQR){d.querySelectorAll('.hi').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Heft zum Ausdrucken')));d.querySelector('.uh').append(RHQR.button(u.t,'regelunterricht.html#'+u.id,'Einheit im Regelunterricht'));
       d.querySelectorAll('.it').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Klasse '+u.k)))}
@@ -776,6 +779,7 @@ function render(){
   box.append(g);
 }
 window.addEventListener('hashchange',render);render();
+document.addEventListener('submit',e=>{const f=e.target.closest('.gen');if(!f)return;e.preventDefault();const n=f.querySelector('input').value.trim();location.href=f.dataset.g+(n?'#'+encodeURIComponent(n.replace(/\s/g,'').replace(/[.,]/g,'-').toLowerCase()):'')});
 document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w){e.preventDefault();e.stopPropagation();window.open(w.dataset.h,'_blank','noopener')}},true);
 </script>
 </body>

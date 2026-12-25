@@ -1,0 +1,198 @@
+/* Aufgabengenerator zu den Heften: Oberfläche für alle Themen.
+   Das Thema steht in einer eigenen Datei (z. B. pythagoras.js) in window.GENERATOR:
+   {titel, heftnamen, kapitel:{A:{3:'…'},S:{…},B:{B3:'…'}}, aufgaben:[{nr,heft,stern,titel,info,gen,e,zusatz,hilfe}]}
+   gen() liefert {bild, text, f:[Felder], tipps:[2], weg, tausch, platz}.
+   Feld: Zahl {s, vor, nach, genau, auch, tol, fehler:[[Wert,Hinweis]]} · {text:'x'} · {wahl:[…], s} · {gitter:[x,y], s:[a,b]} */
+(function(){
+const TH=window.GENERATOR,$=q=>document.querySelector(q);
+const lies=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.').replace(/(cm²|cm|dm|km|mm|m)$/i,'');return s===''?NaN:Number(s)};
+const zahl=x=>String(Math.round(x*1e4)/1e4).replace('.',',');
+const HN={A:'🏠 Arbeitsheft',S:'⛺ Starterheft',B:'🌉 Brückenheft'};
+const E='<span class="ek">E-Kurs</span>';
+let blatt=[],akt=null,fertigGezeigt=false;
+
+/* ---------- Nummer verstehen ---------- */
+function deute(roh){
+  const m=String(roh).toUpperCase().replace(/AUFGABE|KAPITEL|NR\.?/g,'').replace(/[\s_]/g,'').replace(/[,;:\-]/g,'.').replace(/^S\./,'S').replace(/\.$/,'').match(/^(S|B)?(\d+)(?:\.(\d+))?$/);
+  if(!m)return null;
+  const k=(m[1]==='B'?'B':'')+(+m[2]),nr=m[3]?k+'.'+(+m[3]):k;
+  return{nr,kap:k,einzeln:!!m[3],wunsch:m[1]==='S'?'S':null};
+}
+function treffer(d,h){return TH.aufgaben.filter(a=>a.heft===h&&(d.einzeln?a.nr===d.nr:a.nr.split('.')[0]===d.kap))}
+const hash=(nr,h)=>(h==='S'?'s-':'')+nr.toLowerCase().replace('.','-');
+
+/* ---------- Aufgaben würfeln, ohne Doppelte ---------- */
+function neu(a,schon){
+  for(let i=0;i<60;i++){const t=a.gen(),k=t.key||t.text+'|'+(t.bild||'')+JSON.stringify(t.f.map(f=>f.s||f.text));if(!schon.has(k)){schon.add(k);t.von=a;return t}}
+  return null;
+}
+function wuerfeln(){
+  fertigGezeigt=false;
+  blatt=akt.liste.map(a=>{const schon=new Set(),muster=neu(a,schon);const g={a,schon,muster,t:[]};for(let i=0;i<akt.n;i++){const t=neu(a,schon);if(t)g.t.push(t)}return g});
+}
+
+/* ---------- Anzeigen ---------- */
+const buch=i=>i<26?String.fromCharCode(97+i)+')':(i+1)+')';
+function feldHTML(f,i){
+  const v=f.vor?`<span>${f.vor}</span>`:'',n=f.nach?`<span>${f.nach}</span>`:'',br=f.br?'<span class="br"></span>':'';
+  const name=(f.vor||f.nach||'Antwort').replace(/<[^>]+>/g,'');
+  if(f.gitter)return br+gitter(f,i);
+  if(f.wahl)return br+v+`<span class="w" data-i="${i}" role="group" aria-label="${name}">${f.wahl.map(o=>`<button type="button" aria-pressed="false">${o}</button>`).join('')}</span>`+n;
+  return br+v+`<input data-i="${i}" ${f.text?'class="k" maxlength="2" autocapitalize="off"':'inputmode="decimal"'} autocomplete="off" aria-label="${name}">`+n;
+}
+function gitter(f,i,druck,loes){
+  const [w,h]=[13,9],[x,y]=f.gitter,z=5;let s='';
+  for(let a=0;a<=w;a++)s+=`M${a*z} 0V${h*z}`;for(let a=0;a<=h;a++)s+=`M0 ${a*z}H${w*z}`;
+  const P=(a,b)=>`${a*z} ${(h-b)*z}`,[r,o]=f.s;
+  return `<svg class="gitter" data-i="${i}" viewBox="-1 -1 ${w*z+2} ${h*z+2}" width="${(w*z+2)*(druck?1:1.35)}mm" role="img" aria-label="Karogitter mit Startpunkt"><path d="${s}" stroke="#b5c3d0" stroke-width=".25" fill="none"/><g class="zg">${loes?`<path d="M${P(x,y)}L${P(x+r,y)}L${P(x,y+o)}Z" fill="#cfe8ea" fill-opacity=".6" stroke="#0a434a" stroke-width=".7"/>`:''}</g><circle cx="${x*z}" cy="${(h-y)*z}" r="1.3" fill="#1d2430"/></svg>`;
+}
+const teil=(t,mitte,b)=>`<div class="zwei">${b?`<span class="b">${b}</span>`:''}${t.bild||''}<div class="tx">${t.text?`<p>${t.text}</p>`:''}${mitte}</div></div>`;
+const musterWeg=(g,druck)=>`<div class="weg">${g.muster.weg}${g.muster.f[0].gitter?gitter(g.muster.f[0],0,druck,true).replace('class="gitter" data-i="0"',''):''}</div>`;
+const musterHTML=(g,auf)=>`<details class="muster" ${auf?'open':''}><summary>Muster</summary>${teil(g.muster,musterWeg(g))}</details>`;
+const sterne=n=>`<span aria-label="${n} von 3 Sternen" style="color:var(--h);white-space:nowrap">${'★'.repeat(n)}<span style="color:#c3cbd4">${'★'.repeat(3-n)}</span></span>`;
+
+function zeige(){
+  const einzel=akt.liste.length===1,a0=akt.liste[0];
+  let o='';
+  if(akt.auch.length>1)o+=`<div class="seg" role="group" aria-label="Heft">${akt.auch.map(h=>`<button data-heft="${h}" class="${h===akt.heft?'an':''}" aria-pressed="${h===akt.heft}">${HN[h]} <small>${TH.heftnamen[h]}</small></button>`).join('')}</div>`;
+  o+=`<div class="kopf"><h2><span class="num">${akt.nr}</span> ${einzel?a0.titel:TH.kapitel[akt.heft][akt.kap]}</h2>${einzel?sterne(a0.stern)+(a0.zusatz?'<span class="ek">ZUSATZ</span>':'')+(a0.e?E:''):(a0.e?E:'')}<span>${akt.auch.length>1?'':HN[akt.heft]}</span></div>`;
+  o+=`<div class="leiste"><button class="btn v" data-a="neu">🔄 Neue Zahlen</button><button class="btn" data-a="mehr">＋ Mehr Aufgaben</button><button class="btn" data-a="druck">🖨️ Drucken</button><span class="stand" id="stand" aria-live="polite"></span></div>`;
+  let n=0;
+  blatt.forEach((g,gi)=>{
+    o+=`<section data-g="${gi}">`;
+    if(!einzel)o+=`<h3 class="gt"><span class="num">${g.a.nr}</span> ${g.a.titel}</h3>`;
+    if(g.a.info)o+=`<p class="info">${g.a.info}</p>`;
+    if(g.a.hilfe)o+=`<p class="hilfe">${g.a.hilfe}</p>`;
+    o+=musterHTML(g,einzel);
+    g.t.forEach((t,ti)=>{o+=`<article class="auf" data-t="${ti}">${teil(t,`<div class="fz">${t.f.map(feldHTML).join('')}</div>`,buch(n++))}<div class="akt"><button class="btn v" data-a="pruef">Prüfen</button><button class="btn" data-a="tipp">Tipp 1</button></div><p class="ms" aria-live="polite"></p><div class="hf"></div></article>`});
+    o+='</section>';
+  });
+  o+='<div id="fertig"></div>';
+  $('#aus').innerHTML=o;stand();
+  document.querySelectorAll('.chip,.kap').forEach(c=>c.classList.toggle('an',c.dataset.h===akt.hash));
+}
+function stand(){
+  const alle=blatt.flatMap(g=>g.t),ok=alle.filter(t=>t.ok).length;
+  $('#stand').innerHTML=alle.map(t=>`<i class="${t.ok?'ok':''}"></i>`).join('')+` ${ok} von ${alle.length} richtig`;
+  if(ok&&ok===alle.length&&!fertigGezeigt){fertigGezeigt=true;
+    const L=TH.aufgaben.filter(a=>a.heft===akt.heft),w=L[L.indexOf(akt.liste[akt.liste.length-1])+1];
+    $('#fertig').innerHTML=`<div class="fertig">🎉 Geschafft! Alles richtig.<button class="btn" data-a="neu">🔄 Noch einmal</button>${w?`<button class="btn" data-geh="${hash(w.nr,w.heft)}">Weiter mit ${w.nr} →</button>`:''}</div>`}
+}
+
+/* ---------- Prüfen ---------- */
+function wert(el,f){
+  if(f.gitter)return el.dataset.w?JSON.parse(el.dataset.w):null;
+  if(f.wahl){const b=el.querySelector('[aria-pressed=true]');return b?b.textContent:null}
+  return el.value.trim()||null;
+}
+function zahlOk(x,f){
+  if([f.s,...(f.auch||[])].some(s=>Math.abs(x-s)<1e-6))return true;
+  if(f.tol)return Math.abs(x-f.s)<=f.tol+1e-9;
+  return f.genau!==undefined&&Math.abs(x-f.genau)<=.0101;   // letzte Stelle: kommt vom Runden
+}
+function pruefe(f,w){
+  if(f.gitter){const [a,b]=w;return a[0]===f.s[0]&&b[1]===f.s[1]?[true]:[false,'Zähle die Kästchen noch einmal vom Punkt aus.']}
+  if(f.wahl)return[w===f.s,f.hinweis];
+  if(f.text)return[w.toLowerCase()===f.text];
+  const x=lies(w);if(isNaN(x))return[false,'Schreib hier nur eine Zahl.'];
+  if(zahlOk(x,f))return[true];
+  for(const [z,t] of f.fehler||[])if(Math.abs(x-z)<.0101)return[false,t];
+  const d=(String(w).split(/[.,]/)[1]||'').replace(/\D/g,'').length;
+  if(f.genau!==undefined&&d<2&&Math.abs(x-f.genau)<=.5*10**-d+1e-9)return[false,'Fast! Schreib 2 Stellen nach dem Komma.'];
+  return[false];
+}
+function checke(art,t){
+  const els=[...art.querySelectorAll('[data-i]')],w=els.map((e,i)=>wert(e,t.f[i])),ms=art.querySelector('.ms');
+  const f=t.f.slice();
+  if(t.tausch){const[i,j]=t.tausch,k=q=>f[q].text||f[q].s,g=q=>f[q].text?String(w[q]||'').toLowerCase():lies(w[q]||'');if(g(i)===k(j)&&g(j)===k(i))[f[i],f[j]]=[f[j],f[i]]}
+  let leer=0,falsch=0,hin='';
+  els.forEach((e,i)=>{e.classList.remove('gut','schlecht');if(w[i]===null){leer++;return}const[r,h]=pruefe(f[i],w[i]);e.classList.add(r?'gut':'schlecht');if(!r){falsch++;hin=hin||h||''}});
+  t.ok=!leer&&!falsch;art.classList.toggle('ok',t.ok);
+  ms.className='ms '+(falsch?'schlecht':t.ok?'gut':'');
+  ms.textContent=t.ok?'Richtig!':falsch?(hin||'Noch nicht. Schau auf das rote Feld.'):(leer===els.length?'Trag zuerst deine Antwort ein.':'Bis hier richtig. Weiter so!');
+  stand();
+}
+function tipp(art,t,knopf){
+  const box=art.querySelector('.hf'),n=(t.tp||0)+1;t.tp=n;
+  if(n<=t.tipps.length){box.insertAdjacentHTML('beforeend',`<div class="tp"><p>💡 ${t.tipps[n-1]}</p></div>`);knopf.textContent=n<t.tipps.length?'Tipp '+(n+1):'Lösung zeigen'}
+  else{box.insertAdjacentHTML('beforeend',`<div class="weg">${t.weg}${t.f[0].gitter?gitter(t.f[0],0,false,true).replace('class="gitter" data-i="0"',''):''}</div>`);knopf.remove()}
+}
+
+/* ---------- Drucken ---------- */
+function druckFeld(f){
+  const br=f.br?'<span class="br"></span>':'';
+  if(f.gitter)return gitter(f,0,true);
+  return br+(f.vor?`<span>${f.vor}</span>`:'')+(f.wahl?f.wahl.map(o=>`<span>☐ ${o}&ensp;</span>`).join(''):`<span class="lin ${f.text?'k':''}"></span>`)+(f.nach?`<span>${f.nach}</span>`:'');
+}
+const karo=h=>`<svg class="karo" width="100%" height="${h+.3}mm"><defs><pattern id="kk" width="5mm" height="5mm" patternUnits="userSpaceOnUse"><path d="M0 0H18.9M0 0V18.9" stroke="#aebccb" stroke-width="1" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#kk)"/></svg>`;
+function druckBau(){
+  const einzel=akt.liste.length===1,kopf=`<span class="num">${akt.nr}</span> ${einzel?akt.liste[0].titel:TH.kapitel[akt.heft][akt.kap]}`;
+  let n=0,m=0,o=`<h2>${kopf}</h2><p style="margin:0 0 3mm">${TH.titel} · Mehr Aufgaben zum ${HN[akt.heft].slice(HN[akt.heft].indexOf(' ')+1)}</p><div class="nd"><span>Name:</span><span>Datum:</span></div>`,l=`<div class="loes"><h2>Lösungen zu ${kopf}</h2>`;
+  blatt.forEach(g=>{
+    const a=g.a,titel=`<h3><span class="num">${a.nr}</span> ${a.titel} ${a.e?E:''}</h3>`;
+    if(!einzel){o+=titel;l+=titel}
+    if(a.info)o+=`<p class="info">${a.druck||a.info}</p>`;if(a.hilfe)o+=`<p class="hilfe">${a.hilfe}</p>`;
+    o+=`<div class="muster"><b>Muster</b>${teil(g.muster,musterWeg(g,true))}</div>`;
+    g.t.forEach(t=>{o+=`<div class="auf">${teil(t,`<div class="fz">${t.f.map(druckFeld).join('')}</div>`,buch(n++))}${t.platz?`${karo(t.platz)}`:''}</div>`;
+      l+=`<div class="lz"><b class="b">${buch(m++)}</b><div>${t.weg}</div></div>`});
+    const z=g.t.map(t=>t.f[t.f.length-1]);
+    if(z.length>1&&!g.t[0].tausch&&z.every(f=>typeof f.s==='number'&&!f.tol&&!f.wahl))o+=`<p class="kontr"><b>Kontrolle:</b> ${z[0].vor?'Die letzten Ergebnisse':'Deine Ergebnisse'} von ${buch(n-g.t.length)} ${z.length>2?'bis':'und'} ${buch(n-1)} ergeben zusammen <b>${zahl(z.reduce((s,f)=>s+f.s,0))}</b>. <span style="white-space:nowrap">☐ stimmt</span></p>`;
+  });
+  $('#druck').innerHTML=o+l+'</div>';
+}
+
+/* ---------- Steuerung ---------- */
+function geh(roh,setzen){
+  const d=deute(roh),feld=$('#nr'),raus=t=>{$('#aus').innerHTML=`<div class="fehlt"><b>${t}</b></div>`;$('#alle').open=true;akt=null};
+  if(!d)return raus('Schreib eine Nummer aus deinem Heft, zum Beispiel B3 oder 3.1.');
+  const auch=(d.kap[0]==='B'?['B']:['A','S']).filter(h=>treffer(d,h).length);
+  feld.value=d.nr;
+  if(!auch.length)return raus(`${d.nr} habe ich nicht gefunden. Tippe oben auf eine Nummer.`);
+  const heft=auch.includes(d.wunsch)?d.wunsch:auch[0];
+  let liste=treffer(d,heft);if(!d.einzeln)liste=liste.filter(a=>!a.zusatz);
+  akt={nr:d.nr,kap:d.kap,heft,auch,liste,n:d.einzeln?4:2,hash:hash(d.nr,heft)};
+  $('#alle').open=false;wuerfeln();zeige();
+  if(setzen)try{if(location.hash.slice(1)!==akt.hash)history.replaceState(null,'','#'+akt.hash)}catch(e){}
+}
+function alleListe(){
+  $('#liste').innerHTML=['S','B','A'].filter(h=>TH.kapitel[h]).map(h=>`<h3>${HN[h]}</h3>`+Object.entries(TH.kapitel[h]).map(([k,t])=>`<div class="kz"><button class="kap" data-h="${hash(k,h)}" data-geh="${hash(k,h)}">${k} ${t}</button><div class="chips">${TH.aufgaben.filter(a=>a.heft===h&&a.nr.split('.')[0]===k).map(a=>`<button class="chip ${a.zusatz?'z':''}" title="${a.titel}${a.zusatz?' (ZUSATZ)':''}" data-h="${hash(a.nr,h)}" data-geh="${hash(a.nr,h)}">${a.nr}${a.e?' <small>E</small>':''}</button>`).join('')}</div></div>`).join('')).join('')+'<p style="font-size:15px;margin:10px 0 0">Gestrichelter Rand: ZUSATZ &nbsp;·&nbsp; E: E-Kurs</p>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b){const g=e.target.closest('svg.gitter');if(g&&g.closest('#aus .auf .fz'))gitterKlick(g,e);return}
+  if(b.dataset.geh){geh(b.dataset.geh,1);window.scrollTo({top:0});return}
+  if(b.dataset.heft){geh((b.dataset.heft==='S'?'S':'')+akt.nr,1);return}
+  if(b.parentElement.classList.contains('w')){b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));b.parentElement.classList.remove('gut','schlecht');return}
+  const a=b.dataset.a;if(!a)return;
+  if(a==='neu'){wuerfeln();zeige();window.scrollTo({top:0});return}
+  if(a==='mehr'){let neue=0;const sicher=merke();blatt.forEach(g=>{for(let i=0;i<(blatt.length>1?1:2);i++){const t=neu(g.a,g.schon);if(t){g.t.push(t);neue++}}});if(neue){fertigGezeigt=false;zeige();zurueck(sicher)}else{b.textContent='Mehr gibt es hier nicht';b.disabled=true}return}
+  if(a==='druck'){druckBau();window.print();return}
+  const art=b.closest('.auf'),t=blatt[b.closest('[data-g]').dataset.g].t[art.dataset.t];
+  if(a==='pruef')checke(art,t);if(a==='tipp')tipp(art,t,b);
+});
+/* Eingaben behalten, wenn Aufgaben dazukommen */
+const artikel=()=>[...document.querySelectorAll('#aus [data-g]')].flatMap(s=>[...s.querySelectorAll('.auf')].map(a=>[s.dataset.g+'/'+a.dataset.t,a]));
+function merke(){return new Map(artikel().map(([k,a])=>[k,[...a.querySelectorAll('[data-i]')].map(e=>e.matches('.w')?[...e.children].findIndex(x=>x.getAttribute('aria-pressed')==='true'):e.dataset.w||e.value||'')]))}
+function zurueck(m){artikel().forEach(([k,a])=>{const w=m.get(k);if(!w)return;const[g,ti]=k.split('/'),t=blatt[g].t[ti],n=t.tp||0;
+  a.querySelectorAll('[data-i]').forEach((e,i)=>{if(e.matches('.w')){if(w[i]>=0)e.children[w[i]].setAttribute('aria-pressed',true)}else if(e.matches('svg')){if(w[i]){e.dataset.w=w[i];gitterMal(e,JSON.parse(w[i]),t.f[i])}}else e.value=w[i]});
+  t.tp=0;for(let i=0;i<n;i++)tipp(a,t,a.querySelector('[data-a=tipp]'));if(t.ok)checke(a,t)})}
+function gitterMal(g,p,f){
+  const z=5,h=9,[x,y]=f.gitter,q=(a,b)=>`${a*z} ${(h-b)*z}`,[r,o]=p;
+  g.querySelector('.zg').innerHTML=(r?`<path d="M${q(x,y)}L${q(x+r[0],y)}" stroke="#0a434a" stroke-width=".9"/>`:'')+(o?`<path d="M${q(x,y)}L${q(x,y+o[1])}" stroke="#0a434a" stroke-width=".9"/>`:'')+(r&&o?`<path d="M${q(x+r[0],y)}L${q(x,y+o[1])}" stroke="#b3372c" stroke-width="1"/>`:'');
+}
+function gitterKlick(g,e){
+  const art=g.closest('.auf'),f=blatt[g.closest('[data-g]').dataset.g].t[art.dataset.t].f[0],r=g.getBoundingClientRect();
+  const gx=Math.round(((e.clientX-r.left)/r.width*67-1)/5)-f.gitter[0],gy=9-Math.round(((e.clientY-r.top)/r.height*47-1)/5)-f.gitter[1];
+  const p=g._p||(g._p=g.dataset.w?JSON.parse(g.dataset.w):[null,null]);
+  if(gx>0&&gx>=gy)p[0]=[gx,0];else if(gy>0)p[1]=[0,gy];else return;
+  g.classList.remove('gut','schlecht');gitterMal(g,p,f);if(p[0]&&p[1])g.dataset.w=JSON.stringify(p);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.fz input')){e.preventDefault();const a=e.target.closest('.auf'),L=[...a.querySelectorAll('input')],n=L[L.indexOf(e.target)+1];if(n&&!n.value)n.focus();else a.querySelector('[data-a=pruef]').click()}});
+document.addEventListener('input',e=>{if(e.target.matches('.fz input'))e.target.classList.remove('gut','schlecht')});
+$('#suche').addEventListener('submit',e=>{e.preventDefault();geh($('#nr').value,1);$('#nr').blur()});
+window.addEventListener('hashchange',()=>location.hash.length>1&&geh(location.hash.slice(1)));
+window.addEventListener('beforeprint',()=>{if(akt)druckBau()});
+alleListe();
+if(location.hash.length>1)geh(location.hash.slice(1));else $('#alle').open=true;
+window.GENTEST={neu:a=>a.gen(),pruefe,deute,treffer};
+})();
