@@ -1,0 +1,58 @@
+/* Aufgabengenerator zu den Heften. Farben: Klasse 9 Petrol wie in den Heften */
+:root{color-scheme:light;--h:#0f6b75;--l:#e9f5f6;--m:#9fd0d5;--g:#cfe8ea;--t:#0a434a;--ink:#1d2430;--mut:#5f6879;--ok:#1f7a4d;--no:#b3372c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3f7f8;color:var(--ink);font:18px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #e8a200;outline-offset:2px}
+.in,main{max-width:900px;margin:auto;padding-inline:16px}
+header{background:var(--h);color:#fff;padding:14px 0 22px}header a{color:#fff;font-size:15px}
+h1{margin:6px 0 14px;font-size:clamp(27px,5vw,38px);line-height:1.1}
+.suche{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.suche label{font-weight:700;font-size:20px}
+.suche input{width:5.2em;font-size:30px;font-weight:700;text-align:center;padding:6px 8px;border:0;border-radius:12px;background:#fff;color:var(--ink)}
+.suche button{font-size:20px;font-weight:700;border:0;border-radius:12px;padding:12px 20px;background:var(--ink);color:#fff}
+.suche .z{font-size:15px;opacity:.95}
+main{padding-block:16px 60px}
+details.alle{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+summary{cursor:pointer;font-weight:700}.alle h3{margin:16px 0 6px;font-size:18px;color:var(--h)}
+.kz{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 12px;align-items:center;padding:5px 0;border-top:1px solid var(--g);font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--m);background:#fff;border-radius:10px;min-height:44px;min-width:48px;padding:4px 10px;font-weight:700}.chip:hover,.chip.an{background:var(--h);border-color:var(--h);color:#fff}.chip.z{border-style:dashed}
+.kap{text-align:left;border:0;background:none;padding:6px 0;font-weight:600;min-height:44px;text-decoration:underline;text-decoration-color:var(--m);text-underline-offset:4px}
+.kopf{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 12px}.kopf h2{margin:0;font-size:25px;line-height:1.2}
+.num{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:1px 10px;font-weight:700;white-space:nowrap}
+.ek{border:2px solid var(--ink);border-radius:6px;padding:0 7px;font-size:14px;font-weight:700;background:#fff;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.seg button{border:2px solid var(--m);border-radius:12px;background:#fff;padding:8px 14px;font-weight:700;min-height:44px}.seg .an{background:var(--l);border-color:var(--h)}
+.seg small{font-weight:400}
+.leiste{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.btn{border:2px solid var(--h);background:#fff;color:var(--h);font-weight:700;border-radius:12px;padding:8px 16px;min-height:46px}.btn.v{background:var(--h);color:#fff}
+.stand{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:15px}.stand i{width:15px;height:15px;border-radius:50%;border:2px solid var(--h)}.stand i.ok{background:var(--h)}
+.gt{margin:22px 0 8px;font-size:20px}.info{margin:0 0 10px}
+.hilfe{font-size:15px;background:#fff;border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.muster{border:2px dashed var(--h);background:#fff;border-radius:14px;padding:10px 16px;margin:0 0 12px}.muster summary{color:var(--h)}
+.auf{background:#fff;border:1.5px solid #cdd6df;border-radius:14px;padding:14px 16px;margin:0 0 12px}.auf.ok{border-color:var(--ok);background:#f4fbf7}
+.zwei{display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap}.zwei>.tx{flex:1 1 300px}.zwei>.b{align-self:flex-start}.zwei svg{display:block;max-width:100%;height:auto;flex:none}
+.tx p{margin:0 0 6px}.b{color:var(--h);font-weight:700}
+.fz{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center;margin:8px 0}.fz .br{flex-basis:100%;height:0;margin-top:-6px}
+.fz input{width:5.4em;font-size:20px;padding:7px 8px;border:2px solid #8a94a6;border-radius:10px;background:#fff}.fz input.k{width:3em;text-align:center}
+.fz span{white-space:nowrap}.w{display:inline-flex;gap:6px;flex-wrap:wrap;margin-right:10px}.w button{border:2px solid #8a94a6;border-radius:10px;background:#fff;padding:6px 14px;min-height:44px;min-width:46px}.w button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fz .gut,.w.gut button[aria-pressed=true]{border-color:var(--ok)}.fz input.gut{background:#e6f5ec}.fz .gut button[aria-pressed=true]{background:var(--ok)}
+.fz input.schlecht{border-color:var(--no);background:#fdeeed}.w.schlecht button[aria-pressed=true]{background:var(--no);border-color:var(--no)}
+.akt{display:flex;gap:8px;flex-wrap:wrap}.akt .btn{padding:5px 14px;min-height:44px}
+.ms{margin:8px 0 0;font-weight:600}.ms:empty{display:none}.ms.gut{color:var(--ok)}.ms.schlecht{color:var(--no)}
+.tp{border:1.5px dashed var(--m);border-radius:10px;padding:7px 12px;margin:8px 0 0}.weg{background:var(--l);border-radius:10px;padding:8px 14px;margin:8px 0 0}.weg p,.tp p{margin:0}
+.fertig{background:var(--h);color:#fff;border-radius:14px;padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-weight:700;font-size:20px}.fertig .btn{border-color:#fff}
+.fehlt{background:#fff;border-left:6px solid #e8a200;border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.gitter{touch-action:manipulation;cursor:pointer}
+#druck{display:none}
+@media(max-width:600px){.kz{grid-template-columns:minmax(0,1fr)}.zwei{gap:6px 10px}.zwei>.tx{flex-basis:190px}.fz input{width:4.1em}.leiste{gap:7px}.leiste .btn{padding:6px 10px;font-size:16px}.auf{padding:12px}}
+@media print{
+@page{size:A4;margin:14mm 16mm}
+body{background:#fff;font-size:12.5pt;line-height:1.4}header,main{display:none}#druck{display:block}
+#druck h2{font-size:17pt;margin:0 0 2mm}#druck h3{font-size:14pt;margin:4mm 0 1.5mm;break-after:avoid}#druck .nd{display:flex;gap:8mm;margin:0 0 4mm}#druck .nd span{flex:1;border-bottom:.3mm solid #555}
+#druck .muster,#druck .auf{break-inside:avoid;padding:3mm 4mm;margin:0 0 3.5mm;border-radius:2mm}#druck .muster{border:.4mm dashed #333}#druck .auf{border:.25mm solid #777}
+#druck .zwei{flex-wrap:nowrap}#druck .zwei>.tx{flex:1}#druck .weg{background:none;padding:0;margin:1mm 0 0}
+#druck .lin{display:inline-block;width:19mm;height:7.5mm;border:.25mm solid #666;border-radius:1.4mm}#druck .lin.k{width:10mm}
+#druck .fz{margin:1.5mm 0;gap:1.5mm}
+#druck .karo{display:block;margin-top:2mm}#druck svg:not(.karo,.gitter){zoom:.8}#druck .num{background:none;color:var(--ink);border:.4mm solid var(--ink);padding:0 2mm}#druck .info,#druck .hilfe{break-after:avoid}#druck .kontr{break-inside:avoid;break-before:avoid}
+#druck .kontr{background:#eee;padding:2mm 4mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#druck .loes{break-before:page;font-size:11pt}#druck .loes p{margin:0}#druck .lz{display:flex;gap:3mm;break-inside:avoid;margin:0 0 2.2mm}#druck .hilfe{padding:0}
+}
