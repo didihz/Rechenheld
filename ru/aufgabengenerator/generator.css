@@ -69,3 +69,7 @@ sup{line-height:0;font-size:.72em}.plan.gut{outline:3px solid var(--ok);border-r
 .gitter.plan{display:block;margin-top:4px}
 /* Text und Feld bleiben in einer Zeile zusammen */
 .fe{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}.fz .w button{white-space:normal;text-align:left}.weg svg{max-width:100%;height:auto}
+/* Bruch mit Feldern untereinander, Teile zum Antippen */
+.bf{display:inline-flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}.bf>i{align-self:stretch;height:2px;background:currentColor}.fz .bf input{width:3.4em;text-align:center}
+.teile{gap:0!important;margin:0}.fz .teile button,#druck .teile b{border:1.5px solid var(--t);border-radius:0;margin:0 0 0 -1.5px;padding:0;min-width:0;width:var(--w,27px);min-height:44px;background:#fff}.fz .teile button[aria-pressed=true]{background:var(--m);border-color:var(--t)}.teile.gut{outline:3px solid var(--ok);outline-offset:3px;border-radius:2px}.teile.schlecht{outline:3px solid var(--no);outline-offset:3px;border-radius:2px}
+@media print{#druck .bf{gap:.8mm}#druck .bf .lin{width:12mm}#druck .teile{display:inline-flex}#druck .teile b{width:8mm;min-width:0;min-height:0;height:9mm}}

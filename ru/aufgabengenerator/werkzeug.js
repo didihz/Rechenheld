@@ -47,8 +47,8 @@ function ks(x0,x1,y0,y1,o={}){
    stufe(x,y,dx,dy,l=1){this.innen+=L(X(x),Y(y),X(x+dx),Y(y),.8,'',ROT)+L(X(x+dx),Y(y),X(x+dx),Y(y+dy),.8,'',ROT)+(l?T(X(x+dx/2),Y(y)+(dy>0?4:-1.4),g(dx),'middle',3.6,1,ROT)+T(X(x+dx)+1.2,Y(y+dy/2)+1.2,g(Math.abs(dy)),'start',3.6,1,ROT):'');return this},
    svg(f=1.18){return svg(...vb,this.innen,f)}};
   return k}
-/* Antippfeld auf einem Koordinatensystem: art 'punkt' (s=[x,y]), 'gerade' (s=[m,n]) oder 'saeulen' (s=[Höhen]) */
-const plan=(art,s,k,o={})=>({plan:art,s,grund:k.innen,vb:k.vb,e:k.e,eh:k.eh,xs:k.xs,ys:k.ys,g:k.g,...o});
+/* Antippfeld auf einem Koordinatensystem: art 'punkt' (s=[x,y]), 'gerade' (s=[m,n]), 'saeulen' (s=[Höhen]), 'punkte' (s=[[x,y],…]) oder 'felder' (s=[[x,y],…] = Kästchen mit der Ecke unten links) */
+const plan=(art,s,k,o={})=>({plan:art,s,grund:k.innen,vb:k.vb,e:k.e,eh:k.eh,xs:k.xs,ys:k.ys,g:k.g,lb:k.lb,...o});
 /* Säulendiagramm. d = [[Name,Wert]], o: ys (Wert je Linie), max (Linien), mn (Start der Achse), titel, leer (Säulen, die fehlen) */
 function saeulen(d,o={}){
   const ys=o.ys||1,mn=o.mn||0,n=o.max||Math.ceil(Math.max(...d.map(q=>q[1]))/ys)-mn/ys,e=o.e||(n>10?3.6:5),w=o.w||Math.max(13,...d.map(q=>breit(q[0],3.6)+2)),Y=v=>(n-(v-mn)/ys)*e,b=w*d.length,sy=o.ny||(n>8&&!o.jede?2:1);
@@ -68,10 +68,37 @@ const sektor=(a,b,r,f)=>{const p=ORT(a,r),q=ORT(b,r);return b-a>.9999?C(0,0,r,f)
 function torte(t,r=19){let a=0,o='',x=r;t.forEach(([n,v,f])=>{o+=sektor(a,a+v,r,f);const m=a+v/2,[p,q]=ORT(m,v<.2?r+3:r*.6);if(v<.2){o+=T(p,q+1.3,n,p<0?'end':'start',3.8);x=Math.max(x,Math.abs(p)+breit(n,3.8))}else o+=T(p,q+1.3,n,'middle',3.8);a+=v});return svg(-x-1,-r-5,2*x+2,2*r+10,o)}
 /* Würfel mit Buchstaben darüber: l = [[Augen,Text]] */
 const AUG=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],wuerf=l=>svg(-1,-6,l.length*16-1,20,l.map(([n,t],i)=>`<rect x="${i*16}" y="0" width="12" height="12" rx="2" fill="#fff" stroke="var(--t)" stroke-width=".6"/>`+AUG[n].map(k=>`<circle cx="${i*16+3+(k%3)*3}" cy="${3+Math.floor(k/3)*3}" r="1.2" fill="var(--t)"/>`).join('')+T(i*16+6,-1.6,t,'middle',4.2,1)).join(''));
+/* Strichliste */
+const strich=n=>{let o='',x=0;for(let i=1;i<=n;i++){if(i%5===0){o+=L(x-9.6,7.6,x-1.2,1.4,.7);x+=2.4}else{o+=L(x,1,x,8,.7);x+=2.6}}return svg(-1,0,x+1,9,o,1)};
 /* Tabelle mit Kopfzeile */
 const tab=(kopf,z)=>`<table class="wt"><tr>${kopf.map(k=>`<th>${k}</th>`).join('')}</tr>${z.map(q=>`<tr>${q.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
+/* Zahlengerade von a bis b. o: punkte [[x,Text]], sprung [von,nach], halb (kleine Striche), n (jede n-te Zahl), e (mm je Schritt) */
+function zg(a,b,o={}){const e=o.e||(b-a>14?5.2:8),X=x=>(x-a)*e,n=o.n||1;let s=pfeil(-3,0,X(b)+5,0,.6);
+  for(let i=a;i<=b;i++)s+=L(X(i),-1.6,X(i),1.6,i?.45:.8)+(i%n===0?T(X(i),6,g(i),'middle',b-a>14?2.9:3.5,i===0):'');
+  if(o.halb)for(let i=a;i<b;i++)s+=L(X(i+.5),-1,X(i+.5),1,.3);
+  let oben=4;
+  (o.punkte||[]).forEach(([x,t])=>{s+=pfeil(X(x),-7,X(x),-2,.6)+T(X(x),-8.4,t,'middle',4.4,1);oben=13});
+  if(o.sprung){const [p,q]=o.sprung,r=q>p?1:-1,h=Math.min(9,4+Math.abs(q-p)*.7);s+=pf(`M${X(p)} -2.4C${X(p)} ${-h-3} ${X(q)} ${-h-3} ${X(q)} -2.6`,'none',.8,'',ROT)+pf(`M${X(q)-1.5-r*.3} -4.6L${X(q)} -2.4L${X(q)+1.5-r*.3} -4.6`,'none',.8,'',ROT)+PT(X(p),0,1.1);oben=13}
+  return svg(-5,-oben,X(b)+12,oben+8,s,1.05)}
+/* Thermometer von −m bis m, st = Grad je Strich */
+function th(w,m=10,st=1){const n=m/st,e=n>12?2:2.5,Y=v=>(m-v)/st*e,big=5*st;let s='';
+  s+=`<rect x="-2.2" y="-2" width="4.4" height="${2*n*e+6}" rx="2.2" fill="#fff" stroke="var(--t)" stroke-width=".55"/>`+`<rect x="-1" y="${Y(w)}" width="2" height="${2*n*e+2-Y(w)}" fill="${ROT}"/>`+C(0,2*n*e+6,3.6,ROT);
+  for(let i=-n;i<=n;i++){const v=i*st,gz=v%big===0;s+=L(2.6,Y(v),gz?6:4.6,Y(v),v?(gz?.5:.3):.8)+(gz?T(7,Y(v)+1.2,g(v),'start',3.5,v===0):'')}
+  return svg(-5,-4,20,2*n*e+15,s,1)}
+/* Dreisatz-Tabelle mit Pfeilen */
+const RZ={':':'·','·':':'};
+const dt=(kopf,z,um,opsL)=>{const l=opsL||[`: ${z[0][0]}`,`· ${z[2][0]}`],o='style="border:0;background:none;white-space:nowrap;padding:4px"',r=l.map(q=>um?RZ[q[0]]+q.slice(1):q);
+  return `<table class="wt"><tr><td ${o}></td><th>${kopf[0]}</th><th>${kopf[1]}</th><td ${o}></td></tr>${z.map((q,i)=>`<tr><td ${o}>${i?l[i-1]+' ↓':''}</td><td>${q[0]}</td><td>${q[1]}</td><td ${o}>${i?'↓ '+r[i-1]:''}</td></tr>`).join('')}</table>`};
+/* Bruch als Eingabe: zwei Felder untereinander (BF) oder nur der Zähler, der Nenner steht schon da (ZF) */
+const BF=(vor,z,n,o={},nach='')=>[N(vor,z,'',{paar:1,fehler:[[n,'Oben steht der Zähler, unten der Nenner.']].filter(q=>q[0]!==z),...o}),N('',n,nach,{paar:2})],ZF=(vor,z,n,nach='',o={})=>N(vor,z,nach,{un:n,...o});
+/* Bilder für Brüche: Kreis, Streifen oder Rechteck, z von n Teilen gefärbt. l = Teile als Farben */
+const kreisB=(z,n,r=11,f=MIT)=>{let s='';for(let i=0;i<n;i++)s+=sektor(i/n,(i+1)/n,r,i<z?f:'#fff');return s};
+const kreise=(z,n,m=Math.ceil(z/n),r=11)=>{let s='';for(let i=0;i<m;i++)s+=`<g transform="translate(${i*(2*r+4)} 0)">${kreisB(Math.min(n,z-i*n),n,r)}</g>`;return svg(-r-1,-r-1,m*(2*r+4)-2,2*r+2,s,1.1)};
+const streifB=(z,n,b=60,h=9,y=0,weg=0)=>{let s='';for(let i=0;i<n;i++){const x=i*b/n;s+=poly([[x,y],[x+b/n,y],[x+b/n,y+h],[x,y+h]],i<z?MIT:'#fff',.45);if(i<z&&i>=z-weg)s+=L(x+.8,y+h-1,x+b/n-.8,y+1,.8,'',ROT)}return s};
+const streifen=(l,b=60)=>svg(-1,-1,b+2,l.length*12-1,l.map(([z,n,w],i)=>streifB(z,n,b,9,i*12,w)).join(''),1.05);
+const feldB=(z,a,b,e=7)=>{let s='';for(let i=0;i<a*b;i++){const x=i%b*e,y=Math.floor(i/b)*e;s+=poly([[x,y],[x+e,y],[x+e,y+e],[x,y+e]],i<z?MIT:'#fff',.45)}return svg(-1,-1,b*e+2,a*e+2,s,1.05)};
 /* ---------- Liste der Aufgaben ---------- */
 const liste=()=>{const aufgabe=[],A=(heft,nr,stern,titel,info,gen,o={})=>aufgabe.push({heft,nr,stern,titel,info,gen,...o});return{A,fertig:o=>window.GENERATOR={heftnamen:{A:'wie in deinem Arbeitsheft',S:'kleine Zahlen, Schritt für Schritt',B:'der Weg zum Arbeitsheft'},...o,aufgaben:aufgabe.sort((a,b)=>a.nr.localeCompare(b.nr,'de',{numeric:true}))}}};
-return{R,P,MIX,r4,rd,glatt,tsd,g,f2,z,B,RUND,NAME,bru,gross,zl,N,E,W,br,INK,T_,HELL,MIT,ROT,svg,pf,poly,L,T,C,PT,breit,pfeil,karo,ks,plan,saeulen,balken,ORT,sektor,torte,wuerf,tab,liste,
+return{R,P,MIX,r4,rd,glatt,tsd,g,f2,z,B,RUND,NAME,bru,gross,zl,N,E,W,br,INK,T_,HELL,MIT,ROT,svg,pf,poly,L,T,C,PT,breit,pfeil,karo,ks,plan,saeulen,balken,ORT,sektor,torte,wuerf,strich,tab,zg,th,dt,BF,ZF,kreise,streifen,streifB,feldB,liste,
  EK:{e:true},ZU:{zusatz:true},EZ:{e:true,zusatz:true}};
 })();

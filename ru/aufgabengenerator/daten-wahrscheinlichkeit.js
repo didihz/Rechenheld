@@ -1,13 +1,12 @@
 /* Thema Daten und Wahrscheinlichkeit, Klasse 9. Nummern und Titel wie in Arbeits-, Starter- und Brückenheft. */
 (function(){
-const {R,P,MIX,r4,rd,g,B,NAME,bru,gross,N,E,W,br,HELL,MIT,ROT,svg,pf,poly,L,T,C,PT,breit,plan,saeulen,balken,ORT,sektor,torte,liste,EK,ZU,EZ}=WZ,{A,fertig}=liste();
+const {R,P,MIX,r4,rd,g,B,NAME,bru,gross,N,E,W,br,HELL,MIT,ROT,svg,pf,poly,L,T,C,PT,breit,plan,saeulen,balken,ORT,sektor,torte,strich,liste,EK,ZU,EZ}=WZ,{A,fertig}=liste();
 const sum=a=>r4(a.reduce((s,x)=>s+x,0)),sort=a=>a.slice().sort((x,y)=>x-y),mit=a=>r4(sum(a)/a.length),med=a=>{const s=sort(a),n=s.length;return n%2?s[(n-1)/2]:r4((s[n/2-1]+s[n/2])/2)},sp=a=>Math.max(...a)-Math.min(...a);
 const r1=x=>Math.round((x+1e-9)*10)/10,wohl=(n,a,b,d=2)=>{for(;;){const x=Array.from({length:n},()=>R(a,b));if(sp(x)>=d)return x}},li=a=>a.map(g).join(', ');
 const FARB=[MIT,HELL,'#fff','#cfe0ea','#e3ecdf'];
 /* Themen für Umfragen */
 const UMF=[['Lieblingssport',['Fußball','Tanzen','Klettern','Radfahren','Schwimmen']],['Lieblingstiere',['Hund','Katze','Vogel','Fisch','Hase']],['Lieblingsobst',['Apfel','Banane','Melone','Birne','Traube']],['Lieblingsfach',['Sport','Kunst','Mathe','Musik','Englisch']],['Lieblingseis',['Schoko','Vanille','Zitrone','Nuss','Mango']],['Weg zur Schule',['Bus','Rad','zu Fuß','Auto','Zug']]];
 const TAGE=['Mo','Di','Mi','Do','Fr'];
-const strich=n=>{let o='',x=0;for(let i=1;i<=n;i++){if(i%5===0){o+=L(x-9.6,7.6,x-1.2,1.4,.7);x+=2.4}else{o+=L(x,1,x,8,.7);x+=2.6}}return svg(-1,0,x+1,9,o,1)};
 
 /* ---------- Kapitel 1: Diagramme ---------- */
 A('A','1.1',1,'Säulen ablesen','Zwischen zwei Linien liegt eine ungerade Zahl.',()=>{const [t,n]=P(UMF),d=MIX(n).slice(0,4).map(x=>[x,R(3,19)]),[i,j]=MIX([0,1,2,3]);return{bild:saeulen(d,{ys:2,max:10,titel:t,jede:1,e:4.2}).svg(),text:'',f:[N(d[i][0]+':',d[i][1]),N(d[j][0]+':',d[j][1],'',br),N('alle zusammen:',sum(d.map(q=>q[1])),'',br)],tipps:['Geh von der Säule nach links zur Zahl. Eine Linie sind 2.','Endet die Säule zwischen zwei Linien? Dann nimm die Zahl in der Mitte.'],weg:`${d[i][0]}: ${B(d[i][1])}<br>${d[j][0]}: ${B(d[j][1])}<br>${d.map(q=>q[1]).join(' + ')} = ${B(sum(d.map(q=>q[1])))}`}});

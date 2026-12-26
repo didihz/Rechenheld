@@ -1,25 +1,12 @@
 /* Thema Rationale Zahlen, Klasse 7. Nummern und Titel wie in Pflicht-, Aufbau-, Starter- und Brückenheft.
    Das Brückenheft zählt hier ohne „B“: 1.1, 1.2, … */
 (function(){
-const {R,P,MIX,r4,g,B,N,W,br,gross,svg,L,T,C,PT,pf,pfeil,tab,ROT,HELL,MIT,liste}=WZ,{A,fertig}=liste();
+const {R,P,MIX,r4,g,B,N,W,br,gross,svg,L,T,C,PT,pf,pfeil,tab,zg,th,ROT,HELL,MIT,liste}=WZ,{A,fertig}=liste();
 const bis=(mach,ok)=>{let x;do x=mach();while(!ok(x));return x};
 /* Zahl in Klammern, wenn sie negativ ist · Summe schreiben: a + b oder a − b */
 const kl=x=>x<0?`(${g(x)})`:g(x),pm=(a,b)=>`${g(a)} ${b<0?'−':'+'} ${g(Math.abs(b))}`,vz=x=>(x>0?'+':'')+g(x);
 const st=(n,w)=>n+' '+w+(n===1?'':w==='Schritt'||w==='Strich'?'e':'n'),TV='Schau auf das Vorzeichen.';
 /* ---------- Bilder ---------- */
-/* Zahlengerade von a bis b. o: punkte [[x,Text]], sprung [von,nach], halb (kleine Striche), n (jede n-te Zahl), e (mm je Schritt) */
-function zg(a,b,o={}){const e=o.e||(b-a>14?5.2:8),X=x=>(x-a)*e,n=o.n||1;let s=pfeil(-3,0,X(b)+5,0,.6);
-  for(let i=a;i<=b;i++)s+=L(X(i),-1.6,X(i),1.6,i?.45:.8)+(i%n===0?T(X(i),6,g(i),'middle',b-a>14?2.9:3.5,i===0):'');
-  if(o.halb)for(let i=a;i<b;i++)s+=L(X(i+.5),-1,X(i+.5),1,.3);
-  let oben=4;
-  (o.punkte||[]).forEach(([x,t])=>{s+=pfeil(X(x),-7,X(x),-2,.6)+T(X(x),-8.4,t,'middle',4.4,1);oben=13});
-  if(o.sprung){const [p,q]=o.sprung,r=q>p?1:-1,h=Math.min(9,4+Math.abs(q-p)*.7);s+=pf(`M${X(p)} -2.4C${X(p)} ${-h-3} ${X(q)} ${-h-3} ${X(q)} -2.6`,'none',.8,'',ROT)+pf(`M${X(q)-1.5-r*.3} -4.6L${X(q)} -2.4L${X(q)+1.5-r*.3} -4.6`,'none',.8,'',ROT)+PT(X(p),0,1.1);oben=13}
-  return svg(-5,-oben,X(b)+12,oben+8,s,1.05)}
-/* Thermometer von −m bis m, st = Grad je Strich */
-function th(w,m=10,st=1){const n=m/st,e=n>12?2:2.5,Y=v=>(m-v)/st*e,big=5*st;let s='';
-  s+=`<rect x="-2.2" y="-2" width="4.4" height="${2*n*e+6}" rx="2.2" fill="#fff" stroke="var(--t)" stroke-width=".55"/>`+`<rect x="-1" y="${Y(w)}" width="2" height="${2*n*e+2-Y(w)}" fill="${ROT}"/>`+C(0,2*n*e+6,3.6,ROT);
-  for(let i=-n;i<=n;i++){const v=i*st,gz=v%big===0;s+=L(2.6,Y(v),gz?6:4.6,Y(v),v?(gz?.5:.3):.8)+(gz?T(7,Y(v)+1.2,g(v),'start',3.5,v===0):'')}
-  return svg(-5,-4,20,2*n*e+15,s,1)}
 /* Aufzug mit Etagen von a bis b */
 function lift(a,b,x){let s='';for(let i=b;i>=a;i--){const y=(b-i)*5;s+=`<rect x="0" y="${y}" width="22" height="5" fill="${i===x?'var(--m)':i<0?'#e9edf1':'#fff'}" stroke="var(--t)" stroke-width=".4"/>`+T(11,y+3.7,i===0?'0 Erdgeschoss':(i>0?'+':'')+g(i),'middle',i===0?2.9:3.5,i===x)}return svg(-1,-1,24,(b-a+1)*5+2,s+L(0,(b+1)*5,22,(b+1)*5,1),1.1)}
 
