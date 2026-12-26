@@ -34,19 +34,19 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 <script>
 // [Datei, Titel, Haltepunkte in Sekunden]
 const VIDEOS=[
- ["1-bruchteile", "Bruchteile", [16.9, 27.9, 38.4, 44.4, 55.4, 66.9, 76.8, 86.3]],
- ["2-gemischte-zahlen", "Gemischte Zahlen", [17.9, 32.4, 48.4, 67.4, 77.3, 86.8]],
- ["3-erweitern-kuerzen", "Erweitern und Kürzen", [19.9, 36.9, 56.9, 69.9, 79.8, 89.3]],
- ["4-gleicher-nenner", "Gleicher Nenner", [20.9, 39.4, 60.4, 70.3, 79.8]],
- ["5-verschiedene-nenner", "Verschiedene Nenner", [18.9, 32.4, 46.9, 66.9, 84.4, 94.9, 103.4, 111.9]],
- ["6-vervielfachen-teilen", "Vervielfachen und Teilen", [17.9, 34.9, 51.9, 76.9, 85.2, 94.7]]];
+ ["1-bruchteile", "Bruchteile", [16.9, 27.9, 38.4, 44.4, 55.5, 67.9, 79.2, 91.9]],
+ ["2-gemischte-zahlen", "Gemischte Zahlen", [18.0, 32.5, 48.5, 68.1, 80.5, 95.6]],
+ ["3-erweitern-kuerzen", "Erweitern und Kürzen", [19.9, 36.9, 56.9, 70.3, 82.4, 97.9]],
+ ["4-gleicher-nenner", "Gleicher Nenner", [21.6, 40.1, 61.1, 72.2, 87.8]],
+ ["5-verschiedene-nenner", "Verschiedene Nenner", [19.5, 33.0, 47.5, 67.5, 85.0, 95.5, 105.2, 117.6]],
+ ["6-vervielfachen-teilen", "Vervielfachen und Teilen", [17.9, 34.9, 51.9, 77.0, 86.6, 103.7]]];
 const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
 let stopps=[],vorher=0;
 wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
 function zeige(){
   const n=Math.min(VIDEOS.length,Math.max(1,parseInt(location.hash.slice(1))||1)),[datei,titel,st]=VIDEOS[n-1];
   document.getElementById('titel').textContent='Video '+n+': '+titel;
-  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4';stopps=st;vorher=0;
+  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=2';stopps=st;vorher=0;
   wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
   window.scrollTo(0,0);
 }
