@@ -3,19 +3,10 @@
 const {R,P,MIX,r4,g,B,N,W,br,bru,gross,svg,poly,L,T,pfeil,BF,ZF,tab,plan,NAME,HELL,MIT,ROT,liste}=WZ,{A,fertig}=liste();
 const bis=(mach,ok)=>{let x;do x=mach();while(!ok(x));return x},ggT=(a,b)=>b?ggT(b,a%b):a;
 /* fx: Zahl mit genau k Stellen · st: Stellen nach dem Komma · e: Preis · ze: Zufallszahl von a bis b mit k Stellen, letzte Stelle nie 0 */
-const fx=(x,k)=>r4(x).toFixed(k).replace('.',','),st=x=>(String(r4(x)).split('.')[1]||'').length,e=x=>(Number.isInteger(r4(x))?g(x):fx(x,2))+' €';
+const {fx,st,hf,strahl,schr,plm}=WZ.DZ,e=x=>(Number.isInteger(r4(x))?g(x):fx(x,2))+' €';
 const ze=(a,b,k)=>{const f=10**k;return bis(()=>R(Math.ceil(a*f),Math.floor(b*f)),x=>!k||x%10)/f};
 const W3=['&lt;','&gt;','='],ver=(p,q)=>W3[p<q?0:p>q?1:2],KU='Komma unter Komma. Fülle mit Nullen auf.',eh=(n,a,b)=>n+' '+(n===1?a:b);
 
-/* ---------- Bilder ---------- */
-/* Hunderterfeld: s ganze Streifen, k Kästchen dazu. o.a × o.b: Rechteck */
-function hf(s,k,o={}){const c=2.9;let t='';for(let x=0;x<10;x++)for(let y=0;y<10;y++){const an=o.a?x<o.a&&y<o.b:x<s||x===s&&y<k;t+=`<rect x="${(x*c).toFixed(1)}" y="${(y*c).toFixed(1)}" width="${c}" height="${c}" fill="${an?MIT:'#fff'}" stroke="var(--t)" stroke-width=".25"/>`}
-  for(let x=0;x<=10;x++)t+=L(x*c,0,x*c,10*c,.55);return svg(-1,-1,10*c+2,10*c+2,t+L(0,0,10*c,0,.55)+L(0,10*c,10*c,10*c,.55),1.1)}
-/* Zahlenstrahl ab a, n Schritte zu je s, Zahl alle m Schritte, k Stellen. p = [[Schritt, Text]] */
-function strahl(a,n,s,m,k,p=[]){const E=n>20?80/n:n>12?4.4:7,X=i=>i*E;let t=pfeil(-3,0,X(n)+5,0,.6);for(let i=0;i<=n;i++){const gr=i%m===0;t+=L(X(i),gr?-2.4:-1.5,X(i),gr?2.4:1.5,gr?.7:.35)+(gr?T(X(i),7.2,fx(a+i*s,k),'middle',3.8,1):'')}p.forEach(([i,b])=>t+=pfeil(X(i),-8.5,X(i),-3,.6)+T(X(i),-10,b,'middle',4.4,1));return{t,vb:[-8,-15,X(n)+17,25],E,svg:()=>svg(-8,p.length?-15:-4,X(n)+17,p.length?25:14,t,1.08)}}
-/* Schriftliche Rechnung: Zeilen rechtsbündig, letzte Zeile ist das Ergebnis */
-function schr(z,op,m=1.05){const br2=s=>[...s].reduce((a,c)=>a+(c===','?2:4),0),w=Math.max(...z.map(br2))+6;let t='';z.forEach((q,i)=>{let x=w;const y=5+i*6+(i===z.length-1?2.4:0);[...q].reverse().forEach(c=>{const b=c===','?2:4;t+=T(x-b/2,y,c,'middle',4.8,i===z.length-1);x-=b});if(i===z.length-2)t+=T(1.6,y,op,'middle',4.8)});const y=2.2+(z.length-1)*6;return svg(-1,-1,w+2,z.length*6+5,t+L(0,y,w,y,.5,'','#1d2430'),m)}
-const plm=(a,b,j)=>{const k=Math.max(st(a),st(b));return schr([fx(a,k),fx(b,k),fx(j?a-b:a+b,k)],j?'−':'+')};
 
 /* ---------- Kapitel 1: Dezimalzahlen verstehen ---------- */
 const SK=(s,k)=>[s?eh(s,'Streifen','Streifen'):'',k?k+' Kästchen':''].filter(Boolean).join(', ');
