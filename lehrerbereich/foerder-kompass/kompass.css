@@ -72,5 +72,5 @@ dialog h3{font-size:1.35rem}dialog h4{margin:14px 0 2px}
 @page{size:A4;margin:10mm}
 body{background:#fff;font-size:10.5pt}header,nav,#toast,dialog,main>:not(#blatt){display:none!important}main{padding:0;max-width:none}
 #blatt{grid-template-columns:1fr 1fr;gap:0}.zt{border:.3mm dashed #777;border-radius:0;padding:5mm;min-height:136mm;break-inside:avoid}
-.zt .a{grid-template-columns:5mm 20mm minmax(0,1fr);gap:0 1mm;padding:.3mm 0;line-height:1.25}.zt li{margin-bottom:1.6mm}.zt .oben{margin-bottom:1.5mm}.zt .unten{padding-top:2mm}.zt svg{width:22mm;height:22mm}
+.zt .a{grid-template-columns:5mm 21mm minmax(0,1fr);gap:0 1mm;padding:.3mm 0;line-height:1.25}.zt li{margin-bottom:1.6mm}.zt .oben{margin-bottom:1.5mm}.zt .unten{padding-top:2mm}.zt svg{width:22mm;height:22mm}
 }
