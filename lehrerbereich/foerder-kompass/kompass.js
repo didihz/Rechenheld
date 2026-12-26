@@ -29,7 +29,7 @@ function sauber(a){
 function neueArbeit(v,beispiel){
   const auf=v.aufgaben.map(([n,b,p])=>({id:uid(),n,b,p}));
   const a={id:uid(),thema:THEMA,name:v.name,beispiel:!!beispiel,grenzen:[50,85],aufgaben:auf,
-    kinder:(v.kinder||[]).map(([k,e,p])=>({id:uid(),k,e:!!e,o:{},p:Object.fromEntries(p.map((x,i)=>[auf[i].id,de(x)]))}))};
+    kinder:(v.kinder||[]).map(([k,e,p])=>({id:uid(),k,e:!!e,o:{},p:Object.fromEntries(p.map((x,i)=>[auf[i].id,x===null?'':de(x)]).filter(x=>x[1]))}))};
   st.arbeiten.push(a);st.akt=a.id;sichere();
 }
 
@@ -55,22 +55,25 @@ function plan(a,k){
 
 /* ---------- Anzeigen ---------- */
 const fSpan=f=>`<span class="farbe ${f}">${FARBE[f]}</span>`;
-const nrText=l=>{const g={};l.forEach(n=>(g[NR[n].heft]=g[NR[n].heft]||[]).push(NR[n].nr));return Object.entries(g).map(([h,n])=>`<span>${HEFT[h]} <b>${n.join(', ')}</b></span>`).join('')||'<span class="mut">Keine Aufgabe nötig</span>'};
+const nrText=l=>{const g={};l.forEach(n=>(g[NR[n].heft]=g[NR[n].heft]||[]).push(NR[n].nr));return Object.entries(g).map(([h,n])=>`<span><a href="${TH.hefte[h]}#page=${TH.seiten[h][n[0]]}" target="_blank" rel="noopener">${HEFT[h]}</a> <b>${n.join(', ')}</b></span>`).join('')||'<span class="mut">Keine Aufgabe nötig</span>'};
 function zeige(){
   const a=arb();
   $('#nav').hidden=!a;$('#unter').textContent=a?`${TH.titel} · ${a.name}`:TH.titel;
   document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   $('#aus').innerHTML=a?({arbeit:sArbeit,punkte:sPunkte,vorschlag:sVorschlag,zettel:sZettel})[tab](a):sStart();
 }
-const kacheln=()=>`<div class="start"><button data-a="neu-beispiel"><b>Beispiel ansehen</b>Sechs Kinder mit erfundenen Punkten</button><button data-a="neu-test"><b>Abschlusstest</b>Die 9 Aufgaben aus dem Arbeitsheft sind schon eingetragen</button><button data-a="neu-leer"><b>Eigene Arbeit</b>Du trägst deine Aufgaben selbst ein</button></div>`;
-function sStart(){return `<h2>Womit möchtest du starten?</h2>${kacheln()}<p style="margin-top:16px"><button class="btn" data-a="laden">Datei öffnen</button></p>${hinweis()}`}
+const testKnopf='<button class="btn" data-a="test">Test ansehen</button>';
+/* Gehört die Arbeit zum Abschlusstest aus dem Heft? */
+const istTest=a=>a.aufgaben.length===TH.test.aufgaben.length&&TH.test.aufgaben.every(([n,b,p],i)=>{const x=a.aufgaben[i];return x.n===n&&x.b===b&&x.p===p});
+const kacheln=()=>`<div class="start"><button data-a="neu-beispiel"><b>Beispiel ansehen</b>Sechs Kinder mit erfundenen Punkten im Abschlusstest</button><button data-a="neu-test"><b>Abschlusstest</b>Die 9 Aufgaben aus dem Arbeitsheft sind schon eingetragen</button><button data-a="neu-leer"><b>Eigene Arbeit</b>Du trägst deine Aufgaben selbst ein</button></div>`;
+function sStart(){return `<h2>Womit möchtest du starten?</h2>${kacheln()}<p class="reihe" style="margin-top:16px">${testKnopf}<button class="btn" data-a="laden">Datei öffnen</button></p>${hinweis()}`}
 const hinweis=()=>`<p class="mut">Alles bleibt auf diesem Gerät. Niemand sonst sieht deine Klasse.</p>`;
 
 function sArbeit(a){
   const opt=w=>TH.bausteine.map(b=>`<option value="${b.id}" ${b.id===w?'selected':''}>${b.wahl}</option>`).join('')+`<option value="" ${w?'':'selected'}>Anderes</option>`;
   return `${st.arbeiten.length>1?`<div class="reihe"><label for="wahl">Arbeit</label><select id="wahl">${st.arbeiten.map(x=>`<option value="${esc(x.id)}" ${x===a?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
   <section class="karte"><div class="reihe"><label for="name">Name</label><input id="name" value="${esc(a.name)}" maxlength="60" autocomplete="off"></div>
-  <div class="afl k"><span>Nr.</span><span>Was wird geprüft?</span><span>Punkte</span><span></span></div>
+  ${istTest(a)?`<div class="reihe">${testKnopf}<span class="mut">${TH.test.seite}</span></div>`:''}<div class="afl k"><span>Nr.</span><span>Was wird geprüft?</span><span>Punkte</span><span></span></div>
   ${a.aufgaben.map(x=>`<div class="afl" data-auf="${esc(x.id)}"><input data-f="n" value="${esc(x.n)}" maxlength="4" aria-label="Nummer der Aufgabe" autocomplete="off"><select data-f="b" aria-label="Was wird geprüft?">${opt(x.b)}</select><input data-f="p" value="${x.p?de(x.p):''}" inputmode="decimal" aria-label="Punkte" autocomplete="off"><button class="x" data-a="auf-weg" aria-label="Aufgabe ${esc(x.n)} löschen">✕</button></div>`).join('')}
   <div class="reihe" style="margin:12px 0 0"><button class="btn" data-a="auf-neu">＋ Aufgabe</button><span class="summe" id="summe">${summe(a)}</span></div></section>
   <section class="karte klein"><h3>Grenzen</h3><div class="reihe" style="margin:8px 0 0"><label><span class="farbe rot">Rot unter</span><span><input data-g="0" value="${a.grenzen[0]}" inputmode="numeric" autocomplete="off"> %</span></label><label><span class="farbe gruen">Grün ab</span><span><input data-g="1" value="${a.grenzen[1]}" inputmode="numeric" autocomplete="off"> %</span></label></div><p class="mut" id="gm" style="margin:8px 0 0">Dazwischen ist Gelb.</p></section>
@@ -78,14 +81,14 @@ function sArbeit(a){
   <h2>Sichern</h2>
   <p>${speicherOk?'Alles wird auf diesem Gerät gespeichert.':'<b>Dieser Browser speichert nichts.</b>'} iPhone und iPad können die Daten löschen, wenn du die Seite länger als 7 Tage nicht öffnest. Sichere sie als Datei. Damit kannst du auch das Gerät wechseln.</p>
   <div class="reihe"><button class="btn" data-a="sichern">Als Datei sichern</button><button class="btn" data-a="laden">Datei öffnen</button><button class="btn" data-a="arb-weg">Arbeit löschen</button></div>
-  <h2>Neue Arbeit</h2>${kacheln()}`;
+  <h2>Neue Arbeit</h2>${kacheln()}${istTest(a)?'':`<p style="margin-top:14px">${testKnopf}</p>`}`;
 }
 const summe=a=>'Zusammen '+de(a.aufgaben.reduce((s,x)=>s+x.p,0))+' Punkte';
 
 function sPunkte(a){
   if(!a.aufgaben.some(x=>x.p))return `<p>Trag zuerst deine Aufgaben ein.</p><button class="btn p" data-tab="arbeit">Zu den Aufgaben</button>`;
   const L=a.aufgaben.filter(x=>x.p);
-  return `${a.beispiel?'<p class="mut">Beispiel mit erfundenen Punkten. Ändere sie ruhig.</p>':''}
+  return `${a.beispiel?'<p class="mut">Beispiel mit erfundenen Punkten. Ändere sie ruhig.</p>':''}${istTest(a)?`<div class="reihe">${testKnopf}<span class="mut">Aufgaben und Lösungen zu dieser Tabelle</span></div>`:''}
   ${a.kinder.length?`<div class="scroll"><table class="pt"><thead><tr><th class="n">Kürzel, Kurs</th>${L.map(x=>`<th><b>${esc(x.n)}</b>${x.b?BS[x.b].kurz:'Anderes'}<br>von ${de(x.p)}</th>`).join('')}<th>Summe</th><th></th></tr></thead><tbody>
   ${a.kinder.map(k=>`<tr data-kind="${esc(k.id)}"><td class="n"><input data-f="k" value="${esc(k.k)}" maxlength="4" aria-label="Kürzel" autocomplete="off" autocapitalize="characters"><button class="kurs" data-a="kurs" aria-pressed="${k.e}" aria-label="Kurs ${k.e?'E':'G'}, antippen zum Wechseln">${k.e?'E':'G'}</button></td>${L.map(x=>`<td><input data-p="${esc(x.id)}" value="${esc(k.p[x.id]??'')}" class="${ungueltig(x,k)?'ung':''}" inputmode="decimal" maxlength="5" aria-label="${esc(k.k)}, Aufgabe ${esc(x.n)}, von ${de(x.p)} Punkten" autocomplete="off"></td>`).join('')}<td class="sm">${kSumme(a,k)}</td><td><button class="x" data-a="kind-weg" aria-label="${esc(k.k)} löschen">✕</button></td></tr>`).join('')}
   </tbody></table></div>
@@ -124,6 +127,16 @@ function sZettel(a){
   return `<div class="reihe"><button class="btn p" data-a="druck">Drucken</button><span class="mut">${Z.length} Zettel, 4 auf jeder Seite. Ohne Punkte und ohne Farben.</span></div><div id="blatt">${Z.map(({k,L})=>zettel(k,L)).join('')}</div>`;
 }
 
+/* ---------- Test ansehen ---------- */
+function testZeigen(){
+  const t=TH.test;
+  $('#dlg').innerHTML=`<h3 id="dlgt">${t.name}</h3><p class="mut">${t.seite}. Aufgabe 8 und 9 nur im E-Kurs.</p>
+  ${t.bilder.map((b,i)=>`<img class="tb" src="${b}" width="892" height="1260" alt="Abschlusstest, Seite ${i+1} von ${t.bilder.length}">`).join('')}
+  <details><summary>Lösungen</summary><img class="tb" src="${t.loesung}" width="460" height="440" alt="Lösungen zum Abschlusstest"></details>
+  <div class="reihe fuss">${MUSTER?'<button class="btn" data-a="test-druck">Drucken</button>':`<a class="btn" href="${t.pdf}" target="_blank" rel="noopener">Als PDF drucken</a>`}<button class="btn p" data-a="zu">Schließen</button></div>`;
+  $('#dlg').showModal();$('#dlg').scrollTop=0;
+}
+
 /* ---------- Vorschlag ändern ---------- */
 let offen=null;
 function dialog(){
@@ -131,11 +144,11 @@ function dialog(){
   const gruppen=['S','B','A'].map(h=>[h,TH.nummern.filter(n=>n.heft===h&&(h==='B'||b.kap&&n.nr.startsWith(b.kap+'.')))]).filter(g=>g[1].length);
   $('#dlg').innerHTML=`<h3 id="dlgt">${esc(k.k||'?')}: ${b.t}</h3><p class="mut">${de(x.s.hat)} von ${de(x.s.von)} Punkten</p>
   <div class="seg" role="group" aria-label="Farbe">${Object.keys(FARBE).map(f=>`<button data-farbe="${f}" aria-pressed="${f===x.f}">${fSpan(f)}</button>`).join('')}</div>
-  ${gruppen.map(([h,l])=>`<h4>${HEFT[h]}</h4>${l.map(n=>`<label class="wl"><input type="checkbox" data-nr="${n.id}" ${x.nr.includes(n.id)?'checked':''}><span><b>${n.nr}</b> ${n.titel}${n.zusatz?' <span class="mut">Zusatz</span>':''}${n.e?' <span class="mut">E-Kurs</span>':''}</span></label>`).join('')}`).join('')}
+  ${gruppen.map(([h,l])=>`<h4>${HEFT[h]}</h4>${l.map(n=>`<label class="wl"><input type="checkbox" data-nr="${n.id}" ${x.nr.includes(n.id)?'checked':''}><span><b>${n.nr}</b> ${n.titel} <span class="mut">Seite ${TH.seiten[h][n.nr]}</span>${n.zusatz?' <span class="mut">Zusatz</span>':''}${n.e?' <span class="mut">E-Kurs</span>':''}</span></label>`).join('')}`).join('')}
   <div class="reihe fuss"><button class="btn" data-a="zurueck" ${x.neu?'':'disabled'}>Vorschlag zurückholen</button><button class="btn p" data-a="zu">Fertig</button></div>`;
   if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=oben;
 }
-$('#dlg').addEventListener('close',()=>{const y=scrollY,o=offen;offen=null;zeige();scrollTo(0,y);if(o)$(`[data-kind="${CSS.escape(o.kind)}"] [data-b="${o.b}"] .andern`)?.focus({preventScroll:true})});
+$('#dlg').addEventListener('close',()=>{if(!offen)return;const y=scrollY,o=offen;offen=null;zeige();scrollTo(0,y);$(`[data-kind="${CSS.escape(o.kind)}"] [data-b="${o.b}"] .andern`)?.focus({preventScroll:true})});
 
 /* ---------- Meldung mit Rückgängig ---------- */
 let uhr;
@@ -162,7 +175,7 @@ const kindVon=el=>arb().kinder.find(k=>k.id===el.closest('[data-kind]')?.dataset
 const freiesKuerzel=a=>{let i=1;while(a.kinder.some(k=>k.k==='K'+i))i++;return 'K'+i};
 const kind=a=>a.kinder.push({id:uid(),k:freiesKuerzel(a),e:false,p:{},o:{}});
 const TUN={
-  'neu-beispiel'(){neueArbeit(TH.beispiel,true);geh('punkte')},
+  'neu-beispiel'(){neueArbeit({...TH.test,name:'Beispiel',kinder:TH.beispiel},true);geh('punkte')},
   'neu-test'(){neueArbeit(TH.test);geh('punkte')},
   'neu-leer'(){neueArbeit({name:'Meine Arbeit',aufgaben:[['1','dreieck',4],['2','hypotenuse',8],['3','kathete',8],['4','alltag',8]]});geh('arbeit')},
   laden(){$('#datei').click()},sichern:alsDatei,
@@ -175,6 +188,8 @@ const TUN={
   kurs(el){const k=kindVon(el);k.e=!k.e;sichere();el.textContent=k.e?'E':'G';el.setAttribute('aria-pressed',k.e);el.setAttribute('aria-label',`Kurs ${k.e?'E':'G'}, antippen zum Wechseln`)},
   andern(el){offen={kind:kindVon(el).id,b:el.closest('[data-b]').dataset.b};dialog()},
   zurueck(){const o=ueber();delete o.f;delete o.nr;sichere();dialog()},
+  test:testZeigen,
+  'test-druck'(){$('#dlg').close();melde('Im Muster geht das nicht. Das PDF zum Drucken liegt im Chat.')},
   zu(){$('#dlg').close()},
   druck(){if(MUSTER)return melde('Drucken geht erst auf der Webseite, nicht in diesem Muster.');window.print()}
 };
