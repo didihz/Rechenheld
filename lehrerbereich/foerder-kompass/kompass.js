@@ -1,23 +1,27 @@
 /* Förder-Kompass: Punkte einer Arbeit -> passende Heftnummern je Kind.
-   Jedes Thema steht in einer eigenen Datei (z. B. pythagoras.js). Alles bleibt im Speicher dieses Browsers. */
+   Jedes Thema steht in einer eigenen Datei (z. B. pythagoras.js für Klasse 9, k5-groessen.js für Klasse 5). Alles bleibt im Speicher dieses Browsers. */
 (function(){
 const THEMEN=window.KOMPASS_THEMEN,$=q=>document.querySelector(q),SP='rechenheld-foerderkompass';
 const MUSTER=!!window.KOMPASS_MUSTER;                      // Vorschau ohne Drucken und Dateien
-const HEFT={S:'Starterheft',B:'Brückenheft',A:'Arbeitsheft'};
 const FARBE={rot:'von vorn',gelb:'üben',gruen:'sicher'},MAX=3;
-Object.values(THEMEN).forEach(t=>{t.bs=Object.fromEntries(t.bausteine.map(b=>[b.id,b]));t.nr=Object.fromEntries(t.nummern.map(n=>[n.id,n]))});
+/* Klasse 5 schreibt Seite und Titel zusammen in „aufgaben“, Klasse 9 holt die Titel aus dem Aufgabengenerator */
+Object.values(THEMEN).forEach(t=>{
+  t.klasse=t.klasse||9;t.namen=t.namen||{S:'Starterheft',B:'Brückenheft',A:'Arbeitsheft'};
+  if(t.aufgaben){t.seiten={};t.nummern=[];Object.entries(t.aufgaben).forEach(([h,l])=>{t.seiten[h]={};Object.entries(l).forEach(([nr,[s,titel]])=>{t.seiten[h][nr]=s;t.nummern.push({id:h+':'+nr,heft:h,nr,titel})})})}
+  t.bs=Object.fromEntries(t.bausteine.map(b=>[b.id,b]));t.nr=Object.fromEntries(t.nummern.map(n=>[n.id,n]));
+});
 /* TH, BS, NR gehören immer zur geöffneten Arbeit */
-let TH,BS,NR;
-const nimm=a=>{TH=a?THEMEN[a.thema]:null;BS=TH?.bs;NR=TH?.nr};
+let TH,BS,NR,HEFT;
+const nimm=a=>{TH=a?THEMEN[a.thema]:null;BS=TH?.bs;NR=TH?.nr;HEFT=TH?.namen};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const zahl=s=>{s=String(s??'').trim().replace(',','.');return /^\d+(\.\d+)?$/.test(s)?Number(s):null};
 const de=x=>String(Math.round(x*100)/100).replace('.',',');
 
 /* ---------- Speicher ---------- */
-let st={arbeiten:[],akt:null},tab='punkte',sicht='kinder',thema='pythagoras',speicherOk=true;
+let st={arbeiten:[],akt:null},tab='punkte',sicht='kinder',thema=Object.keys(THEMEN)[0],speicherOk=true;
 const arb=()=>st.arbeiten.find(a=>a.id===st.akt);
-function lade(){try{const d=JSON.parse(localStorage.getItem(SP));if(d&&Array.isArray(d.arbeiten))st={arbeiten:d.arbeiten.map(sauber).filter(Boolean),akt:d.akt}}catch(e){}if(!arb())st.akt=st.arbeiten[0]?.id||null}
+function lade(){try{const d=JSON.parse(localStorage.getItem(SP));if(d&&Array.isArray(d.arbeiten))st={arbeiten:d.arbeiten.map(sauber).filter(Boolean),akt:d.akt}}catch(e){}if(!arb())st.akt=st.arbeiten[0]?.id||null;thema=arb()?.thema||thema}
 function sichere(){try{localStorage.setItem(SP,JSON.stringify(st));speicherOk=true}catch(e){speicherOk=false}}
 /* Fremde oder alte Daten nur in bekannter Form übernehmen */
 function sauber(a){
@@ -62,7 +66,7 @@ const fSpan=f=>`<span class="farbe ${f}">${FARBE[f]}</span>`;
 const nrText=l=>{const g={};l.forEach(n=>(g[NR[n].heft]=g[NR[n].heft]||[]).push(NR[n].nr));return Object.entries(g).map(([h,n])=>`<span><a href="${TH.hefte[h]}#page=${TH.seiten[h][n[0]]}" target="_blank" rel="noopener">${HEFT[h]}</a> <b>${n.join(', ')}</b></span>`).join('')||'<span class="mut">Keine Aufgabe nötig</span>'};
 function zeige(){
   const a=arb();nimm(a);
-  $('#nav').hidden=!a;$('#unter').textContent=a?`${TH.titel} · ${a.name}`:'Mathe Klasse 9';
+  $('#nav').hidden=!a;$('#unter').textContent=a?`${TH.titel} · ${a.name}`:`Mathe Klasse ${KLASSEN.join(' und ')}`;
   document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   $('#aus').innerHTML=a?({arbeit:sArbeit,punkte:sPunkte,vorschlag:sVorschlag,zettel:sZettel})[tab](a):sStart();
 }
@@ -70,7 +74,9 @@ function zeige(){
 const testKnopf=t=>`<button class="btn" data-a="test" data-th="${t}">Test ansehen</button>`;
 /* Gehört die Arbeit zum Abschlusstest aus dem Heft? */
 const istTest=a=>a.aufgaben.length===TH.test.aufgaben.length&&TH.test.aufgaben.every(([n,b,p],i)=>{const x=a.aufgaben[i];return x.n===n&&x.b===b&&x.p===p});
-const kacheln=()=>`<div class="reihe"><label for="thema">Thema</label><select id="thema">${Object.entries(THEMEN).map(([k,t])=>`<option value="${k}" ${k===thema?'selected':''}>${t.titel}</option>`).join('')}</select>${testKnopf(thema)}</div><div class="start"><button data-a="neu-beispiel"><b>Beispiel ansehen</b>Sechs Kinder mit erfundenen Punkten im Abschlusstest</button><button data-a="neu-test"><b>Abschlusstest</b>Die Aufgaben aus dem Arbeitsheft sind schon eingetragen</button><button data-a="neu-leer"><b>Eigene Arbeit</b>Du trägst deine Aufgaben selbst ein</button></div>`;
+const KLASSEN=[...new Set(Object.values(THEMEN).map(t=>t.klasse))].sort();
+const themenwahl=()=>KLASSEN.map(n=>`<optgroup label="Klasse ${n}">${Object.entries(THEMEN).filter(([,t])=>t.klasse===n).map(([k,t])=>`<option value="${k}" ${k===thema?'selected':''}>${t.titel}</option>`).join('')}</optgroup>`).join('');
+const kacheln=()=>`<div class="reihe"><label for="thema">Thema</label><select id="thema">${themenwahl()}</select>${testKnopf(thema)}</div><div class="start"><button data-a="neu-beispiel"><b>Beispiel ansehen</b>Sechs Kinder mit erfundenen Punkten im Abschlusstest</button><button data-a="neu-test"><b>Abschlusstest</b>Die Aufgaben aus dem Heft sind schon eingetragen</button><button data-a="neu-leer"><b>Eigene Arbeit</b>Du trägst deine Aufgaben selbst ein</button></div>`;
 function sStart(){return `<h2>Neue Arbeit</h2>${kacheln()}<p style="margin-top:16px"><button class="btn" data-a="laden">Datei öffnen</button></p>${hinweis()}`}
 const hinweis=()=>`<p class="mut">Alles bleibt auf diesem Gerät. Niemand sonst sieht deine Klasse.</p>`;
 
@@ -94,8 +100,8 @@ function sPunkte(a){
   if(!a.aufgaben.some(x=>x.p))return `<p>Trag zuerst deine Aufgaben ein.</p><button class="btn p" data-tab="arbeit">Zu den Aufgaben</button>`;
   const L=a.aufgaben.filter(x=>x.p);
   return `${a.beispiel?'<p class="mut">Beispiel mit erfundenen Punkten. Ändere sie ruhig.</p>':''}${istTest(a)?`<div class="reihe">${testKnopf(a.thema)}<span class="mut">Aufgaben und Lösungen zu dieser Tabelle</span></div>`:''}
-  ${a.kinder.length?`<div class="scroll"><table class="pt"><thead><tr><th class="n">Kürzel, Kurs</th>${L.map(x=>`<th><b>${esc(x.n)}</b>${x.b?BS[x.b].kurz:'Anderes'}<br>von ${de(x.p)}</th>`).join('')}<th>Summe</th><th></th></tr></thead><tbody>
-  ${a.kinder.map(k=>`<tr data-kind="${esc(k.id)}"><td class="n"><input data-f="k" value="${esc(k.k)}" maxlength="4" aria-label="Kürzel" autocomplete="off" autocapitalize="characters"><button class="kurs" data-a="kurs" aria-pressed="${k.e}" aria-label="Kurs ${k.e?'E':'G'}, antippen zum Wechseln">${k.e?'E':'G'}</button></td>${L.map(x=>`<td><input data-p="${esc(x.id)}" value="${esc(k.p[x.id]??'')}" class="${ungueltig(x,k)?'ung':''}" inputmode="decimal" maxlength="5" aria-label="${esc(k.k)}, Aufgabe ${esc(x.n)}, von ${de(x.p)} Punkten" autocomplete="off"></td>`).join('')}<td class="sm">${kSumme(a,k)}</td><td><button class="x" data-a="kind-weg" aria-label="${esc(k.k)} löschen">✕</button></td></tr>`).join('')}
+  ${a.kinder.length?`<div class="scroll"><table class="pt"><thead><tr><th class="n">Kürzel${TH.ohneKurs?'':', Kurs'}</th>${L.map(x=>`<th><b>${esc(x.n)}</b>${x.b?BS[x.b].kurz:'Anderes'}<br>von ${de(x.p)}</th>`).join('')}<th>Summe</th><th></th></tr></thead><tbody>
+  ${a.kinder.map(k=>`<tr data-kind="${esc(k.id)}"><td class="n"><input data-f="k" value="${esc(k.k)}" maxlength="4" aria-label="Kürzel" autocomplete="off" autocapitalize="characters">${TH.ohneKurs?'':`<button class="kurs" data-a="kurs" aria-pressed="${k.e}" aria-label="Kurs ${k.e?'E':'G'}, antippen zum Wechseln">${k.e?'E':'G'}</button>`}</td>${L.map(x=>`<td><input data-p="${esc(x.id)}" value="${esc(k.p[x.id]??'')}" class="${ungueltig(x,k)?'ung':''}" inputmode="decimal" maxlength="5" aria-label="${esc(k.k)}, Aufgabe ${esc(x.n)}, von ${de(x.p)} Punkten" autocomplete="off"></td>`).join('')}<td class="sm">${kSumme(a,k)}</td><td><button class="x" data-a="kind-weg" aria-label="${esc(k.k)} löschen">✕</button></td></tr>`).join('')}
   </tbody></table></div>
   <div class="reihe"><button class="btn p" data-tab="vorschlag">Zu den Vorschlägen</button><button class="btn" data-a="kind-neu">＋ Kind</button></div>
   <p class="mut">Leeres Feld: zählt nicht mit. Nicht gelöst: trag 0 ein.</p>`
@@ -114,17 +120,23 @@ function sVorschlag(a){
     return Object.values(g).some(x=>x.length)?`<section class="karte"><h3>${b.t}</h3>${Object.keys(g).map(f=>`<div class="gr">${fSpan(f)}<span>${g[f].map(esc).join(', ')||'–'}</span></div>`).join('')}</section>`:''}).join('');
   return o+`<p class="mut">Das Häkchen heißt: Das kommt auf den Zettel. Höchstens ${MAX} Schritte sind vorgewählt.</p><div class="kinder">${M.map(({k,L})=>karte(k,L)).join('')}</div><p style="margin-top:16px"><button class="btn p" data-tab="zettel">Zu den Zetteln</button></p>`;
 }
-const karte=(k,L)=>`<section class="karte" data-kind="${esc(k.id)}"><div class="kopf"><h3>${esc(k.k||'?')}</h3><span class="mut">${k.e?'E-Kurs':'G-Kurs'}</span></div>
+const karte=(k,L)=>`<section class="karte" data-kind="${esc(k.id)}"><div class="kopf"><h3>${esc(k.k||'?')}</h3>${TH.ohneKurs?'':`<span class="mut">${k.e?'E-Kurs':'G-Kurs'}</span>`}</div>
 ${L.map(x=>`<div class="zeile" data-b="${x.b.id}"><label class="hk"><input type="checkbox" data-z ${x.z?'checked':''} ${x.nr.length?'':'disabled'} aria-label="${x.b.t} auf den Zettel"></label><div><div class="t"><span>${x.b.t}</span>${fSpan(x.f)}</div><div class="nr">${nrText(x.nr)}</div></div><button class="andern" data-a="andern" aria-label="${x.b.t} ändern">${x.neu?'Geändert':'Ändern'}</button></div>`).join('')}</section>`;
 
 /* ---------- Zettel ---------- */
 const hash=n=>(n.heft==='S'?'s-':'')+n.nr.toLowerCase().replace('.','-');
-function qr(n){const q=qrcode(0,'M');q.addData(TH.generator+'#'+hash(n));q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true})}
+function qr(u){const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true})}
+/* Klasse 9: Code zum Aufgabengenerator der ersten Nummer. Klasse 5: Code zur digitalen Aufgabe des ersten Schritts, der eine hat */
+function code(W){
+  if(TH.generator){const e=NR[W[0].n[0]];return `${qr(TH.generator+'#'+hash(e))}<span>Fertig? Hake ab!<br>Mehr Aufgaben wie ${e.nr}: Scanne den Code.</span>`}
+  const d=W.find(x=>x.d)?.d;
+  return d?`${qr(new URL(d[1],TH.digital).href)}<span>Fertig? Hake ab!<br>Am Tablet üben: Scanne den Code.<br>„${d[0]}“</span>`:'<span>Fertig? Hake ab!</span>';
+}
 /* Zusatzaufgaben stehen auf dem Zettel zuletzt */
 function zettel(k,L){
   const Z=L.filter(x=>x.z),da=new Set();
-  const W=[...Z.filter(x=>x.f!=='gruen'),...Z.filter(x=>x.f==='gruen')].map(x=>({t:x.b.t,n:x.nr.filter(y=>!da.has(y)&&da.add(y))})).filter(x=>x.n.length),e=NR[W[0].n[0]];
-  return `<article class="zt"><div class="oben"><div><h3>Deine nächsten Schritte</h3><span class="th">${TH.titel}</span></div><span class="kz">${esc(k.k||'?')}</span></div><ol>${W.map((x,i)=>`<li><b>${i+1}. ${x.t}</b>${x.n.map(y=>`<div class="a"><i></i><span>${HEFT[NR[y].heft]}</span><span><b>${NR[y].nr}</b> ${NR[y].titel}</span></div>`).join('')}</li>`).join('')}</ol><div class="unten">${qr(e)}<span>Fertig? Hake ab!<br>Mehr Aufgaben wie ${e.nr}: Scanne den Code.</span></div></article>`;
+  const W=[...Z.filter(x=>x.f!=='gruen'),...Z.filter(x=>x.f==='gruen')].map(x=>({t:x.b.t,d:x.b.digital,n:x.nr.filter(y=>!da.has(y)&&da.add(y))})).filter(x=>x.n.length);
+  return `<article class="zt"><div class="oben"><div><h3>Deine nächsten Schritte</h3><span class="th">${TH.titel}</span></div><span class="kz">${esc(k.k||'?')}</span></div><ol>${W.map((x,i)=>`<li><b>${i+1}. ${x.t}</b>${x.n.map(y=>`<div class="a"><i></i><span>${HEFT[NR[y].heft]}</span><span><b>${NR[y].nr}</b> ${NR[y].titel}</span></div>`).join('')}</li>`).join('')}</ol><div class="unten">${code(W)}</div></article>`;
 }
 function sZettel(a){
   const M=mitPlan(a);if(!M.length)return nichts;
@@ -154,7 +166,7 @@ function testZeigen(th){
   const t=THEMEN[th].test;
   $('#dlg').innerHTML=`<h3 id="dlgt">Abschlusstest ${THEMEN[th].titel}</h3><p class="mut">${t.seite}. ${t.hinweis}</p>
   ${t.bilder.map((b,i)=>`<img class="tb" src="${b}" width="892" height="1260" alt="Abschlusstest, Seite ${i+1} von ${t.bilder.length}">`).join('')}
-  ${t.loesungSeite?`<p style="margin:14px 0 0"><a class="btn" href="${t.loesungSeite}" target="_blank" rel="noopener">🔒 Lösungen öffnen</a></p><p class="mut">Sie stehen am Ende der Lösungen zum Arbeitsheft.</p>`:`<details id="loes"><summary>🔒 Lösungen</summary>${loesBild?loesHtml():`<form id="lf"><input type="text" name="username" value="lehrkraft" autocomplete="username" hidden><label for="lpw">Passwort vom Lehrerbereich</label><p id="lm" class="mut" style="margin:0" role="status"></p><div class="reihe"><input id="lpw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="btn p">Öffnen</button></div></form>`}</details>`}
+  ${t.loesungSeite?`<p style="margin:14px 0 0"><a class="btn" href="${t.loesungSeite}" target="_blank" rel="noopener">🔒 Lösungen öffnen</a></p><p class="mut">${t.loesungHinweis||'Sie stehen am Ende der Lösungen zum Arbeitsheft.'}</p>`:`<details id="loes"><summary>🔒 Lösungen</summary>${loesBild?loesHtml():`<form id="lf"><input type="text" name="username" value="lehrkraft" autocomplete="username" hidden><label for="lpw">Passwort vom Lehrerbereich</label><p id="lm" class="mut" style="margin:0" role="status"></p><div class="reihe"><input id="lpw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="btn p">Öffnen</button></div></form>`}</details>`}
   <div class="reihe fuss">${MUSTER?'<button class="btn" data-a="test-druck">Drucken</button>':`<a class="btn" href="${t.pdf}" target="_blank" rel="noopener">Als PDF drucken</a>`}<button class="btn p" data-a="zu">Schließen</button></div>`;
   $('#dlg').showModal();$('#dlg').scrollTop=0;
 }
@@ -163,7 +175,7 @@ function testZeigen(th){
 let offen=null;
 function dialog(){
   const a=arb(),k=a.kinder.find(x=>x.id===offen.kind),x=plan(a,k).find(y=>y.b.id===offen.b),b=x.b,extra=new Set([...b.rot,...b.gelb,...b.gruen]),oben=$('#dlg').scrollTop;
-  const gruppen=['S','B','A'].map(h=>[h,TH.nummern.filter(n=>n.heft===h&&(h==='B'||b.kap&&n.nr.startsWith(b.kap+'.')||extra.has(n.id)))]).filter(g=>g[1].length);
+  const gruppen=Object.keys(HEFT).map(h=>[h,TH.nummern.filter(n=>n.heft===h&&(h==='B'||b.kap&&n.nr.startsWith(b.kap+'.')||extra.has(n.id)))]).filter(g=>g[1].length);
   $('#dlg').innerHTML=`<h3 id="dlgt">${esc(k.k||'?')}: ${b.t}</h3><p class="mut">${de(x.s.hat)} von ${de(x.s.von)} Punkten</p>
   <div class="seg" role="group" aria-label="Farbe">${Object.keys(FARBE).map(f=>`<button data-farbe="${f}" aria-pressed="${f===x.f}">${fSpan(f)}</button>`).join('')}</div>
   ${gruppen.map(([h,l])=>`<h4>${HEFT[h]}</h4>${l.map(n=>`<label class="wl"><input type="checkbox" data-nr="${n.id}" ${x.nr.includes(n.id)?'checked':''}><span><b>${n.nr}</b> ${n.titel} <span class="mut">Seite ${TH.seiten[h][n.nr]}</span>${n.zusatz?' <span class="mut">Zusatz</span>':''}${n.e?' <span class="mut">E-Kurs</span>':''}</span></label>`).join('')}`).join('')}

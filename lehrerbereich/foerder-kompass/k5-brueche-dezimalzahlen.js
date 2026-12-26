@@ -1,0 +1,29 @@
+/* Förder-Kompass, Thema Brüche und Dezimalzahlen (Klasse 5).
+   aufgaben = je Heft: Nummer, Seite im Heft (= Seite im PDF), Titel. S Starterheft, B Brückenheft, P Pflichtheft, A Aufbauheft.
+   digital = Browser-Aufgabe für den Code auf dem Zettel. Der Rest wie in pythagoras.js erklärt. */
+(window.KOMPASS_THEMEN=window.KOMPASS_THEMEN||{})['k5-brueche-dezimalzahlen']={
+  titel:'Brüche und Dezimalzahlen',klasse:5,ohneKurs:true,
+  digital:'https://didihz.github.io/Rechenheld/ru/k5-brueche-dezimalzahlen/',
+  namen:{S:'Starterheft',B:'Brückenheft',P:'Pflichtheft',A:'Aufbauheft'},
+  hefte:{S:'../ru/k5-brueche-dezimalzahlen/hefte/starterheft.pdf',B:'../ru/k5-brueche-dezimalzahlen/hefte/brueckenheft.pdf',P:'../ru/k5-brueche-dezimalzahlen/hefte/pflichtheft.pdf',A:'../ru/k5-brueche-dezimalzahlen/hefte/aufbauheft.pdf'},
+  aufgaben:{
+    S:{'1.1':[7,'Bruch ablesen'],'1.2':[8,'Bruch färben'],'1.3':[9,'Selbst einteilen'],'1.4':[10,'Pizza gerecht teilen'],'2.1':[14,'Ein Teil vom Ganzen'],'2.2':[15,'Mehrere Teile vom Ganzen'],'2.3':[16,'Bruchteile mit Einheiten'],'2.4':[17,'Bruchteile im Alltag'],'3.1':[21,'Bilder ablesen'],'3.2':[22,'Bruch → gemischte Zahl'],'3.3':[23,'Gemischte Zahl → Bruch'],'3.4':[24,'Kleiner als 1 oder größer als 1?'],'4.1':[28,'Plus'],'4.2':[29,'Minus'],'4.3':[30,'Mehr als 1'],'4.4':[31,'Brüche im Alltag'],'5.1':[35,'Bruch → Dezimalzahl'],'5.2':[36,'Dezimalzahl → Bruch'],'5.3':[37,'Stellenwerttafel'],'5.4':[38,'Zahlenstrahl'],'6.1':[42,'Vergleichen'],'6.2':[43,'Ordnen'],'6.3':[44,'Runden auf Ganze'],'7.1':[48,'Im Kopf'],'7.2':[49,'Schriftlich plus'],'7.3':[50,'Schriftlich minus'],'7.4':[51,'Komma im Alltag']},
+    B:{'B1.1':[4,'Ein Teil'],'B1.2':[5,'Mehrere Teile'],'B2.1':[9,'Teilen mit Rest'],'B2.2':[10,'Bruch → gemischte Zahl'],'B2.3':[11,'Gemischte Zahl → Bruch'],'B3.1':[15,'Hunderterfeld ablesen'],'B3.2':[16,'Stellenwerttafel'],'B3.3':[17,'Vergleichen mit der Null'],'B4.1':[21,'Nullen anhängen'],'B4.2':[22,'Plus'],'B4.3':[23,'Minus']},
+    P:{'1.1':[5,'Bruch ablesen'],'1.2':[6,'Bruch färben'],'1.3':[7,'Selbst einteilen'],'1.4':[8,'Pizzen gerecht teilen'],'2.1':[12,'Ein Teil vom Ganzen'],'2.2':[13,'Mehrere Teile vom Ganzen'],'2.3':[13,'Bruchteile mit Einheiten'],'2.4':[14,'Bruchteile im Alltag'],'3.1':[18,'Bilder ablesen'],'3.2':[19,'Bruch → gemischte Zahl'],'3.3':[19,'Gemischte Zahl → Bruch'],'3.4':[20,'Kleiner als 1 oder größer als 1?'],'4.1':[23,'Plus'],'4.2':[24,'Minus'],'4.3':[24,'Mehr als 1'],'4.4':[25,'Brüche im Alltag'],'5.1':[29,'Bruch → Dezimalzahl'],'5.2':[30,'Dezimalzahl → Bruch'],'5.3':[30,'Stellenwerttafel'],'5.4':[31,'Dezimalzahlen am Zahlenstrahl'],'6.1':[35,'Vergleichen'],'6.2':[35,'Ordnen'],'6.3':[36,'Runden'],'7.1':[39,'Im Kopf'],'7.2':[40,'Schriftlich plus'],'7.3':[41,'Schriftlich minus'],'7.4':[42,'Sport mit Komma']},
+    A:{'1.5':[3,'Was fehlt zum Ganzen?'],'1.6':[3,'Finde den Fehler'],'2.5':[5,'Das Ganze gesucht'],'2.6':[5,'Selbst erfinden'],'3.5':[7,'Mehr als ein Ganzes im Alltag'],'3.6':[7,'Finde den Fehler'],'4.5':[9,'Was fehlt?'],'4.6':[10,'Zahlenmauern mit Brüchen'],'5.5':[12,'Zahlenrätsel'],'5.6':[12,'Komma im Alltag'],'6.4':[14,'Zahlen dazwischen'],'6.5':[14,'Zahlenfolgen'],'7.5':[16,'Zahlenmauern'],'7.6':[17,'Ergänze zu 1']}},
+  bausteine:[
+    {id:'teile',t:'Bruchteile erkennen',wahl:'Brüche erkennen',kurz:'Brüche',kap:'1',rot:['S:1.1','S:1.4'],gelb:['P:1.1','P:1.4'],gruen:['A:1.5','A:1.6'],digital:['Gerecht teilen','1-gerecht-teilen.html']},
+    {id:'groessen',t:'Bruchteile von Größen',wahl:'Bruchteile',kurz:'Teil von',kap:'2',rot:['S:2.1','S:2.2'],gelb:['B:B1.2','P:2.2','P:2.3'],gruen:['A:2.5','A:2.6'],digital:['Kekse verteilen','4-kekse-verteilen.html']},
+    {id:'gemischt',t:'Gemischte Zahlen',wahl:'Gemischte Zahlen',kurz:'Gemischt',kap:'3',rot:['S:3.1','S:3.2'],gelb:['B:B2.2','P:3.2','P:3.3'],gruen:['A:3.5','A:3.6'],digital:['Mehr als ein Ganzes','5-mehr-als-ein-ganzes.html']},
+    {id:'bruchrechnen',t:'Brüche plus und minus',wahl:'Brüche + und −',kurz:'Br. + −',kap:'4',rot:['S:4.1','S:4.2'],gelb:['P:4.1','P:4.2'],gruen:['A:4.5','A:4.6'],digital:['Brüche plus und minus','6-brueche-plus-minus.html']},
+    {id:'dezimal',t:'Dezimalzahlen verstehen',wahl:'Dezimalzahlen',kurz:'Dezimal',kap:'5',rot:['S:5.1','S:5.3'],gelb:['B:B3.1','P:5.1','P:5.3'],gruen:['A:5.5','A:5.6'],digital:['Das Hunderterfeld','7-hunderterfeld.html']},
+    {id:'vergleich',t:'Vergleichen und runden',wahl:'Ordnen, Runden',kurz:'Runden',kap:'6',rot:['S:6.1','S:6.3'],gelb:['B:B3.3','P:6.2','P:6.3'],gruen:['A:6.4','A:6.5'],digital:['Welche Zahl ist größer?','9-dezimalzahlen-vergleichen.html']},
+    {id:'dezimalrechnen',t:'Dezimalzahlen plus und minus',wahl:'Komma + und −',kurz:'Dez. + −',kap:'7',rot:['S:7.1','S:7.2'],gelb:['B:B4.1','P:7.2','P:7.3'],gruen:['A:7.5','A:7.6'],digital:['Komma unter Komma','11-komma-unter-komma.html']}
+  ],
+  /* Abschlusstest aus dem Selbstlernheft: [Aufgabe, Baustein, Punkte] */
+  test:{name:'Abschlusstest',seite:'Selbstlernheft, Seite 50',hinweis:'Jede Aufgabe zählt 1 Punkt, wie im Heft. Zu Kapitel 5 gibt es nur eine Aufgabe. Schau dort selbst noch einmal hin.',pdf:'foerder-kompass/k5-brueche-dezimalzahlen-abschlusstest.pdf',
+    bilder:['foerder-kompass/k5-brueche-dezimalzahlen-test-1.webp'],loesungSeite:'loesungen.html#k5-brueche-dezimalzahlen',loesungHinweis:'Wähle dort das Selbstlernheft.',
+    aufgaben:[['1','teile',1],['2','teile',1],['3','groessen',1],['4','groessen',1],['5','gemischt',1],['6','gemischt',1],['7','bruchrechnen',1],['8','bruchrechnen',1],['9','dezimal',1],['10','vergleich',1],['11','vergleich',1],['12','dezimalrechnen',1],['13','dezimalrechnen',1]]},
+  /* Erfundene Punkte zum Abschlusstest */
+  beispiel:[['K1',0,[1,1,1,0,0,0,1,1,1,0,1,1,0]],['K2',0,[1,1,1,1,1,0,1,1,1,1,0,1,1]],['K3',0,[1,1,1,1,1,1,1,1,1,1,1,1,1]],['K4',0,[1,0,0,0,0,0,1,0,0,0,0,0,0]],['K5',0,[1,1,1,1,1,1,1,1,0,1,1,1,1]],['K6',0,[1,1,0,1,0,0,1,1,1,1,1,0,0]]]
+};
