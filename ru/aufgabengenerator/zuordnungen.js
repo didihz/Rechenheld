@@ -1,17 +1,13 @@
 /* Thema Zuordnungen, Klasse 7. Nummern und Titel wie in Pflicht-, Aufbau- und Brückenheft (ein Starterheft gibt es hier nicht).
    Das Brückenheft zählt hier ohne „B“: 1.1, 1.2, … */
 (function(){
-const {R,P,MIX,r4,g,B,N,W,br,svg,pf,L,T,PT,ks,plan,tab,liste}=WZ,{A,fertig}=liste();
+const {R,P,MIX,r4,g,B,N,W,br,svg,pf,L,T,PT,ks,plan,tab,dt,liste}=WZ,{A,fertig}=liste();
 const bis=(mach,ok)=>{let x;do x=mach();while(!ok(x));return x};
 /* Geld: ganze Euro ohne Komma, sonst 2 Stellen. gr = Zahl mit Einheit */
 const e=x=>(Number.isInteger(r4(x))?g(x):WZ.f2(x))+' €',gr=(x,u)=>u==='€'?e(x):g(x)+(u?' '+u:'');
 const uhr=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
 /* Tabelle mit zwei Zeilen, die Kopfzelle steht links. */
 const zwei=(oben,unten,z)=>`<table class="wt">${[oben,unten].map((k,i)=>`<tr><th>${k}</th>${z.map(q=>`<td>${q[i]}</td>`).join('')}</tr>`).join('')}</table>`;
-/* Dreisatz-Tabelle mit Pfeilen */
-const RZ={':':'·','·':':'};
-const dt=(kopf,z,um,opsL)=>{const l=opsL||[`: ${z[0][0]}`,`· ${z[2][0]}`],o='style="border:0;background:none;white-space:nowrap;padding:4px"',r=l.map(q=>um?RZ[q[0]]+q.slice(1):q);
-  return `<table class="wt"><tr><td ${o}></td><th>${kopf[0]}</th><th>${kopf[1]}</th><td ${o}></td></tr>${z.map((q,i)=>`<tr><td ${o}>${i?l[i-1]+' ↓':''}</td><td>${q[0]}</td><td>${q[1]}</td><td ${o}>${i?'↓ '+r[i-1]:''}</td></tr>`).join('')}</table>`};
 /* ---------- Graphen: x = Beschriftung je Kästchen, y von 0 bis n · ys ---------- */
 function graph(x,n,ys,pts,o={}){const ex=o.e||(x.length>12?5.2:x.length>9?6:8),ey=o.eh||(n>9?3.4:4.6),X=i=>i*ex,Y=v=>(n-v/ys)*ey,b=(x.length-1)*ex,h=n*ey;let s='';
   for(let i=0;i<x.length;i++)s+=`M${X(i)} 0V${h}`;for(let j=0;j<=n;j++)s+=`M0 ${j*ey}H${b}`;
