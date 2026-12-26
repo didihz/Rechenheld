@@ -7,7 +7,7 @@
   seiten:{
     S:{'1.1':9,'1.2':10,'1.3':11,'2.1':15,'2.2':16,'2.3':17,'3.1':21,'3.2':22,'3.3':23,'3.4':24,'4.1':28,'4.2':29,'4.3':30},
     B:{'B1.1':4,'B1.2':5,'B2.1':9,'B2.2':10,'B3.1':13,'B3.2':14,'B4.1':18,'B4.2':19,'B4.3':20},
-    A:{'1.1':5,'1.2':6,'1.3':6,'1.4':7,'1.5':8,'1.6':9,'2.1':12,'2.2':12,'2.3':13,'2.4':14,'2.5':15,'2.6':16,'3.1':19,'3.2':20,'3.3':20,'3.4':21,'3.5':22,'3.6':22,'4.1':25,'4.2':26,'4.3':27,'4.4':28,'4.5':29}},
+    A:{'1.1':5,'1.2':6,'1.3':6,'1.4':8,'1.5':9,'1.6':10,'2.1':13,'2.2':13,'2.3':14,'2.4':15,'2.5':16,'2.6':17,'3.1':20,'3.2':21,'3.3':21,'3.4':22,'3.5':23,'3.6':23,'4.1':26,'4.2':27,'4.3':28,'4.4':29,'4.5':30}},
   nummern:window.GENERATOR.aufgaben.map(a=>({id:a.heft+':'+a.nr,heft:a.heft,nr:a.nr,titel:a.titel,zusatz:!!a.zusatz,e:!!a.e})),
   bausteine:[
     {id:'prozent',t:'Bruch, Dezimalzahl, Prozent',wahl:'Bruch und Prozent',kurz:'Prozent',kap:'',rot:['B:B1.1','B:B1.2'],gelb:['B:B2.1','B:B2.2'],gruen:[]},
@@ -18,7 +18,7 @@
     {id:'chance',t:'Wahrscheinlichkeit',wahl:'Zufall',kurz:'Zufall',kap:'4',rot:['S:4.1','S:4.2'],gelb:['B:B2.1','A:4.2','A:4.3'],gruen:['A:4.4'],gruenE:['A:4.5']}
   ],
   /* Abschlusstest aus dem Arbeitsheft: [Aufgabe, Baustein, Punkte]. loesungSeite: Lösungen liegen mit Passwort im Lehrerbereich */
-  test:{name:'Abschlusstest',seite:'Arbeitsheft, Seite 31 bis 33',hinweis:'Aufgabe T6 bis T8 nur im E-Kurs.',pdf:'foerder-kompass/daten-wahrscheinlichkeit-abschlusstest.pdf',
+  test:{name:'Abschlusstest',seite:'Arbeitsheft, Seite 32 bis 34',hinweis:'Aufgabe T6 bis T8 nur im E-Kurs.',pdf:'foerder-kompass/daten-wahrscheinlichkeit-abschlusstest.pdf',
     bilder:['foerder-kompass/daten-wahrscheinlichkeit-test-1.webp','foerder-kompass/daten-wahrscheinlichkeit-test-2.webp','foerder-kompass/daten-wahrscheinlichkeit-test-3.webp'],loesungSeite:'loesungen.html#k9-daten-wahrscheinlichkeit/3',
     aufgaben:[['T1','diagramme',4],['T2','haeufigkeit',8],['T3','kennwerte',6],['T4','chance',8],['T5','chance',4],['T6','kennwerte2',5],['T7','kennwerte2',2],['T8','chance',3]]},
   /* Erfundene Punkte zum Abschlusstest, null = nicht bearbeitet */
