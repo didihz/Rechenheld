@@ -1,0 +1,75 @@
+/* Förder-Kompass. Farben wie im Lehrerbereich */
+:root{color-scheme:light;--bg:#f0f6fb;--ink:#1e293b;--mut:#56637a;--v:#6b3fa0;--vh:#f1eafa;--li:#d5dce6;--rot:#c0362c;--gelb:#e0a100;--gruen:#1f7a4d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.in,main{max-width:1000px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:linear-gradient(135deg,#6b3fa0,#4a2a74);color:#fff;padding:16px 0 20px}
+.home{display:inline-block;padding:6px 0;color:#eadcfb;text-decoration:none;font-weight:800;font-size:.92rem}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.15}
+h1{margin:6px 0 0;font-size:2.1rem}header p{margin:2px 0 0;color:#eadcfb}
+h2{font-size:1.45rem;margin:26px 0 8px}h2:first-child{margin-top:0}h3{font-size:1.2rem;margin:0}
+main{padding-block:20px 90px}p{margin:0 0 12px}.mut{color:var(--mut);font-size:.95rem}
+nav{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 2px 10px #1a5fa81f}
+nav .in{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}
+nav button{border:0;background:none;padding:12px 2px 9px;min-height:48px;font-weight:800;color:var(--mut);border-bottom:4px solid transparent}
+nav button[aria-selected=true]{color:var(--v);border-color:var(--v)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--v);background:#fff;color:var(--v);font-weight:800;text-align:center}
+.btn.p{background:var(--v);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.karte{background:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 3px 14px #1a5fa814}
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.start button{border:0;text-align:left;display:block;background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 14px #1a5fa81f;color:var(--mut)}
+.start b{display:block;font:800 1.25rem/1.2 "Baloo 2",sans-serif;color:var(--v)}
+input:not([type=checkbox]),select{border:2px solid #8492a6;border-radius:10px;background:#fff;min-height:44px;padding:4px 10px;max-width:100%}
+label{font-weight:800}
+.x{border:0;background:none;color:var(--mut);min-width:44px;min-height:44px;font-size:1.2rem;border-radius:10px}.x:hover{background:var(--vh)}
+/* Aufgabenliste */
+.afl{display:grid;grid-template-columns:4rem minmax(0,1fr) 4.4rem 44px;gap:8px;align-items:center;margin-bottom:8px}
+.afl.k{font-weight:800;font-size:.9rem;color:var(--mut);margin-bottom:2px}.afl input{text-align:center;padding:4px}
+.summe{font-weight:800}.klein input{width:5rem;text-align:center}.klein label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* Punktetabelle */
+.scroll{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:0 3px 14px #1a5fa814;margin-bottom:14px;overscroll-behavior-x:contain}
+.pt{border-collapse:separate;border-spacing:0}.pt th,.pt td{padding:5px 4px;border-bottom:1px solid var(--li);text-align:center}
+.pt thead th{font-size:.8rem;line-height:1.25;color:var(--mut);vertical-align:bottom;padding-top:10px}.pt thead b{display:block;font-size:1.05rem;color:var(--ink)}
+.pt .n{position:sticky;left:0;background:#fff;z-index:1;padding-left:10px;white-space:nowrap;box-shadow:3px 0 6px -4px #1e293b66;text-align:left}
+.pt td:not(.n) input{width:58px;text-align:center;padding:4px}.pt .n input{width:64px;font-weight:800;padding:4px 6px}
+.pt .ung{border-color:var(--rot)!important;background:#fdeeed}
+.kurs{border:2px solid var(--li);background:#fff;border-radius:10px;min-height:44px;width:40px;font-weight:800;margin-left:4px;padding:0}.kurs[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pt .sm{font-weight:800;white-space:nowrap;padding-inline:10px}
+/* Vorschläge */
+.farbe{display:inline-flex;align-items:center;gap:7px;font-weight:800;white-space:nowrap}
+.farbe::before{content:"";width:14px;height:14px;flex:none;background:var(--c)}
+.rot{--c:var(--rot)}.gelb{--c:var(--gelb)}.gruen{--c:var(--gruen)}
+.rot::before{border-radius:3px}.gelb::before{clip-path:polygon(50% 0,100% 100%,0 100%)}.gruen::before{border-radius:50%}
+.kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.zeile{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 8px;align-items:center;border-top:1px solid var(--li);padding:8px 0}
+.zeile input{width:24px;height:24px;accent-color:var(--v);margin:0}.zeile .hk{display:grid;place-items:center;min-height:44px;margin-left:-6px}
+.zeile .t{font-weight:800;display:flex;flex-wrap:wrap;gap:0 12px}.zeile .t .farbe{font-size:.95rem}
+.nr{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.98rem}.nr b{white-space:nowrap}
+.kinder{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:14px;align-items:start}.kinder .karte{margin:0}
+.andern{border:2px solid var(--li);background:#fff;border-radius:10px;min-height:44px;padding:4px 10px;font-weight:800;font-size:.92rem;color:var(--v)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{border:2px solid var(--li);background:#fff;border-radius:12px;min-height:46px;padding:6px 14px;font-weight:800}.seg button[aria-pressed=true]{border-color:var(--v);background:var(--vh)}
+.gr{display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:4px 10px;padding:6px 0;border-top:1px solid var(--li)}.gr:first-of-type{margin-top:6px}
+/* Dialog */
+dialog{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);color:inherit}dialog::backdrop{background:#1e293b99}
+dialog h3{font-size:1.35rem}dialog h4{margin:14px 0 2px}
+.wl{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;border-top:1px solid var(--li)}.wl input{width:22px;height:22px;accent-color:var(--v);flex:none}
+.fuss{position:sticky;bottom:-18px;background:#fff;padding:12px 0 18px;margin:12px 0 -18px;justify-content:space-between}
+#toast{position:fixed;left:50%;bottom:16px;translate:-50% 0;background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}#toast:empty{display:none}#toast button{border:0;border-radius:10px;min-height:44px;padding:4px 14px;font-weight:800;background:#fff;color:var(--v)}
+/* Zettel */
+#blatt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
+.zt{background:#fff;border:1.5px dashed #8492a6;border-radius:6px;padding:16px;display:flex;flex-direction:column;line-height:1.35}
+.zt .oben{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.zt .kz{border:2px solid var(--ink);border-radius:10px;padding:2px 12px;font-weight:900;font-size:1.2rem}
+.zt ol{list-style:none;margin:0;padding:0;flex:1}.zt li{margin:0 0 10px}.zt li>b{display:block;font-size:1.05rem}
+.zt .a{display:grid;grid-template-columns:18px 6.4rem minmax(0,1fr);gap:0 8px;align-items:baseline;padding:2px 0}.zt .a i{width:15px;height:15px;border:1.8px solid var(--ink);border-radius:3px;align-self:center}.zt .a b{margin-right:4px}
+.zt .unten{display:flex;gap:12px;align-items:center;border-top:1.5px solid var(--li);padding-top:10px;font-weight:700}.zt svg{width:84px;height:84px;flex:none}
+@media(max-width:600px){.afl{grid-template-columns:3.2rem minmax(0,1fr) 3.6rem 36px;gap:6px}.afl .x{min-width:36px}.afl select{padding-inline:6px 0}.klein label{justify-content:space-between}}
+@media print{
+@page{size:A4;margin:10mm}
+body{background:#fff;font-size:11pt}header,nav,#toast,dialog,main>:not(#blatt){display:none!important}main{padding:0;max-width:none}
+#blatt{grid-template-columns:1fr 1fr;gap:0}.zt{border:.3mm dashed #777;border-radius:0;padding:5mm;min-height:136mm;break-inside:avoid}
+.zt .a{grid-template-columns:5mm 23mm minmax(0,1fr);gap:0 1.5mm;padding:.4mm 0}.zt li{margin-bottom:2mm}.zt svg{width:24mm;height:24mm}
+}

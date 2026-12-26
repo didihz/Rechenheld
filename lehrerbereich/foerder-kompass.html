@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Förder-Kompass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="foerder-kompass/kompass.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="home" href="../lehrerbereich.html">← Lehrerbereich</a>
+  <h1>Förder-Kompass</h1>
+  <p id="unter"></p>
+</div></header>
+<nav id="nav" hidden><div class="in" role="tablist" aria-label="Schritte">
+  <button role="tab" data-tab="arbeit">Arbeit</button><button role="tab" data-tab="punkte">Punkte</button><button role="tab" data-tab="vorschlag">Vorschläge</button><button role="tab" data-tab="zettel">Zettel</button>
+</div></nav>
+<main id="aus"></main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="datei" accept=".json,application/json" hidden>
+<script src="../lib/qrcode.js"></script>
+<script src="../ru/aufgabengenerator/pythagoras.js"></script>
+<script src="foerder-kompass/pythagoras.js"></script>
+<script src="foerder-kompass/kompass.js"></script>
+</body>
+</html>
