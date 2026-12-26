@@ -1,29 +1,29 @@
 /* Aufgabengenerator zu den Heften: Oberfläche für alle Themen.
    Das Thema steht in einer eigenen Datei (z. B. pythagoras.js) in window.GENERATOR:
-   {titel, heftnamen, kapitel:{A:{3:'…'},S:{…},B:{B3:'…'}}, aufgaben:[{nr,heft,stern,titel,info,gen,e,zusatz,hilfe}]}
+   {titel, heftnamen, hefte (eigene Namen), kapitel:{A:{3:'…'},F:{…},S:{…},B:{B3:'…'}}, aufgaben:[{nr,heft,stern,titel,info,gen,e,zusatz,hilfe}]}
    gen() liefert {bild, text, f:[Felder], tipps:[2], weg, tausch, platz}.
-   Feld: Zahl {s, vor, nach, genau, auch, tol, fehler:[[Wert,Hinweis]]} · {text:'x'} · {wahl:[…], s} · {gitter:[x,y], s:[a,b]} · {plan:'punkt'|'gerade'|'saeulen', …} (siehe werkzeug.js) */
+   Feld: Zahl {s, vor, nach, genau, auch, tol, fehler:[[Wert,Hinweis]]} · {term:'2x+3', frei, gl, auch:[…], fehler:[[Term,Hinweis]]} · {text:'x'} · {wahl:[…], s} · {gitter:[x,y], s:[a,b]} · {plan:'punkt'|'gerade'|'saeulen', …} (siehe werkzeug.js) */
 (function(){
 const TH=window.GENERATOR,$=q=>document.querySelector(q);
 const lies=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.').replace(/^(-?\d{1,3})(\.\d{3}){2,}$/,x=>x.replace(/\./g,'')).replace(/((cm|dm|km|mm|m)[²³]?|kg|g|€|%|°|l|liter)$/i,'');return s===''?NaN:Number(s)};
-const zahl=x=>String(Math.round(x*1e4)/1e4).replace('.',',').replace('-','−').replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
-const HN={A:'🏠 Arbeitsheft',S:'⛺ Starterheft',B:'🌉 Brückenheft'};
+const zahl=x=>window.WZ?WZ.g(x):String(Math.round(x*1e4)/1e4).replace('.',',').replace('-','−').replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
+const HN={A:'🏠 Arbeitsheft',F:'🧗 Aufbauheft',S:'⛺ Starterheft',B:'🌉 Brückenheft',...TH.hefte};
 const E='<span class="ek">E-Kurs</span>';
 let blatt=[],akt=null,fertigGezeigt=false;
 
 /* ---------- Nummer verstehen ---------- */
 function deute(roh){
-  const m=String(roh).toUpperCase().replace(/AUFGABE|KAPITEL|NR\.?/g,'').replace(/[\s_]/g,'').replace(/[,;:\-]/g,'.').replace(/^S\./,'S').replace(/\.$/,'').match(/^(S|B)?(\d+)(?:\.(\d+))?$/);
+  const m=String(roh).toUpperCase().replace(/AUFGABE|KAPITEL|NR\.?/g,'').replace(/[\s_]/g,'').replace(/[,;:\-]/g,'.').replace(/^([SF])\./,'$1').replace(/\.$/,'').match(/^(S|F|B)?(\d+)(?:\.(\d+))?$/);
   if(!m)return null;
   const k=(m[1]==='B'?'B':'')+(+m[2]),nr=m[3]?k+'.'+(+m[3]):k;
-  return{nr,kap:k,einzeln:!!m[3],wunsch:m[1]==='S'?'S':null};
+  return{nr,kap:k,einzeln:!!m[3],wunsch:m[1]==='S'||m[1]==='F'?m[1]:null};
 }
 function treffer(d,h){return TH.aufgaben.filter(a=>a.heft===h&&(d.einzeln?a.nr===d.nr:a.nr.split('.')[0]===d.kap))}
-const hash=(nr,h)=>(h==='S'?'s-':'')+nr.toLowerCase().replace('.','-');
+const hash=(nr,h)=>(h==='S'?'s-':h==='F'?'f-':'')+nr.toLowerCase().replace('.','-');
 
 /* ---------- Aufgaben würfeln, ohne Doppelte ---------- */
 function neu(a,schon){
-  for(let i=0;i<60;i++){const t=a.gen(),k=t.key||t.text+'|'+(t.bild||'')+JSON.stringify(t.f.map(f=>f.s||f.text));if(!schon.has(k)){schon.add(k);t.von=a;return t}}
+  for(let i=0;i<60;i++){const t=a.gen(),k=t.key||t.text+'|'+(t.bild||'')+JSON.stringify(t.f.map(f=>f.s||f.text||f.term));if(!schon.has(k)){schon.add(k);t.von=a;return t}}
   return null;
 }
 function wuerfeln(){
@@ -37,19 +37,20 @@ function feldHTML(f,i,minus){
   const v=f.vor?`<span>${f.vor}</span>`:'',n=f.nach?`<span>${f.nach}</span>`:'',br=f.br?'<span class="br"></span>':'';
   const name=(f.vor||f.nach||'Antwort').replace(/<[^>]+>/g,'');
   if(f.gitter||f.plan)return br+feldbild(f,i);
-  if(f.wahl)return br+v+`<span class="w" data-i="${i}" role="group" aria-label="${name}">${f.wahl.map(o=>`<button type="button" aria-pressed="false">${o}</button>`).join('')}</span>`+n;
-  return br+v+`<input data-i="${i}" ${f.text?'class="k" maxlength="2" autocapitalize="off"':`inputmode="${minus||f.minus?'text':'decimal'}"`} autocomplete="off" aria-label="${name}">`+n;
+  if(f.wahl)return br+`<span class="fe">${v}<span class="w" data-i="${i}" role="group" aria-label="${name}">${f.wahl.map(o=>`<button type="button" aria-pressed="false">${o}</button>`).join('')}</span>${n}</span>`;
+  if(f.term)return br+`<span class="fe">${v}<input data-i="${i}" class="t" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="${name}">${/²/.test(f.term)?'<button type="button" class="hoch" data-hoch aria-label="hoch 2 einfügen">²</button>':''}${n}</span>`;
+  return br+`<span class="fe">${v}<input data-i="${i}" ${f.text?'class="k" maxlength="2" autocapitalize="off"':`inputmode="${minus||f.minus?'text':'decimal'}"`} autocomplete="off" aria-label="${name}">${n}</span>`;
 }
 function gitter(f,i,druck,loes){
   const [w,h]=[13,9],[x,y]=f.gitter,z=5;let s='';
   for(let a=0;a<=w;a++)s+=`M${a*z} 0V${h*z}`;for(let a=0;a<=h;a++)s+=`M0 ${a*z}H${w*z}`;
   const P=(a,b)=>`${a*z} ${(h-b)*z}`,[r,o]=f.s;
-  return `<svg class="gitter" data-i="${i}" viewBox="-1 -1 ${w*z+2} ${h*z+2}" width="${(w*z+2)*(druck?1:1.35)}mm" role="img" aria-label="Karogitter mit Startpunkt"><path d="${s}" stroke="#b5c3d0" stroke-width=".25" fill="none"/><g class="zg">${loes?`<path d="M${P(x,y)}L${P(x+r,y)}L${P(x,y+o)}Z" fill="#cfe8ea" fill-opacity=".6" stroke="#0a434a" stroke-width=".7"/>`:''}</g><circle cx="${x*z}" cy="${(h-y)*z}" r="1.3" fill="#1d2430"/></svg>`;
+  return `<svg class="gitter" data-i="${i}" viewBox="-1 -1 ${w*z+2} ${h*z+2}" width="${(w*z+2)*(druck?1:1.35)}mm" role="img" aria-label="Karogitter mit Startpunkt"><path d="${s}" stroke="#b5c3d0" stroke-width=".25" fill="none"/><g class="zg">${loes?`<path d="M${P(x,y)}L${P(x+r,y)}L${P(x,y+o)}Z" fill="var(--g)" fill-opacity=".6" stroke="var(--t)" stroke-width=".7"/>`:''}</g><circle cx="${x*z}" cy="${(h-y)*z}" r="1.3" fill="#1d2430"/></svg>`;
 }
 /* Antippfeld: Punkt, Gerade oder Säulen */
 const PX=(f,x)=>(x/f.xs-f.g[0])*f.e,PY=(f,y)=>(f.g[3]-y/f.ys)*f.eh;
 function planTeil(f,w,c){
-  if(f.plan==='saeulen')return w.map((v,i)=>v==null?'':`<rect x="${(i+.2)*f.e}" y="${PY(f,v)}" width="${f.e*.6}" height="${v/f.ys*f.eh}" fill="#9fd0d5" stroke="${c}" stroke-width=".55"/>`).join('');
+  if(f.plan==='saeulen')return w.map((v,i)=>v==null?'':`<rect x="${(i+.2)*f.e}" y="${PY(f,v)}" width="${f.e*.6}" height="${v/f.ys*f.eh}" fill="var(--m)" stroke="${c}" stroke-width=".55"/>`).join('');
   let o='';
   if(f.plan==='gerade'&&w.length>1){const [[a,b],[p,q]]=w,m=p===a?null:(q-b)/(p-a),r=[];
     if(m===null)r.push([a,f.g[2]*f.ys],[a,f.g[3]*f.ys]);else{const n=b-m*a,l=f.g[2]*f.ys,h=f.g[3]*f.ys;[f.g[0]*f.xs,f.g[1]*f.xs].forEach(x=>{const y=m*x+n;if(y>=l&&y<=h)r.push([x,y])});if(m)[l,h].forEach(y=>{const x=(y-n)/m;if(x>=f.g[0]*f.xs&&x<=f.g[1]*f.xs&&!r.some(t=>Math.abs(t[0]-x)<1e-6))r.push([x,y])})}
@@ -57,7 +58,7 @@ function planTeil(f,w,c){
   return o+w.map(p=>`<circle cx="${PX(f,p[0])}" cy="${PY(f,p[1])}" r="1.5" fill="${c}"/>`).join('');
 }
 const planLoes=f=>f.plan==='gerade'?(f.zeige||[[0,f.s[1]],[1,f.s[0]+f.s[1]]]):f.plan==='punkt'?[f.s]:f.s;
-function planbild(f,i,druck,loes){return `<svg class="gitter plan" data-i="${i}" viewBox="${f.vb.map(v=>v.toFixed(1)).join(' ')}" width="${(f.vb[2]*(druck?1.05:1.35)).toFixed(1)}mm" font-family="Fira Sans,system-ui,sans-serif" role="img" aria-label="Zeichenfeld zum Antippen">${f.grund}<g class="zg">${loes?planTeil(f,planLoes(f),'#0a434a'):''}</g></svg>`}
+function planbild(f,i,druck,loes){return `<svg class="gitter plan" data-i="${i}" viewBox="${f.vb.map(v=>v.toFixed(1)).join(' ')}" width="${(f.vb[2]*(druck?1.05:1.35)).toFixed(1)}mm" font-family="Fira Sans,system-ui,sans-serif" role="img" aria-label="Zeichenfeld zum Antippen">${f.grund}<g class="zg">${loes?planTeil(f,planLoes(f),'var(--t)'):''}</g></svg>`}
 const feldbild=(f,i,druck,loes)=>(f.plan?planbild:gitter)(f,i,druck,loes);
 const loesbild=(t,druck)=>t.f.filter(f=>f.gitter||f.plan).map(f=>feldbild(f,0,druck,true).replace(/ data-i="0"/,'').replace('class="gitter','class="')).join('');
 const teil=(t,mitte,b)=>`<div class="zwei">${b?`<span class="b">${b}</span>`:''}${t.bild||''}<div class="tx">${t.text?`<p>${t.text}</p>`:''}${mitte}</div></div>`;
@@ -93,6 +94,30 @@ function stand(){
     $('#fertig').innerHTML=`<div class="fertig">🎉 Geschafft! Alles richtig.<button class="btn" data-a="neu">🔄 Noch einmal</button>${w?`<button class="btn" data-geh="${hash(w.nr,w.heft)}">Weiter mit ${w.nr} →</button>`:''}</div>`}
 }
 
+/* ---------- Terme lesen: 2x+3, 3·(a−2), x², 4a:2 ---------- */
+function lesTerm(roh){
+  const s=String(roh).toLowerCase().replace(/\s|€|cm|²cm/g,'').replace(/[−–]/g,'-').replace(/[·*×∙•]/g,'*').replace(/[:÷/]/g,'/').replace(/,/g,'.').replace(/\^2/g,'²');
+  let i=0;const kl=()=>{const c=s[i];if(c==='('){i++;const a=su();if(s[i++]!==')')throw 0;return a}const z=s.slice(i).match(/^\d+(\.\d+)?/);if(z){i+=z[0].length;return()=>+z[0]}if(/[a-z]/.test(c||'')){i++;return v=>v[c]}throw 0};
+  const ho=()=>{let a=kl();while(s[i]==='²'){i++;const b=a;a=v=>b(v)**2}return a};
+  const vz=()=>{if(s[i]==='-'){i++;const a=vz();return v=>-a(v)}return ho()};
+  const pr=()=>{let a=vz();for(;;){const c=s[i],b=a;if(c==='*'||c==='/'){i++;const d=vz();a=c==='*'?v=>b(v)*d(v):v=>b(v)/d(v)}else if(c&&/[a-z(\d]/.test(c)){const d=ho();a=v=>b(v)*d(v)}else return a}};
+  const su=()=>{if(s[i]==='+')i++;let a=pr();while(s[i]==='+'||s[i]==='-'){const p=s[i++]==='+',b=a,d=pr();a=p?v=>b(v)+d(v):v=>b(v)-d(v)}return a};
+  const l=su();let d=l;if(s[i]==='='){i++;const re=su();d=v=>l(v)-re(v)}if(i<s.length)throw 0;
+  return{f:d,s,glied:s.replace(/\([^)]*\)/g,'k').replace(/([*/])-/g,'$1').split(/(?!^)[+\-]/).length,mal:/\d\*?[a-z²]*\*\d|\*[a-z]*\*?\d|\d\(|\/|([a-z])\*\1|([a-z])\2/.test(s)};
+}
+const PROBE=[2.37,-1.61,.73].map((w,k)=>Object.fromEntries('abcdefghijklmnopqrstuvwxyz'.split('').map((c,i)=>[c,w+Math.sin(i*1.7+k)*.9])));
+function termGleich(a,b,gl){const q=PROBE.map(v=>[a.f(v),b.f(v)]);return q.every(([x,y])=>Math.abs(x-y)<1e-6)||!!gl&&q.every(([x,y])=>Math.abs(x+y)<1e-6)}
+function pruefeTerm(f,w){
+  let t;try{t=lesTerm(w)}catch(e){return[false,'Schreib den Term so: 2x+3']}
+  if(!!f.gl!==/=/.test(t.s))return[false,f.gl?'Eine Gleichung braucht ein Gleichheitszeichen.':'Schreib nur den Term, ohne Gleichheitszeichen.'];
+  const z=lesTerm(f.term);
+  if([f.term,...(f.auch||[])].some(s=>termGleich(t,lesTerm(s),f.gl))){
+    if(!f.frei&&!f.gl&&(t.glied>z.glied||t.mal&&!z.mal||/\(/.test(t.s)&&!/\(/.test(z.s)))return[false,'Der Wert stimmt. Schreib es noch kürzer.'];
+    if(/\(/.test(z.s)&&!f.frei&&!/\(/.test(t.s))return[false,'Hier soll eine Klammer stehen.'];
+    return[true]}
+  for(const [q,h] of f.fehler||[])if(termGleich(t,lesTerm(q)))return[false,h];
+  return[false];
+}
 /* ---------- Prüfen ---------- */
 function wert(el,f){
   if(f.gitter||f.plan)return el.dataset.w?JSON.parse(el.dataset.w):null;
@@ -111,6 +136,7 @@ function pruefe(f,w){
   if(f.plan==='saeulen')return[w.every((v,i)=>v===f.s[i]),'Eine Säule passt noch nicht. Schau auf die Zahlen links.'];
   if(f.wahl)return[w===f.s,f.hinweis];
   if(f.text)return[w.toLowerCase()===f.text];
+  if(f.term)return pruefeTerm(f,w);
   const x=lies(w);if(isNaN(x))return[false,'Schreib hier nur eine Zahl.'];
   if(zahlOk(x,f)||/^-?\d{1,3}\.\d{3}$/.test(String(w).trim())&&zahlOk(x*1000,f))return[true];
   for(const [z,t] of f.fehler||[])if(Math.abs(x-z)<.0101)return[false,t];
@@ -138,8 +164,8 @@ function tipp(art,t,knopf){
 /* ---------- Drucken ---------- */
 function druckFeld(f){
   const br=f.br?'<span class="br"></span>':'';
-  if(f.gitter||f.plan)return feldbild(f,0,true);
-  return br+(f.vor?`<span>${f.vor}</span>`:'')+(f.wahl?f.wahl.map(o=>`<span>☐ ${o}&ensp;</span>`).join(''):`<span class="lin ${f.text?'k':''}"></span>`)+(f.nach?`<span>${f.nach}</span>`:'');
+  if(f.gitter||f.plan)return br+feldbild(f,0,true);
+  return br+'<span class="fe">'+(f.vor?`<span>${f.vor}</span>`:'')+(f.wahl?f.wahl.map(o=>`<span>☐ ${o}&ensp;</span>`).join(''):`<span class="lin ${f.text?'k':f.term?'t':''}"></span>`)+(f.nach?`<span>${f.nach}</span>`:'')+'</span>';
 }
 const karo=h=>`<svg class="karo" width="100%" height="${h+.3}mm"><defs><pattern id="kk" width="5mm" height="5mm" patternUnits="userSpaceOnUse"><path d="M0 0H18.9M0 0V18.9" stroke="#aebccb" stroke-width="1" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#kk)"/></svg>`;
 function druckBau(){
@@ -162,7 +188,7 @@ function druckBau(){
 function geh(roh,setzen){
   const d=deute(roh),feld=$('#nr'),raus=t=>{$('#aus').innerHTML=`<div class="fehlt"><b>${t}</b></div>`;$('#alle').open=true;akt=null};
   if(!d)return raus('Schreib eine Nummer aus deinem Heft, zum Beispiel B3 oder 3.1.');
-  const auch=(d.kap[0]==='B'?['B']:['A','S']).filter(h=>treffer(d,h).length);
+  const auch=(d.kap[0]==='B'?['B']:['A','F','S']).filter(h=>treffer(d,h).length);
   feld.value=d.nr;
   if(!auch.length)return raus(`${d.nr} habe ich nicht gefunden. Tippe oben auf eine Nummer.`);
   const heft=auch.includes(d.wunsch)?d.wunsch:auch[0];
@@ -172,14 +198,15 @@ function geh(roh,setzen){
   if(setzen)try{if(location.hash.slice(1)!==akt.hash)history.replaceState(null,'','#'+akt.hash)}catch(e){}
 }
 function alleListe(){
-  $('#liste').innerHTML=['S','B','A'].filter(h=>TH.kapitel[h]).map(h=>`<h3>${HN[h]}</h3>`+Object.entries(TH.kapitel[h]).map(([k,t])=>`<div class="kz"><button class="kap" data-h="${hash(k,h)}" data-geh="${hash(k,h)}">${k} ${t}</button><div class="chips">${TH.aufgaben.filter(a=>a.heft===h&&a.nr.split('.')[0]===k).map(a=>`<button class="chip ${a.zusatz?'z':''}" title="${a.titel}${a.zusatz?' (ZUSATZ)':''}" data-h="${hash(a.nr,h)}" data-geh="${hash(a.nr,h)}">${a.nr}${a.e?' <small>E</small>':''}</button>`).join('')}</div></div>`).join('')).join('')+'<p style="font-size:15px;margin:10px 0 0">Gestrichelter Rand: ZUSATZ &nbsp;·&nbsp; E: E-Kurs</p>';
+  $('#liste').innerHTML=['S','B','A','F'].filter(h=>TH.kapitel[h]).map(h=>`<h3>${HN[h]}</h3>`+Object.entries(TH.kapitel[h]).map(([k,t])=>`<div class="kz"><button class="kap" data-h="${hash(k,h)}" data-geh="${hash(k,h)}">${k} ${t}</button><div class="chips">${TH.aufgaben.filter(a=>a.heft===h&&a.nr.split('.')[0]===k).map(a=>`<button class="chip ${a.zusatz?'z':''}" title="${a.titel}${a.zusatz?' (ZUSATZ)':''}" data-h="${hash(a.nr,h)}" data-geh="${hash(a.nr,h)}">${a.nr}${a.e?' <small>E</small>':''}</button>`).join('')}</div></div>`).join('')).join('')+(TH.aufgaben.some(a=>a.e)?'<p style="font-size:15px;margin:10px 0 0">Gestrichelter Rand: ZUSATZ &nbsp;·&nbsp; E: E-Kurs</p>':'');
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){const g=e.target.closest('svg.gitter');if(g&&g.closest('#aus .auf .fz'))gitterKlick(g,e);return}
   if(b.dataset.geh){geh(b.dataset.geh,1);window.scrollTo({top:0});return}
-  if(b.dataset.heft){geh((b.dataset.heft==='S'?'S':'')+akt.nr,1);return}
+  if(b.dataset.heft){geh((b.dataset.heft==='A'?'':b.dataset.heft)+akt.nr,1);return}
   if(b.parentElement.classList.contains('w')){b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));b.parentElement.classList.remove('gut','schlecht');return}
+  if('hoch' in b.dataset){const i=b.previousElementSibling,p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+'²'+i.value.slice(p);i.focus();return}
   const a=b.dataset.a;if(!a)return;
   if(a==='neu'){wuerfeln();zeige();window.scrollTo({top:0});return}
   if(a==='mehr'){let neue=0;const sicher=merke();blatt.forEach(g=>{for(let i=0;i<(blatt.length>1?1:2);i++){const t=neu(g.a,g.schon);if(t){g.t.push(t);neue++}}});if(neue){fertigGezeigt=false;zeige();zurueck(sicher)}else{b.textContent='Mehr gibt es hier nicht';b.disabled=true}return}
@@ -194,9 +221,9 @@ function zurueck(m){artikel().forEach(([k,a])=>{const w=m.get(k);if(!w)return;co
   a.querySelectorAll('[data-i]').forEach((e,i)=>{if(e.matches('.w')){if(w[i]>=0)e.children[w[i]].setAttribute('aria-pressed',true)}else if(e.matches('svg')){if(w[i]){e.dataset.w=w[i];gitterMal(e,JSON.parse(w[i]),t.f[i])}}else e.value=w[i]});
   t.tp=0;for(let i=0;i<n;i++)tipp(a,t,a.querySelector('[data-a=tipp]'));if(t.ok)checke(a,t)})}
 function gitterMal(g,p,f){
-  if(f.plan){g.querySelector('.zg').innerHTML=planTeil(f,p,'#0a434a');return}
+  if(f.plan){g.querySelector('.zg').innerHTML=planTeil(f,p,'var(--t)');return}
   const z=5,h=9,[x,y]=f.gitter,q=(a,b)=>`${a*z} ${(h-b)*z}`,[r,o]=p;
-  g.querySelector('.zg').innerHTML=(r?`<path d="M${q(x,y)}L${q(x+r[0],y)}" stroke="#0a434a" stroke-width=".9"/>`:'')+(o?`<path d="M${q(x,y)}L${q(x,y+o[1])}" stroke="#0a434a" stroke-width=".9"/>`:'')+(r&&o?`<path d="M${q(x+r[0],y)}L${q(x,y+o[1])}" stroke="#b3372c" stroke-width="1"/>`:'');
+  g.querySelector('.zg').innerHTML=(r?`<path d="M${q(x,y)}L${q(x+r[0],y)}" stroke="var(--t)" stroke-width=".9"/>`:'')+(o?`<path d="M${q(x,y)}L${q(x,y+o[1])}" stroke="var(--t)" stroke-width=".9"/>`:'')+(r&&o?`<path d="M${q(x+r[0],y)}L${q(x,y+o[1])}" stroke="#b3372c" stroke-width="1"/>`:'');
 }
 function gitterKlick(g,e){
   const art=g.closest('.auf'),f=blatt[g.closest('[data-g]').dataset.g].t[art.dataset.t].f[g.dataset.i],r=g.getBoundingClientRect();
@@ -220,5 +247,5 @@ window.addEventListener('hashchange',()=>location.hash.length>1&&geh(location.ha
 window.addEventListener('beforeprint',()=>{if(akt)druckBau()});
 alleListe();
 if(location.hash.length>1)geh(location.hash.slice(1));else $('#alle').open=true;
-window.GENTEST={neu:a=>a.gen(),pruefe,deute,treffer};
+window.GENTEST={gleich:(a,b)=>termGleich(lesTerm(a),lesTerm(b)),blatt:()=>blatt,neu:a=>a.gen(),pruefe,deute,treffer};
 })();

@@ -1,5 +1,10 @@
 /* Aufgabengenerator zu den Heften. Farben: Klasse 9 Petrol wie in den Heften */
 :root{color-scheme:light;--h:#0f6b75;--l:#e9f5f6;--m:#9fd0d5;--g:#cfe8ea;--t:#0a434a;--ink:#1d2430;--mut:#5f6879;--ok:#1f7a4d;--no:#b3372c}
+/* Farben je Jahrgang wie in den Heften */
+.k8{--h:#6b3fa0;--l:#f4effa;--m:#cdb6e8;--g:#e4d8f3;--t:#3f2168}
+.k7{--h:#b4461e;--l:#fcf0ea;--m:#f0bfa6;--g:#f7dccf;--t:#6e2609}
+.k6{--h:#1f5fa8;--l:#eaf2fb;--m:#a9cbee;--g:#d5e5f7;--t:#0e3666}
+.k5{--h:#1f7a45;--l:#eaf6ee;--m:#a5d8b7;--g:#d3ecdb;--t:#0c4524}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#f3f7f8;color:var(--ink);font:18px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #e8a200;outline-offset:2px}
@@ -33,6 +38,7 @@ summary{cursor:pointer;font-weight:700}.alle h3{margin:16px 0 6px;font-size:18px
 .tx p{margin:0 0 6px}.b{color:var(--h);font-weight:700}
 .fz{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center;margin:8px 0}.fz .br{flex-basis:100%;height:0;margin-top:-6px}
 .fz input{width:5.4em;font-size:20px;padding:7px 8px;border:2px solid #8a94a6;border-radius:10px;background:#fff}.fz input.k{width:3em;text-align:center}
+.fz input.t{width:9em}.hoch{border:2px solid #8a94a6;border-radius:10px;background:#fff;min-width:44px;min-height:46px;font-size:20px;font-weight:700}
 .fz span{white-space:nowrap}.w{display:inline-flex;gap:6px;flex-wrap:wrap;margin-right:10px}.w button{border:2px solid #8a94a6;border-radius:10px;background:#fff;padding:6px 14px;min-height:44px;min-width:46px}.w button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .fz .gut,.w.gut button[aria-pressed=true]{border-color:var(--ok)}.fz input.gut{background:#e6f5ec}.fz .gut button[aria-pressed=true]{background:var(--ok)}
 .fz input.schlecht{border-color:var(--no);background:#fdeeed}.w.schlecht button[aria-pressed=true]{background:var(--no);border-color:var(--no)}
@@ -50,7 +56,7 @@ body{background:#fff;font-size:12.5pt;line-height:1.4}header,main{display:none}#
 #druck h2{font-size:17pt;margin:0 0 2mm}#druck h3{font-size:14pt;margin:4mm 0 1.5mm;break-after:avoid}#druck .nd{display:flex;gap:8mm;margin:0 0 4mm}#druck .nd span{flex:1;border-bottom:.3mm solid #555}
 #druck .muster,#druck .auf{break-inside:avoid;padding:3mm 4mm;margin:0 0 3.5mm;border-radius:2mm}#druck .muster{border:.4mm dashed #333}#druck .auf{border:.25mm solid #777}
 #druck .zwei{flex-wrap:nowrap}#druck .zwei>.tx{flex:1}#druck .weg{background:none;padding:0;margin:1mm 0 0}
-#druck .lin{display:inline-block;width:19mm;height:7.5mm;border:.25mm solid #666;border-radius:1.4mm}#druck .lin.k{width:10mm}
+#druck .lin{display:inline-block;width:19mm;height:7.5mm;border:.25mm solid #666;border-radius:1.4mm}#druck .lin.k{width:10mm}#druck .lin.t{width:42mm}
 #druck .fz{margin:1.5mm 0;gap:1.5mm}
 #druck .karo{display:block;margin-top:2mm}#druck svg:not(.karo,.gitter){zoom:.8}#druck .num{background:none;color:var(--ink);border:.4mm solid var(--ink);padding:0 2mm}#druck .info,#druck .hilfe{break-after:avoid}#druck .kontr{break-inside:avoid;break-before:avoid}
 #druck .kontr{background:#eee;padding:2mm 4mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -58,6 +64,8 @@ body{background:#fff;font-size:12.5pt;line-height:1.4}header,main{display:none}#
 }
 .gross{font-size:1.25em;font-weight:600}.bru{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.9em;margin:0 2px}.bru>span:first-child{border-bottom:1.6px solid currentColor;padding:0 4px 1px}.bru>span:last-child{padding:1px 4px 0}
 sup{line-height:0;font-size:.72em}.plan.gut{outline:3px solid var(--ok);border-radius:8px}.plan.schlecht{outline:3px solid var(--no);border-radius:8px}.w button svg{margin:auto}
-.wt{border-collapse:collapse;font-size:1.1em;margin:2px 0}.wt th,.wt td{border:1.5px solid #8a94a6;padding:4px 12px;text-align:center;min-width:2.4em}.wt th{background:#e9f5f6}@media(max-width:600px){.wt th,.wt td{padding:4px 7px}}
+.wt{border-collapse:collapse;font-size:1.1em;margin:2px 0}.wt th,.wt td{border:1.5px solid #8a94a6;padding:4px 12px;text-align:center;min-width:2.4em}.wt th{background:var(--l)}@media(max-width:600px){.wt th,.wt td{padding:4px 7px}}
 .ur{display:inline-block;background:#fff;border:1.5px solid #c3cbd4;border-radius:8px;padding:6px 10px;margin-top:4px;white-space:normal;line-height:1.7}
 .gitter.plan{display:block;margin-top:4px}
+/* Text und Feld bleiben in einer Zeile zusammen */
+.fe{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}.fz .w button{white-space:normal;text-align:left}.weg svg{max-width:100%;height:auto}
