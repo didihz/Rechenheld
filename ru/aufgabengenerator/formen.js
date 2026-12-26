@@ -81,7 +81,17 @@ function wuerfel(b,t,n){
 }
 /* Rechtwinklige Stücke x bei Höhe h: Seite s passt genau. h: [[x,s],…] */
 const STUECK={2.4:[[.7,2.5],[1.8,3],[3.2,4]],3:[[4,5]],4:[[3,5],[7.5,8.5]],6:[[2.5,6.5],[4.5,7.5],[8,10]],8:[[6,10],[15,17]],12:[[5,13],[9,15],[16,20]]};
-return{rahmen,passt,eck,rechteck,para,dreieck,trapez,raster,prisma,quader,neck,netz,wuerfel,STUECK};
+/* ---------- Karofeld, Punkte, Symmetrie ---------- */
+const RAD=Math.PI/180,X=(u,k,o=[0,0])=>[o[0]+k*Math.cos(u*RAD),o[1]-k*Math.sin(u*RAD)],HALO=(s,f='#fff')=>`<g paint-order="stroke" stroke="${f}" stroke-width="1.2" stroke-linejoin="round">${s}</g>`,ROT=WZ.ROT,reihe=n=>Array.from({length:n},(_,i)=>i);
+/* Karofeld w × h, y nach oben. m = Inhalt in Kästchen-Koordinaten */
+const feld=(w,h,m,e=6)=>{const p=([x,y])=>[x*e,(h-y)*e];return{innen:karo(w,h,e)+m(p,e),vb:[-1.5,-1.5,w*e+3,h*e+3],e,eh:e,xs:1,ys:1,g:[0,w,0,h],lb:1}},vieleck=(P0,p,f=HELL)=>poly(P0.map(p),f,.8),nam=(l,p,n)=>{const Q=l.map(p),m=Q.length>2?[0,1].map(i=>Q.reduce((a,q)=>a+q[i],0)/Q.length):0;return HALO(Q.map(([x,y],i)=>{const d=m?Math.hypot(x-m[0],y-m[1]):1,[a,b]=m?[(x-m[0])/d*3.4,(y-m[1])/d*3.4]:[x<3?2.6:-2.2,y<5?4:-3];return T(x+a,y+b+1.4,n[i],'middle',4,1)}).join(''))};
+/* Figuren als Eckenlisten um den Mittelpunkt. Achsen und Drehungen rechnet sym() aus den Ecken aus */
+const nE=(n,r=12,a=90)=>reihe(n).map(i=>X(a+i*360/n,r)),stern=(n,r=13,k=.45)=>reihe(2*n).map(i=>X(90+i*180/n,i%2?r*k:r)),wind=n=>reihe(n).flatMap(i=>{const a=90+i*360/n;return[X(a,13.5),X(a+70/n,4.5)]});
+const FI={Quadrat:nE(4,14,45),Rechteck:[[-14,-7],[14,-7],[14,7],[-14,7]],'gleichseitiges Dreieck':nE(3,14),'gleichschenkliges Dreieck':[[0,-14],[8,11],[-8,11]],Raute:[[0,-9],[14,0],[0,9],[-14,0]],Parallelogramm:[[-8,-7],[15,-7],[8,7],[-15,7]],Drachen:[[0,-14],[9,-4],[0,14],[-9,-4]],Trapez:[[-7,-7],[7,-7],[14,8],[-14,8]],Fünfeck:nE(5),Sechseck:nE(6),Achteck:nE(8,13,22.5),'Stern mit 5 Zacken':stern(5),'Stern mit 6 Zacken':stern(6,13,.58),'Stern mit 4 Zacken':stern(4,14,.4),Pfeil:[[-14,-3],[2,-3],[2,-9],[14,0],[2,9],[2,3],[-14,3]],Doppelpfeil:[[-15,0],[-7,-8],[-7,-3],[7,-3],[7,-8],[15,0],[7,8],[7,3],[-7,3],[-7,8]],Kreuz:[[-4,-13],[4,-13],[4,-4],[13,-4],[13,4],[4,4],[4,13],[-4,13],[-4,4],[-13,4],[-13,-4],[-4,-4]],Treppe:[[-13,-9],[0,-9],[0,-3],[13,-3],[13,9],[0,9],[0,3],[-13,3]],Blitz:[[-3,-14],[8,-14],[2,-3],[9,-3],[-7,14],[-1,1],[-8,1]],'schiefes Dreieck':[[-13,9],[14,9],[5,-10]],'Windrad mit 3 Flügeln':wind(3),'Windrad mit 4 Flügeln':wind(4),'Windrad mit 5 Flügeln':wind(5),Haken:[[-11,-12],[-3,-12],[-3,5],[12,5],[12,12],[-11,12]]};
+const mitteP=l=>{let a=0,x=0,y=0;l.forEach(([p,q],i)=>{const [r,s]=l[(i+1)%l.length],k=p*s-r*q;a+=k;x+=(p+r)*k;y+=(q+s)*k});return[x/3/a,y/3/a]},gleichM=(a,b)=>a.every(p=>b.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.05));
+const sym=l=>{const [mx,my]=mitteP(l),Q=l.map(([x,y])=>[x-mx,y-my]),ax=[];for(let h=0;h<360;h++){const u=h*RAD,c=Math.cos(u),s=Math.sin(u);if(gleichM(Q.map(([x,y])=>[x*c+y*s,x*s-y*c]),Q))ax.push(h/2)}let n=1;for(let k=2;k<=12;k++){const c=Math.cos(2*Math.PI/k),s=Math.sin(2*Math.PI/k);if(gleichM(Q.map(([x,y])=>[x*c-y*s,x*s+y*c]),Q))n=k}return{Q,ax,n}};
+const SY=Object.fromEntries(Object.entries(FI).map(([k,l])=>[k,sym(l)])),strich=(a,k=18)=>L(-k*Math.cos(a*RAD),-k*Math.sin(a*RAD),k*Math.cos(a*RAD),k*Math.sin(a*RAD),.8,'2.4 1.4',ROT),fig=(n,ax=[],o='')=>svg(-19,-19,38,38,poly(SY[n].Q,HELL,.8)+ax.map(a=>strich(a)).join('')+o,1);
+return{ort:X,halo:HALO,feld,vieleck,nam,SY,strich,fig,rahmen,passt,eck,rechteck,para,dreieck,trapez,raster,prisma,quader,neck,netz,wuerfel,STUECK};
 })();
 /* Stehende Körper mit regelmäßiger Grundfläche und andere Körper für „Prisma oder nicht?“ */
 (function(){
@@ -107,4 +117,18 @@ FO.karoQuader=function(b,h,d,o={}){
   if(o.txt)t+=WZ.T((v[2][0]+r[2][0])/2+1.5,(v[2][1]+r[2][1])/2+3.4,o.txt,'start',4.2,1);
   return svg(-1,-1,W*e+2,H*e+2,t,1.25);
 };
+})();
+/* Würfelnetze und Quadernetze */
+(function(){
+const {R,P,svg,poly,T,karo,HELL,MIT}=WZ,F=FO;
+/* Netz falten: Würfel über die Quadrate rollen. Ergebnis je Quadrat: Nummer der Fläche (gegenüber = 5 − n) */
+const falte=l=>{const k=(x,y)=>x+','+y,da=new Map(l.map((q,i)=>[k(...q),i])),fl=Array(l.length),los=[[0,[0,1,2,3,4,5]]];/* unten, hinten, rechts, links, vorn, oben */
+  while(los.length){const [i,[u,h,r,li,v,o]]=los.pop();if(fl[i]!==undefined)continue;fl[i]=u;const [x,y]=l[i];[[0,-1,[h,o,r,li,u,v]],[0,1,[v,u,r,li,o,h]],[1,0,[r,h,o,u,v,li]],[-1,0,[li,h,u,o,v,r]]].forEach(([dx,dy,w])=>{const j=da.get(k(x+dx,y+dy));if(j!==undefined&&fl[j]===undefined)los.push([j,w])})}return fl};
+const figur=n=>{const l=[[0,0]];while(l.length<n){const [x,y]=P(l),[a,b]=P([[1,0],[-1,0],[0,1],[0,-1]]);if(!l.some(q=>q[0]===x+a&&q[1]===y+b))l.push([x+a,y+b])}const mx=Math.min(...l.map(q=>q[0])),my=Math.min(...l.map(q=>q[1]));return l.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])};
+/* 2 × 2 gilt nie als Netz: Dort ließe sich nicht falten */
+const block=l=>l.some(([x,y])=>[[1,0],[0,1],[1,1]].every(([a,b])=>l.some(q=>q[0]===x+a&&q[1]===y+b))),gut=l=>l.length===6&&!block(l)&&new Set(falte(l)).size===6;
+const maxi=(l,i)=>Math.max(...l.map(q=>q[i]))+1,zn=(l,f,t,e=6)=>{const w=maxi(l,0),h=maxi(l,1);return svg(-1,-1,w*e+2,h*e+2,l.map(([x,y],i)=>poly([[x*e,y*e],[x*e+e,y*e],[x*e+e,y*e+e],[x*e,y*e+e]],f?f(i):HELL,.5)+(t?T(x*e+e/2,y*e+e/2+1.6,t(i),'middle',4.4,1):'')).join(''),1.1)};
+/* Quadernetz: a breit, b tief, c hoch, Rechteck V in der Mitte */
+const qnetz=(a,b,c,o={})=>{const w=2*a+2*b,h=c+2*b,e=o.e||F.passt(w,h,54,40),l=[['L',0,b,b,c,HELL],['V',b,b,a,c,MIT],['R',a+b,b,b,c,HELL],['H',a+2*b,b,a,c,MIT],['O',b,0,a,b,'#fff'],['U',b,b+c,a,b,'#fff']];return svg(-1,-1,w*e+2,h*e+2,(o.karo?karo(w,h,e):'')+l.map(([n,x,y,p,q,f])=>poly([[x*e,y*e],[(x+p)*e,y*e],[(x+p)*e,(y+q)*e],[x*e,(y+q)*e]],o.karo?f+'" fill-opacity=".55':f)+((o.weg||'').includes(n)?'':T((x+p/2)*e,(y+q/2)*e+1.5,n,'middle',4.2,1))).join(''),o.k||1.1)};
+FO.wn={falte,figur,block,gut,maxi,zn};FO.qnetz=qnetz;
 })();

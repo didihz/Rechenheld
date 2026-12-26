@@ -3,9 +3,9 @@ window.WZ=(function(){
 /* ---------- Zufall und Zahlen ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],MIX=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const r4=x=>Math.round(x*1e6)/1e6,rd=x=>Math.round((x+1e-9)*100)/100,glatt=x=>Math.abs(x-rd(x))<1e-7;
-/* Klasse 8 schreibt 1.500 wie in den Heften, die anderen 1500 */
-const PUNKT=/\bk8\b/.test(document.documentElement.className);
-const tsd=s=>PUNKT?s.replace(/^(−?)(\d{4,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'.')):s.replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
+/* Klasse 8 schreibt 1.500 wie in den Heften, die anderen 1500. Klasse „k5z“ (große Zahlen in Klasse 5): 1 500 */
+const PUNKT=/\bk8\b/.test(document.documentElement.className),AB=/\bk5z\b/.test(document.documentElement.className)?/^(−?)(\d{4,})/:/^(−?)(\d{5,})/;
+const tsd=s=>PUNKT?s.replace(/^(−?)(\d{4,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'.')):s.replace(AB,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
 const g=x=>tsd(String(r4(x)).replace('.',',').replace('-','−')),f2=x=>tsd(rd(x).toFixed(2).replace('.',',').replace('-','−')),z=x=>glatt(x)?g(x):f2(x);
 const B=s=>`<b>${s}</b>`,RUND='Runde auf 2 Stellen nach dem Komma.',NAME=()=>P(['Ben','Mia','Can','Lea','Tom','Ela']);
 const bru=(a,b)=>`<span class="bru"><span>${a}</span><span>${b}</span></span>`,gross=s=>`<span class="gross">${s}</span>`;
@@ -101,4 +101,18 @@ const feldB=(z,a,b,e=7)=>{let s='';for(let i=0;i<a*b;i++){const x=i%b*e,y=Math.f
 const liste=()=>{const aufgabe=[],A=(heft,nr,stern,titel,info,gen,o={})=>aufgabe.push({heft,nr,stern,titel,info,gen,...o});return{A,fertig:o=>window.GENERATOR={heftnamen:{A:'wie in deinem Arbeitsheft',S:'kleine Zahlen, Schritt für Schritt',B:'der Weg zum Arbeitsheft'},...o,aufgaben:aufgabe.sort((a,b)=>a.nr.localeCompare(b.nr,'de',{numeric:true}))}}};
 return{R,P,MIX,r4,rd,glatt,tsd,g,f2,z,B,RUND,NAME,bru,gross,zl,N,E,W,br,INK,T_,HELL,MIT,ROT,svg,pf,poly,L,T,C,PT,breit,pfeil,karo,ks,plan,saeulen,balken,ORT,sektor,torte,wuerf,strich,tab,zg,th,dt,BF,ZF,kreise,streifen,streifB,feldB,liste,
  EK:{e:true},ZU:{zusatz:true},EZ:{e:true,zusatz:true}};
+})();
+/* Dezimalzahlen: feste Stellen, Hunderterfeld, Zahlenstrahl, schriftliche Rechnung */
+(function(){
+const {r4,svg,L,T,pfeil,MIT}=WZ;
+const fx=(x,k)=>r4(x).toFixed(k).replace('.',','),st=x=>(String(r4(x)).split('.')[1]||'').length;
+/* Hunderterfeld: s ganze Streifen, k Kästchen dazu. o.a × o.b: Rechteck */
+function hf(s,k,o={}){const c=2.9;let t='';for(let x=0;x<10;x++)for(let y=0;y<10;y++){const an=o.a?x<o.a&&y<o.b:x<s||x===s&&y<k;t+=`<rect x="${(x*c).toFixed(1)}" y="${(y*c).toFixed(1)}" width="${c}" height="${c}" fill="${an?MIT:'#fff'}" stroke="var(--t)" stroke-width=".25"/>`}
+  for(let x=0;x<=10;x++)t+=L(x*c,0,x*c,10*c,.55);return svg(-1,-1,10*c+2,10*c+2,t+L(0,0,10*c,0,.55)+L(0,10*c,10*c,10*c,.55),1.1)}
+/* Zahlenstrahl ab a, n Schritte zu je s, Zahl alle m Schritte, k Stellen. p = [[Schritt, Text]] */
+function strahl(a,n,s,m,k,p=[]){const E=n>20?80/n:n>12?4.4:7,X=i=>i*E;let t=pfeil(-3,0,X(n)+5,0,.6);for(let i=0;i<=n;i++){const gr=i%m===0;t+=L(X(i),gr?-2.4:-1.5,X(i),gr?2.4:1.5,gr?.7:.35)+(gr?T(X(i),7.2,fx(a+i*s,k),'middle',3.8,1):'')}p.forEach(([i,b])=>t+=pfeil(X(i),-8.5,X(i),-3,.6)+T(X(i),-10,b,'middle',4.4,1));return{t,vb:[-8,-15,X(n)+17,25],E,svg:()=>svg(-8,p.length?-15:-4,X(n)+17,p.length?25:14,t,1.08)}}
+/* Schriftliche Rechnung: Zeilen rechtsbündig, letzte Zeile ist das Ergebnis */
+function schr(z,op,m=1.05){const br2=s=>[...s].reduce((a,c)=>a+(c===','?2:4),0),w=Math.max(...z.map(br2))+6;let t='';z.forEach((q,i)=>{let x=w;const y=5+i*6+(i===z.length-1?2.4:0);[...q].reverse().forEach(c=>{const b=c===','?2:4;t+=T(x-b/2,y,c,'middle',4.8,i===z.length-1);x-=b});if(i===z.length-2)t+=T(1.6,y,op,'middle',4.8)});const y=2.2+(z.length-1)*6;return svg(-1,-1,w+2,z.length*6+5,t+L(0,y,w,y,.5,'','#1d2430'),m)}
+const plm=(a,b,j)=>{const k=Math.max(st(a),st(b));return schr([fx(a,k),fx(b,k),fx(j?a-b:a+b,k)],j?'−':'+')};
+WZ.DZ={fx,st,hf,strahl,schr,plm};
 })();
