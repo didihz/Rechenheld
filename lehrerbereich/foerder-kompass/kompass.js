@@ -1,10 +1,10 @@
 /* Förder-Kompass: Punkte einer Arbeit -> passende Heftnummern je Kind.
-   Jedes Thema steht in einer eigenen Datei (z. B. pythagoras.js für Klasse 9, k5-groessen.js für Klasse 5). Alles bleibt im Speicher dieses Browsers. */
+   Jedes Thema steht in einer eigenen Datei (z. B. pythagoras.js für Klasse 9, k5-groessen.js für Klasse 5, k6-brueche.js für Klasse 6). Alles bleibt im Speicher dieses Browsers. */
 (function(){
 const THEMEN=window.KOMPASS_THEMEN,$=q=>document.querySelector(q),SP='rechenheld-foerderkompass';
 const MUSTER=!!window.KOMPASS_MUSTER;                      // Vorschau ohne Drucken und Dateien
 const FARBE={rot:'von vorn',gelb:'üben',gruen:'sicher'},MAX=3;
-/* Klasse 5 schreibt Seite und Titel zusammen in „aufgaben“, Klasse 9 holt die Titel aus dem Aufgabengenerator */
+/* Klasse 5 und 6 schreiben Seite und Titel zusammen in „aufgaben“, Klasse 9 holt die Titel aus dem Aufgabengenerator */
 Object.values(THEMEN).forEach(t=>{
   t.klasse=t.klasse||9;t.namen=t.namen||{S:'Starterheft',B:'Brückenheft',A:'Arbeitsheft'};
   if(t.aufgaben){t.seiten={};t.nummern=[];Object.entries(t.aufgaben).forEach(([h,l])=>{t.seiten[h]={};Object.entries(l).forEach(([nr,[s,titel]])=>{t.seiten[h][nr]=s;t.nummern.push({id:h+':'+nr,heft:h,nr,titel})})})}
@@ -66,7 +66,7 @@ const fSpan=f=>`<span class="farbe ${f}">${FARBE[f]}</span>`;
 const nrText=l=>{const g={};l.forEach(n=>(g[NR[n].heft]=g[NR[n].heft]||[]).push(NR[n].nr));return Object.entries(g).map(([h,n])=>`<span><a href="${TH.hefte[h]}#page=${TH.seiten[h][n[0]]}" target="_blank" rel="noopener">${HEFT[h]}</a> <b>${n.join(', ')}</b></span>`).join('')||'<span class="mut">Keine Aufgabe nötig</span>'};
 function zeige(){
   const a=arb();nimm(a);
-  $('#nav').hidden=!a;$('#unter').textContent=a?`${TH.titel} · ${a.name}`:`Mathe Klasse ${KLASSEN.join(' und ')}`;
+  $('#nav').hidden=!a;$('#unter').textContent=a?`${TH.titel} · ${a.name}`:`Mathe Klasse ${KLASSEN.join(', ').replace(/, (?=\d+$)/,' und ')}`;
   document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   $('#aus').innerHTML=a?({arbeit:sArbeit,punkte:sPunkte,vorschlag:sVorschlag,zettel:sZettel})[tab](a):sStart();
 }
@@ -126,7 +126,7 @@ ${L.map(x=>`<div class="zeile" data-b="${x.b.id}"><label class="hk"><input type=
 /* ---------- Zettel ---------- */
 const hash=n=>(n.heft==='S'?'s-':'')+n.nr.toLowerCase().replace('.','-');
 function qr(u){const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true})}
-/* Klasse 9: Code zum Aufgabengenerator der ersten Nummer. Klasse 5: Code zur digitalen Aufgabe des ersten Schritts, der eine hat */
+/* Klasse 9: Code zum Aufgabengenerator der ersten Nummer. Klasse 5 und 6: Code zur digitalen Aufgabe des ersten Schritts, der eine hat */
 function code(W){
   if(TH.generator){const e=NR[W[0].n[0]];return `${qr(TH.generator+'#'+hash(e))}<span>Fertig? Hake ab!<br>Mehr Aufgaben wie ${e.nr}: Scanne den Code.</span>`}
   const d=W.find(x=>x.d)?.d;
