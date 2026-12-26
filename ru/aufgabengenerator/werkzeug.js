@@ -3,8 +3,8 @@ window.WZ=(function(){
 /* ---------- Zufall und Zahlen ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],MIX=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const r4=x=>Math.round(x*1e6)/1e6,rd=x=>Math.round((x+1e-9)*100)/100,glatt=x=>Math.abs(x-rd(x))<1e-7;
-/* Klasse 5 bis 8 schreiben 1.500 wie in den Heften */
-const PUNKT=/\bk[5-8]\b/.test(document.documentElement.className);
+/* Klasse 8 schreibt 1.500 wie in den Heften, die anderen 1500 */
+const PUNKT=/\bk8\b/.test(document.documentElement.className);
 const tsd=s=>PUNKT?s.replace(/^(−?)(\d{4,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'.')):s.replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
 const g=x=>tsd(String(r4(x)).replace('.',',').replace('-','−')),f2=x=>tsd(rd(x).toFixed(2).replace('.',',').replace('-','−')),z=x=>glatt(x)?g(x):f2(x);
 const B=s=>`<b>${s}</b>`,RUND='Runde auf 2 Stellen nach dem Komma.',NAME=()=>P(['Ben','Mia','Can','Lea','Tom','Ela']);
@@ -66,8 +66,12 @@ function balken(d,o={}){const xs=o.xs||10,n=o.max||Math.ceil(Math.max(...d.map(q
 const ORT=(a,r)=>[Math.sin(a*2*Math.PI)*r,-Math.cos(a*2*Math.PI)*r];
 const sektor=(a,b,r,f)=>{const p=ORT(a,r),q=ORT(b,r);return b-a>.9999?C(0,0,r,f):pf(`M0 0L${q2(p[0])} ${q2(p[1])}A${r} ${r} 0 ${b-a>.5?1:0} 1 ${q2(q[0])} ${q2(q[1])}Z`,f)};
 function torte(t,r=19){let a=0,o='',x=r;t.forEach(([n,v,f])=>{o+=sektor(a,a+v,r,f);const m=a+v/2,[p,q]=ORT(m,v<.2?r+3:r*.6);if(v<.2){o+=T(p,q+1.3,n,p<0?'end':'start',3.8);x=Math.max(x,Math.abs(p)+breit(n,3.8))}else o+=T(p,q+1.3,n,'middle',3.8);a+=v});return svg(-x-1,-r-5,2*x+2,2*r+10,o)}
+/* Würfel mit Buchstaben darüber: l = [[Augen,Text]] */
+const AUG=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],wuerf=l=>svg(-1,-6,l.length*16-1,20,l.map(([n,t],i)=>`<rect x="${i*16}" y="0" width="12" height="12" rx="2" fill="#fff" stroke="var(--t)" stroke-width=".6"/>`+AUG[n].map(k=>`<circle cx="${i*16+3+(k%3)*3}" cy="${3+Math.floor(k/3)*3}" r="1.2" fill="var(--t)"/>`).join('')+T(i*16+6,-1.6,t,'middle',4.2,1)).join(''));
+/* Tabelle mit Kopfzeile */
+const tab=(kopf,z)=>`<table class="wt"><tr>${kopf.map(k=>`<th>${k}</th>`).join('')}</tr>${z.map(q=>`<tr>${q.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
 /* ---------- Liste der Aufgaben ---------- */
 const liste=()=>{const aufgabe=[],A=(heft,nr,stern,titel,info,gen,o={})=>aufgabe.push({heft,nr,stern,titel,info,gen,...o});return{A,fertig:o=>window.GENERATOR={heftnamen:{A:'wie in deinem Arbeitsheft',S:'kleine Zahlen, Schritt für Schritt',B:'der Weg zum Arbeitsheft'},...o,aufgaben:aufgabe.sort((a,b)=>a.nr.localeCompare(b.nr,'de',{numeric:true}))}}};
-return{R,P,MIX,r4,rd,glatt,tsd,g,f2,z,B,RUND,NAME,bru,gross,zl,N,E,W,br,INK,T_,HELL,MIT,ROT,svg,pf,poly,L,T,C,PT,breit,pfeil,karo,ks,plan,saeulen,balken,ORT,sektor,torte,liste,
+return{R,P,MIX,r4,rd,glatt,tsd,g,f2,z,B,RUND,NAME,bru,gross,zl,N,E,W,br,INK,T_,HELL,MIT,ROT,svg,pf,poly,L,T,C,PT,breit,pfeil,karo,ks,plan,saeulen,balken,ORT,sektor,torte,wuerf,tab,liste,
  EK:{e:true},ZU:{zusatz:true},EZ:{e:true,zusatz:true}};
 })();

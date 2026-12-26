@@ -1,6 +1,6 @@
 /* Thema Terme und Gleichungen, Klasse 8. Nummern und Titel wie in Pflicht-, Aufbau-, Starter- und Brückenheft */
 (function(){
-const {R,P,MIX,r4,g,B,N,W,br,gross,svg,poly,T,L,HELL,ROT,liste}=WZ,{A,fertig}=liste();
+const {R,P,MIX,r4,g,B,N,W,br,gross,svg,poly,T,L,HELL,ROT,liste,wuerf}=WZ,{A,fertig}=liste();
 /* Term aus Gliedern: [[3,'x'],[-2,'y'],[4,'']] → 3x − 2y + 4 */
 const tm=(...l)=>{l=l.filter(q=>q[0]);if(!l.length)return'0';return l.map(([c,v],i)=>{const a=Math.abs(c),t=v&&a===1?v:g(a)+(v||'');return(i?(c<0?' − ':' + '):c<0?'−':'')+t}).join('')};
 const F=(vor,term,o={})=>({vor,term,...o}),VAR=()=>P(['x','a','y','b','n','k']),kl=x=>x<0?`(${g(x)})`:g(x),RF=['richtig','falsch'];
@@ -131,7 +131,6 @@ A('F','6.6',2,'Der Kreis','u = π · d. Rechne mit π ≈ 3,14.',()=>{const d=P(
 A('F','6.7',3,'Zwei Schritte','u = 2 · a + 2 · b',()=>{const a=R(3,20),b=R(2,15),u=2*(a+b);return{bild:QF(32,16,'a',`b = ${b} cm`),text:`Umfang u = ${u} cm`,f:[W('',MIX(['a = (u − 2 · b) : 2','a = u − 2 · b : 2','a = (u + 2 · b) : 2']),'a = (u − 2 · b) : 2','Erst − 2 · b, dann alles durch 2.'),N('a =',a,'cm',{br:1,fehler:[[2*a,'Teile noch durch 2.']]})],tipps:['Rechne zuerst − 2 · b.',`${u} − ${2*b} = ${2*a}, dann durch 2.`],weg:`${B('a = (u − 2 · b) : 2')}<br>${u} − 2 · ${b} = ${2*a}<br>${2*a} : 2 = ${B(a+' cm')}`}});
 
 /* ---------- Kapitel 7: Aufgaben-Werkstatt ---------- */
-const AUG=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],wuerf=l=>svg(-1,-6,l.length*16-1,20,l.map(([n,t],i)=>`<rect x="${i*16}" y="0" width="12" height="12" rx="2" fill="#fff" stroke="var(--t)" stroke-width=".6"/>`+AUG[n].map(k=>`<circle cx="${i*16+3+(k%3)*3}" cy="${3+Math.floor(k/3)*3}" r="1.2" fill="var(--t)"/>`).join('')+T(i*16+6,-1.6,t,'middle',4.2,1)).join(''));
 A('F','7.1',1,'Würfel-Klammer','a · (x + b). Die Probe geht mit x = 1.',()=>{const a=R(2,6),b=R(1,6),r=`${a}x + ${a*b}`;return{bild:wuerf([[a,'a'],[b,'b']]),text:gross(`${a} · (x + ${b})`),f:[F('=',r,{fehler:[[`${a}x + ${b}`,`Auch die ${b} wird mal ${a} genommen.`]]}),N('Probe mit x = 1:',a*(1+b),'',br)],tipps:[`${a} · x und ${a} · ${b}`,`Probe: ${a} · (1 + ${b})`],weg:`${B(r)}<br>Probe vorher: ${a} · (1 + ${b}) = ${B(a*(1+b))}<br>Probe nachher: ${a} · 1 + ${a*b} = ${a+a*b}`}});
 A('F','7.2',2,'Würfel-Zusammenfassen','a · x + b + c · x − d. Die Probe geht mit x = 1.',()=>{const [a,b,c,d]=[1,1,1,1].map(()=>R(1,6)),r=tm([a+c,'x'],[b-d,'']);return{bild:wuerf([[a,'a'],[b,'b'],[c,'c'],[d,'d']]),text:gross(tm([a,'x'],[b,''],[c,'x'],[-d,''])),f:[F('=',r),N('Probe mit x = 1:',a+b+c-d,'',br)],tipps:['Sortiere: erst die x-Glieder, dann die Zahlen.',tm([a,'x'],[c,'x'],[b,''],[-d,''])],weg:`${tm([a,'x'],[c,'x'],[b,''],[-d,''])}<br>= ${B(r)}<br>Probe: ${a} + ${b} + ${c} − ${d} = ${B(g(a+b+c-d))}`}});
 A('F','7.3',2,'Geheimzahl-Gleichung','Finde die geheime Würfelzahl x.',()=>{const a=R(2,6),b=R(1,6),x=R(1,6),c=a*x+b;return{bild:wuerf([[a,'a'],[b,'b']]),text:gross(`${a}x + ${b} = ${c}`),f:[N(`${a}x =`,a*x),N('Geheimzahl x =',x,'',br)],tipps:[`Erst − ${b} auf beiden Seiten.`,`Dann : ${a}.`],weg:`${wegM(a,b,x)}<br>Probe: ${a} · ${x} + ${b} = ${c}`}});

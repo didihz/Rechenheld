@@ -1,6 +1,7 @@
 /* Aufgabengenerator zu den Heften: Oberfläche für alle Themen.
    Das Thema steht in einer eigenen Datei (z. B. pythagoras.js) in window.GENERATOR:
    {titel, heftnamen, hefte (eigene Namen), kapitel:{A:{3:'…'},F:{…},S:{…},B:{B3:'…'}}, aufgaben:[{nr,heft,stern,titel,info,gen,e,zusatz,hilfe}]}
+   Zählt das Brückenheft wie das Pflichtheft (1.1 statt B1.1), stehen seine Nummern ohne B da. Die Adresse ist dann #b-1-1.
    gen() liefert {bild, text, f:[Felder], tipps:[2], weg, tausch, platz}.
    Feld: Zahl {s, vor, nach, genau, auch, tol, fehler:[[Wert,Hinweis]]} · {term:'2x+3', frei, gl, auch:[…], fehler:[[Term,Hinweis]]} · {text:'x'} · {wahl:[…], s} · {gitter:[x,y], s:[a,b]} · {plan:'punkt'|'gerade'|'saeulen', …} (siehe werkzeug.js) */
 (function(){
@@ -9,17 +10,18 @@ const lies=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').rep
 const zahl=x=>window.WZ?WZ.g(x):String(Math.round(x*1e4)/1e4).replace('.',',').replace('-','−').replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
 const HN={A:'🏠 Arbeitsheft',F:'🧗 Aufbauheft',S:'⛺ Starterheft',B:'🌉 Brückenheft',...TH.hefte};
 const E='<span class="ek">E-Kurs</span>';
+const BO=!!TH.kapitel.B&&!('B1' in TH.kapitel.B);   // Brückenheft ohne „B“ vor der Nummer
 let blatt=[],akt=null,fertigGezeigt=false;
 
 /* ---------- Nummer verstehen ---------- */
 function deute(roh){
-  const m=String(roh).toUpperCase().replace(/AUFGABE|KAPITEL|NR\.?/g,'').replace(/[\s_]/g,'').replace(/[,;:\-]/g,'.').replace(/^([SF])\./,'$1').replace(/\.$/,'').match(/^(S|F|B)?(\d+)(?:\.(\d+))?$/);
+  const m=String(roh).toUpperCase().replace(/AUFGABE|KAPITEL|NR\.?/g,'').replace(/[\s_]/g,'').replace(/[,;:\-]/g,'.').replace(/^([SFB])\./,'$1').replace(/\.$/,'').match(/^(S|F|B)?(\d+)(?:\.(\d+)[A-H]?)?$/);
   if(!m)return null;
-  const k=(m[1]==='B'?'B':'')+(+m[2]),nr=m[3]?k+'.'+(+m[3]):k;
-  return{nr,kap:k,einzeln:!!m[3],wunsch:m[1]==='S'||m[1]==='F'?m[1]:null};
+  const k=(m[1]==='B'&&!BO?'B':'')+(+m[2]),nr=m[3]?k+'.'+(+m[3]):k;
+  return{nr,kap:k,einzeln:!!m[3],wunsch:m[1]==='S'||m[1]==='F'||BO&&m[1]==='B'?m[1]:null};
 }
 function treffer(d,h){return TH.aufgaben.filter(a=>a.heft===h&&(d.einzeln?a.nr===d.nr:a.nr.split('.')[0]===d.kap))}
-const hash=(nr,h)=>(h==='S'?'s-':h==='F'?'f-':'')+nr.toLowerCase().replace('.','-');
+const hash=(nr,h)=>(h==='S'?'s-':h==='F'?'f-':h==='B'&&BO?'b-':'')+nr.toLowerCase().replace('.','-');
 
 /* ---------- Aufgaben würfeln, ohne Doppelte ---------- */
 function neu(a,schon){
@@ -188,7 +190,7 @@ function druckBau(){
 function geh(roh,setzen){
   const d=deute(roh),feld=$('#nr'),raus=t=>{$('#aus').innerHTML=`<div class="fehlt"><b>${t}</b></div>`;$('#alle').open=true;akt=null};
   if(!d)return raus('Schreib eine Nummer aus deinem Heft, zum Beispiel B3 oder 3.1.');
-  const auch=(d.kap[0]==='B'?['B']:['A','F','S']).filter(h=>treffer(d,h).length);
+  const auch=(d.kap[0]==='B'?['B']:BO?['A','F','S','B']:['A','F','S']).filter(h=>treffer(d,h).length);
   feld.value=d.nr;
   if(!auch.length)return raus(`${d.nr} habe ich nicht gefunden. Tippe oben auf eine Nummer.`);
   const heft=auch.includes(d.wunsch)?d.wunsch:auch[0];
