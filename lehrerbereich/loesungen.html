@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lösungen – Lehrerbereich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f6fb;--ink:#1e293b;--mut:#56657a;--v:#6b3fa0;--li:#d5dfea}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:8px 0 0;overflow-wrap:break-word}
+h1{font-size:2.2rem}h2{font-size:1.7rem;margin:0}
+header{background:linear-gradient(135deg,#6b3fa0,#4a2a74);color:#fff;padding:18px max(4vw,16px) 26px}
+.home{display:inline-block;padding:6px 0;color:#eadcfb;text-decoration:none;font-weight:800;font-size:.92rem}
+main{max-width:1000px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+button,input,.kn{font:inherit;font-weight:800;color:inherit;min-height:46px;border-radius:12px;border:2px solid var(--li);background:#fff;padding:8px 16px}
+button,.kn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button[aria-pressed=true],.pr{background:var(--v);border-color:var(--v);color:#fff}
+.kn:not([href]){opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ffc94d;outline-offset:3px}
+.tor{background:#fff;border-radius:18px;padding:24px;max-width:400px;margin:20px auto;box-shadow:0 4px 18px #1a5fa81a}
+.tor label{font-weight:800}.tor input{width:100%;margin:4px 0 14px;border-color:#8493a8}.tor .pr{width:100%}.tor p{margin:12px 0 0;min-height:26px}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:12px}
+.tk{flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:16px;border:0;border-radius:18px;box-shadow:0 4px 18px #1a5fa81a;font:800 1.2rem/1.15 "Baloo 2",sans-serif;justify-content:flex-start;color:inherit}
+.tk span{font-size:2rem;line-height:1.2}
+.kopf{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}.kopf h2{flex:1 1 240px}
+.kopf .ic{font-size:2.2rem;line-height:1}
+.blatt{display:block;width:100%;height:auto;aspect-ratio:1488/2105;background:#fff;border-radius:10px;box-shadow:0 4px 18px #1a5fa826;margin:0 0 16px}
+@media(min-width:900px){#blaetter{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.blatt{margin:0}.blatt:only-child{grid-column:1/-1;max-width:720px;justify-self:center}}
+@media print{@page{size:A4;margin:0}header,.reihe,.kopf,.home{display:none!important}main{padding:0;max-width:none}body{background:#fff}#blaetter{display:block}.blatt{margin:0;border-radius:0;box-shadow:none;max-width:none!important;height:296mm;width:auto}.blatt+.blatt{break-before:page}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../lehrerbereich.html">← Lehrerbereich</a>
+  <h1>🔑 Lösungen</h1>
+</header>
+<main>
+  <form class="tor" id="tor">
+    <input type="text" name="username" value="lehrkraft" autocomplete="username" hidden>
+    <label for="pw">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <button class="pr" id="auf" disabled>Öffnen</button>
+    <p id="tm" role="status">Lädt …</p>
+  </form>
+  <div id="inhalt" hidden></div>
+</main>
+<script>
+/* Alle Lösungen liegen nur verschlüsselt im Ordner loesungen/ (AES-256-GCM, Schlüssel aus dem Passwort mit PBKDF2).
+   Jede .bin-Datei: 12 Byte IV, danach der Inhalt; der Dateiname ist mit abgesichert. */
+const $=i=>document.getElementById(i),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let T,K,I,lauf=0;const urls=new Map();
+fetch('loesungen/tresor.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{T=t;if(!self.crypto?.subtle)throw 0;$('auf').disabled=false;$('tm').textContent=''}).catch(()=>$('tm').textContent='Die Seite konnte nicht geladen werden. Bitte neu laden.');
+$('tor').addEventListener('submit',async e=>{
+  e.preventDefault();if(!T||$('auf').disabled)return;$('auf').disabled=true;$('tm').textContent='Wird geöffnet …';
+  try{
+    const g=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().normalize('NFC')),'PBKDF2',false,['deriveKey']);
+    K=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(T.salz),iterations:T.runden},g,{name:'AES-GCM',length:256},false,['decrypt']);
+    I=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(T.iv)},K,b64(T.daten))));
+  }catch{$('tm').textContent='Das Passwort stimmt nicht.';$('auf').disabled=false;$('pw').select();return}
+  $('tor').hidden=true;$('inhalt').hidden=false;zeige();
+});
+function datei(n,typ){
+  if(!urls.has(n)){const p=(async()=>{const r=await fetch('loesungen/'+n+'.bin?v='+encodeURIComponent(T.salz.slice(0,8)));if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());
+    return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:new TextEncoder().encode(n)},K,d.slice(12))],{type:typ}))})();
+    p.catch(()=>urls.delete(n));urls.set(n,p)}
+  return urls.get(n)}
+/* Adresse: #k7 = Klasse, #k7-prozente = Thema, #k7-prozente/3 = Heft */
+function zeige(){
+  if(!I)return;const [id,nr]=decodeURIComponent(location.hash.slice(1)).split('/'),t=I.find(x=>x.id===id);
+  t?thema(t,Math.min(t.h.length,Math.max(1,+nr||1))-1):liste(+(id.match(/^k(\d)$/)||[,I[0].k])[1])}
+function liste(k){
+  const ks=[...new Set(I.map(t=>t.k))].filter(Boolean),w=I.find(t=>!t.k);
+  $('inhalt').innerHTML=`<div class="reihe">${ks.map(x=>`<button aria-pressed="${x===k}" data-z="k${x}">Kl. ${x}</button>`).join('')}<button data-z="${w.id}">${w.ic} Hefte 01–15</button></div>
+  <div class="tgrid">${I.filter(t=>t.k===k).map(t=>`<button class="tk" data-z="${t.id}"><span>${esc(t.ic)}</span>${esc(t.t)}</button>`).join('')}</div>`}
+function thema(t,n){
+  const L=++lauf,[name,s]=t.h[n],plan=t.plan&&/^Stufenplan/.test(name),pdf=plan?t.plan:[t.id+'-pdf'];
+  $('inhalt').innerHTML=`<a class="home" style="color:var(--v)" href="#k${t.k||5}">← Alle Themen</a>
+  <div class="kopf"><span class="ic">${esc(t.ic)}</span><h2>${esc(t.t)}</h2>${pdf.map((p,i)=>`<a class="kn" target="_blank" rel="noopener" data-p="${p}">🖨️ ${plan?(i?'S/W':'Stufenplan'):'Alle Lösungen'} (PDF)</a>`).join('')}</div>
+  <div class="reihe">${t.h.map(([h],i)=>`<button aria-pressed="${i===n}" data-z="${t.id}/${i+1}">${esc(t.k?h:h.slice(0,2))}</button>`).join('')}</div>
+  ${t.k?'':`<div class="kopf"><h2>Heft ${esc(name)}</h2></div>`}
+  <div id="blaetter">${s.map((x,i)=>`<img class="blatt" alt="${esc(name)}, Lösungen, Blatt ${i+1}">`).join('')}</div>`;
+  const fehler=()=>{if(L===lauf&&!$('fehl'))$('blaetter').insertAdjacentHTML('beforebegin','<p id="fehl" role="alert">Das Laden hat nicht geklappt. Bitte neu laden.</p>')};
+  $('inhalt').querySelectorAll('.blatt').forEach((im,i)=>datei(s[i],'image/webp').then(u=>im.src=u,fehler));
+  $('inhalt').querySelectorAll('[data-p]').forEach(a=>datei(a.dataset.p,'application/pdf').then(u=>a.href=u,fehler))}
+$('inhalt').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){const z='#'+b.dataset.z;/\/|^#k\d$/.test(z)?(history.replaceState(null,'',z),zeige(),$('inhalt').querySelector(`[data-z="${b.dataset.z}"]`)?.focus()):location.hash=z}});
+addEventListener('hashchange',()=>{zeige();scrollTo(0,0)});
+</script>
+</body>
+</html>
