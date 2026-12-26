@@ -128,11 +128,26 @@ function sZettel(a){
 }
 
 /* ---------- Test ansehen ---------- */
+/* Die Lösungen liegen nur verschlüsselt in der Datei (AES-256-GCM, Schlüssel aus dem Passwort mit PBKDF2) */
+let loesBild='';
+const loesHtml=()=>`<img class="tb" src="${loesBild}" width="460" height="440" alt="Lösungen zum Abschlusstest">`;
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='lf')return;e.preventDefault();
+  const m=$('#lm'),k=e.target.querySelector('button'),pw=$('#lpw').value.trim().normalize('NFC'),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  if(k.disabled)return;k.disabled=true;m.textContent='Wird geöffnet …';let t;
+  try{const r=await fetch(TH.test.loesung);if(!r.ok||!self.crypto?.subtle)throw 0;t=await r.json()}catch(x){m.textContent='Das Laden hat nicht geklappt. Bitte noch einmal versuchen.';k.disabled=false;return}
+  try{
+    const g=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const s=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b(t.salz),iterations:t.runden},g,{name:'AES-GCM',length:256},false,['decrypt']);
+    loesBild=URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b(t.iv)},s,b(t.daten))],{type:'image/webp'}));
+  }catch(x){m.textContent='Das Passwort stimmt nicht.';k.disabled=false;$('#lpw')?.select();return}
+  e.target.outerHTML=loesHtml();
+});
 function testZeigen(){
   const t=TH.test;
   $('#dlg').innerHTML=`<h3 id="dlgt">${t.name}</h3><p class="mut">${t.seite}. Aufgabe 8 und 9 nur im E-Kurs.</p>
   ${t.bilder.map((b,i)=>`<img class="tb" src="${b}" width="892" height="1260" alt="Abschlusstest, Seite ${i+1} von ${t.bilder.length}">`).join('')}
-  <details><summary>Lösungen</summary><img class="tb" src="${t.loesung}" width="460" height="440" alt="Lösungen zum Abschlusstest"></details>
+  <details id="loes"><summary>🔒 Lösungen</summary>${loesBild?loesHtml():`<form id="lf"><input type="text" name="username" value="lehrkraft" autocomplete="username" hidden><label for="lpw">Passwort vom Lehrerbereich</label><p id="lm" class="mut" style="margin:0" role="status"></p><div class="reihe"><input id="lpw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="btn p">Öffnen</button></div></form>`}</details>
   <div class="reihe fuss">${MUSTER?'<button class="btn" data-a="test-druck">Drucken</button>':`<a class="btn" href="${t.pdf}" target="_blank" rel="noopener">Als PDF drucken</a>`}<button class="btn p" data-a="zu">Schließen</button></div>`;
   $('#dlg').showModal();$('#dlg').scrollTop=0;
 }
