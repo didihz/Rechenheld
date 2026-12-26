@@ -16,7 +16,6 @@ h1{font:800 1.7rem/1.15 "Baloo 2",Nunito,system-ui,sans-serif;margin:4px 0 12px;
 video{display:block;width:100%;aspect-ratio:16/9;background:#fff;border:2px solid var(--line);border-radius:16px}
 .schritt{display:flex;align-items:center;gap:12px;margin:12px 0 18px;padding:12px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;font-weight:800;cursor:pointer}
 .schritt input{width:26px;height:26px;accent-color:var(--g);flex:none}
-nav[hidden]{display:none!important}
 nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 nav a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;font-weight:800}
 nav a b{width:34px;height:34px;border-radius:50%;background:var(--l);color:var(--g);display:grid;place-items:center;flex:none}
@@ -34,12 +33,14 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 <video id="v" controls playsinline preload="metadata"><track id="ut" kind="subtitles" srclang="de" label="Deutsch"></video>
 <div class="teile" id="teile" aria-label="Teile im Video"></div>
 <label class="schritt"><input type="checkbox" id="halt"> Bei „Überlege!“ von selbst anhalten</label>
-<nav hidden id="wahl" aria-label="Alle Videos"></nav>
+<nav id="wahl" aria-label="Alle Videos"></nav>
 </main>
 <script>
 // [Datei, Titel, Denkpausen in Sekunden, Teile: [Sekunde, Titel]]
 const VIDEOS=[
- ["1-brueche-und-kommazahlen","Brüche und Kommazahlen",[25.5,64.1,88.1,129.1],[[0,"Was ist ein Bruch?"],[37.5,"Bruchteil von einer Zahl"],[77.4,"0,5 oder 0,35?"]]]];
+ ["1-brueche-und-kommazahlen","Brüche und Kommazahlen",[25.5,64.1,88.1,129.1],[[0,"Was ist ein Bruch?"],[37.5,"Bruchteil von einer Zahl"],[77.4,"0,5 oder 0,35?"]]],
+ ["2-mit-bruechen-rechnen","Gemischte Zahlen, Brüche plus und minus",[23.7,58.7,82.1],[[0,"Gemischte Zahlen"],[34.5,"Brüche plus"],[67.3,"Brüche minus"]]],
+ ["3-mit-kommazahlen-rechnen","Mit Kommazahlen rechnen und runden",[30.1,54.2,76.3,119.5],[[0,"Stellen hinter dem Komma"],[41.3,"Kommazahlen runden"],[86.1,"Komma unter Komma"]]]];
 const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
 let stopps=[],vorher=0;
 wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
@@ -49,7 +50,7 @@ function zeige(){
   teile.forEach(([s,t],i)=>{const b=document.createElement('button');b.type='button';b.textContent='▶ '+(i+1)+': '+t;b.onclick=()=>{v.currentTime=s;v.play()};box.append(b)});
   document.getElementById('ut').src='videos/'+datei+'.vtt';
   document.getElementById('titel').textContent='Video '+n+': '+titel;
-  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4';stopps=st;vorher=0;
+  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=2';stopps=st;vorher=0;
   wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
   window.scrollTo(0,0);
 }

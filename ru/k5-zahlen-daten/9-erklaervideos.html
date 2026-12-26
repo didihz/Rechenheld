@@ -16,7 +16,6 @@ h1{font:800 1.7rem/1.15 "Baloo 2",Nunito,system-ui,sans-serif;margin:4px 0 12px;
 video{display:block;width:100%;aspect-ratio:16/9;background:#fff;border:2px solid var(--line);border-radius:16px}
 .schritt{display:flex;align-items:center;gap:12px;margin:12px 0 18px;padding:12px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;font-weight:800;cursor:pointer}
 .schritt input{width:26px;height:26px;accent-color:var(--g);flex:none}
-nav[hidden]{display:none!important}
 nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 nav a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;font-weight:800}
 nav a b{width:34px;height:34px;border-radius:50%;background:var(--l);color:var(--g);display:grid;place-items:center;flex:none}
@@ -34,12 +33,13 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 <video id="v" controls playsinline preload="metadata"><track id="ut" kind="subtitles" srclang="de" label="Deutsch"></video>
 <div class="teile" id="teile" aria-label="Teile im Video"></div>
 <label class="schritt"><input type="checkbox" id="halt"> Bei „Überlege!“ von selbst anhalten</label>
-<nav hidden id="wahl" aria-label="Alle Videos"></nav>
+<nav id="wahl" aria-label="Alle Videos"></nav>
 </main>
 <script>
 // [Datei, Titel, Denkpausen in Sekunden, Teile: [Sekunde, Titel]]
 const VIDEOS=[
- ["1-daten-und-runden","Strichliste, Säulendiagramm, Runden",[7.1,70.1,99.6,126],[[0,"Strichliste"],[48.3,"Säulendiagramm"],[81.4,"Runden"]]]];
+ ["1-daten-und-runden","Strichliste, Säulendiagramm, Runden",[7.1,70.1,99.6,126],[[0,"Strichliste"],[48.3,"Säulendiagramm"],[81.4,"Runden"]]],
+ ["2-grosse-zahlen","Große Zahlen und Zahlenstrahl",[39.7,89.8,102.5],[[0,"Große Zahlen"],[53.1,"Zahlen ordnen"],[81.4,"Der Zahlenstrahl"]]]];
 const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
 let stopps=[],vorher=0;
 wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
@@ -49,7 +49,7 @@ function zeige(){
   teile.forEach(([s,t],i)=>{const b=document.createElement('button');b.type='button';b.textContent='▶ '+(i+1)+': '+t;b.onclick=()=>{v.currentTime=s;v.play()};box.append(b)});
   document.getElementById('ut').src='videos/'+datei+'.vtt';
   document.getElementById('titel').textContent='Video '+n+': '+titel;
-  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4';stopps=st;vorher=0;
+  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=2';stopps=st;vorher=0;
   wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
   window.scrollTo(0,0);
 }
