@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erklärvideos: Kreise, Winkel und Symmetrien – Rechenheld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1f5fa8;--l:#ecf3fb;--ink:#1d2430;--line:#dbe3ec}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:#f0f6fb}
+main{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.zur{display:inline-block;padding:8px 0;font-weight:800;color:var(--g);text-decoration:none}
+h1{font:800 1.7rem/1.15 "Baloo 2",Nunito,system-ui,sans-serif;margin:4px 0 12px;color:var(--g)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#fff;border:2px solid var(--line);border-radius:16px}
+.schritt{display:flex;align-items:center;gap:12px;margin:12px 0 18px;padding:12px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;font-weight:800;cursor:pointer}
+.schritt input{width:26px;height:26px;accent-color:var(--g);flex:none}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+nav a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;font-weight:800}
+nav a b{width:34px;height:34px;border-radius:50%;background:var(--l);color:var(--g);display:grid;place-items:center;flex:none}
+nav a[aria-current]{border-color:var(--g);background:var(--l)}nav a[aria-current] b{background:var(--g);color:#fff}
+a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="zur" href="../../regelunterricht.html#k6-kreise-winkel-symmetrien">← Kreise, Winkel und Symmetrien</a>
+<h1 id="titel"></h1>
+<video id="v" controls playsinline preload="metadata"></video>
+<label class="schritt"><input type="checkbox" id="halt"> Nach jedem Schritt anhalten</label>
+<nav id="wahl" aria-label="Alle Videos"></nav>
+</main>
+<script>
+// [Datei, Titel, Haltepunkte in Sekunden]
+const VIDEOS=[
+ ["1-kreis", "Der Kreis", [22.7, 33.7, 56.2, 81.4, 92.4, 111.3]],
+ ["2-winkelarten", "Winkelarten", [16.9, 32.9, 43.9, 68.9, 82.7, 94.5]],
+ ["3-winkel-messen", "Winkel messen", [16.9, 28.9, 53.9, 76.9, 87.5, 101.8]],
+ ["4-winkel-zeichnen", "Winkel zeichnen", [16.9, 46.8, 68.5, 80.1, 92.5]],
+ ["5-achsensymmetrie", "Achsensymmetrie", [15.9, 26.9, 52.9, 71.9, 83.7, 96.8]],
+ ["6-punktsymmetrie", "Punktsymmetrie", [15.9, 29.9, 60.9, 73.9, 84.8, 97.8]]];
+const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
+let stopps=[],vorher=0;
+wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
+function zeige(){
+  const n=Math.min(VIDEOS.length,Math.max(1,parseInt(location.hash.slice(1))||1)),[datei,titel,st]=VIDEOS[n-1];
+  document.getElementById('titel').textContent='Video '+n+': '+titel;
+  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=2';stopps=st;vorher=0;
+  wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  window.scrollTo(0,0);
+}
+v.addEventListener('timeupdate',()=>{
+  const t=v.currentTime;
+  // Nur beim normalen Abspielen anhalten, nicht beim Springen
+  if(halt.checked&&!v.paused&&!v.seeking&&t-vorher<1&&stopps.some(s=>vorher<s&&t>=s))v.pause();
+  vorher=t;
+});
+v.addEventListener('seeking',()=>{vorher=v.currentTime});
+window.addEventListener('hashchange',zeige);zeige();
+</script>
+</body>
+</html>
