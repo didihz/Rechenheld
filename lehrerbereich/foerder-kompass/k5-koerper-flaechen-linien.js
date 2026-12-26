@@ -1,0 +1,29 @@
+/* Förder-Kompass, Thema Körper, Flächen und Linien (Klasse 5).
+   aufgaben = je Heft: Nummer, Seite im Heft (= Seite im PDF), Titel. S Starterheft, B Brückenheft, P Pflichtheft, A Aufbauheft.
+   digital = Browser-Aufgabe für den Code auf dem Zettel. Der Rest wie in pythagoras.js erklärt. */
+(window.KOMPASS_THEMEN=window.KOMPASS_THEMEN||{})['k5-koerper-flaechen-linien']={
+  titel:'Körper, Flächen und Linien',klasse:5,ohneKurs:true,
+  digital:'https://didihz.github.io/Rechenheld/ru/k5-koerper-flaechen-linien/',
+  namen:{S:'Starterheft',B:'Brückenheft',P:'Pflichtheft',A:'Aufbauheft'},
+  hefte:{S:'../ru/k5-koerper-flaechen-linien/hefte/starterheft.pdf',B:'../ru/k5-koerper-flaechen-linien/hefte/brueckenheft.pdf',P:'../ru/k5-koerper-flaechen-linien/hefte/pflichtheft.pdf',A:'../ru/k5-koerper-flaechen-linien/hefte/aufbauheft.pdf'},
+  aufgaben:{
+    S:{'1.1':[7,'Wie heißt der Körper?'],'1.2':[8,'Körper im Alltag'],'1.3':[9,'Wer bin ich?'],'2.1':[13,'Was ist markiert?'],'2.2':[14,'Zähle nach'],'2.3':[15,'Runde Körper'],'3.1':[19,'Draht für Würfel'],'3.2':[20,'Draht für Quader'],'3.3':[21,'Was wird das?'],'4.1':[25,'Parallel oder senkrecht?'],'4.2':[26,'Straßen im Stadtplan'],'4.3':[27,'Selbst zeichnen'],'4.4':[28,'Lotrecht und waagerecht'],'5.1':[32,'Rechteck, Quadrat oder keins?'],'5.2':[33,'Seiten messen'],'5.3':[34,'Selbst zeichnen'],'6.1':[38,'Würfelnetz: ja oder nein?'],'6.2':[39,'Ein Quadrat fehlt'],'6.3':[40,'Was liegt gegenüber?'],'7.1':[44,'Gleich große Flächen finden'],'7.2':[45,'Wie groß sind die Flächen?'],'7.3':[46,'Netze zeichnen']},
+    B:{'B1.1':[4,'Alle Kanten zählen'],'B1.2':[5,'Wo liegt die Fläche?'],'B1.3':[6,'Versteckte Kanten zeichnen'],'B2.1':[10,'Mal 12'],'B2.2':[11,'Mal 4'],'B2.3':[12,'Drei Längen zusammen'],'B3.1':[16,'Senkrecht: ja oder nein?'],'B3.2':[17,'Parallel: ja oder nein?'],'B3.3':[18,'Senkrecht zeichnen'],'B4.1':[22,'Den Ring finden'],'B4.2':[23,'Klappt der Würfel?'],'B4.3':[24,'Netz fertig zeichnen']},
+    P:{'1.1':[5,'Wie heißt der Körper?'],'1.2':[6,'Körper im Alltag'],'1.3':[6,'Wer bin ich?'],'1.4':[7,'Spuren im Sand'],'2.1':[11,'Was ist markiert?'],'2.2':[12,'Zähle nach'],'2.3':[13,'Runde Körper'],'2.4':[14,'Wahr oder falsch?'],'3.1':[18,'Draht für Würfel'],'3.2':[19,'Draht für Quader'],'3.3':[19,'Was wird das?'],'3.4':[20,'Bauen im Alltag'],'4.1':[24,'Parallel, senkrecht oder keins?'],'4.2':[25,'Straßen im Stadtplan'],'4.3':[26,'Selbst zeichnen'],'4.4':[27,'Lotrecht und waagerecht'],'5.1':[31,'Rechteck, Quadrat oder keins?'],'5.2':[32,'Seiten messen'],'5.3':[33,'Selbst zeichnen'],'5.4':[34,'Was stimmt immer?'],'6.1':[38,'Würfelnetz: ja oder nein?'],'6.2':[39,'Ein Quadrat fehlt'],'6.3':[40,'Was liegt gegenüber?'],'6.4':[41,'Spielwürfel'],'7.1':[45,'Gleich große Flächen finden'],'7.2':[46,'Wie groß sind die Flächen?'],'7.3':[47,'Netze zeichnen'],'7.4':[48,'Quadernetz: ja oder nein?']},
+    A:{'1.5':[2,'Körper-Jagd'],'1.6':[2,'Finde den Fehler'],'2.5':[4,'Immer eine Ecke mehr'],'2.6':[5,'Finde den Fehler'],'3.5':[6,'Rückwärts gedacht'],'3.6':[6,'Dein eigener Quader'],'4.5':[8,'Kanten am Quader'],'4.6':[9,'Linien in Buchstaben'],'5.5':[10,'Der Punkt D fehlt'],'5.6':[11,'Versteckte Quadrate'],'6.5':[12,'Netz-Forscher'],'6.6':[13,'Finde den Fehler'],'7.5':[14,'Eine Fläche fehlt'],'7.6':[15,'Netze von anderen Körpern']}},
+  bausteine:[
+    {id:'koerper',t:'Körper erkennen',wahl:'Körper erkennen',kurz:'Körper',kap:'1',rot:['S:1.1','S:1.2'],gelb:['P:1.2','P:1.3'],gruen:['A:1.5','A:1.6'],digital:['Wer bin ich?','2-wer-bin-ich.html']},
+    {id:'kanten',t:'Flächen, Kanten, Ecken',wahl:'Kanten, Ecken',kurz:'Ecken',kap:'2',rot:['S:2.1','S:2.2'],gelb:['B:B1.1','P:2.2','P:2.3'],gruen:['A:2.5','A:2.6'],digital:['Flächen, Kanten, Ecken','3-zaehl-am-koerper.html']},
+    {id:'modelle',t:'Kantenmodelle bauen',wahl:'Kantenmodelle',kurz:'Modell',kap:'3',rot:['S:3.1','S:3.2'],gelb:['B:B2.3','P:3.1','P:3.2'],gruen:['A:3.5','A:3.6'],digital:['Kantenmodell bauen','4-kantenmodell.html']},
+    {id:'linien',t:'Senkrecht und parallel',wahl:'Linien',kurz:'Linien',kap:'4',rot:['S:4.1','S:4.4'],gelb:['B:B3.1','P:4.1','P:4.4'],gruen:['A:4.5','A:4.6'],digital:['Senkrecht oder parallel?','5-senkrecht-parallel.html']},
+    {id:'rechteck',t:'Rechteck und Quadrat',wahl:'Rechteck',kurz:'Rechteck',kap:'5',rot:['S:5.1','S:5.2'],gelb:['P:5.1','P:5.4'],gruen:['A:5.5','A:5.6'],digital:['Rechteck oder Quadrat?','6-rechteck-quadrat.html']},
+    {id:'wuerfelnetz',t:'Würfelnetze',wahl:'Würfelnetze',kurz:'W.-Netz',kap:'6',rot:['S:6.1','S:6.3'],gelb:['B:B4.2','P:6.1','P:6.3'],gruen:['A:6.5','A:6.6'],digital:['Würfelnetz falten','7-wuerfelnetz-falten.html']},
+    {id:'quadernetz',t:'Quadernetze',wahl:'Quadernetze',kurz:'Q.-Netz',kap:'7',rot:['S:7.1','S:7.2'],gelb:['P:7.1','P:7.2'],gruen:['A:7.5','A:7.6'],digital:['Quadernetze','9-quadernetz.html']}
+  ],
+  /* Abschlusstest aus dem Selbstlernheft: [Aufgabe, Baustein, Punkte] */
+  test:{name:'Abschlusstest',seite:'Selbstlernheft, Seite 57',hinweis:'Jede Aufgabe zählt 1 Punkt, wie im Heft. Kapitel 5 und 7 haben nur eine Aufgabe. Schau dort selbst noch einmal hin.',pdf:'foerder-kompass/k5-koerper-flaechen-linien-abschlusstest.pdf',
+    bilder:['foerder-kompass/k5-koerper-flaechen-linien-test-1.webp'],loesungSeite:'loesungen.html#k5-koerper-flaechen-linien',loesungHinweis:'Wähle dort das Selbstlernheft.',
+    aufgaben:[['1','koerper',1],['2','koerper',1],['3','kanten',1],['4','kanten',1],['5','modelle',1],['6','modelle',1],['7','linien',1],['8','linien',1],['9','linien',1],['10','rechteck',1],['11','wuerfelnetz',1],['12','wuerfelnetz',1],['13','quadernetz',1]]},
+  /* Erfundene Punkte zum Abschlusstest */
+  beispiel:[['K1',0,[1,1,1,0,0,0,1,1,1,1,1,0,1]],['K2',0,[1,1,1,1,1,0,1,1,0,1,1,1,0]],['K3',0,[1,1,1,1,1,1,1,1,1,1,1,1,1]],['K4',0,[1,0,0,0,0,0,1,0,0,0,1,0,0]],['K5',0,[1,1,1,1,1,1,1,1,1,1,0,1,1]],['K6',0,[1,1,1,0,1,1,0,1,0,1,0,0,0]]]
+};
