@@ -24,7 +24,7 @@
   ],
   /* Abschlusstest aus dem Arbeitsheft: [Aufgabe, Baustein, Punkte] */
   test:{name:'Abschlusstest Pythagoras',seite:'Arbeitsheft, Seite 50 bis 52',pdf:'foerder-kompass/pythagoras-abschlusstest.pdf',
-    bilder:['foerder-kompass/pythagoras-test-1.webp','foerder-kompass/pythagoras-test-2.webp','foerder-kompass/pythagoras-test-3.webp'],loesung:'foerder-kompass/pythagoras-test-loesung.webp',
+    bilder:['foerder-kompass/pythagoras-test-1.webp','foerder-kompass/pythagoras-test-2.webp','foerder-kompass/pythagoras-test-3.webp'],loesung:'foerder-kompass/pythagoras-test-loesung.json',
     aufgaben:[['1','dreieck',4],['2','hypotenuse',4],['3','kathete',4],['4','alltag',7],['5','alltag',7],['6','alltag',5],['7','',3],['8','koerper',4],['9','saetze',4]]},
   /* Erfundene Punkte zum Abschlusstest, null = nicht bearbeitet */
   beispiel:[['K1',0,[4,4,1,3,2,1,3,null,null]],['K2',0,[3,2,3,6,6,5,2,null,null]],['K3',1,[4,4,4,5,5,3,3,4,1]],['K4',0,[1,1,1,0,0,1,1,null,null]],['K5',1,[4,4,4,7,6,5,3,4,4]],['K6',0,[3,3,1.5,4,3,3,2,null,null]]]
