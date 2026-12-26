@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Füll das Stadion – Rationale Zahlen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16212c;color:#1d2430;font:18px/1.45 "Fira Sans",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:820px;margin:auto;padding:16px}
+header{color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 12px}
+header h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.1}header small{display:block;color:#ffc247;font-weight:700;font-size:15px}
+.fans{background:#0d151d;border:3px solid #33475b;border-radius:10px;padding:6px 14px;color:#ffc247;font:700 22px/1.1 ui-monospace,monospace;text-align:right}.fans span{display:block;font:600 11px/1 "Fira Sans",sans-serif;color:#8fa3b5;letter-spacing:.06em}
+.stad{background:#0d151d;border-radius:16px;padding:8px;margin-bottom:14px}.stad svg{display:block;width:100%;height:auto}
+.karte{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:22px;color:#b4471d}.kl{color:#5f6879;font-size:15px}
+.frage{font-size:23px;font-weight:700;margin:6px 0 10px}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input{font:inherit;font-size:22px;padding:8px 10px;border:2px solid #c8ccd4;border-radius:10px;width:6.5em;text-align:center}
+.btn{font:inherit;font-weight:700;border:none;border-radius:10px;padding:11px 20px;cursor:pointer;background:#1d2430;color:#fff}.btn.haupt{background:#b4471d}.btn.leise{background:#fff;color:#1d2430;border:2px solid #c8ccd4}
+.btn.gross{font-size:20px;padding:14px 22px}
+.info{border-radius:10px;padding:10px 14px;margin:10px 0}.gut{background:#eefaf3;border-left:5px solid #2c9e68}.schlecht{background:#fdeeed;border-left:5px solid #d9544a}.neutral{background:#fdf0e8;border-left:5px solid #b4471d}
+.punkte{display:flex;gap:5px;margin:6px 0}.punkte i{width:30px;height:12px;border-radius:6px;background:#e7e2de}.punkte i.an{background:#ffc247}
+.sel{display:flex;gap:4px;align-items:center;font-weight:700;color:#b4471d}.sel b{font-size:22px}
+.spieler{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.spieler input{width:9em;font-size:18px;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}th{color:#5f6879;font-weight:600}
+.zahl{font-variant-numeric:tabular-nums;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips span{background:#f3f6fa;border-radius:14px;padding:2px 10px;font-size:15px}
+.ziel{font-size:14px;color:#8fa3b5;text-align:center;margin-top:4px}
+@media(max-width:560px){input{width:5.2em}}
+</style></head><body><div class="wrap">
+<header><div><h1>Füll das Stadion</h1><small>Rationale Zahlen · Klasse 7</small></div><div class="fans"><span>FANS</span><b id="fz">0</b></div></header>
+<div class="stad"><svg id="st" viewBox="0 0 400 210" aria-label="Stadion"></svg><div class="ziel" id="ziel">Ziel: 40.000 Fans – dann ist das Stadion voll</div></div>
+<div class="karte" id="box"></div>
+</div>
+<script>
+// ---------- Hilfen
+const Z=x=>{x=Math.round(x*1000)/1000;const s=String(Math.abs(x)).replace('.',',');return x<0?'−'+s:s;};
+const LESE=s=>{s=String(s||'').trim().replace(/[−–]/g,'-').replace(',','.').replace(/\s/g,'');return s===''||s==='-'?NaN:Number(s);};
+const fmt=n=>n.toLocaleString('de-DE');
+let seed=1;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};const R=(a,b)=>Math.floor(rnd()*(b-a+1))+a;
+const nk=x=>{const s=String(Math.abs(x));return s.includes('.')?s.split('.')[1].length:0;};
+
+// Seltenheit einer Zahl: 1 = sehr oft genannt ... 5 = ganz selten
+function selten(werte,oft){const key=werte.map(v=>Math.round(v*1000)/1000).join('|');
+ if(oft.some(o=>o.join('|')===key))return 1;
+ let s=2;for(const v of werte){const a=Math.abs(v),d=nk(v);let t=a<=10&&!d?2:a<=100&&!d?3:d==1?4:5;if(a>1000)t=5;s=Math.max(s,t);}return s;}
+
+// ---------- Fragen: jede hat viele richtige Antworten
+const TYPEN=[
+ ()=>{const a=R(-9,-2),b=a+1;return{f:`Nenne eine Zahl <b>zwischen ${Z(a)} und ${Z(b)}</b>.`,n:1,ok:([x])=>x>a&&x<b,oft:[[a+.5],[a+.1],[a+.9]],bsp:`${Z(a+.5)} wählen viele. Selten: ${Z(a+.37)} oder ${Z(a+.125)}`};},
+ ()=>{const s=-R(3,15);return{f:`Nenne zwei Zahlen, deren <b>Summe ${Z(s)}</b> ist.`,n:2,lab:['',' + ',''],ok:([x,y])=>Math.abs(x+y-s)<1e-9,oft:[[s,0],[0,s],[s/2,s/2],[s-1,1],[1,s-1],[s+1,-1],[-1,s+1],[s-10,10]].filter(p=>Number.isInteger(p[0])),bsp:`${Z(s/2)} + ${Z(s/2)} ist beliebt. Selten: ${Z(s-37.5)} + 37,5`};},
+ ()=>{const p=-PICK([12,18,20,24,30,36]);return{f:`Nenne zwei Zahlen, deren <b>Produkt ${Z(p)}</b> ist.`,n:2,lab:['',' · ',''],ok:([x,y])=>Math.abs(x*y-p)<1e-9,oft:teiler(p),bsp:`${Z(-p/(-p>20?6:3))} · (−${-p>20?6:3}) ist beliebt. Selten: 0,5 · ${Z(p*2)}`};},
+ ()=>{const g=-R(5,12);return{f:`Nenne eine Zahl, die <b>kleiner als ${Z(g)}</b> ist.`,n:1,ok:([x])=>x<g,oft:[[g-1],[g-2],[g-10],[-100]],bsp:`${Z(g-1)} wählen viele. Selten: ${Z(g-.01)}`};},
+ ()=>{const d=-R(3,9);return{f:`Nenne zwei Zahlen mit <b>a − b = ${Z(d)}</b>.`,n:2,lab:['a = ','   b = ',''],ok:([x,y])=>Math.abs(x-y-d)<1e-9,oft:[[0,-d],[d,0],[1,1-d],[-1,-1-d],[2,2-d]],bsp:`0 − ${-d} ist beliebt. Selten: −12,5 − (${Z(-12.5-d)})`};},
+ ()=>{const u=R(6,15);return{f:`Morgens ist es kalt (unter null), mittags warm (über null). Der Unterschied ist <b>${u} Grad</b>. Nenne beide Temperaturen.`,n:2,lab:['morgens ','  mittags ',''],ok:([x,y])=>x<0&&y>0&&Math.abs(y-x-u)<1e-9,oft:[[-1,u-1],[-(u-1),1],[-Math.floor(u/2),Math.ceil(u/2)],[-Math.ceil(u/2),Math.floor(u/2)],[-2,u-2],[-5,u-5]],bsp:`−${Math.floor(u/2)} und ${Math.ceil(u/2)} ist beliebt. Selten: −0,5 und ${Z(u-.5)}`};},
+ ()=>{const b=R(15,40);return{f:`Nenne eine <b>negative</b> Zahl, deren <b>Betrag größer als ${b}</b> ist.`,n:1,ok:([x])=>x<0&&-x>b,oft:[[-(b+1)],[-100],[-(b+10)],[-50],[-1000]],bsp:`−${b+1} wählen viele. Selten: −${b},01`};},
+ ()=>{const q=-R(2,8);return{f:`Nenne zwei Zahlen mit <b>a : b = ${Z(q)}</b>.`,n:2,lab:['a = ','   b = ',''],ok:([x,y])=>y!=0&&Math.abs(x/y-q)<1e-9,oft:[[q,1],[-q,-1],[2*q,2],[-2*q,-2],[10*q,10]],bsp:`${Z(q*2)} : 2 ist beliebt. Selten: ${Z(q*7)} : 7`};},
+ ()=>{const z=-R(2,9);return{f:`Nenne eine Rechnung <b>a + b = ${Z(z)}</b>, bei der <b>a negativ</b> ist.`,n:2,lab:['a = ','   b = ',''],ok:([x,y])=>x<0&&Math.abs(x+y-z)<1e-9,oft:[[z,0],[z-1,1],[-1,z+1],[z*2,-z],[-10,10+z]],bsp:`${Z(z-1)} + 1 ist beliebt. Selten: −100 + ${Z(100+z)}`};},
+ ()=>{return{f:'Nenne eine Zahl, die <b>kleiner als −1</b> und <b>größer als −2</b> ist, aber <b>nicht −1,5</b>.',n:1,ok:([x])=>x<-1&&x>-2&&Math.abs(x+1.5)>1e-9,oft:[[-1.1],[-1.9],[-1.2],[-1.8],[-1.4],[-1.6]],bsp:'−1,1 oder −1,9 wählen viele. Selten: −1,234'};},
+];
+function zeig(q,w){if(!q.lab)return w.map(Z).join(' und ');return q.lab[0]+Z(w[0])+q.lab[1]+(q.lab[1].includes('·')&&w[1]<0?'('+Z(w[1])+')':Z(w[1]));}
+function PICK(a){return a[R(0,a.length-1)];}
+function teiler(p){const o=[];for(let a=1;a<=-p;a++)if(-p%a==0){o.push([-a,-p/a]);o.push([a,p/a]);}return o;}
+
+// ---------- Stadion
+const SITZ=[];(function(){const s=document.getElementById('st');let h='<rect x="0" y="0" width="400" height="210" rx="10" fill="#0d151d"/>';
+ for(let r=0;r<9;r++){const rx=180-r*9-8,ry=92-r*8.5-6;const n=Math.round(2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2)/7.2);
+  for(let i=0;i<n;i++){const a=i/n*2*Math.PI,x=200+(rx+14+r*2)*Math.cos(a)*1,y=105+(ry+12+r)*Math.sin(a);if(x<6||x>394||y<6||y>204)continue;SITZ.push([x,y]);}}
+ SITZ.sort(()=>Math.random()-.5);
+ h+='<ellipse cx="200" cy="105" rx="112" ry="54" fill="#1f6b3a" stroke="#fff" stroke-width="1.5"/><path d="M200 51V159" stroke="#fff" stroke-width="1.2"/><circle cx="200" cy="105" r="14" fill="none" stroke="#fff" stroke-width="1.2"/>';
+ h+='<text x="200" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Fira Sans,sans-serif" opacity=".55">−3 · (−4) = 12</text>';
+ h+=SITZ.map((p,i)=>`<rect id="s${i}" x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" width="5" height="5" rx="1" fill="#2b3a4a"/>`).join('');s.innerHTML=h;})();
+const FARBEN=['#ffc247','#e89a35','#4f8ff7','#ffffff','#d9544a','#2c9e68'];
+function stadion(f){const n=Math.min(SITZ.length,Math.round(f/40000*SITZ.length));for(let i=0;i<SITZ.length;i++)document.getElementById('s'+i).setAttribute('fill',i<n?FARBEN[i%FARBEN.length]:'#2b3a4a');}
+function zaehle(von,bis){const fz=document.getElementById('fz');const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);const v=Math.round(von+(bis-von)*k);fz.textContent=fmt(v);stadion(v);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+
+// ---------- Spielablauf
+const box=document.getElementById('box');let FR=[],nr=0,SP=[],akt=0,antw=[],tag=false;
+function start(){const heute=new Date();box.innerHTML=`<h2>So geht das Spiel</h2>
+<p>7 Fragen. Zu jeder Frage gibt es <b>viele richtige Antworten</b>.</p>
+<p>Richtige Antworten bringen Fans ins Stadion. <b>Je seltener deine Antwort, desto mehr Fans:</b> Was fast alle sagen, bringt 1.000 Fans. Eine ausgefallene richtige Antwort bringt bis zu 10.000.</p>
+<p class="kl">Tipp: Kommazahlen und große Zahlen sind seltener. Falsche Antworten bringen 0 Fans.</p>
+<div class="reihe"><button class="btn haupt gross" id="t">⚽ Spiel des Tages</button><button class="btn gross" id="f">Neues Spiel</button></div>
+<p class="kl">Beim <b>Spiel des Tages</b> bekommt die ganze Klasse heute (${heute.toLocaleDateString('de-DE')}) dieselben Fragen – vergleicht eure Fans!</p>
+<h2 style="margin-top:14px">Gruppe (2–4 Spieler an einem Gerät)</h2><p class="kl">Ihr gebt nacheinander verdeckt ein. Haben zwei Spieler dieselbe Antwort, gibt es nur 1.000 Fans.</p>
+<div class="spieler">${[1,2,3,4].map(i=>`<input id="n${i}" placeholder="Spieler ${i}">`).join('')}</div>`;
+ document.getElementById('t').onclick=()=>{tag=true;los(+(heute.getFullYear()*10000+(heute.getMonth()+1)*100+heute.getDate()));};
+ document.getElementById('f').onclick=()=>{tag=false;los(Math.floor(Math.random()*1e9));};}
+function los(s){seed=s;const idx=[...TYPEN.keys()].sort(()=>rnd()-.5).slice(0,7);FR=idx.map(i=>TYPEN[i]());
+ const namen=[1,2,3,4].map(i=>document.getElementById('n'+i)?.value.trim()).filter(Boolean);SP=(namen.length>=2?namen:['Du']).map(n=>({n,f:0,log:[]}));nr=0;frage();}
+function frage(){akt=0;antw=[];eingabe();}
+function eingabe(){const q=FR[nr],sp=SP[akt],grp=SP.length>1;
+ box.innerHTML=`<div class="punkte">${FR.map((_,i)=>`<i class="${i<nr?'an':''}"></i>`).join('')}</div><p class="kl">Frage ${nr+1} von 7${grp?` · <b>${sp.n}</b> ist dran (die anderen schauen weg)`:''}</p>
+ <div class="frage">${q.f}</div><div class="reihe sel">${Array.from({length:q.n},(_,i)=>`${q.lab?`<span>${q.lab[i]}</span>`:''}<input id="a${i}" inputmode="text" autocomplete="off">`).join('')}${q.lab?`<span>${q.lab[q.n]}</span>`:''}</div>
+ <div class="reihe"><button class="btn haupt gross" id="ok">Antwort abgeben</button></div><div id="fb"></div>`;
+ document.getElementById('a0').focus();
+ const abg=()=>{const w=[...Array(q.n).keys()].map(i=>LESE(document.getElementById('a'+i).value));if(w.some(isNaN)){document.getElementById('fb').innerHTML='<div class="info neutral">Trage überall eine Zahl ein. Minus: einfach - tippen, Komma: , oder .</div>';return;}
+  antw.push(w);if(akt<SP.length-1){akt++;eingabe();}else auswert();};
+ document.getElementById('ok').onclick=abg;box.querySelectorAll('input').forEach(e=>e.onkeydown=k=>{if(k.key=='Enter')abg();});}
+function auswert(){const q=FR[nr];const vor=SP.reduce((s,p)=>s+p.f,0);let h=`<div class="frage">${q.f}</div><table><tr><th>${SP.length>1?'Spieler':''}</th><th>Antwort</th><th></th><th class="zahl">Fans</th></tr>`;
+ antw.forEach((w,i)=>{const ok=q.ok(w);let st=ok?selten(w,q.oft):0;const gleich=antw.some((v,j)=>j!=i&&v.join()==w.join());if(ok&&gleich)st=1;
+  const f=[0,1000,3000,5000,7500,10000][st];SP[i].f+=f;SP[i].log.push(f);
+  h+=`<tr><td>${SP.length>1?SP[i].n:''}</td><td><b>${zeig(q,w)}</b></td><td>${ok?['','😐 sagen fast alle','🙂 öfter','😀 eher selten','🤩 selten','🔥 ganz selten!'][st]+(gleich&&ok?' (doppelt)':''):'❌ stimmt nicht'}</td><td class="zahl"><b>+${fmt(f)}</b></td></tr>`;});
+ h+=`</table><div class="info neutral">💡 ${q.bsp}</div><div class="reihe"><button class="btn haupt gross" id="w">${nr<6?'Nächste Frage':'Ergebnis'}</button></div>`;
+ box.innerHTML=h;zaehle(vor,SP.reduce((s,p)=>s+p.f,0));document.getElementById('w').onclick=()=>{nr++;nr<7?frage():ende();};}
+function ende(){const ges=SP.reduce((s,p)=>s+p.f,0),voll=ges>=40000;
+ let h=`<h2>${voll?'🏟️ Das Stadion ist voll!':'Abpfiff!'}</h2><p class="frage">${fmt(ges)} Fans</p>${SP.length>1?'<table><tr><th>Spieler</th><th class="zahl">Fans</th></tr>'+SP.slice().sort((a,b)=>b.f-a.f).map((p,i)=>`<tr><td>${i==0?'🏆 ':''}${p.n}</td><td class="zahl"><b>${fmt(p.f)}</b></td></tr>`).join('')+'</table>':''}
+ <p class="kl">${voll?'Super, ihr habt mindestens 40.000 Fans geholt.':'Für ein volles Stadion brauchst du 40.000 Fans. Probier mehr Kommazahlen und ungewöhnliche Zahlen!'}</p>
+ ${tag?'<p class="kl">Spiel des Tages: Vergleicht eure Fanzahl in der Klasse.</p>':''}<div class="reihe"><button class="btn haupt gross" id="n">Nochmal spielen</button></div>`;
+ box.innerHTML=h;document.getElementById('n').onclick=()=>{document.getElementById('fz').textContent='0';stadion(0);start();};}
+start();
+</script></body></html>
