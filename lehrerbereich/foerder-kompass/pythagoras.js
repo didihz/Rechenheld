@@ -23,7 +23,7 @@
     {id:'saetze',t:'Kathetensatz und Höhensatz',wahl:'Höhensatz (E)',kurz:'Sätze',kap:'7',e:true,rot:['A:7.1','A:7.2'],gelb:['A:7.3','A:7.4'],gruen:['A:7.5']}
   ],
   /* Abschlusstest aus dem Arbeitsheft: [Aufgabe, Baustein, Punkte] */
-  test:{name:'Abschlusstest Pythagoras',seite:'Arbeitsheft, Seite 50 bis 52',pdf:'foerder-kompass/pythagoras-abschlusstest.pdf',
+  test:{name:'Abschlusstest Pythagoras',seite:'Arbeitsheft, Seite 50 bis 52',hinweis:'Aufgabe 8 und 9 nur im E-Kurs.',pdf:'foerder-kompass/pythagoras-abschlusstest.pdf',
     bilder:['foerder-kompass/pythagoras-test-1.webp','foerder-kompass/pythagoras-test-2.webp','foerder-kompass/pythagoras-test-3.webp'],loesung:'foerder-kompass/pythagoras-test-loesung.json',
     aufgaben:[['1','dreieck',4],['2','hypotenuse',4],['3','kathete',4],['4','alltag',7],['5','alltag',7],['6','alltag',5],['7','',3],['8','koerper',4],['9','saetze',4]]},
   /* Erfundene Punkte zum Abschlusstest, null = nicht bearbeitet */
