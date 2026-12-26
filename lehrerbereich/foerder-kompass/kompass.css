@@ -64,13 +64,13 @@ dialog h3{font-size:1.35rem}dialog h4{margin:14px 0 2px}
 #blatt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
 .zt{background:#fff;border:1.5px dashed #8492a6;border-radius:6px;padding:16px;display:flex;flex-direction:column;line-height:1.35}
 .zt .oben{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.zt .kz{border:2px solid var(--ink);border-radius:10px;padding:2px 12px;font-weight:900;font-size:1.2rem}
-.zt ol{list-style:none;margin:0;padding:0;flex:1}.zt li{margin:0 0 10px}.zt li>b{display:block;font-size:1.05rem}
+.zt .th{font-size:.92em}.zt ol{list-style:none;margin:0;padding:0;flex:1}.zt li{margin:0 0 10px}.zt li>b{display:block;font-size:1.05rem}
 .zt .a{display:grid;grid-template-columns:18px 6.4rem minmax(0,1fr);gap:0 8px;align-items:baseline;padding:2px 0}.zt .a i{width:15px;height:15px;border:1.8px solid var(--ink);border-radius:3px;align-self:center}.zt .a b{margin-right:4px}
 .zt .unten{display:flex;gap:12px;align-items:center;border-top:1.5px solid var(--li);padding-top:10px;font-weight:700}.zt svg{width:84px;height:84px;flex:none}
 @media(max-width:600px){.afl{grid-template-columns:3.2rem minmax(0,1fr) 3.6rem 36px;gap:6px}.afl .x{min-width:36px}.afl select{padding-inline:6px 0}.klein label{justify-content:space-between}}
 @media print{
 @page{size:A4;margin:10mm}
-body{background:#fff;font-size:11pt}header,nav,#toast,dialog,main>:not(#blatt){display:none!important}main{padding:0;max-width:none}
+body{background:#fff;font-size:10.5pt}header,nav,#toast,dialog,main>:not(#blatt){display:none!important}main{padding:0;max-width:none}
 #blatt{grid-template-columns:1fr 1fr;gap:0}.zt{border:.3mm dashed #777;border-radius:0;padding:5mm;min-height:136mm;break-inside:avoid}
-.zt .a{grid-template-columns:5mm 23mm minmax(0,1fr);gap:0 1.5mm;padding:.4mm 0}.zt li{margin-bottom:2mm}.zt svg{width:24mm;height:24mm}
+.zt .a{grid-template-columns:5mm 21mm minmax(0,1fr);gap:0 1mm;padding:.3mm 0;line-height:1.25}.zt li{margin-bottom:1.6mm}.zt .oben{margin-bottom:1.5mm}.zt .unten{padding-top:2mm}.zt svg{width:22mm;height:22mm}
 }
