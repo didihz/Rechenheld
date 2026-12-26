@@ -3,7 +3,9 @@ window.WZ=(function(){
 /* ---------- Zufall und Zahlen ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],MIX=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const r4=x=>Math.round(x*1e6)/1e6,rd=x=>Math.round((x+1e-9)*100)/100,glatt=x=>Math.abs(x-rd(x))<1e-7;
-const tsd=s=>s.replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
+/* Klasse 5 bis 8 schreiben 1.500 wie in den Heften */
+const PUNKT=/\bk[5-8]\b/.test(document.documentElement.className);
+const tsd=s=>PUNKT?s.replace(/^(−?)(\d{4,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'.')):s.replace(/^(−?)(\d{5,})/,(m,v,d)=>v+d.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
 const g=x=>tsd(String(r4(x)).replace('.',',').replace('-','−')),f2=x=>tsd(rd(x).toFixed(2).replace('.',',').replace('-','−')),z=x=>glatt(x)?g(x):f2(x);
 const B=s=>`<b>${s}</b>`,RUND='Runde auf 2 Stellen nach dem Komma.',NAME=()=>P(['Ben','Mia','Can','Lea','Tom','Ela']);
 const bru=(a,b)=>`<span class="bru"><span>${a}</span><span>${b}</span></span>`,gross=s=>`<span class="gross">${s}</span>`;
@@ -12,7 +14,7 @@ const zl=(n,r,x,e='')=>`${n?n+' = ':''}${r} ${glatt(x)&&!/π/.test(r)?'=':'≈'}
 /* ---------- Felder ---------- */
 const N=(vor,s,nach='',o={})=>({vor,s:r4(s),nach,...o}),E=(vor,x,nach='',o={})=>({vor,s:rd(x),genau:x,nach,...o}),W=(vor,wahl,s,hinweis,o={})=>({vor,wahl,s,hinweis,...o}),br={br:1};
 /* ---------- Zeichnen (Einheit mm) ---------- */
-const INK='#1d2430',T_='#0a434a',HELL='#e9f5f6',MIT='#9fd0d5',ROT='#b3372c';
+const INK='#1d2430',T_='var(--t)',HELL='var(--l)',MIT='var(--m)',ROT='#b3372c';
 const svg=(x,y,b,h,o,k=1.18)=>`<svg viewBox="${[x,y,b,h].map(v=>v.toFixed(1)).join(' ')}" width="${(b*k).toFixed(1)}mm" font-family="Fira Sans,system-ui,sans-serif" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o}</svg>`;
 const pf=(d,f='none',s=.55,da='',c=T_)=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${s}"${da?` stroke-dasharray="${da}"`:''}/>`;
 const q2=v=>+v.toFixed(2);
