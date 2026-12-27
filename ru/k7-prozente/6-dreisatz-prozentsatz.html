@@ -93,6 +93,7 @@
 <p class="footer" id="foot"></p>
 
 <script>
+const komma=x=>String(x).replace('.',',');
 // Dreisatz Prozentsatz:
 // Spalten: Anzahl | %
 // Zeile 1: G     | 100%   ← vorausgefüllt (G ist gegeben)
@@ -213,14 +214,14 @@ function renderTable(card,a){
   // Zeile 1: G | 100% (vorausgefüllt)
   const r1=document.createElement('tr'); r1.className='row-given';
   const r1c1=document.createElement('td');
-  r1c1.innerHTML=`<div class="cell-fixed highlight">${a.G}</div>`;
+  r1c1.innerHTML=`<div class="cell-fixed highlight">${komma(a.G)}</div>`;
   const r1c2=document.createElement('td');
   r1c2.innerHTML=`<div class="cell-fixed">100 %</div>`;
   r1.appendChild(r1c1); r1.appendChild(r1c2);
   tbody.appendChild(r1);
 
   // Pfeil ÷G
-  addArrow(tbody, `÷ ${a.G}`, `÷ ${a.G}`);
+  addArrow(tbody, `÷ ${komma(a.G)}`, `÷ ${komma(a.G)}`);
 
   // Zeile 2: 1 | 100/G  (Schüler füllt aus)
   const step = Math.round((100/a.G)*10000)/10000;
@@ -233,7 +234,7 @@ function renderTable(card,a){
   tbody.appendChild(r2);
 
   // Pfeil ·W
-  addArrow(tbody, `· ${a.W}`, `· ${a.W}`);
+  addArrow(tbody, `· ${komma(a.W)}`, `· ${komma(a.W)}`);
 
   // Zeile 3: W | p% (Zielzeile)
   const r3=document.createElement('tr'); r3.className='row-result';
@@ -249,7 +250,7 @@ function renderTable(card,a){
 
   const hint2=el('div');
   hint2.style.cssText='font-size:12px;color:#374151;margin-top:8px';
-  hint2.innerHTML=`Tipp: Zeile 2 zeigt 1 Stück → wie viel % ist das? · Zeile 3 zeigt ${a.W} Stück → gesucht sind die %`;
+  hint2.innerHTML=`Tipp: Zeile 2 zeigt 1 Stück → wie viel % ist das? · Zeile 3 zeigt ${komma(a.W)} Stück → gesucht sind die %`;
   wrap.appendChild(hint2);
   card.appendChild(wrap);
 
@@ -328,9 +329,9 @@ function checkTable(){
       <div class="res-box ok">
         <div class="t">✓ Perfekt! Tabelle vollständig richtig!</div>
         <div class="c">
-          ${a.G} → 100% &nbsp;÷${a.G}→&nbsp; 1 → <strong>${stepDisp}%</strong> &nbsp;·${a.W}→&nbsp; ${a.W} → <strong>${a.p}%</strong>
+          ${komma(a.G)} → 100% &nbsp;÷${komma(a.G)}→&nbsp; 1 → <strong>${stepDisp}%</strong> &nbsp;·${komma(a.W)}→&nbsp; ${komma(a.W)} → <strong>${komma(a.p)}%</strong>
         </div>
-        <div class="antwort">Antwortsatz: <strong>${a.W} von ${a.G} entsprechen ${a.p}%.</strong></div>
+        <div class="antwort">Antwortsatz: <strong>${komma(a.W)} von ${komma(a.G)} entsprechen ${komma(a.p)}%.</strong></div>
         ${idx<AUF.length-1
           ?`<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`
           :`<div class="all-done">🎉 Alle 10 Aufgaben geschafft!</div>`}
@@ -339,9 +340,9 @@ function checkTable(){
     const stepDisp=Number.isInteger(step)?step:step.toString().replace('.',',');
     let msgs=[];
     if(!okA1) msgs.push(`Zeile 2, Spalte Anzahl: Hier steht <strong>1</strong> (ein einzelnes Stück).`);
-    if(!okB1) msgs.push(`Zeile 2, Spalte %: Hier steht <strong>${stepDisp}</strong> (= 100 ÷ ${a.G}).`);
-    if(!okA2) msgs.push(`Zeile 3, Spalte Anzahl: Hier steht <strong>${a.W}</strong> (der Prozentwert aus der Aufgabe).`);
-    if(!okB2) msgs.push(`Zeile 3, Spalte %: Hier steht <strong>${a.p}</strong> (= ${stepDisp} · ${a.W}).`);
+    if(!okB1) msgs.push(`Zeile 2, Spalte %: Hier steht <strong>${stepDisp}</strong> (= 100 ÷ ${komma(a.G)}).`);
+    if(!okA2) msgs.push(`Zeile 3, Spalte Anzahl: Hier steht <strong>${komma(a.W)}</strong> (der Prozentwert aus der Aufgabe).`);
+    if(!okB2) msgs.push(`Zeile 3, Spalte %: Hier steht <strong>${komma(a.p)}</strong> (= ${stepDisp} · ${komma(a.W)}).`);
     resDiv.innerHTML=`<div class="alert red" style="margin-top:12px">
       ${msgs.map(m=>`<div style="margin-bottom:4px">🔸 ${m}</div>`).join('')}
     </div>`;

@@ -458,6 +458,10 @@ function median(arr) {
 }
 function average(arr) { return arr.reduce((a,b)=>a+b,0)/arr.length; }
 
+// Zahlen mit Komma anzeigen und lesen
+const mitKomma = x => String(x).replace('.', ',');
+const liesZahl = id => { let t=(document.getElementById(id).value||'').trim().replace(',', '.'); return t===''?NaN:Number(t); };
+
 // ===================== LERNEN DEMOS =====================
 function newRanglisteDemo() {
   let nums = randNums(5, 1, 50);
@@ -494,7 +498,7 @@ function newMedianDemo() {
     if(sorted.length%2===0 && (i===m-1||i===m)) cls='med';
     return `<div class="rgl-num ${cls}">${n}</div>`;
   }).join('');
-  let medText = sorted.length%2===0?`(${sorted[m-1]} + ${sorted[m]}) ÷ 2 = ${med}`:String(med);
+  let medText = sorted.length%2===0?`(${sorted[m-1]} + ${sorted[m]}) ÷ 2 = ${mitKomma(med)}`:String(med);
   document.getElementById('median-chips').innerHTML = `<div class="stat-chip med-c">Median: ${medText}</div>`;
 }
 
@@ -505,7 +509,7 @@ function newAvgDemo() {
   document.getElementById('avg-demo-nums').innerHTML = `Zahlen: <span class="highlight">${nums.join(', ')}</span>`;
   document.getElementById('avg-chips').innerHTML = `
     <div class="stat-chip span-c">Summe: ${nums.join(' + ')} = ${sum}</div>
-    <div class="stat-chip avg-c">Mittelwert: ${sum} ÷ ${nums.length} = ${avg}</div>`;
+    <div class="stat-chip avg-c">Mittelwert: ${sum} ÷ ${nums.length} ${Number(avg)===sum/nums.length?"=":"≈"} ${mitKomma(avg)}</div>`;
 }
 
 // ===================== ZUORDNUNG =====================
@@ -598,7 +602,7 @@ function newRechnenTask() {
       </div>`;
   } else {
     q.innerHTML = `Berechne den Mittelwert (Durchschnitt) dieser Zahlen:<br><span class="highlight">${nums.join(' , ')}</span>`;
-    inp.innerHTML = `<div><label style="font-weight:700;color:var(--green)">Mittelwert:</label><br><input class="num-input" id="inp-avg" style="margin-top:4px" placeholder="z.B. 12.5"></div>`;
+    inp.innerHTML = `<div><label style="font-weight:700;color:var(--green)">Mittelwert:</label><br><input class="num-input" id="inp-avg" style="margin-top:4px" placeholder="z.B. 12,5"></div>`;
   }
   document.getElementById('rech-feedback').className = 'feedback';
 }
@@ -609,24 +613,24 @@ function checkRechnen() {
     let rankStr = (document.getElementById('inp-rank').value||'').replace(/\s/g,'');
     let rankNums = rankStr.split(',').map(Number);
     let rankOk = rankNums.length===t.sorted.length && rankNums.every((n,i)=>n===t.sorted[i]);
-    let minOk = Number(document.getElementById('inp-min').value)===t.min;
-    let maxOk = Number(document.getElementById('inp-max').value)===t.max;
-    let spanOk = Number(document.getElementById('inp-span').value)===t.span;
-    let medOk = Number(document.getElementById('inp-med').value)===t.med;
+    let minOk = liesZahl('inp-min')===t.min;
+    let maxOk = liesZahl('inp-max')===t.max;
+    let spanOk = liesZahl('inp-span')===t.span;
+    let medOk = liesZahl('inp-med')===t.med;
     let all = rankOk&&minOk&&maxOk&&spanOk&&medOk;
     let errors = [];
     if(!rankOk) errors.push(`Rangliste: ${t.sorted.join(', ')}`);
     if(!minOk) errors.push(`Minimum: ${t.min}`);
     if(!maxOk) errors.push(`Maximum: ${t.max}`);
     if(!spanOk) errors.push(`Spannweite: ${t.span}`);
-    if(!medOk) errors.push(`Median: ${t.med}`);
+    if(!medOk) errors.push(`Median: ${mitKomma(t.med)}`);
     if(all){ showFeedback('rech-feedback',true,'🎉 Alles richtig! +20 XP'); addXP(20); }
     else showFeedback('rech-feedback',false,'❌ Lösung: '+errors.join(' | '));
   } else {
     let val = parseFloat((document.getElementById('inp-avg').value||'').replace(',','.'));
     let ok = Math.abs(val - parseFloat(t.avg)) < 0.15;
-    if(ok){ showFeedback('rech-feedback',true,`🎉 Richtig! Mittelwert = ${t.avg} +15 XP`); addXP(15); }
-    else showFeedback('rech-feedback',false,`❌ Lösung: ${t.avg}`);
+    if(ok){ showFeedback('rech-feedback',true,`🎉 Richtig! Mittelwert = ${mitKomma(t.avg)} +15 XP`); addXP(15); }
+    else showFeedback('rech-feedback',false,`❌ Lösung: ${mitKomma(t.avg)}`);
   }
 }
 
@@ -824,8 +828,9 @@ function newDiagQuiz() {
   let {cats,vals} = diagData;
   let total = vals.reduce((a,b)=>a+b,0);
   let type = Math.random();
+  let maxEinmal = vals.filter(v=>v===Math.max(...vals)).length===1;
   let q,correct,options;
-  if(type<0.33) {
+  if(type<0.33 || (type<0.66 && !maxEinmal)) {
     let i = Math.floor(Math.random()*cats.length);
     q=`Wie oft wurde „${cats[i]}" genannt?`; correct=vals[i];
     let wrong=[...new Set([correct+randInt(1,4),correct-randInt(1,3),correct+randInt(2,6)])].filter(v=>v>0&&v!==correct).slice(0,3);
@@ -837,7 +842,7 @@ function newDiagQuiz() {
     if(options.length>4) options=options.slice(0,4);
   } else {
     q=`Wie viele Antworten wurden insgesamt gegeben?`; correct=total;
-    let wrong=[total+randInt(2,5),total-randInt(1,4),total+randInt(5,10)].filter(v=>v>0&&v!==total).slice(0,3);
+    let wrong=[...new Set([total+randInt(2,5),total-randInt(1,4),total+randInt(6,10)])].filter(v=>v>0&&v!==total).slice(0,3);
     options=shuffle([correct,...wrong]);
   }
   diagQuizData={q,correct,options};

@@ -1049,7 +1049,7 @@ function generateZifferTask() {
   const divs = d==='easy' ? [2,5,10] : d==='medium' ? [3,6,9] : [4,3,9];
   const div = divs[randInt(0,divs.length-1)];
   // Create number with one digit missing
-  const full = randInt(10, d==='hard'?9999:999);
+  const full = div * randInt(Math.ceil(10/div), Math.floor((d==='hard'?9999:999)/div));
   const digits = String(full).split('');
   const pos = randInt(0, digits.length-1);
   const missing = digits[pos];
@@ -1068,14 +1068,18 @@ function checkZiffer() {
   const inp = document.getElementById('zifferBlank');
   const val = parseInt(inp.value);
   const correct = parseInt(zifferData.missing);
+  // Manchmal passen mehrere Ziffern: alle gelten
+  const text = String(zifferData.full).split('');
+  text[zifferData.pos] = String(val);
+  const passt = val>=0 && val<=9 && !(zifferData.pos===0 && val===0) && Number(text.join('')) % zifferData.div === 0;
   const fb = document.getElementById('zifferFeedback');
-  if(val===correct && zifferData.full % zifferData.div === 0) {
+  if(passt) {
     inp.classList.add('ok'); inp.classList.remove('fail');
-    fb.innerHTML=`<div class="quiz-feedback show ok">✅ Richtig! Die Ziffer ist ${correct}. +15 XP</div>`;
+    fb.innerHTML=`<div class="quiz-feedback show ok">✅ Richtig! Die Ziffer ${val} passt. +15 XP</div>`;
     addXP(15); showToast('+15 XP!');
   } else {
     inp.classList.add('fail'); inp.classList.remove('ok');
-    fb.innerHTML=`<div class="quiz-feedback show fail">❌ Falsch. Die fehlende Ziffer ist ${correct}.</div>`;
+    fb.innerHTML=`<div class="quiz-feedback show fail">❌ Falsch. Es passt zum Beispiel die Ziffer ${correct}.</div>`;
     addXP(0,false);
   }
 }
@@ -1430,11 +1434,11 @@ function nextQuizQuestion() {
     correct=ok?0:1;
   } else {
     const scenarios=[
-      {q:'Bus A fährt alle 4 Minuten, Bus B alle 6 Minuten. Wann fahren sie gleichzeitig?',
-       ans:`kgV(4,6) = ${lcm(4,6)} Minuten`,
+      {q:'Bus A fährt alle 4 Minuten, Bus B alle 6 Minuten. Gerade fahren beide los. Nach wie vielen Minuten fahren sie wieder gleichzeitig?',
+       ans:`${lcm(4,6)} Minuten`,
        wrongs:[`${lcm(4,6)+4} Minuten`,`${lcm(4,6)-2} Minuten`,`${lcm(4,6)+6} Minuten`]},
       {q:'12 Äpfel und 18 Orangen sollen gleichmäßig aufgeteilt werden. Wie viele Gruppen maximal?',
-       ans:`ggT(12,18) = ${gcd(12,18)} Gruppen`,
+       ans:`${gcd(12,18)} Gruppen`,
        wrongs:[`${gcd(12,18)+1} Gruppen`,`${gcd(12,18)+2} Gruppen`,`${gcd(12,18)-1} Gruppen`]},
     ];
     const s=scenarios[randInt(0,scenarios.length-1)];

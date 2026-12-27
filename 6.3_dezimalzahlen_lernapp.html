@@ -600,7 +600,7 @@ function switchTab(id, e) {
 }
 function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function roundTo(v, dec) { return Math.round(v * Math.pow(10, dec)) / Math.pow(10, dec); }
+function roundTo(v, dec) { return Math.round(v * Math.pow(10, dec) + 1e-8) / Math.pow(10, dec); }
 function fmt(n, dec) { return n.toFixed(dec).replace('.', ','); }
 function parseDE(s) { return parseFloat(String(s).replace(',', '.')); }
 
@@ -1027,10 +1027,10 @@ const sortPool = [
   [3.56,3.36,3.6,3.95,3.4],
   [5.2,0.52,0.5,5.02,2.502],
   [1.05,1.5,1.55,0.5,1.005],
-  [0.8,0.08,0.008,8.0,0.80],
+  [0.8,0.08,0.008,8.0,0.88],
   [3.9,3.09,3.99,3.0,3.19],
   [10.1,10.01,10.011,1.01,1.1],
-  [2.5,2.05,2.55,2.005,2.50],
+  [2.5,2.05,2.55,2.005,2.505],
 ];
 let sortData = [], sortPlaced = [];
 function newSort() {
@@ -1095,10 +1095,10 @@ function genRundNums(type) {
       nums.push({val:v, ans:Math.round(v)});
     } else if (type === 'Zehntel') {
       const v = roundTo(rnd(100,99999)/1000, 3);
-      nums.push({val:v, ans:roundTo(Math.round(v*10)/10, 1)});
+      nums.push({val:v, ans:roundTo(v, 1)});
     } else {
       const v = roundTo(rnd(1000,99999)/10000, 4);
-      nums.push({val:v, ans:roundTo(Math.round(v*100)/100, 2)});
+      nums.push({val:v, ans:roundTo(v, 2)});
     }
   }
   return nums;
@@ -1370,7 +1370,7 @@ const quizQuestions = [
   {q:'0,003 als Bruch?', opts:['3/10','3/100','3/1000','30/100'], ans:2},
   {q:'Runde 13,92 auf Zehntel.', opts:['13,9','14,0','13,8','14,9'], ans:0},
   {q:'32,1 – 4,953 = ?', opts:['27,147','27,157','28,147','27,153'], ans:0},
-  {q:'7,89 + 1,452 = ?', opts:['9,342','9,242','9,352','9,342'], ans:0},
+  {q:'7,89 + 1,452 = ?', opts:['9,342','9,242','9,352','9,332'], ans:0},
 ];
 let quizIdx=0, quizScore=0;
 function renderQuiz() {
@@ -1420,7 +1420,7 @@ function newProfi() {
     const dec = t==='Einer'?2:t==='Zehntel'?3:4;
     const ansDec = t==='Einer'?0:t==='Zehntel'?1:2;
     const v = roundTo(rnd(100,9999)/Math.pow(10,dec-1+1), dec);
-    const ans = roundTo(Math.round(v*Math.pow(10,ansDec))/Math.pow(10,ansDec), ansDec);
+    const ans = roundTo(v, ansDec);
     curProfi.ans = fmt(ans,ansDec); curProfi.ansDec = ansDec;
     html=`<div style="font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       Runde <span style="color:var(--primary);font-size:1.2rem;">${fmt(v,dec)}</span> auf <strong>${t}</strong>: ≈

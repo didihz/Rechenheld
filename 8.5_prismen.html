@@ -950,7 +950,7 @@ function genO(){
   const units=['m','cm','dm'];const unit=units[rnd(0,units.length-1)];
   let q,ans;
   if(oLevel===0){
-    const G=rnd(5,30),u=rnd(6,20),hk=rnd(4,15);
+    const G=rnd(5,30),umin=Math.ceil(4*Math.sqrt(G)),u=rnd(umin,umin+8),hk=rnd(4,15); // kleinerer Umfang passt nicht zu G
     const M=u*hk,O=2*G+M;
     ans=O;q=`G = ${G} ${unit}², u = ${u} ${unit}, h<sub>k</sub> = ${hk} ${unit}<br>Berechne die <strong>Oberfläche O</strong>.`;
     document.getElementById('o-gen-sol').textContent=`M=${u}·${hk}=${M} ${unit}² | O=2·${G}+${M}=${O} ${unit}²`;

@@ -375,7 +375,7 @@ async function st5(){
     choices:[{label:'A',ok:pFirst},{label:'B',ok:!pFirst}],
     why:`Graph ${pFirst?'A':'B'} geht durch den Nullpunkt (0|0). Graph ${pFirst?'B':'A'} fängt weiter oben an.`});
   const s=pick([2,3]), h=pick([3,4]);
-  await numTask({q:`Lies am Graph ab: 1 Stunde → ${s} km.<div class="graphs">${graph(x=>s*x,'Radfahren')}</div>Wie viele km sind es in <b>${h} Stunden</b>?`,
+  await numTask({q:`Lies am Graph ab: 1 Stunde → ${s} km.<div class="graphs">${graph(x=>s*x,'Spazieren')}</div>Wie viele km sind es in <b>${h} Stunden</b>?`,
     ans:s*h,hints:[`Suche unten die ${h}. Geh nach oben bis zur Linie.`,`Oder rechne: ${s} · ${h} = ?`],sol:`${s} km · ${h} = <b>${s*h} km</b>`});
 }
 

@@ -1429,11 +1429,11 @@ newProfi();
 // ===== WORD PROBLEMS =====
 const wordProblems = [
   {text:'Eine Pizza wird in <strong>8 Stücke</strong> geschnitten. Nils isst 3 Stücke, Lea isst 2 Stücke. Welchen Bruchteil haben beide zusammen gegessen?', ans:'5/8', hint:'3+2=5, also 5/8'},
-  {text:`In einer Klasse sind <strong>30 Kinder</strong>. ${fm(2,5)} von ihnen haben ein Haustier. Wie viele Kinder ist das?`, ans:'12', hint:'30 ÷ 5 × 2 = 12'},
+  {text:`In einer Klasse sind <strong>30 Kinder</strong>. ${fm(2,5)} von ihnen haben ein Haustier. Wie viele Kinder sind das?`, ans:'12', hint:'30 ÷ 5 × 2 = 12'},
   {text:`Ein Seil ist <strong>45 m</strong> lang. Man braucht ${fm(2,3)} davon. Wie viele Meter sind das?`, ans:'30', hint:'45 ÷ 3 × 2 = 30'},
   {text:`Ein Tank fasst <strong>40 Liter</strong>. Er ist zu ${fm(5,8)} gefüllt. Wie viele Liter sind drin?`, ans:'25', hint:'40 ÷ 8 × 5 = 25'},
   {text:`Erweitere ${fm(2,5)} mit 6. Schreibe das Ergebnis als Bruch (Zähler/Nenner mit Schrägstrich).`, ans:'12/30', hint:'2×6=12, 5×6=30 → 12/30'},
-  {text:'Ein Kuchen hat <strong>12 Stücke</strong>. Tom isst jeden Tag 2 Stücke. Welchen Bruchteil isst er in 3 Tagen?', ans:'6/12', hint:'3 × 2 = 6 Stücke = 6/12'},
+  {text:'Ein Kuchen hat <strong>12 Stücke</strong>. Tom isst jeden Tag 2 Stücke. Welchen Bruchteil isst er in 3 Tagen?', ans:'6/12', auch:['1/2','2/4','3/6'], hint:'3 × 2 = 6 Stücke = 6/12'},
 ];
 let currentWord = null;
 function newWordProblem() {
@@ -1448,7 +1448,7 @@ function newWordProblem() {
 function checkWord() {
   const val = document.getElementById('wordAns').value.trim().replace(' ', '');
   const fb = document.getElementById('wordFb');
-  if (val === currentWord.ans) { fb.textContent = '✅ Richtig!'; fb.className = 'quiz-feedback show ok'; addPoints(1); }
+  if (val === currentWord.ans || (currentWord.auch || []).includes(val)) { fb.textContent = '✅ Richtig!'; fb.className = 'quiz-feedback show ok'; addPoints(1); }
   else { fb.textContent = '❌ Tipp: ' + currentWord.hint; fb.className = 'quiz-feedback show fail'; }
 }
 newWordProblem();

@@ -473,7 +473,7 @@
     <div class="badge badge-green">Im Alltag</div>
     <h3>Anwendung: Rasenproblem</h3>
     <p>Wenn du die Fläche kennst, kannst du damit weiterrechnen:</p>
-    <div class="info-box">🌿 <strong>Aufgabe:</strong> Pro m² Rasenfläche braucht man 2,4 kg Rasensamen. Wie viel braucht man für 60 m²?</div>
+    <div class="info-box">🌿 <strong>Aufgabe:</strong> Pro m² Rasenfläche braucht man 40 g Rasensamen. Wie viel kg braucht man für 60 m²?</div>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
@@ -481,7 +481,7 @@
       </div>
       <div class="step">
         <div class="step-num">2</div>
-        <div class="step-text">Rasenmenge = 60 m² · 2,4 kg/m² = <strong>144 kg</strong></div>
+        <div class="step-text">Samenmenge = 60 · 40 g = 2 400 g = <strong>2,4 kg</strong></div>
       </div>
     </div>
     <div class="tip-box">🔢 <strong>Einheiten nicht vergessen!</strong> Fläche → m² &nbsp;|&nbsp; Länge → m &nbsp;|&nbsp; Gewicht → kg</div>
@@ -615,7 +615,7 @@
       <div class="badge badge-teal">Grundbegriffe</div>
       <h3>Fülle die Lücken aus:</h3>
       <p style="line-height:2.5; font-size:1rem;">
-        Der Flächeninhalt eines Rechtecks berechnet man mit der Formel A = <input class="fill-input" data-ans="a mal b" placeholder="?"> . Die Einheit für Flächeninhalte ist
+        Den Flächeninhalt eines Rechtecks berechnet man mit der Formel A = <input class="fill-input" data-ans="a mal b" placeholder="?"> . Die Einheit für Flächeninhalte ist
         <input class="fill-input" data-ans="m²" placeholder="?"> (Quadratmeter).
       </p>
       <p style="line-height:2.5; font-size:1rem;">
@@ -790,7 +790,7 @@ const quizData = [
   // Level 1 – medium
   [
     { q: "Eine L-Form besteht aus zwei Rechtecken: A₁ = 20 m² und A₂ = 12 m². Wie groß ist die Gesamtfläche?", opts:["8 m²","22 m²","32 m²","240 m²"], ans:2, expl:"A₁ + A₂ = 20 + 12 = 32 m² ✓"},
-    { q: "Ein Garten (8 m × 5 m) braucht 2 kg Dünger pro m². Wie viel Dünger wird benötigt?", opts:["26 kg","40 kg","80 kg","16 kg"], ans:2, expl:"8 · 5 = 40 m² → 40 · 2 = 80 kg ✓"},
+    { q: "Ein Garten (8 m × 5 m) braucht 50 g Dünger pro m². Wie viel Dünger wird benötigt?", opts:["1,3 kg","40 kg","2 kg","20 kg"], ans:2, expl:"8 · 5 = 40 m² → 40 · 50 g = 2 000 g = 2 kg ✓"},
     { q: "Wie berechnet man den Umfang eines Rechtecks?", opts:["U = a · b","U = 2 · a + b","U = 2 · (a + b)","U = a² + b²"], ans:2, expl:"2 · (a + b) – also alle vier Seiten addiert."},
     { q: "Welche Strategie nutzt man, wenn eine Fläche 'ein Loch' hat?", opts:["Man addiert alles","Man subtrahiert die Lochfläche","Man ignoriert das Loch","Man muss neu zeichnen"], ans:1, expl:"Große Fläche minus Lochfläche = Ergebnis ✓"},
     { q: "Ein Trapez hat die parallelen Seiten a = 6 m, c = 4 m und die Höhe h = 3 m. Wie groß ist die Fläche?", opts:["15 m²","18 m²","24 m²","30 m²"], ans:0, expl:"A = (6 + 4) / 2 · 3 = 5 · 3 = 15 m² ✓"},
@@ -799,7 +799,7 @@ const quizData = [
   // Level 2 – hard
   [
     { q: "Ein L-förmiger Raum: Gesamtrechteck 10 m × 8 m, ein Eck von 4 m × 3 m fehlt. Wie groß ist die Fläche?", opts:["68 m²","80 m²","72 m²","60 m²"], ans:0, expl:"80 – 12 = 68 m² ✓"},
-    { q: "Pro m² Rasen braucht man 2,4 kg Rasensamen. Fläche = 85 m². Wie viel kg braucht man (gerundet)?", opts:["187 kg","204 kg","170 kg","260 kg"], ans:1, expl:"85 · 2,4 = 204 kg ✓"},
+    { q: "Pro m² Rasen braucht man 40 g Rasensamen. Fläche = 85 m². Wie viel kg braucht man?", opts:["34 kg","3,4 kg","0,34 kg","12,5 kg"], ans:1, expl:"85 · 40 g = 3 400 g = 3,4 kg ✓"},
     { q: "Ein Garten hat folgende Form: Rechteck 12 m × 7 m plus Dreieck mit g = 12 m, h = 3 m. Gesamtfläche?", opts:["84 m²","102 m²","96 m²","108 m²"], ans:1, expl:"Rechteck: 84 m² + Dreieck: (12·3)/2 = 18 m² → 102 m²"},
     { q: "Der Umfang einer zusammengesetzten L-Form: Alle Außenkanten sind 3, 4, 5, 2, 8, 6 m. Wie lang ist der Zaun?", opts:["24 m","28 m","30 m","26 m"], ans:1, expl:"3+4+5+2+8+6 = 28 m ✓"},
     { q: "Ein Zimmer (6 m × 4 m) soll gefliest werden. Jede Fliese ist 30 cm × 30 cm. Wie viele Fliesen braucht man mindestens?", opts:["240","266","267","800"], ans:2, expl:"Zimmer: 24 m² = 240 000 cm². Fliese: 900 cm². 240 000 : 900 = 266,67 → aufrunden: 267 Fliesen"},

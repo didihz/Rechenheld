@@ -73,6 +73,7 @@
 <p class="footer" id="foot"></p>
 
 <script>
+const komma=x=>String(x).replace('.',',');
 const AUF=[
   {text:"50% von einer unbekannten Menge sind 36 kg. Wie schwer ist das Ganze?",p:50,W:36,G:72,e:"kg"},
   {text:"40% sind 80 m. Wie lang ist die gesamte Strecke?",p:40,W:80,G:200,e:"m"},
@@ -158,7 +159,7 @@ function render(){
     okMsg.innerHTML='✓ Super! Gegeben: <strong>p und W</strong> · Gesucht: <strong>G (Grundwert = 100%)</strong>';
     card.appendChild(okMsg);
 
-    const dreisatz=`${a.p}% → ${a.W} ${a.e}\n1% → ${(a.W/a.p).toFixed(a.W%a.p===0?0:2)} ${a.e}\n100% → ${a.G} ${a.e}`;
+    const dreisatz=`${komma(a.p)}% → ${komma(a.W)} ${a.e}\n1% → ${komma((a.W/a.p).toFixed(a.W%a.p===0?0:2))} ${a.e}\n100% → ${komma(a.G)} ${a.e}`;
 
     const grid=document.createElement('div'); grid.className='formel-grid';
     grid.innerHTML=`
@@ -198,14 +199,14 @@ function checkAns(){
     gelöst.add(idx); render();
     const inpNeu=document.getElementById('inp'); inpNeu.value=inp.value; inpNeu.className='ok';
     const next=idx<AUF.length-1?`<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`:`<div class="all-done">🎉 Alle 10 Aufgaben geschafft!</div>`;
-    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">G = ${a.W} · 100 ÷ ${a.p} = <strong>${a.G} ${a.e}</strong></div>${next}</div>`;
+    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">G = ${komma(a.W)} · 100 ÷ ${komma(a.p)} = <strong>${komma(a.G)} ${a.e}</strong></div>${next}</div>`;
   } else {
     inp.className='err';
     let html=`<div class="res-err">Nicht ganz richtig. Versuche es nochmal.</div>`;
     if(!zeigeSol){
       html+=`<button class="btn-hint" onclick="showSol()">Lösungsweg zeigen</button>`;
     } else {
-      html+=`<div class="sol-box">G = ${a.W} · 100 ÷ ${a.p} = <strong>${a.G} ${a.e}</strong></div>`;
+      html+=`<div class="sol-box">G = ${komma(a.W)} · 100 ÷ ${komma(a.p)} = <strong>${komma(a.G)} ${a.e}</strong></div>`;
     }
     res.innerHTML=html;
   }
