@@ -21,6 +21,8 @@ const pause = ms => new Promise(r => setTimeout(r, RUHIG ? 0 : ms));
 const einer = a => a[Math.floor(Math.random() * a.length)];
 const mische = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const norm = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
+// Für Antworten zum Anklicken: 'y=2x+4' und 'y = 2x + 4' sind gleich, '5^2' und '5²' auch
+const eng = s => norm(s).replace(/\s/g, '').replace(/[−–]/g, '-').replace(/\*/g, '·').replace(/\^2/g, '²').replace(/\^3/g, '³');
 const WORTE = ['null', 'eins', 'zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'];
 
 const ohneQuadrat = t => t.replace(/\b(mm|cm|dm|km|m)\s?[23²³]/g, '$1');
@@ -230,7 +232,7 @@ window.VideoChat = function (el, video) {
           if (!b) { if (!await lexikon(t)) await bot('Tippe die Antwort im Bild an. 👆'); continue; }
           wert = b.dataset.w;
         } else {
-          const o = f.art === 'wahl' && f.opts.find(o => norm(o[0]) === t || n !== null && leseZahl(o[0]) === n);
+          const o = f.art === 'wahl' && f.opts.find(o => eng(o[0]) === eng(e.text) || n !== null && leseZahl(o[0]) === n);
           if (!o) { if (!await lexikon(t)) await bot('Tippe unten auf deine Antwort. 👇'); continue; }
           wert = o; b = [...wahl.children].find(x => x.textContent === o[0]);
           if (b && b.disabled) { await bot('Das hatten wir schon. Probier eine andere Antwort.'); continue; }

@@ -25,6 +25,7 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 .teile button{min-height:48px;padding:8px 16px;font:800 1rem Nunito,system-ui,sans-serif;color:var(--g);background:#fff;border:2px solid var(--line);border-radius:14px;cursor:pointer}
 .teile button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
+<link rel="stylesheet" href="../video-chat.css">
 </head>
 <body>
 <main>
@@ -33,13 +34,18 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 <video id="v" controls playsinline preload="metadata"><track id="ut" kind="subtitles" srclang="de" label="Deutsch"></video>
 <div class="teile" id="teile" aria-label="Teile im Video"></div>
 <label class="schritt"><input type="checkbox" id="halt"> Bei „Überlege!“ von selbst anhalten</label>
+<section class="vc" id="chat" aria-label="Chat zum Video" hidden></section>
 <nav id="wahl" aria-label="Alle Videos"></nav>
 </main>
+<script src="../video-chat.js"></script>
+<script src="../video-chat-bilder.js"></script>
+<script src="videos/1-terme-gleichungen.chat.js"></script>
 <script>
 // [Datei, Titel, Denkpausen in Sekunden, Teile: [Sekunde, Titel]]
 const VIDEOS=[
  ["1-terme-gleichungen","Gleichungen lösen",[41.7],[[0,"Die Waage"],[25.3,"So schreibst du es auf"],[55.1,"Mit Klammer"]]]];
 const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
+const chat=new VideoChat(document.getElementById('chat'),v);
 let stopps=[],vorher=0;
 wahl.hidden=VIDEOS.length<2;
 wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
@@ -51,6 +57,7 @@ function zeige(){
   document.getElementById('titel').textContent=(VIDEOS.length>1?'Video '+n+': ':'')+titel;
   v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=1';stopps=st;vorher=0;
   wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  chat.zeige(datei);
   window.scrollTo(0,0);
 }
 v.addEventListener('timeupdate',()=>{

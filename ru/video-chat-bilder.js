@@ -11,8 +11,8 @@ const NENNER = { 2: 'Halbe', 3: 'Drittel', 4: 'Viertel', 5: 'Fünftel', 6: 'Sech
 const bruch = (z, n, g) => `<span role="math" aria-label="${g ? g + ' ' : ''}${z} ${NENNER[n] || 'durch ' + n}" data-s="${g ? g + ' ' : ''}${z} ${NENNER[n] || 'durch ' + n}">${g ? `<b>${g}</b>` : ''}<span class="vc-br"><i>${z}</i><i>${n}</i></span></span>`;
 
 /* ---------- Fragen kurz schreiben ---------- */
-// nah: typische Fehler als [[wert, Rückmeldung]]; r: richtige Antwort
-const zahl = f => ({ art: 'zahl', pruefe: z => gleich(z, f.r) || (f.nah || []).find(n => gleich(n[0], z))?.[1], loesung: `Es ist <b>${komma(f.r)}</b>.`, ...f });
+// nah: typische Fehler als [[wert, Rückmeldung]]; r: richtige Antwort; tol: so weit darf man daneben liegen
+const zahl = f => ({ art: 'zahl', pruefe: z => gleich(z, f.r) || Math.abs(z - f.r) <= (f.tol || 0) || (f.nah || []).find(n => gleich(n[0], z))?.[1], loesung: `Es ist <b>${komma(f.r)}</b>.`, ...f });
 const zeit = f => ({ ...zahl(f), art: 'zeit' });
 // richtig ist z/n; form: 'gemischt' | 'kuerzen' | 'nenner' (genau dieser Nenner); nah: [[z, n, Rückmeldung]]
 const ggt = (a, b) => b ? ggt(b, a % b) : a;
@@ -301,6 +301,73 @@ function drehgitter({ figuren = [], pkt = [], tippen, weg } = {}) {
   return svg(296, 228, s, 'Karogitter mit dem Punkt Z', 400);
 }
 
+/* ---------- Bilder für Klasse 7 bis 9 ---------- */
+// Geraden y = m·x + n im Feld 0..xm × 0..ym; sy = Schritt auf der y-Achse; dreieck = [x, y, rechts, hoch]
+function graf(geraden, { xm = 6, ym = 12, sx = 1, sy = 2, xn = 'x', yn = 'y', pkt = [], dreieck } = {}) {
+  const X = x => 40 + x * 224 / xm, Y = y => 196 - y * 160 / ym, k = 'style="font-size:12.5px"'; let s = '';
+  for (let x = 0; x <= xm; x += sx) s += linie(X(x), Y(0), X(x), Y(ym), '#c9d3de', 1.2) + text(X(x), 213, x, k);
+  for (let y = 0; y <= ym; y += sy) s += linie(X(0), Y(y), X(xm), Y(y), '#c9d3de', 1.2) + (y ? text(33, Y(y) + 4, y, 'style="font-size:12.5px;text-anchor:end"') : '');
+  s += linie(40, 196, 276, 196) + linie(40, 196, 40, 26) + text(278, 213, xn, 'style="font-size:13px;text-anchor:end"').replace('x="278" y="213"', 'x="296" y="188"') + text(40, 16, yn, 'style="font-size:13px"');
+  geraden.forEach(([m, n, f, name]) => {
+    let a = 0, b = xm; if (n + m * b > ym) b = (ym - n) / m; if (m < 0 && n + m * b < 0) b = -n / m;
+    s += linie(X(a), Y(n), X(b), Y(n + m * b), f || R, 4) + (name ? text(X(b) - 4, Y(n + m * b) - 8, name, `style="font-size:13px;fill:${f || R}"`) : '');
+  });
+  if (dreieck) { const [x, y, r, h] = dreieck; s += linie(X(x), Y(y), X(x + r), Y(y), G, 4) + linie(X(x + r), Y(y), X(x + r), Y(y + h), O, 4); }
+  pkt.forEach(([x, y]) => { s += punkt(X(x), Y(y), B, 6); });
+  return svg(302, 220, s, 'Koordinatensystem mit Gerade', 380);
+}
+// Rechtwinkliges Dreieck, rechter Winkel unten rechts oder gedreht; namen = [unten, Höhe, schräg]
+function rechtwinklig([a, b, c] = [], { tippen, gedreht } = {}) {
+  const P = gedreht ? [[40, 130], [220, 130], [104.8, 43.6]] : [[40, 130], [200, 130], [200, 30]];
+  const [A, B2, C] = P, S = [[A, B2, gedreht ? c : a], [B2, C, b], [A, C, gedreht ? a : c]], ids = gedreht ? ['h', 'k2', 'k1'] : ['k1', 'k2', 'h'];
+  const lage = gedreht ? [[130, 151], [178, 76], [58, 78]] : [[120, 151], [230, 86], [98, 68]];
+  const q = gedreht ? [[96, 55.4], [107.8, 64.2], [116.6, 52.4]] : [[185, 130], [185, 115], [200, 115]];
+  let s = vieleck(P) + `<path d="M${q.map(x => x.join(' ')).join('L')}" fill="none" stroke="${T}" stroke-width="2"/>`;
+  S.forEach(([p, r, n], i) => {
+    const l = linie(...p, ...r, tippen ? [B, O, R][i] : T, tippen ? 6 : 3) + (n ? text(...lage[i], n) : ''), mx = (p[0] + r[0]) / 2, my = (p[1] + r[1]) / 2;
+    s += tippen ? ziel(ids[i], ['Blaue Seite', 'Gelbe Seite', 'Rote Seite'][i], mx - 22, my - 18, 44, 36, l + linie(...p, ...r, 'transparent', 24)) : l;
+  });
+  return svg(260, 160, s, 'Rechtwinkliges Dreieck', 320);
+}
+// Dreieck aus zwei Winkeln unten; namen = [links, rechts, oben]
+function dreieckbild(a, b, namen) {
+  const g = Math.PI / 180, ta = Math.tan(a * g), tb = Math.tan(b * g), w0 = 190, h0 = a === 90 ? w0 * tb : b === 90 ? w0 * ta : w0 * ta * tb / (ta + tb), f = Math.min(1, 150 / h0), w = w0 * f, h = h0 * f;
+  const x = 130 - w / 2, sp = a === 90 ? x : x + h / ta, P = [[x, h + 22], [x + w, h + 22], [sp, 22]], M = [(P[0][0] + P[1][0] + sp) / 3, (2 * (h + 22) + 22) / 3];
+  const nah = p => { const dx = M[0] - p[0], dy = M[1] - p[1], l = Math.hypot(dx, dy), q = Math.min(34, l * .75); return [p[0] + dx / l * q, p[1] + dy / l * q + 5]; };
+  return svg(260, h + 34, vieleck(P) + P.map((p, i) => text(...nah(p), namen[i], 'style="font-size:14px"')).join(''), 'Dreieck', 320);
+}
+// Drei Seiten: Grundseite c, links b, rechts a
+function dreiseit(c, b, a) {
+  const e = Math.min(200 / c, 130 / Math.min(a, b)), x = (b * b + c * c - a * a) / (2 * c), y = Math.sqrt(b * b - x * x), h = y * e;
+  const P = [[30, h + 16], [30 + c * e, h + 16], [30 + x * e, 16]];
+  return svg(290, h + 42, vieleck(P) + text(30 + c * e / 2, h + 36, c + ' cm') + text(6 + x * e / 2, h / 2 + 8, b + ' cm') + text(56 + (c + x) * e / 2, h / 2 + 12, a + ' cm'), 'Dreieck mit drei Seiten', 330);
+}
+// 'para' | 'dreieck' | 'trapez' mit Höhe; namen = { g, h, s, c }
+function hoehenbild(art, { g, h, s: sch, c }) {
+  const P = { para: [[70, 30], [230, 30], [190, 120], [30, 120]], dreieck: [[80, 30], [220, 120], [30, 120]], trapez: [[80, 30], [170, 30], [220, 120], [30, 120]] }[art], x = P[0][0];
+  let s = vieleck(P) + linie(x, 30, x, 120, R, 3, 'stroke-dasharray="6 5"') + text(x + 8, 82, h, `style="fill:${R};text-anchor:start"`) + text((30 + P[P.length - 2][0]) / 2, 141, g);
+  if (sch) s += text(38, 70, sch, 'style="text-anchor:end"'); if (c) s += text(125, 22, c);
+  return svg(270, 150, s, { para: 'Parallelogramm', dreieck: 'Dreieck', trapez: 'Trapez' }[art], 320);
+}
+// Waage im Gleichgewicht: k Kisten und e Kugeln links, r Kugeln rechts
+function waage(k, e, r) {
+  const kugeln = (n, x, sp) => Array.from({ length: n }, (_, i) => punkt(x + i % sp * 15, 81 - Math.floor(i / sp) * 15, O, 6.5)).join('');
+  let s = ''; for (let i = 0; i < k; i++) s += `<rect x="${8 + i * 27}" y="64" width="24" height="24" rx="3" fill="${MITTE}" stroke="${G}" stroke-width="2"/>` + text(20 + i * 27, 81, 'x');
+  s += kugeln(e, 18 + k * 27, Math.max(1, Math.min(4, Math.floor((134 - k * 27) / 15)))) + kugeln(r, 176, 8);
+  s += linie(4, 91, 142, 91, T, 4) + linie(162, 91, 296, 91, T, 4) + linie(73, 91, 73, 106) + linie(229, 91, 229, 106) + linie(73, 106, 229, 106, T, 4) + `<path d="M151 106l-16 26h32z" fill="${T}"/>`;
+  return svg(300, 136, s, `Waage: links ${k} Kisten und ${e} Kugeln, rechts ${r} Kugeln`, 400).replace('0 0 300 136', '0 26 300 110');
+}
+// Dreiecksprisma, 90×90
+const DREIECKSPRISMA = () => vieleck([[8, 76], [26, 36], [70, 20], [52, 60]], HELL) + vieleck([[26, 36], [70, 20], [88, 60], [44, 76]], MITTE) + vieleck([[8, 76], [44, 76], [26, 36]]);
+// Kreis mit r oder d
+function kreisbild(art, t) {
+  return svg(170, 150, `<circle cx="85" cy="75" r="66" fill="${H}" stroke="${G}" stroke-width="2.5"/>` + linie(art === 'd' ? 19 : 85, 75, 151, 75, R, 4) + punkt(85, 75, T, 5) + text(art === 'd' ? 85 : 118, 66, t), 'Kreis', 210);
+}
+// Zylinder mit Radius und Höhe
+const dose = (r, h) => svg(200, 160, `<path d="M40 34V126A50 16 0 0 0 140 126V34" fill="${H}" stroke="${G}" stroke-width="2.5"/><ellipse cx="90" cy="34" rx="50" ry="16" fill="${HELL}" stroke="${G}" stroke-width="2.5"/>` + linie(90, 34, 140, 34, R, 3) + punkt(90, 34, T, 3.5) + text(148, 33, r, `style="text-anchor:start;fill:${R}"`) + text(150, 86, h, 'style="text-anchor:start"'), 'Dose', 250);
+// Türme aus Steinen
+const tuerme = w => svg(w.length * 56 + 8, Math.max(...w) * 20 + 28, w.map((n, i) => Array.from({ length: n }, (_, k) => `<rect x="${10 + i * 56}" y="${Math.max(...w) * 20 - k * 20 - 16}" width="40" height="18" rx="3" fill="${MITTE}" stroke="${G}" stroke-width="2"/>`).join('') + text(30 + i * 56, Math.max(...w) * 20 + 21, n)).join(''), 'Türme aus Steinen');
+
 /* ---------- Antworten, die in jedem Chat gleich sind ---------- */
 const allgemein = [
   [/\bki\b|roboter|\becht|wer bist/, 'Ich bin der Rechenheld-Bot. Meine Fragen und Tipps sind vorbereitet.'],
@@ -308,5 +375,5 @@ const allgemein = [
 ];
 const chat = (datei, d) => { (window.VIDEO_CHATS = window.VIDEO_CHATS || {})[datei] = { hallo: 'Hey! 👋 Hast du das Video gesehen? Dann zeig mir, was du verstanden hast.<br><b>Womit starten wir?</b>', ...d, lexikon: [...d.lexikon, ...allgemein] }; };
 
-return { zuf, einer, mische, fmt, komma, euro, gleich, bruch, NENNER, zahl, zeit, tipp, wahl, chat, svg, text, linie, punkt, vieleck, ziel, rechteck, strahl, spruenge, tafel, kreise, streifen, hundert, koordinaten, spiegel, netz, falte, quader, KOERPER, VIERECKE, form, einzeln, auswahl, abc, linienpaar, ggt, bruchf, rechnung, punkte, karten, gerade, thermometer, vierfeld, saeulen, striche, tabelle, winkel, winkelbild, gradmesser, kreisteile, eckform, stapel, malfeld, buchstabe, drehgitter, farbe: { G, H, T, R, B, O, HELL, MITTE, VOLL } };
+return { zuf, einer, mische, fmt, komma, euro, gleich, bruch, NENNER, zahl, zeit, tipp, wahl, chat, svg, text, linie, punkt, vieleck, ziel, rechteck, strahl, spruenge, tafel, kreise, streifen, hundert, koordinaten, spiegel, netz, falte, quader, KOERPER, VIERECKE, form, einzeln, auswahl, abc, linienpaar, ggt, bruchf, rechnung, punkte, karten, gerade, thermometer, vierfeld, saeulen, striche, tabelle, winkel, winkelbild, gradmesser, kreisteile, eckform, stapel, malfeld, buchstabe, drehgitter, graf, rechtwinklig, dreieckbild, dreiseit, hoehenbild, waage, DREIECKSPRISMA, kreisbild, dose, tuerme, farbe: { G, H, T, R, B, O, HELL, MITTE, VOLL } };
 })();
