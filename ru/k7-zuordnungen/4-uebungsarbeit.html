@@ -208,8 +208,8 @@ card('t2',{nr:7,title:'Nachhilfe: Ergänze die Tabelle.',l:'l2',pts:'7 P.',tip:'
  after:(c,s)=>{c.querySelector('.g7').innerHTML=graph7(s)},
  sol:s=>`1 Stunde: ${s.r*s.h} € : ${s.h} = <b>${s.r} €</b><br>${[1,2,3,4,5,6,7].map(x=>`${x} h → ${x*s.r} €`).join(' · ')}<br>c. <b>Proportional</b>: Doppelt so viele Stunden → doppelt so viel Lohn. Der Graph ist eine Gerade durch den Nullpunkt.`});
 
-function propTab(){const u=P([2,3,4,5,6]),x0=P([2,3,4,5]),x1=x0*P([2,3]),x2=P([1,6,7,9].filter(v=>v!==x0)),x3=R(10,20);return{u,rows:[[x0,x0*u,0],[x1,x1*u,2],[x2,x2*u,2],[x3,x3*u,1]]}}
-function priceTab(){const u=P([0.02,0.04,0.05]),x0=P([100,200]),x1=x0*3,x3=x0*5;const y2=P([1,2,3]);return{u,rows:[[x0,x0*u,0],[x1,x1*u,2],[Math.round(y2/u),y2,1],[x3,x3*u,2]]}}
+function propTab(){const u=P([2,3,4,5,6]),x0=P([2,3,4,5]),x1=x0*P([2,3]),x2=P([1,6,7,9].filter(v=>v!==x0&&v!==x1)),x3=P([10,11,12,13,14,15,16,17,18,19,20].filter(v=>v!==x1));return{u,rows:[[x0,x0*u,0],[x1,x1*u,2],[x2,x2*u,2],[x3,x3*u,1]]}}
+function priceTab(){const u=P([0.02,0.04,0.05]),x0=P([100,200]),x1=x0*3,x3=x0*5;const y2=P([1,2,3].filter(y=>![x0,x1,x3].includes(Math.round(y/u))));return{u,rows:[[x0,x0*u,0],[x1,x1*u,2],[Math.round(y2/u),y2,1],[x3,x3*u,2]]}}
 const tab8=(s,k,h1,h2)=>`<table class="t"><tr><th>${h1}</th><th>${h2}</th></tr>${s[k].rows.map((r,i)=>`<tr><td>${r[2]===1?inp(k+i+'x'):fmt(r[0])}</td><td>${r[2]===2?inp(k+i+'y'):(k==='b'?eur(r[1]):fmt(r[1]))}</td></tr>`).join('')}</table>`;
 card('t2',{nr:8,title:'Vervollständige die Tabellen zu proportionalen Zuordnungen.',l:'l2',pts:'6 P.',tip:'Suche den Wert für 1 Stück. Teile dazu den Preis (oder die Masse) durch die Stückzahl.',
  gen:()=>({a:propTab(),b:priceTab()}),

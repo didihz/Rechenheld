@@ -377,7 +377,7 @@ ter:{name:'Terme',sym:'3x',col:'#0c8599',heft:'Modul 8.2',grp:'89',
    const a=R(2,7),c=R(2,7);return Tm(`Fasse zusammen: ${a}${v} + ${c}${v} =`,a+c,0,v,[[a*c,0],[a+c+1,0],[a+c-1,0],[a+c+2,0]])}
   if(l==2){const t=P(['zus','zus2','wert']);
    if(t=='wert'){const a=R(2,6),b=R(1,9),x=-R(1,5);return N(`Berechne ${a}x − ${b} für x = ${f(x)}.`,a*x-b,'',[-a*x-b,a*x+b,a+x-b])}
-   if(t=='zus'){const a=R(4,9),c=R(1,a-1),d=R(2,6);return Tm(`Fasse zusammen: ${a}${v} − ${c}${v} + ${d}${v} =`,a-c+d,0,v,[[a+c+d,0],[a-c-d,0],[a-c+d+1,0]])}
+   if(t=='zus'){const a=R(4,9),c=R(2,a-1),d=R(2,6);return Tm(`Fasse zusammen: ${a}${v} − ${c}${v} + ${d}${v} =`,a-c+d,0,v,[[a+c+d,0],[a-c-d,0],[a-c+d+1,0]])}
    const a=R(2,8),b=R(3,9),c=R(2,7),d=R(1,b-1);return Tm(`Fasse zusammen: ${a}${v} + ${b} + ${c}${v} − ${d} =`,a+c,b-d,v,[[a+c+b-d,0],[a+c,b+d],[a+b,c-d],[a+c,d-b]])}
   const t=P(['kl1','kl2','kl3']);
   if(t=='kl1'){const k=R(2,9),b=R(1,9);return Tm(`Löse die Klammer auf: ${k}(${v} + ${b}) =`,k,k*b,v,[[k,b],[1,k*b],[k+1,k*b]])}
@@ -391,7 +391,7 @@ gle:{name:'Gleichungen',sym:'x=',col:'#5f3dc4',heft:'Modul 8.2',grp:'89',
    if(t=='sub')return N(`x − ${a} = ${s} &nbsp;→ x =`,s+a,'',[Math.abs(s-a),s]);
    const k=R(2,9);return N(`${k}x = ${k*s} &nbsp;→ x =`,s,'',[k*s-k,k*s*k,s+k])}
   if(l==2){const k=R(2,9),b=R(1,20);return Math.random()<.5?N(`${k}x + ${b} = ${k*s+b} &nbsp;→ x =`,s,'',[s+1,k*s,rd((k*s+2*b)/k,2)]):N(`${k}x − ${b} = ${k*s-b} &nbsp;→ x =`,s,'',[s-1,k*s,rd((k*s-2*b)/k,2)])}
-  if(Math.random()<.5){const a=R(3,9),c=R(1,a-1),b=R(-10,10),d=(a-c)*s+b;return N(`${a}x${sg(b)} = ${c}x${sg(d)} &nbsp;→ x =`,s,'',[-s,s+1,rd((d-b)/(a+c),2)])}
+  if(Math.random()<.5){const a=R(3,9),c=R(2,a-1),b=R(-10,10),d=(a-c)*s+b;return N(`${a}x${sg(b)} = ${c}x${sg(d)} &nbsp;→ x =`,s,'',[-s,s+1,rd((d-b)/(a+c),2)])}
   const k=R(2,6),b=R(1,8);return N(`${k}(x + ${b}) = ${f(k*(s+b))} &nbsp;→ x =`,s,'',[s+b,rd(k*(s+b)/k,2)+b,s-1])}},
 zin:{name:'Zinsrechnung',sym:'Z',col:'#e67700',heft:'Modul 8.3',grp:'89',
  ex:`<b>Zinsen für 1 Jahr:</b> Z = K · p : 100 &nbsp;· 800 € zu 3 % → 800 · 3 : 100 = <b>24 €</b><br><b>Für Monate:</b> Z = K · p : 100 · m : 12 &nbsp;· K = Kapital, p = Zinssatz`,
@@ -452,8 +452,10 @@ function grpHead(k){const ks=Object.keys(T),i=ks.indexOf(k),g=T[k].grp||'57';if(
 function mcOpts(t){const o=[t.ah];
  if(t.chk.t=='num'){const v=t.chk.v,st=Number.isInteger(v)?(Math.abs(v)>=100?10:1):(Math.abs(rd(v*10)-v*10)>1e-9?0.01:0.1);
   for(const x of [...(t.distV||[]),v+st,v-st,v*10,v/10,v+2*st,v-2*st,v+5*st]){if(o.length>=4)break;if(!isFinite(x))continue;const xr=rd(x,5);if(v>0&&xr<0)continue;const h=t.money?fm(xr)+' €':f(xr,5)+(t.unit?' '+t.unit:'');if(!o.includes(h))o.push(h)}}
- else{for(const h of t.distH||[]){if(o.length>=4)break;if(!o.includes(h))o.push(h)}
-  if(t.frac){let k=1;while(o.length<4&&k<6){const h=FH(t.chk.n+k,t.chk.d+k%2);if(!o.includes(h))o.push(h);k++}}}
+ else{/* gleicher Wert wie die Lösung (2/4 neben 1/2) wäre auch richtig: nur beim Kürzen als falsche Antwort erlaubt */
+  const gl=h=>{const m=t.frac&&!t.chk.red&&h.match(/>(-?\d+)<\/span><span>(-?\d+)</);return m?m[1]*t.chk.d==t.chk.n*m[2]:false};
+  for(const h of t.distH||[]){if(o.length>=4)break;if(!o.includes(h)&&!gl(h))o.push(h)}
+  if(t.frac){let k=1;while(o.length<4&&k<6){const h=FH(t.chk.n+k,t.chk.d+k%2);if(!o.includes(h)&&!gl(h))o.push(h);k++}}}
  return sh(o)}
 
 function parse(s){s=s.trim().toLowerCase().replace(/[−–]/g,'-').replace(/[a-zäöü²³€°%]/g,'').replace(/\s/g,'');

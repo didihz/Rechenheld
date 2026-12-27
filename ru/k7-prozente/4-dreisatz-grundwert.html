@@ -100,6 +100,7 @@
 <p class="footer" id="foot"></p>
 
 <script>
+const komma=x=>String(x).replace('.',',');
 // Dreisatz Grundwert:
 // Spalten: % | Einheit
 // Zeile 1: p%  | W    ← vorausgefüllt (p und W gegeben)
@@ -221,14 +222,14 @@ function renderTable(card,a){
   // Zeile 1: p% | W  (beide vorausgefüllt – gegeben)
   const r1=document.createElement('tr'); r1.className='row-given';
   const r1c1=document.createElement('td');
-  r1c1.innerHTML=`<div class="cell-fixed highlight">${a.p} %</div>`;
+  r1c1.innerHTML=`<div class="cell-fixed highlight">${komma(a.p)} %</div>`;
   const r1c2=document.createElement('td');
-  r1c2.innerHTML=`<div class="cell-fixed highlight">${a.W}</div>`;
+  r1c2.innerHTML=`<div class="cell-fixed highlight">${komma(a.W)}</div>`;
   r1.appendChild(r1c1); r1.appendChild(r1c2);
   tbody.appendChild(r1);
 
   // Pfeil ÷p
-  addArrow(tbody, `÷ ${a.p}`, `÷ ${a.p}`);
+  addArrow(tbody, `÷ ${komma(a.p)}`, `÷ ${komma(a.p)}`);
 
   // Zeile 2: 1% | W/p  (Schüler füllt aus)
   const step=Math.round((a.W/a.p)*100000)/100000;
@@ -335,9 +336,9 @@ function checkTable(){
       <div class="res-box ok">
         <div class="t">✓ Perfekt! Tabelle vollständig richtig!</div>
         <div class="c">
-          ${a.p}% → ${a.W} &nbsp;÷${a.p}→&nbsp; 1% → <strong>${stepDisp}</strong> &nbsp;·100→&nbsp; 100% → <strong>${a.G} ${a.einheit}</strong>
+          ${komma(a.p)}% → ${komma(a.W)} &nbsp;÷${komma(a.p)}→&nbsp; 1% → <strong>${stepDisp}</strong> &nbsp;·100→&nbsp; 100% → <strong>${komma(a.G)} ${a.einheit}</strong>
         </div>
-        <div class="antwort">Antwortsatz: <strong>Wenn ${a.p}% gleich ${a.W} ${a.einheit} sind, beträgt der Grundwert ${a.G} ${a.einheit}.</strong></div>
+        <div class="antwort">Antwortsatz: <strong>Wenn ${komma(a.p)}% gleich ${komma(a.W)} ${a.einheit} sind, beträgt der Grundwert ${komma(a.G)} ${a.einheit}.</strong></div>
         ${idx<AUF.length-1
           ?`<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`
           :`<div class="all-done">🎉 Alle 10 Aufgaben geschafft!</div>`}
@@ -346,9 +347,9 @@ function checkTable(){
     const stepDisp=Number.isInteger(step)?step:step.toString().replace('.',',');
     let msgs=[];
     if(!okA1) msgs.push(`Zeile 2, Spalte %: Hier steht <strong>1</strong> (ein Prozent).`);
-    if(!okB1) msgs.push(`Zeile 2, Spalte Wert: Hier steht <strong>${stepDisp}</strong> (= ${a.W} ÷ ${a.p}).`);
+    if(!okB1) msgs.push(`Zeile 2, Spalte Wert: Hier steht <strong>${stepDisp}</strong> (= ${komma(a.W)} ÷ ${komma(a.p)}).`);
     if(!okA2) msgs.push(`Zeile 3, Spalte %: Hier steht <strong>100</strong> (der Grundwert entspricht 100%).`);
-    if(!okB2) msgs.push(`Zeile 3, Spalte Wert: Hier steht <strong>${a.G}</strong> (= ${stepDisp} · 100).`);
+    if(!okB2) msgs.push(`Zeile 3, Spalte Wert: Hier steht <strong>${komma(a.G)}</strong> (= ${stepDisp} · 100).`);
 
     let html=`<div class="alert red" style="margin-top:12px">
       ${msgs.map(m=>`<div style="margin-bottom:4px">🔸 ${m}</div>`).join('')}
@@ -357,9 +358,9 @@ function checkTable(){
       html+=`<button class="btn-hint" onclick="showSol()">Lösungsweg einblenden</button>`;
     } else {
       html+=`<div class="sol-box">
-        ${a.p}% → ${a.W} ${a.einheit}<br>
-        ÷ ${a.p}: 1% → <strong>${stepDisp} ${a.einheit}</strong><br>
-        · 100: 100% → <strong>${a.G} ${a.einheit}</strong>
+        ${komma(a.p)}% → ${komma(a.W)} ${a.einheit}<br>
+        ÷ ${komma(a.p)}: 1% → <strong>${stepDisp} ${a.einheit}</strong><br>
+        · 100: 100% → <strong>${komma(a.G)} ${a.einheit}</strong>
       </div>`;
     }
     resDiv.innerHTML=html;

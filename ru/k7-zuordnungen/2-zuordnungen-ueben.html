@@ -279,7 +279,7 @@ M.push({ id:"messwerte", level:"basis", title:"Messwerte in die Tabelle", short:
   },
   render(t){
     const hrs = t.temps.map((_,i)=>t.start+i*t.step);
-    return `<p class="task-text">Die Klasse misst ab <b>${t.start} Uhr</b> alle <b>${t.step===1?"Stunde":"2 Stunden"}</b> die Temperatur. Sie schreibt auf: <b>${t.temps.map(x=>x+" °C").join("; ")}</b>. Trage die Werte in die Tabelle ein.</p>
+    return `<p class="task-text">Die Klasse misst ab <b>${t.start} Uhr</b> <b>${t.step===1?"jede Stunde":"alle 2 Stunden"}</b> die Temperatur. Sie schreibt auf: <b>${t.temps.map(x=>x+" °C").join("; ")}</b>. Trage die Werte in die Tabelle ein.</p>
       <div class="tbl-wrap"><table class="wt"><tr><th>Uhrzeit (h)</th>${hrs.map((h,i)=>`<td>${i?inp(h):h}</td>`).join("")}</tr>
       <tr><th>Temperatur (°C)</th>${t.temps.map((x,i)=>`<td>${i?inp(x):x}</td>`).join("")}</tr></table></div>`;
   },

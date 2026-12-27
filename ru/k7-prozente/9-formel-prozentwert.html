@@ -62,6 +62,7 @@
 <p class="footer" id="foot"></p>
 
 <script>
+const komma=x=>String(x).replace('.',',');
 const AUF=[
   {text:"Ein Baby-Eichhörnchen hat 400 Nüsse vergraben und 25% davon nicht wiedergefunden. Wie viele Nüsse blieben unentdeckt?",G:400,p:25,W:100,e:"Nüsse"},
   {text:"Melanie hat eine Trefferquote von 80% beim Elfmeterschießen. Im Training soll sie 20 Elfmeter schießen. Mit wie vielen Toren kann sie rechnen?",G:20,p:80,W:16,e:"Tore"},
@@ -154,7 +155,7 @@ function render(){
 
     const fb=document.createElement('div');
     fb.className='formel-box';
-    fb.innerHTML=`<strong>Formel:</strong> W = G · p ÷ 100<br><span class="hl">Dreisatz:</span> 100% → ${a.G} ${a.e} &nbsp;|&nbsp; 1% → ${a.G/100} ${a.e} &nbsp;|&nbsp; ${a.p}% → ?`;
+    fb.innerHTML=`<strong>Formel:</strong> W = G · p ÷ 100<br><span class="hl">Dreisatz:</span> 100% → ${komma(a.G)} ${a.e} &nbsp;|&nbsp; 1% → ${komma(a.G/100)} ${a.e} &nbsp;|&nbsp; ${komma(a.p)}% → ?`;
     card.appendChild(fb);
 
     const row=document.createElement('div'); row.className='inp-row';
@@ -188,10 +189,10 @@ function checkAns(){
     gelöst.add(idx); render();
     const inpNeu=document.getElementById('inp'); inpNeu.value=inp.value; inpNeu.className='ok';
     const next=idx<AUF.length-1?`<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`:`<div class="all-done">🎉 Alle Aufgaben geschafft!</div>`;
-    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">W = ${a.G} · ${a.p} ÷ 100 = <strong>${a.W} ${a.e}</strong></div>${next}</div>`;
+    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">W = ${komma(a.G)} · ${komma(a.p)} ÷ 100 = <strong>${komma(a.W)} ${a.e}</strong></div>${next}</div>`;
   } else {
     inp.className='err';
-    res.innerHTML=`<div class="res-err">Nicht richtig. Tipp: W = ${a.G} · ${a.p} ÷ 100</div>`;
+    res.innerHTML=`<div class="res-err">Nicht richtig. Tipp: W = ${komma(a.G)} · ${komma(a.p)} ÷ 100</div>`;
   }
 }
 

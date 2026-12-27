@@ -693,8 +693,8 @@ const BODY_PROPS = {
   wuerfel:  { ecken:8, kanten:12, flaechen:6, beschreibung:'Ein Würfel hat 6 gleiche quadratische Flächen, 12 gleich lange Kanten und 8 Ecken.', netz:'6 Quadrate', alltagsbsp:'Spielwürfel, Zuckerwürfel' },
   quader:   { ecken:8, kanten:12, flaechen:6, beschreibung:'Ein Quader hat 6 rechteckige Flächen (gegenüberliegende sind gleich), 12 Kanten und 8 Ecken.', netz:'6 Rechtecke', alltagsbsp:'Schachtel, Buch, Mauerstein' },
   pyramide: { ecken:5, kanten:8, flaechen:5, beschreibung:'Eine quadratische Pyramide hat 1 quadratische Grundfläche, 4 dreieckige Seitenflächen, 8 Kanten und 5 Ecken.', netz:'1 Quadrat + 4 Dreiecke', alltagsbsp:'Cheops-Pyramide in Ägypten' },
-  zylinder: { ecken:0, kanten:0, flaechen:3, beschreibung:'Ein Zylinder hat 2 kreisförmige Flächen oben und unten sowie 1 gebogene Mantelfläche. Er hat keine Ecken und keine Kanten.', netz:'2 Kreise + 1 Rechteck', alltagsbsp:'Dose, Rolle Toilettenpapier' },
-  kegel:    { ecken:1, kanten:0, flaechen:2, beschreibung:'Ein Kegel hat 1 kreisförmige Grundfläche, 1 gebogene Mantelfläche und 1 Spitze (Ecke).', netz:'1 Kreis + 1 Kreissektor', alltagsbsp:'Eiswaffel, Verkehrskegel' },
+  zylinder: { ecken:0, kanten:2, flaechen:3, beschreibung:'Ein Zylinder hat 2 kreisförmige Flächen oben und unten sowie 1 gebogene Mantelfläche. Er hat keine Ecken, aber 2 gebogene Kanten.', netz:'2 Kreise + 1 Rechteck', alltagsbsp:'Dose, Rolle Toilettenpapier' },
+  kegel:    { ecken:1, kanten:1, flaechen:2, beschreibung:'Ein Kegel hat 1 kreisförmige Grundfläche, 1 gebogene Mantelfläche, 1 gebogene Kante und 1 Spitze (Ecke).', netz:'1 Kreis + 1 Kreissektor', alltagsbsp:'Eiswaffel, Verkehrskegel' },
   kugel:    { ecken:0, kanten:0, flaechen:1, beschreibung:'Eine Kugel hat keine Ecken, keine Kanten und 1 gebogene Oberfläche. Jeder Punkt auf der Oberfläche ist gleich weit vom Mittelpunkt entfernt.', netz:'—', alltagsbsp:'Fußball, Orange, Globus' },
   prisma:   { ecken:6, kanten:9, flaechen:5, beschreibung:'Ein dreieckiges Prisma hat 2 dreieckige Flächen und 3 rechteckige Seitenflächen. Es hat 9 Kanten und 6 Ecken.', netz:'2 Dreiecke + 3 Rechtecke', alltagsbsp:'Toblerone-Verpackung, Prisma in Physik' },
 };
@@ -704,7 +704,7 @@ const QUIZ_EASY = [
   { q:'Welcher Körper hat keine Ecken und keine Kanten?', o:['Würfel','Zylinder','Kugel','Pyramide'], a:2 },
   { q:'Wie nennt man die „Ränder" eines Körpers, wo zwei Flächen zusammentreffen?', o:['Ecken','Kanten','Flächen','Netze'], a:1 },
   { q:'Was ist ein Netz eines Körpers?', o:['Eine Zeichnung eines Körpers','Das Auseinandergefaltete eines Körpers als flache Figur','Eine Liste der Eigenschaften','Eine Art Gitter'], a:1 },
-  { q:'Welcher Körper hat nur kreisförmige Flächen?', o:['Kegel','Zylinder','Kugel','Prisma'], a:1 },
+  { q:'Welcher Körper hat genau zwei kreisförmige Flächen?', o:['Kegel','Zylinder','Kugel','Prisma'], a:1 },
   { q:'Wie viele Ecken hat ein Quader?', o:['4','6','8','12'], a:2 },
 ];
 
@@ -723,8 +723,8 @@ const QUIZ_HARD = [
   { q:'Zwei Geraden stehen im rechten Winkel (90°) zueinander. Wie nennt man diese Beziehung?', o:['Parallel','Senkrecht','Spiegelgleich','Kongruent'], a:1 },
   { q:'Das Netz eines Körpers besteht aus 2 Dreiecken und 3 Rechtecken. Um welchen Körper handelt es sich?', o:['Pyramide','Quader','Prisma (dreieckig)','Würfel'], a:2 },
   { q:'Mein Netz besteht aus 6 Quadraten. Welcher Körper bin ich?', o:['Quader','Würfel','Prisma','Pyramide'], a:1 },
-  { q:'Welche Körper haben keine Kanten?', o:['Würfel und Quader','Zylinder und Kegel','Kugel und Zylinder','Kugel und Kegel'], a:1, explanation:'Kugel: 0 Kanten. Zylinder: In manchen Definitionen 2 Kreiskanten, aber keine scharfen Kanten. Frage bezieht sich auf Kugel (0) und Kegel (0 scharfe Kanten).' },
-  { q:'Ein Körper hat genau 1 Ecke (Spitze), keine scharfen Kanten und 2 Flächen. Was ist er?', o:['Pyramide','Zylinder','Kegel','Prisma'], a:2 },
+  { q:'Welcher Körper hat genau 2 gebogene Kanten?', o:['Würfel','Zylinder','Kugel','Kegel'], a:1, explanation:'Beim Zylinder trifft die Mantelfläche oben und unten auf einen Kreis. Das sind 2 gebogene Kanten. Der Kegel hat nur 1, die Kugel keine.' },
+  { q:'Ein Körper hat genau 1 Spitze, 1 gebogene Kante und 2 Flächen. Was ist er?', o:['Pyramide','Zylinder','Kegel','Prisma'], a:2 },
 ];
 
 const VOCAB = {

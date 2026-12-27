@@ -36,7 +36,7 @@ function zgSVG(lo,hi,step,every,marks,pts){const W=600,x0=24,x1=576,X=v=>x0+(v-l
 // ---------- Generatoren: liefern {q, a, art:'num'|'wahl'|'ordne', o, tip, weg}
 const G={
  vorzeichen(){const L=[['Es ist {n} Grad unter null.',-1,'°C'],['Es ist {n} Grad über null.',1,'°C'],['Auf dem Konto sind {n} € Schulden.',-1,'€'],['Oma überweist dir {n} €.',1,'€'],['Der Taucher ist {n} m unter Wasser.',-1,'m'],['Das Flugzeug fliegt {n} m über dem Boden.',1,'m'],['Der Aufzug hält im {n}. Untergeschoss.',-1,''],['Der Preis sinkt um {n} €.',-1,'€'],['Die Temperatur steigt um {n} Grad.',1,'°C'],['Du hast {n} € Guthaben.',1,'€']];
-  const [t,s,e]=PICK(L),n=t.includes('Untergeschoss')?R(1,5):R(2,60);const r=Z(s*n,true)+(e?' '+e:''),f=Z(-s*n,true)+(e?' '+e:'');
+  const [t,s,e]=PICK(L),n=t.includes('Untergeschoss')?R(1,5):e==='°C'?R(2,30):R(2,60);const r=Z(s*n,true)+(e?' '+e:''),f=Z(-s*n,true)+(e?' '+e:'');
   return{q:`<p class="gr">${t.replace('{n}',n)}</p><p>Welche Zahl passt?</p>`,art:'wahl',o:MIX([r,f]),a:r,tip:'Unter null, Schulden, sinken, nach unten → <b>Minus</b>.',weg:`${t.replace('{n}',n)} → <b>${r}</b>`};},
  thermometer(){const v=R(-10,14)*2;return{q:`<div class="mitte">${thermoSVG(v)}</div><p>Welche Temperatur zeigt das Thermometer? (in °C)</p>`,art:'num',a:v,tip:'Ein kleiner Strich = 2 Grad. Zähle von der nächsten Zehnerzahl aus.',weg:`Die Säule endet bei <b>${Z(v)} °C</b>.`};},
  ablesen(){const v=R(-10,10);return{q:zgSVG(-10,10,1,1,[['?',v]])+'<p>Welche Zahl zeigt der Pfeil?</p>',art:'num',a:v,tip:'Zeig auf die 0. Zähle die Striche bis zum Pfeil. Links von 0 → Minus.',weg:`Der Pfeil steht ${Math.abs(v)} Striche ${v<0?'links':'rechts'} von 0 → <b>${Z(v)}</b>`};},

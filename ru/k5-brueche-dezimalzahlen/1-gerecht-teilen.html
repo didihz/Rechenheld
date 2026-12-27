@@ -182,7 +182,7 @@ const formFuer=n=>wahl(n===4?['k','s','r2']:n===6?['k','s','r2']:n===8?['k','s',
 /* ---------- Die elf Aufgaben ---------- */
 const AUFGABEN=[
 {id:'gerecht-teilen',titel:'Gerecht teilen',sub:'Brich die Schokolade',st:1,heft:'Kapitel 1, Entdecke und Aufgabe 1.6',bild:()=>schoko([3,6,9]),runden:6,
- neu(c){c.n=[2,4,3,6];c.b=mische([1,0]).map(g=>({g,s:wahl(g?[[4,4,4],[3,3,3,3],[6,6]]:[[3,3,6],[2,5,5],[2,2,8],[3,3,2,4]])}))},
+ neu(c){c.n=[2,4,3,6];c.b=mische([1,0]).map(g=>({g,s:wahl(g?[[4,4,4],[3,3,3,3],[6,6]]:[[3,3,6],[2,5,5],[2,2,8],[2,3,3,4]])}))},
  runde(c,nr,el,frage){
    if(nr<4){const n=c.n[nr],s=new Set(),d=neu('div','bildfeld');el.append(d);
      frage(`Teile gerecht für ${n} Kinder.`);

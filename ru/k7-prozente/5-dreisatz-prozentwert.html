@@ -115,6 +115,7 @@
 <p class="footer" id="foot"></p>
 
 <script>
+const komma=x=>String(x).replace('.',',');
 const AUF = [
   { text: "Ein Baby-Eichhörnchen hat 400 Nüsse vergraben und 25% davon nicht wiedergefunden. Wie viele Nüsse blieben unentdeckt?",
     G: 400, p: 25, W: 100, col1: "%", col2: "Anzahl Nüsse",
@@ -258,7 +259,7 @@ function renderTable(card, a){
   const r1c1 = document.createElement('td');
   r1c1.innerHTML = `<div class="cell-fixed">100 %</div>`;
   const r1c2 = document.createElement('td');
-  r1c2.innerHTML = `<div class="cell-fixed highlight">${a.G}</div>`;
+  r1c2.innerHTML = `<div class="cell-fixed highlight">${komma(a.G)}</div>`;
   r1.appendChild(r1c1); r1.appendChild(r1c2);
   tbody.appendChild(r1);
 
@@ -282,7 +283,7 @@ function renderTable(card, a){
   // Pfeil ·p
   const ar2 = document.createElement('tr'); ar2.className='arrow-row';
   const ar2td = document.createElement('td'); ar2td.colSpan=2;
-  ar2td.innerHTML = `↓ · ${a.p} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓ · ${a.p}`;
+  ar2td.innerHTML = `↓ · ${komma(a.p)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓ · ${komma(a.p)}`;
   ar2.appendChild(ar2td);
   tbody.appendChild(ar2);
 
@@ -301,7 +302,7 @@ function renderTable(card, a){
   // Hint under table
   const hint2 = el('div');
   hint2.style.cssText='font-size:12px;color:#475569;margin-top:8px';
-  hint2.innerHTML=`Tipp: Zeile 2 = 1%, Zeile 3 = ${a.p}% (der Prozentsatz aus der Aufgabe)`;
+  hint2.innerHTML=`Tipp: Zeile 2 = 1%, Zeile 3 = ${komma(a.p)}% (der Prozentsatz aus der Aufgabe)`;
   wrap.appendChild(hint2);
 
   card.appendChild(wrap);
@@ -378,9 +379,9 @@ function checkTable(){
       <div class="res-box ok">
         <div class="t">✓ Perfekt! Tabelle vollständig richtig!</div>
         <div class="c">
-          100% → <strong>${a.G}</strong> &nbsp;÷100→&nbsp; 1% → <strong>${stepDisplay}</strong> &nbsp;·${a.p}→&nbsp; ${a.p}% → <strong>${a.W} ${a.einheit}</strong>
+          100% → <strong>${komma(a.G)}</strong> &nbsp;÷100→&nbsp; 1% → <strong>${stepDisplay}</strong> &nbsp;·${komma(a.p)}→&nbsp; ${komma(a.p)}% → <strong>${komma(a.W)} ${a.einheit}</strong>
         </div>
-        <div class="antwort">Antwortsatz: <strong>${a.p}% von ${a.G} sind ${a.W} ${a.einheit}.</strong></div>
+        <div class="antwort">Antwortsatz: <strong>${komma(a.p)}% von ${komma(a.G)} sind ${komma(a.W)} ${a.einheit}.</strong></div>
         ${idx < AUF.length-1
           ? `<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`
           : `<div class="all-done">🎉 Alle 10 Aufgaben geschafft!</div>`}
@@ -390,10 +391,10 @@ function checkTable(){
     if(!okP1) msgs.push('Zeile 2, Spalte %: Hier steht <strong>1</strong> (ein Prozent).');
     if(!okV1) {
       const stepDisplay = Number.isInteger(step) ? step : step.toString().replace('.',',');
-      msgs.push(`Zeile 2, Spalte Wert: Hier steht <strong>${stepDisplay}</strong> (= ${a.G} ÷ 100).`);
+      msgs.push(`Zeile 2, Spalte Wert: Hier steht <strong>${stepDisplay}</strong> (= ${komma(a.G)} ÷ 100).`);
     }
-    if(!okPP) msgs.push(`Zeile 3, Spalte %: Hier steht <strong>${a.p}</strong> (der Prozentsatz aus der Aufgabe).`);
-    if(!okW)  msgs.push(`Zeile 3, Spalte Wert: Hier steht <strong>${a.W}</strong> (= ${step} · ${a.p}).`);
+    if(!okPP) msgs.push(`Zeile 3, Spalte %: Hier steht <strong>${komma(a.p)}</strong> (der Prozentsatz aus der Aufgabe).`);
+    if(!okW)  msgs.push(`Zeile 3, Spalte Wert: Hier steht <strong>${komma(a.W)}</strong> (= ${komma(step)} · ${komma(a.p)}).`);
     resDiv.innerHTML = `<div class="alert red" style="margin-top:12px">
       ${msgs.map(m=>`<div style="margin-bottom:4px">🔸 ${m}</div>`).join('')}
     </div>`;

@@ -360,8 +360,10 @@ dri:{name:'Dreiecke',sym:'△',col:'#1d4e89',heft:'14',
 function mcOpts(t){const o=[t.ah];
  if(t.chk.t=='num'){const v=t.chk.v,st=Number.isInteger(v)?(Math.abs(v)>=100?10:1):(Math.abs(rd(v*10)-v*10)>1e-9?0.01:0.1);
   for(const x of [...(t.distV||[]),v+st,v-st,v*10,v/10,v+2*st,v-2*st,v+5*st]){if(o.length>=4)break;if(!isFinite(x))continue;const xr=rd(x,5);if(v>0&&xr<0)continue;const h=t.money?fm(xr)+' €':f(xr,5)+(t.unit?' '+t.unit:'');if(!o.includes(h))o.push(h)}}
- else{for(const h of t.distH||[]){if(o.length>=4)break;if(!o.includes(h))o.push(h)}
-  if(t.frac){let k=1;while(o.length<4&&k<6){const h=FH(t.chk.n+k,t.chk.d+k%2);if(!o.includes(h))o.push(h);k++}}}
+ else{/* gleicher Wert wie die Lösung (2/4 neben 1/2) wäre auch richtig: nur beim Kürzen als falsche Antwort erlaubt */
+  const gl=h=>{const m=t.frac&&!t.chk.red&&h.match(/>(-?\d+)<\/span><span>(-?\d+)</);return m?m[1]*t.chk.d==t.chk.n*m[2]:false};
+  for(const h of t.distH||[]){if(o.length>=4)break;if(!o.includes(h)&&!gl(h))o.push(h)}
+  if(t.frac){let k=1;while(o.length<4&&k<6){const h=FH(t.chk.n+k,t.chk.d+k%2);if(!o.includes(h)&&!gl(h))o.push(h);k++}}}
  return sh(o)}
 
 function parse(s){s=s.trim().toLowerCase().replace(/[−–]/g,'-').replace(/[a-zäöü²³€°%]/g,'').replace(/\s/g,'');

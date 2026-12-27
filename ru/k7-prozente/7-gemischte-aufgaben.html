@@ -145,6 +145,7 @@
 <p class="score" id="foot"></p>
 
 <script>
+const komma=x=>String(x).replace('.',',');
 // Typ: 'W' = Prozentwert gesucht, 'p' = Prozentsatz gesucht, 'G' = Grundwert gesucht
 const AUF = [
   // Prozentwert
@@ -287,27 +288,27 @@ function renderTable(card,a){
 
   if(a.typ==='W'){
     // Zeile1: 100% | G (vorausgefüllt)
-    addFixed(tbody,'row-given', `100 %`,'colA', `${a.G}`,'colB');
+    addFixed(tbody,'row-given', `100 %`,'colA', `${komma(a.G)}`,'colB');
     addArrow(tbody,`÷ 100`,`÷ 100`);
     // Zeile2: 1% | G/100 (Schüler)
     const step=Math.round((a.G/100)*10000)/10000;
     addInputs(tbody,'row-calc','i_a1','i_b1');
-    addArrow(tbody,`· ${a.p}`,`· ${a.p}`);
+    addArrow(tbody,`· ${komma(a.p)}`,`· ${komma(a.p)}`);
     // Zeile3: p% | W (gesucht)
     addInputs(tbody,'row-result','i_a2','i_b2',true);
   } else if(a.typ==='p'){
     // Zeile1: G | 100% (vorausgefüllt)
-    addFixed(tbody,'row-given', `${a.G}`,'colB', `100 %`,'colA');
-    addArrow(tbody,`÷ ${a.G}`,`÷ ${a.G}`);
+    addFixed(tbody,'row-given', `${komma(a.G)}`,'colB', `100 %`,'colA');
+    addArrow(tbody,`÷ ${komma(a.G)}`,`÷ ${komma(a.G)}`);
     // Zeile2: 1 | 100/G (Schüler)
     addInputs(tbody,'row-calc','i_a1','i_b1');
-    addArrow(tbody,`· ${a.W}`,`· ${a.W}`);
+    addArrow(tbody,`· ${komma(a.W)}`,`· ${komma(a.W)}`);
     // Zeile3: W | p% (gesucht)
     addInputs(tbody,'row-result','i_a2','i_b2',true);
   } else { // G
     // Zeile1: p% | W (beide vorausgefüllt)
-    addFixed(tbody,'row-given', `${a.p} %`,'colA', `${a.W}`,'colB');
-    addArrow(tbody,`÷ ${a.p}`,`÷ ${a.p}`);
+    addFixed(tbody,'row-given', `${komma(a.p)} %`,'colA', `${komma(a.W)}`,'colB');
+    addArrow(tbody,`÷ ${komma(a.p)}`,`÷ ${komma(a.p)}`);
     // Zeile2: 1% | W/p (Schüler)
     addInputs(tbody,'row-calc','i_a1','i_b1');
     addArrow(tbody,'· 100','· 100');
@@ -319,8 +320,8 @@ function renderTable(card,a){
 
   // Tipp
   const hint2=el('div'); hint2.style.cssText='font-size:12px;color:#334155;margin-top:8px';
-  if(a.typ==='W') hint2.innerHTML=`Tipp: 1%-Zeile = G÷100 · Ergebniszeile = ${a.p}%`;
-  else if(a.typ==='p') hint2.innerHTML=`Tipp: 1-Stück-Zeile = 100÷${a.G}% · Ergebniszeile = ${a.W} Stück`;
+  if(a.typ==='W') hint2.innerHTML=`Tipp: 1%-Zeile = G÷100 · Ergebniszeile = ${komma(a.p)}%`;
+  else if(a.typ==='p') hint2.innerHTML=`Tipp: 1-Stück-Zeile = 100÷${komma(a.G)}% · Ergebniszeile = ${komma(a.W)} Stück`;
   else hint2.innerHTML=`Tipp: 1%-Zeile = W÷p · Ergebniszeile = 100%`;
   wrap.appendChild(hint2); card.appendChild(wrap);
 
@@ -402,11 +403,11 @@ function checkTable(){
     okB2=!isNaN(vB2)&&Math.abs(vB2-a.W)<=tol(a.W);
     const sd=disp(step);
     if(!okA1) msgs.push(`Zeile 2, Spalte %: Hier steht <strong>1</strong> (ein Prozent).`);
-    if(!okB1) msgs.push(`Zeile 2, Spalte Wert: <strong>${sd}</strong> (= ${a.G} ÷ 100).`);
-    if(!okA2) msgs.push(`Zeile 3, Spalte %: <strong>${a.p}</strong> (Prozentsatz aus der Aufgabe).`);
-    if(!okB2) msgs.push(`Zeile 3, Spalte Wert: <strong>${a.W}</strong> (= ${sd} · ${a.p}).`);
-    zusammenfassung=`100% → ${a.G} &nbsp;÷100→&nbsp; 1% → <strong>${sd}</strong> &nbsp;·${a.p}→&nbsp; ${a.p}% → <strong>${a.W} ${a.einheit}</strong>`;
-    antwortsatz=`${a.p}% von ${a.G} sind <strong>${a.W} ${a.einheit}</strong>.`;
+    if(!okB1) msgs.push(`Zeile 2, Spalte Wert: <strong>${sd}</strong> (= ${komma(a.G)} ÷ 100).`);
+    if(!okA2) msgs.push(`Zeile 3, Spalte %: <strong>${komma(a.p)}</strong> (Prozentsatz aus der Aufgabe).`);
+    if(!okB2) msgs.push(`Zeile 3, Spalte Wert: <strong>${komma(a.W)}</strong> (= ${sd} · ${komma(a.p)}).`);
+    zusammenfassung=`100% → ${komma(a.G)} &nbsp;÷100→&nbsp; 1% → <strong>${sd}</strong> &nbsp;·${komma(a.p)}→&nbsp; ${komma(a.p)}% → <strong>${komma(a.W)} ${a.einheit}</strong>`;
+    antwortsatz=`${komma(a.p)}% von ${komma(a.G)} sind <strong>${komma(a.W)} ${a.einheit}</strong>.`;
 
   } else if(a.typ==='p'){
     step=Math.round((100/a.G)*10000)/10000;
@@ -416,11 +417,11 @@ function checkTable(){
     okB2=!isNaN(vB2)&&Math.abs(vB2-a.p)<=tol(a.p);
     const sd=disp(step);
     if(!okA1) msgs.push(`Zeile 2, Spalte Anzahl: <strong>1</strong> (ein einzelnes Stück).`);
-    if(!okB1) msgs.push(`Zeile 2, Spalte %: <strong>${sd}</strong> (= 100 ÷ ${a.G}).`);
-    if(!okA2) msgs.push(`Zeile 3, Spalte Anzahl: <strong>${a.W}</strong> (aus der Aufgabe).`);
-    if(!okB2) msgs.push(`Zeile 3, Spalte %: <strong>${a.p}</strong> (= ${sd} · ${a.W}).`);
-    zusammenfassung=`${a.G} → 100% &nbsp;÷${a.G}→&nbsp; 1 → <strong>${sd}%</strong> &nbsp;·${a.W}→&nbsp; ${a.W} → <strong>${a.p}%</strong>`;
-    antwortsatz=`${a.W} von ${a.G} entsprechen <strong>${a.p}%</strong>.`;
+    if(!okB1) msgs.push(`Zeile 2, Spalte %: <strong>${sd}</strong> (= 100 ÷ ${komma(a.G)}).`);
+    if(!okA2) msgs.push(`Zeile 3, Spalte Anzahl: <strong>${komma(a.W)}</strong> (aus der Aufgabe).`);
+    if(!okB2) msgs.push(`Zeile 3, Spalte %: <strong>${komma(a.p)}</strong> (= ${sd} · ${komma(a.W)}).`);
+    zusammenfassung=`${komma(a.G)} → 100% &nbsp;÷${komma(a.G)}→&nbsp; 1 → <strong>${sd}%</strong> &nbsp;·${komma(a.W)}→&nbsp; ${komma(a.W)} → <strong>${komma(a.p)}%</strong>`;
+    antwortsatz=`${komma(a.W)} von ${komma(a.G)} entsprechen <strong>${komma(a.p)}%</strong>.`;
 
   } else { // G
     step=Math.round((a.W/a.p)*100000)/100000;
@@ -430,11 +431,11 @@ function checkTable(){
     okB2=!isNaN(vB2)&&Math.abs(vB2-a.G)<=tol(a.G);
     const sd=disp(step);
     if(!okA1) msgs.push(`Zeile 2, Spalte %: <strong>1</strong> (ein Prozent).`);
-    if(!okB1) msgs.push(`Zeile 2, Spalte Wert: <strong>${sd}</strong> (= ${a.W} ÷ ${a.p}).`);
+    if(!okB1) msgs.push(`Zeile 2, Spalte Wert: <strong>${sd}</strong> (= ${komma(a.W)} ÷ ${komma(a.p)}).`);
     if(!okA2) msgs.push(`Zeile 3, Spalte %: <strong>100</strong> (Grundwert = 100%).`);
-    if(!okB2) msgs.push(`Zeile 3, Spalte Wert: <strong>${a.G}</strong> (= ${sd} · 100).`);
-    zusammenfassung=`${a.p}% → ${a.W} &nbsp;÷${a.p}→&nbsp; 1% → <strong>${sd}</strong> &nbsp;·100→&nbsp; 100% → <strong>${a.G} ${a.einheit}</strong>`;
-    antwortsatz=`Wenn ${a.p}% gleich ${a.W} ${a.einheit} sind, beträgt der Grundwert <strong>${a.G} ${a.einheit}</strong>.`;
+    if(!okB2) msgs.push(`Zeile 3, Spalte Wert: <strong>${komma(a.G)}</strong> (= ${sd} · 100).`);
+    zusammenfassung=`${komma(a.p)}% → ${komma(a.W)} &nbsp;÷${komma(a.p)}→&nbsp; 1% → <strong>${sd}</strong> &nbsp;·100→&nbsp; 100% → <strong>${komma(a.G)} ${a.einheit}</strong>`;
+    antwortsatz=`Wenn ${komma(a.p)}% gleich ${komma(a.W)} ${a.einheit} sind, beträgt der Grundwert <strong>${komma(a.G)} ${a.einheit}</strong>.`;
   }
 
   setColor(fA1,okA1); setColor(fB1,okB1);

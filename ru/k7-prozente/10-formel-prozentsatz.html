@@ -64,6 +64,7 @@
 <p class="footer" id="foot"></p>
 
 <script>
+const komma=x=>String(x).replace('.',',');
 const AUF=[
   {text:"In einem Kinosaal sind 150 von 200 Plätzen belegt. Wie viel Prozent der Plätze sind besetzt?",G:200,W:150,p:75,e:"%"},
   {text:"In einer Klasse sind 25 Schülerinnen und Schüler. 21 haben die Hausaufgaben gemacht. Wie viel Prozent sind das?",G:25,W:21,p:84,e:"%"},
@@ -151,7 +152,7 @@ function render(){
 
     const fb=document.createElement('div');
     fb.className='formel-box';
-    fb.innerHTML=`<strong>Formel:</strong> p = W · 100 ÷ G<br><span class="hl">Dreisatz:</span> ${a.G} → 100% &nbsp;|&nbsp; 1 → ${(100/a.G).toFixed(2)}% &nbsp;|&nbsp; ${a.W} → ?`;
+    fb.innerHTML=`<strong>Formel:</strong> p = W · 100 ÷ G<br><span class="hl">Dreisatz:</span> ${komma(a.G)} → 100% &nbsp;|&nbsp; 1 → ${komma((100/a.G).toFixed(2))}% &nbsp;|&nbsp; ${komma(a.W)} → ?`;
     card.appendChild(fb);
 
     const row=document.createElement('div'); row.className='inp-row';
@@ -185,10 +186,10 @@ function checkAns(){
     gelöst.add(idx); render();
     const inpNeu=document.getElementById('inp'); inpNeu.value=inp.value; inpNeu.className='ok';
     const next=idx<AUF.length-1?`<button class="btn-next" onclick="reset(${idx+1})">Nächste Aufgabe →</button>`:`<div class="all-done">🎉 Alle Aufgaben geschafft!</div>`;
-    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">p = ${a.W} · 100 ÷ ${a.G} = <strong>${a.p} %</strong></div>${next}</div>`;
+    document.getElementById('res').innerHTML=`<div class="res-ok"><div class="t">✓ Richtig!</div><div class="c">p = ${komma(a.W)} · 100 ÷ ${komma(a.G)} = <strong>${komma(a.p)} %</strong></div>${next}</div>`;
   } else {
     inp.className='err';
-    res.innerHTML=`<div class="res-err">Nicht richtig. Tipp: p = ${a.W} · 100 ÷ ${a.G}</div>`;
+    res.innerHTML=`<div class="res-err">Nicht richtig. Tipp: p = ${komma(a.W)} · 100 ÷ ${komma(a.G)}</div>`;
   }
 }
 

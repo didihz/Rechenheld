@@ -245,8 +245,8 @@ body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--bg);color:v
       <p style="font-size:.88rem;margin-bottom:8px;"><strong>65% entsprechen 376 Schüler → G = ?</strong></p>
       <div class="steps">
         <div class="step"><span class="sn">1</span><div>Aufstellen:<br>65% → 376<br>100% → ?</div></div>
-        <div class="step"><span class="sn">2</span><div>Dreisatz: <strong>376 · 100 ÷ 65 ≈ 578,46 ≈ 579 Schüler</strong></div></div>
-        <div class="step"><span class="sn">3</span><div>Antwortsatz: Die Schule hat insgesamt ca. <strong>579 Schüler</strong>.</div></div>
+        <div class="step"><span class="sn">2</span><div>Dreisatz: <strong>376 · 100 ÷ 65 ≈ 578,46 ≈ 578 Schüler</strong></div></div>
+        <div class="step"><span class="sn">3</span><div>Antwortsatz: Die Schule hat insgesamt ca. <strong>578 Schüler</strong>.</div></div>
       </div>
     </div>
     <div id="ex-psatz" style="display:none">
@@ -291,7 +291,7 @@ body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--bg);color:v
       <div style="padding:10px;background:var(--pink-l);border-radius:8px;border-left:3px solid var(--pink);font-size:.86rem;"><strong>Mehrwertsteuer (MwSt.)</strong> – 19% Aufschlag auf den Nettopreis → Bruttopreis</div>
       <div style="padding:10px;background:var(--amber-l);border-radius:8px;border-left:3px solid var(--amber);font-size:.86rem;"><strong>Rabatt / Preisnachlass</strong> – Prozentualer Abzug vom ursprünglichen Preis</div>
       <div style="padding:10px;background:#fdf4ff;border-radius:8px;border-left:3px solid var(--pri);font-size:.86rem;"><strong>Zinsen Z</strong> – Vergütung für angelegtes Geld (Kapital K). Z = K·p·t÷(100·12)</div>
-      <div style="padding:10px;background:var(--green-l);border-radius:8px;border-left:3px solid var(--green);font-size:.86rem;"><strong>Kapital K</strong> – Das angelegte Geldbeträg (Anfangsbetrag)</div>
+      <div style="padding:10px;background:var(--green-l);border-radius:8px;border-left:3px solid var(--green);font-size:.86rem;"><strong>Kapital K</strong> – Der angelegte Geldbetrag (Anfangsbetrag)</div>
       <div style="padding:10px;background:var(--blue-l);border-radius:8px;border-left:3px solid var(--blue);font-size:.86rem;"><strong>Zinssatz p (p.a.)</strong> – Jahreszinssatz in Prozent. p.a. = pro Jahr.</div>
     </div>
   </div>
@@ -759,7 +759,7 @@ body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--bg);color:v
     </div>
     <div class="fb" id="fb-gs1"></div>
     <button class="hint-btn" onclick="toggleHint('hgs')">💡 Hinweis</button>
-    <div class="hint-box" id="hgs">G = W·100÷p = 376·100÷65 ≈ 578,46 ≈ 579 Schüler</div>
+    <div class="hint-box" id="hgs">G = W·100÷p = 376·100÷65 ≈ 578,46 ≈ 578 Schüler</div>
   </div>
 </div><!-- /aufgaben -->
 
@@ -871,10 +871,10 @@ function calcMwr(mode){
 
 // ── DREISATZ ──
 const dsTasks=[
-  {q:'Ein T-Shirt kostet <strong>40€</strong>. Davon sind <strong>19% MwSt.</strong>',mode:'w',G:40,p:19,desc:'Prozentwert (MwSt.-Betrag)',unit:'€'},
+  {q:'Ein T-Shirt kostet ohne MwSt. <strong>40€</strong>. Dazu kommen <strong>19% MwSt.</strong>',mode:'w',G:40,p:19,desc:'Prozentwert (MwSt.-Betrag)',unit:'€'},
   {q:'Eine Schule hat <strong>65% Schüler mit Geschwistern</strong>, das sind <strong>376</strong>.',mode:'g',W:376,p:65,desc:'Grundwert (Gesamtzahl)',unit:'Schüler'},
   {q:'Von <strong>250 Schülern</strong> fahren <strong>75</strong> mit dem Fahrrad.',mode:'p',W:75,G:250,desc:'Prozentsatz',unit:'%'},
-  {q:'Ein Fahrrad kostet <strong>350€</strong> mit <strong>20% Rabatt</strong>.',mode:'w',G:350,p:20,desc:'Rabattbetrag',unit:'€'},
+  {q:'Ein Fahrrad kostet <strong>350€</strong>. Es gibt <strong>20% Rabatt</strong>.',mode:'w',G:350,p:20,desc:'Rabattbetrag',unit:'€'},
   {q:'Preis nach 25% Rabatt ist <strong>150€</strong>. Was war der Originalpreis?',mode:'g',W:150,p:75,desc:'Grundwert (Original, 150€=75%)',unit:'€'},
 ];
 let dsIdx=0;
@@ -989,7 +989,7 @@ const qData=[
   {q:'Z = K·p·t÷(100·12). Was ist t?',o:['Zinssatz','Kapital','Zeit in Monaten','Endkapital'],c:2},
   {q:'Herr Krause: K=12000€, p=2,8%, t=4 Monate. Zinsen =?',o:['100€','112€','134€','84€'],c:1},
   {q:'Bei 15% Rabatt multipliziert man mit:',o:['0,15','1,15','0,85','85'],c:2},
-  {q:'65% = 376 Schüler. Gesamtzahl ≈?',o:['450','500','579','600'],c:2},
+  {q:'65% = 376 Schüler. Gesamtzahl ≈?',o:['450','500','578','600'],c:2},
   {q:'Nettopreis 100€, MwSt. 19%. Bruttopreis?',o:['119€','190€','109€','181€'],c:0},
 ];
 let qi=0,qsc=0;
