@@ -464,38 +464,38 @@ h1,h2,h3,h4{font-family:'Nunito',sans-serif}
   <div class="fbox ft-te"><div class="ft">Mantelfläche M</div>M = u · h<sub>k</sub></div>
   <div class="fbox ft-bl"><div class="ft">Oberfläche O</div>O = 2 · G + M</div>
   <div class="fbox fo">
-    <div class="ft">Durchgerechnetes Beispiel: G=12 m², u=8 m, h_k=9 m</div>
-    M = 8 · 9 = <strong>72 m²</strong><br>
-    O = 2 · 12 + 72 = 24 + 72 = <strong>96 m²</strong>
+    <div class="ft">Durchgerechnetes Beispiel: G=12 m², u=14 m, h_k=9 m</div>
+    M = 14 · 9 = <strong>126 m²</strong><br>
+    O = 2 · 12 + 126 = 24 + 126 = <strong>150 m²</strong>
   </div>
 </div>
 
 <div class="card">
-  <div class="badge bb">Aufgabe 8a – aus der Arbeit</div>
-  <h3>Berechne die Oberfläche: G = 12 m², u = 8 m, h<sub>k</sub> = 9 m</h3>
-  <div class="fill-row">M = u · h<sub>k</sub> = 8 · <input class="inp" data-ans="9" id="o8a-hk" placeholder="?"> = <input class="inp-wide" data-ans="72" id="o8a-m" placeholder="? m²"> m²</div>
-  <div class="fill-row">O = 2 · G + M = 2 · <input class="inp" data-ans="12" id="o8a-g" placeholder="?"> + <input class="inp" data-ans="72" id="o8a-m2" placeholder="?"> = <input class="inp-wide" data-ans="96" id="o8a-o" placeholder="? m²"> m²</div>
+  <div class="badge bb">Aufgabe 8a – wie in der Arbeit</div>
+  <h3>Berechne die Oberfläche: G = 12 m², u = 14 m, h<sub>k</sub> = 9 m</h3>
+  <div class="fill-row">M = u · h<sub>k</sub> = 14 · <input class="inp" data-ans="9" id="o8a-hk" placeholder="?"> = <input class="inp-wide" data-ans="126" id="o8a-m" placeholder="? m²"> m²</div>
+  <div class="fill-row">O = 2 · G + M = 2 · <input class="inp" data-ans="12" id="o8a-g" placeholder="?"> + <input class="inp" data-ans="126" id="o8a-m2" placeholder="?"> = <input class="inp-wide" data-ans="150" id="o8a-o" placeholder="? m²"> m²</div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem">
     <button class="btn" onclick="checkO8a()">✓ Prüfen</button>
     <button class="btn-out btn" onclick="resetO8a()">↺ Zurücksetzen</button>
     <button class="btn-te" onclick="showO8aSol()">Lösung</button>
   </div>
   <div class="fb" id="o8a-fb"></div>
-  <div class="reveal" id="o8a-sol">M = 8·9 = 72 m² &nbsp;|&nbsp; O = 2·12 + 72 = 24 + 72 = <strong>96 m²</strong></div>
+  <div class="reveal" id="o8a-sol">M = 14·9 = 126 m² &nbsp;|&nbsp; O = 2·12 + 126 = 24 + 126 = <strong>150 m²</strong></div>
 </div>
 
 <div class="card">
-  <div class="badge bb">Aufgabe 8b – aus der Arbeit</div>
-  <h3>Berechne die Oberfläche: G = 25 m², u = 12 m, h<sub>k</sub> = 20 m</h3>
-  <div class="fill-row">M = <input class="inp" data-ans="12" id="o8b-u" placeholder="?"> · <input class="inp" data-ans="20" id="o8b-hk" placeholder="?"> = <input class="inp-wide" data-ans="240" id="o8b-m" placeholder="? m²"> m²</div>
-  <div class="fill-row">O = 2 · <input class="inp" data-ans="25" id="o8b-g" placeholder="?"> + <input class="inp" data-ans="240" id="o8b-m2" placeholder="?"> = <input class="inp-wide" data-ans="290" id="o8b-o" placeholder="? m²"> m²</div>
+  <div class="badge bb">Aufgabe 8b – wie in der Arbeit</div>
+  <h3>Berechne die Oberfläche: G = 25 m², u = 20 m, h<sub>k</sub> = 20 m</h3>
+  <div class="fill-row">M = <input class="inp" data-ans="20" id="o8b-u" placeholder="?"> · <input class="inp" data-ans="20" id="o8b-hk" placeholder="?"> = <input class="inp-wide" data-ans="400" id="o8b-m" placeholder="? m²"> m²</div>
+  <div class="fill-row">O = 2 · <input class="inp" data-ans="25" id="o8b-g" placeholder="?"> + <input class="inp" data-ans="400" id="o8b-m2" placeholder="?"> = <input class="inp-wide" data-ans="450" id="o8b-o" placeholder="? m²"> m²</div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem">
     <button class="btn" onclick="checkO8b()">✓ Prüfen</button>
     <button class="btn-out btn" onclick="resetO8b()">↺ Zurücksetzen</button>
     <button class="btn-te" onclick="showO8bSol()">Lösung</button>
   </div>
   <div class="fb" id="o8b-fb"></div>
-  <div class="reveal" id="o8b-sol">M = 12·20 = 240 m² &nbsp;|&nbsp; O = 2·25 + 240 = 50 + 240 = <strong>290 m²</strong></div>
+  <div class="reveal" id="o8b-sol">M = 20·20 = 400 m² &nbsp;|&nbsp; O = 2·25 + 400 = 50 + 400 = <strong>450 m²</strong></div>
 </div>
 
 <div class="card">
@@ -935,10 +935,10 @@ function resetIds(ids,fbId,solId){
   if(solId){const s=document.getElementById(solId);if(s)s.style.display='none';}
 }
 
-function checkO8a(){checkNums([['o8a-hk',9],['o8a-m',72],['o8a-g',12],['o8a-m2',72],['o8a-o',96]],'o8a-fb');}
+function checkO8a(){checkNums([['o8a-hk',9],['o8a-m',126],['o8a-g',12],['o8a-m2',126],['o8a-o',150]],'o8a-fb');}
 function resetO8a(){resetIds(['o8a-hk','o8a-m','o8a-g','o8a-m2','o8a-o'],'o8a-fb','o8a-sol');}
 function showO8aSol(){const s=document.getElementById('o8a-sol');s.style.display=s.style.display==='block'?'none':'block';}
-function checkO8b(){checkNums([['o8b-u',12],['o8b-hk',20],['o8b-m',240],['o8b-g',25],['o8b-m2',240],['o8b-o',290]],'o8b-fb');}
+function checkO8b(){checkNums([['o8b-u',20],['o8b-hk',20],['o8b-m',400],['o8b-g',25],['o8b-m2',400],['o8b-o',450]],'o8b-fb');}
 function resetO8b(){resetIds(['o8b-u','o8b-hk','o8b-m','o8b-g','o8b-m2','o8b-o'],'o8b-fb','o8b-sol');}
 function showO8bSol(){const s=document.getElementById('o8b-sol');s.style.display=s.style.display==='block'?'none':'block';}
 
@@ -1044,7 +1044,7 @@ const QDATA=[
     {q:'Berechne O: G = 12 m², M = 72 m²',opts:['84 m²','96 m²','24 m²','60 m²'],ans:1,expl:'O = 2·12 + 72 = 24 + 72 = 96 m² ✓'},
     {q:'Berechne V: G = 24 m², hₖ = 5 m',opts:['29 m³','120 m³','48 m³','240 m³'],ans:1,expl:'V = 24 · 5 = 120 m³ ✓'},
     {q:'Ein Fünfecksprisma – wie viele Kanten?',opts:['10','12','15','20'],ans:2,expl:'Kanten = 3·n = 3·5 = 15 ✓'},
-    {q:'Berechne O: G = 25 m², u = 12 m, hₖ = 20 m',opts:['240 m²','290 m²','300 m²','265 m²'],ans:1,expl:'M=12·20=240 m² | O=2·25+240=290 m² ✓'},
+    {q:'Berechne O: G = 25 m², u = 20 m, hₖ = 20 m',opts:['400 m²','450 m²','500 m²','425 m²'],ans:1,expl:'M=20·20=400 m² | O=2·25+400=450 m² ✓'},
     {q:'Welche Aussage ist FALSCH?',opts:['V = G · hₖ','O = 2G + M','M = u · hₖ','V = O · G'],ans:3,expl:'V = G · hₖ, NICHT V = O · G ✓'},
     {q:'Quader: a=5m, b=4m, hₖ=3m. Wie groß ist G?',opts:['12 m²','15 m²','20 m²','60 m²'],ans:2,expl:'G = 5·4 = 20 m² ✓'},
     {q:'Wie viele Flächen hat ein n-Eck-Prisma?',opts:['n','2n','n+2','3n'],ans:2,expl:'Flächen = n+2 (2 Grundflächen + n Seitenflächen) ✓'},
@@ -1054,7 +1054,7 @@ const QDATA=[
     {q:'Dreieck: g=6m, h_a=4m, hₖ = 10m. Berechne V.',opts:['240 m³','60 m³','120 m³','30 m³'],ans:2,expl:'G=(6·4)/2=12 m² | V=12·10=120 m³ ✓'},
     {q:'Welche Einheit hat das Volumen?',opts:['m²','m³','cm²','dm'],ans:1,expl:'Volumen wird in m³ (Kubikmeter) gemessen ✓'},
     {q:'Was ist kongruent?',opts:['Gleich groß aber verschieden geformt','Deckungsgleich (gleich groß UND gleich geformt)','Parallel','Senkrecht'],ans:1,expl:'Kongruent = deckungsgleich ✓'},
-    {q:'Prisma G=30m², u=18m, hₖ = 8m. Berechne M.',opts:['144 m²','240 m²','540 m²','48 m²'],ans:0,expl:'M = 18·8 = 144 m² ✓'},
+    {q:'Prisma G=30m², u=22m, hₖ = 8m. Berechne M.',opts:['176 m²','240 m²','660 m²','48 m²'],ans:0,expl:'M = 22·8 = 176 m² ✓'},
     {q:'Ein Hausquerschnitt ist ein Fünfeck (G=20m²). Länge=12m. Berechne V.',opts:['240 m³','60 m³','32 m³','20 m³'],ans:0,expl:'V = G·hₖ = 20·12 = 240 m³ ✓'},
     {q:'Quader mit Volumen 360 m³, G=30m². Wie hoch ist hₖ?',opts:['12 m','30 m','6 m','18 m'],ans:0,expl:'V=G·hₖ → hₖ = 360÷30 = 12 m ✓'},
     {q:'Was beschreibt die Oberfläche O eines Prismas?',opts:['Nur die Grundfläche','Nur die Seitenflächen','Die gesamte Außenfläche (2G+M)','Das Volumen'],ans:2,expl:'O = gesamte Außenfläche = 2·Grundfläche + Mantelfläche ✓'},
