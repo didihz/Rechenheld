@@ -23,17 +23,18 @@ const mische = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).m
 const norm = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
 const WORTE = ['null', 'eins', 'zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'];
 
-const ohneQuadrat = t => t.replace(/\b(mm|cm|dm|km|m)\s?[2²]/g, '$1');
+const ohneQuadrat = t => t.replace(/\b(mm|cm|dm|km|m)\s?[23²³]/g, '$1');
+// '−3', 'minus 3' -> negative Zahl
 // '3 000', '3.000 Leute', '5+3=8', '2,40 €', 'acht' -> Zahl. Nichts oder nicht eindeutig -> null
 function leseZahl(s) {
-  const t = ohneQuadrat(norm(s)).split('=').pop();
+  const t = ohneQuadrat(norm(s)).split('=').pop(), minus = /(^|\s)([-−–]|minus)\s?\d/.test(t) ? -1 : 1;
   const z = t.match(/[1-9]\d{0,2}(?:[ .]\d{3})+(?!\d)(?:,\d+)?|\d+(?:[.,]\d+)?/g);
   if (z) {
     if (z.length > 1) return null;
-    return /^[1-9]\d{0,2}([ .]\d{3})+(,|$)/.test(z[0]) ? +z[0].replace(/[ .]/g, '').replace(',', '.') : +z[0].replace(',', '.');
+    return minus * (/^[1-9]\d{0,2}([ .]\d{3})+(,|$)/.test(z[0]) ? +z[0].replace(/[ .]/g, '').replace(',', '.') : +z[0].replace(',', '.'));
   }
   const w = t.split(/[^a-z]+/).map(x => WORTE.indexOf(x)).filter(i => i >= 0);
-  return w.length === 1 ? w[0] : null;
+  return w.length === 1 ? /minus/.test(t) ? -w[0] : w[0] : null;
 }
 // Dauer in Minuten
 function leseZeit(s) {
@@ -72,7 +73,7 @@ window.VideoChat = function (el, video) {
     k.querySelectorAll('svg').forEach(s => s.remove());
     k.querySelectorAll('[data-s]').forEach(s => { s.textContent = ' ' + s.dataset.s + ' '; });
     k.querySelectorAll('br').forEach(s => s.replaceWith(' '));
-    const text = k.textContent.replace(/(\d)\s(?=\d{3})/g, '$1').replace(/≈/g, 'ungefähr').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '');
+    const text = k.textContent.replace(/(\d)\s(?=\d{3})/g, '$1').replace(/≈/g, 'ungefähr').replace(/−/g, ' minus ').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '');
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'de-DE'; u.rate = .92;
     const de = stimme.getVoices().filter(v => v.lang.startsWith('de'));
@@ -161,7 +162,7 @@ window.VideoChat = function (el, video) {
       let h = 0; const box = document.createElement('div'); box.className = 'bau';
       const male = () => {
         const linien = [...Array(11)].map((_, i) => `<path d="M26 ${148 - i * 14}H100" stroke="#c3cad4"/>` + (i % 2 ? '' : `<text x="20" y="${152 - i * 14}" text-anchor="end" font-size="12" font-weight="700" fill="#1d2430">${i}</text>`)).join('');
-        box.firstElementChild.outerHTML = `<svg viewBox="0 0 110 156" role="img" aria-label="Säule ${f.name}: ${h} hoch">${linien}<rect x="44" y="${148 - h * 14}" width="38" height="${h * 14}" fill="#1f7a4d"/><path d="M26 4V148H104" fill="none" stroke="#1d2430" stroke-width="2"/></svg>`;
+        box.firstElementChild.outerHTML = `<svg viewBox="0 0 110 156" role="img" aria-label="Säule ${f.name}: ${h} hoch">${linien}<rect x="44" y="${148 - h * 14}" width="38" height="${h * 14}" style="fill:var(--g,#1f7a4d)"/><path d="M26 4V148H104" fill="none" stroke="#1d2430" stroke-width="2"/></svg>`;
       };
       box.innerHTML = '<svg></svg><div></div>';
       const plus = knopf('▲ höher'), minus = knopf('▼ niedriger'), fertig = knopf('Fertig', 0, 'voll');

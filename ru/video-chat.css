@@ -1,5 +1,5 @@
 /* Chat zum Erklärvideo (gehört zu video-chat.js) */
-.vc{display:flex;flex-direction:column;height:min(640px,86vh);height:min(640px,86dvh);margin:0 0 22px;border:2px solid var(--line,#dbe3ec);border-radius:18px;overflow:hidden;background:#e6f2eb;scroll-margin-top:8px}
+.vc{display:flex;flex-direction:column;height:min(640px,86vh);height:min(640px,86dvh);margin:0 0 22px;border:2px solid var(--line,#dbe3ec);border-radius:18px;overflow:hidden;background:var(--l,#e6f2eb);scroll-margin-top:8px}
 .vc[hidden]{display:none}
 .vc-kopf{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--g,#1f7a4d);color:#fff}
 .vc-kopf .held{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:24px;flex:none}
@@ -12,7 +12,7 @@
 .vc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
 .vc-log .m{max-width:min(88%,560px);padding:9px 13px;border-radius:16px;overflow-wrap:anywhere;flex:none}
 .vc-log .bot{align-self:flex-start;background:#fff;border-top-left-radius:4px}
-.vc-log .ich{align-self:flex-end;background:#c9efd8;border-top-right-radius:4px;font-weight:800}
+.vc-log .ich{align-self:flex-end;background:#c9efd8;background:color-mix(in srgb,var(--g,#1f7a4d) 22%,#fff);border-top-right-radius:4px;font-weight:800}
 .vc-log .teil{align-self:center;background:#fff3c4;font-weight:800;font-size:.95rem;padding:5px 14px}
 .vc-log .tippt{color:#5a6475;letter-spacing:3px;font-weight:900}
 .vc-log svg{display:block;width:min(100%,360px);height:auto;margin-top:8px}
@@ -47,7 +47,7 @@
 .vc-log .kopf{display:block;font-size:1.35rem;font-weight:800;margin-top:6px}
 .vc-log [data-w],.vc-log [data-f]{cursor:pointer;touch-action:manipulation}
 .vc-log [data-w]:focus-visible,.vc-log [data-f]:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
-.vc-log [data-f]{fill:#fff}.vc-log [data-f].voll{fill:#5fb487}
+.vc-log [data-f]{fill:#fff}.vc-log [data-f].voll{fill:#5fb487;fill:color-mix(in srgb,var(--g,#1f7a4d) 65%,#fff)}
 .vc-log .zu [data-w],.vc-log .zu [data-f]{cursor:default}
 .vc-log [data-w] .ziel{fill:#fff;fill-opacity:.01}
 .vc-log [data-w]:hover .ziel{fill:#ffd84d;fill-opacity:.35}
