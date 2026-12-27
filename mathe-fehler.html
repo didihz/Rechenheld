@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finde den Fehler</title>
-<meta name="claude:search" content="Fehlersuche für Klasse 5 bis 9: 40 Rechnungen und Bilder, je Klasse 8. Fehler antippen, verbessern, verstehen. Eine Rechnung je Klasse ist ganz richtig.">
+<meta name="claude:search" content="Fehlersuche für Klasse 5 bis 9: 40 Rechnungen und Bilder, je Klasse 8. Fehler antippen, verbessern, verstehen. Eine Rechnung je Klasse ist ganz richtig. Dazu 19 Themen zum Auswählen mit immer neuen Zufallsaufgaben in drei Stufen.">
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--tisch:#1f3a5f;--rot:#d3172a;--tinte:#1b3a8a;--dunkel:#14243c;--gelb:#ffd84d}
@@ -24,6 +24,32 @@ h1{font-size:clamp(30px,5vw,44px);margin:2px 0 12px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .tabs button{border:2px solid #fff;background:none;border-radius:12px;min-height:46px;padding:2px;font-weight:800}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--dunkel)}
+.modus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.modus button{border:0;border-radius:14px;min-height:54px;padding:4px 8px;background:#34537d;font-weight:800;font-size:19px;line-height:1.15}
+.modus button[aria-pressed=true]{background:var(--gelb);color:var(--dunkel)}
+#wahl h2{font-size:22px;margin:22px 0 10px}
+.themen{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.themen button{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;min-height:58px;padding:8px 12px;background:#fff;color:var(--dunkel);font-weight:800;text-align:left;line-height:1.15}
+.themen i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;color:#fff;font:800 17px Nunito,sans-serif}
+.themen button[aria-pressed=true]{background:var(--gelb)}
+.themen button{position:relative}
+.themen button[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:4px;font-weight:900;font-size:17px;line-height:1}
+.stufen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px}
+.stufen button{border:2px solid #fff;background:none;border-radius:12px;min-height:50px;font-weight:800;padding:2px}
+.stufen button[aria-pressed=true]{background:#fff;color:var(--dunkel)}
+#wahl .haupt{margin-top:22px;width:100%;max-width:520px;justify-content:center;font-size:22px;min-height:60px}
+.mix .kachel{font-size:20px;line-height:1.35;text-align:left;padding:14px 34px 14px 14px;display:flex;flex-direction:column;justify-content:center}
+.mix .kachel svg:not(.kringel){max-height:120px;width:auto;max-width:100%;margin:0 auto 6px}
+.fig text{font-size:13px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.hs{color:var(--tinte);font:700 1.16em/1.2 Kalam,cursive;white-space:nowrap}
+.falsch .hs{text-decoration:line-through;text-decoration-color:var(--rot);text-decoration-thickness:3px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.chip{display:inline-block;border:2px solid #8794a6;border-radius:6px;padding:0 6px;margin:2px}
+.dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin:1px}
+.tr{font-size:.7em;background:var(--dunkel);color:#fff;border-radius:4px;padding:1px 5px}
+.regel{background:#fff;color:var(--dunkel);border-radius:12px;padding:12px 14px;display:block;font-size:17px;line-height:1.6}
+.pm{border:0;background:#dbe7f3;border-radius:10px;width:44px;height:44px;font-size:22px;font-weight:900;flex:none}
 .nrn{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:12px 0 18px}
 .nrn button{border:0;border-radius:10px;min-height:44px;padding:0;background:#34537d;font-weight:800}
 .nrn button.fertig{background:#bfe8cf;color:#0d4a2a}
@@ -88,19 +114,24 @@ svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
  .blatt{padding:16px 14px 18px}
  .blatt.heft{padding-left:22px;background:linear-gradient(90deg,transparent 11px,#f0a0a8 11px,#f0a0a8 13px,transparent 13px),repeating-linear-gradient(0deg,#dbe7f3 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#dbe7f3 0 1px,transparent 1px 22px),#fff}
  .nrn{gap:5px}.tabs{gap:6px}.tabs button{font-size:16px}
+ .modus button{font-size:17px}.themen{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.themen button{padding:6px 8px;gap:8px;font-size:15px}.themen i{width:34px;height:34px;font-size:13px}
+ .mix .kacheln{grid-template-columns:minmax(0,1fr)}
  .kacheln{gap:10px}.kachel{font-size:18px;padding:8px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <script src="qr-share.js?v=20261221"></script>
+<script src="lib/aufgaben.js?v=20261227"></script>
 </head>
 <body>
 <div class="in">
   <div class="kopf"><a href="index.html">← Rechenheld</a><span id="qr"></span></div>
   <h1>Finde den Fehler</h1>
+  <div class="modus" id="modus" role="group" aria-label="Art wählen"></div>
   <div class="tabs" id="tabs" role="group" aria-label="Klasse wählen"></div>
   <div class="nrn" id="nrn" role="group" aria-label="Fall wählen"></div>
-  <div class="feld">
+  <div id="wahl" hidden></div>
+  <div class="feld" id="feld">
     <div id="blatt"></div>
     <div class="neben">
       <h2 id="kopf" tabindex="-1"></h2>
@@ -242,32 +273,80 @@ const F={
  {th:'k9-daten-wahrscheinlichkeit',t:'Mega-Wachstum?',a:'„Dreimal so viele Räder verkauft!“ Was täuscht hier?',b:trick,f:1,n:2,e:'Räder',q:'Wie viele Räder mehr waren es wirklich?',neu:['Achse muss bei 0 anfangen!'],tip:'Schau unten links.',w:'Die Achse beginnt bei 95. So sieht ein kleiner Unterschied riesig aus.'}
 ]};
 
+/* ── Themen wählen: Zufallsaufgaben aus lib/aufgaben.js ── */
+const {R,P:Zufall,rd,f:zf,fm,sh,B:KASTEN,T:THEMEN}=RHA;
+const MINUS=['rat','lin','gle','ter'];            // hier darf ein falsches Ergebnis negativ sein
+const mix={th:[],l:1};
+const bruch=h=>{const m=h.replace(/<[^>]+>/g,' ').match(/\d+/g)||[];return m.length===2?[+m[0],+m[1]]:m.length===1?[+m[0],1]:null};
+/* mögliche falsche Antworten zu einer Aufgabe, typische Fehler zuerst */
+function falsche(t,th){
+  const aus=[];
+  if(t.chk.t==='num'){const v=t.chk.v,ok=x=>isFinite(x)&&Math.abs(x-v)>1e-9&&(MINUS.includes(th)||v<0||x>0)&&(rd(x,2)===x||rd(v,2)!==v);
+    [...(t.distV||[]).filter(ok).slice(0,3),v+1].forEach((x,i)=>{if(i<3||!aus.length){const h=t.money?fm(x)+' €':zf(x,5)+(t.unit?' '+t.unit:'');if(h!==t.ah&&!aus.some(a=>a.h===h))aus.push({h,v:x})}})}
+  else if(t.frac){const wert=[t.chk.n/t.chk.d];
+    [...t.distH,...[[1,0],[0,1],[1,1]].map(([a,b])=>RHA.FH(t.chk.n+a,t.chk.d+b))].forEach(h=>{const b=bruch(h);if(!b||!b[0]||!b[1])return;const w=b[0]/b[1];if(wert.every(x=>Math.abs(x-w)>1e-9)){wert.push(w);aus.push({h})}})}
+  else (t.distH||[]).forEach(h=>{if(h!==t.ah&&!aus.some(a=>a.h===h))aus.push({h})});
+  return aus;
+}
+/* Aufgabe mit eingetragener Antwort */
+function mitAntwort(t,h){
+  const q=t.q.replace(/ ?<small>.*?<\/small>/g,'').trim(),hs=x=>`<span class="hs">${x}</span>`;
+  if(q.includes(KASTEN)){const ohne=t.unit&&h.endsWith(' '+t.unit)?h.slice(0,-t.unit.length-1):h;return q.replace(KASTEN,hs(ohne))}
+  return q+(/(=| ist)$/.test(q)?' ':'<br>')+hs(h);
+}
+function mixFall(th,l){
+  const A=[];let such=0;
+  while(A.length<4&&such++<400){const t=THEMEN[th].gen(l,Math.random()<.3);t.fa=falsche(t,th);if(t.fa.length&&!A.some(x=>x.q===t.q))A.push(t)}
+  const alles=Math.random()<.15,fl=alles?-1:R(0,A.length-1),w=alles?null:A[fl],x=w&&(w.fa.length>1&&Math.random()<.35?w.fa[1]:w.fa[0]);
+  const grad=h=>h.replace(/ °$/,'°');
+  const c={mix:th,t:THEMEN[th].name,a:'Rechne nach: Wo steckt der Fehler?',k:A.map((t,i)=>[grad(mitAntwort(t,i===fl?x.h:t.ah).replace(/ °<\/span>$/,'°</span>')),'']),f:fl,tip:THEMEN[th].ex,w:THEMEN[th].ex,A,x};
+  if(w){c.neu=[grad(w.ah)];
+    if(w.chk.t==='num')Object.assign(c,{q:'Wie heißt die richtige Antwort?',n:w.chk.v,e:w.money?'€':w.unit,pm:MINUS.includes(th)});
+    else if(w.chk.t==='text'&&w.fa.length<2)c.sofort=1;
+    else c.q='Welche Antwort ist richtig?',c.o=[w.ah,...[x,...w.fa.filter(y=>y!==x)].slice(0,2).map(y=>y.h)]}
+  return c;
+}
+function mixStart(){
+  Object.keys(st).filter(k=>k.startsWith('mix')).forEach(k=>delete st[k]);
+  const r=sh(mix.th);F.mix=Array.from({length:8},(x,i)=>mixFall(r[i%r.length],mix.l));geh('mix',0);
+}
+function wahl(){
+  kl='mix';F.mix=null;history.replaceState(null,'','#mix');leiste();
+  const teil=g=>Object.entries(THEMEN).filter(([k,t])=>(t.grp==='89')===g).map(([k,t])=>`<button data-t="${k}" aria-pressed="${mix.th.includes(k)}"><i style="background:${t.col}">${t.sym}</i><span>${t.name.replace(/rechnung/,"&shy;rechnung")}</span></button>`).join('');
+  $('wahl').innerHTML=`<h2>Themen: Tippe eins oder mehrere an</h2><div class="themen">${teil(false)}</div><h2>Klasse 7 bis 9</h2><div class="themen">${teil(true)}</div>
+  <h2>Wie schwer?</h2><div class="stufen">${['leicht','mittel','schwer'].map((x,i)=>`<button data-l="${i+1}" aria-pressed="${mix.l===i+1}">${x}</button>`).join('')}</div>
+  <button class="k haupt" data-a="los" ${mix.th.length?'':'disabled'} style="text-decoration:none">${mix.th.length?'Fehler suchen':'Wähle zuerst ein Thema'}</button>`;
+}
+
 /* ── Ablauf ─────────────────────────────────────── */
 const KEY='rh-fehler';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const merke=(id,v)=>{if(!st[id]||v>st[id])st[id]=v;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-let kl=5,nr=0,phase='suche',daneben=0,versuche=0;
-const fall=()=>F[kl][nr],id=(k=kl,n=nr)=>k+'-'+(n+1);
+let letzte=5,kl=5,nr=0,phase='suche',daneben=0,versuche=0;
+const fall=()=>F[kl][nr],id=(k=kl,n=nr)=>k+'-'+(n+1),istMix=()=>kl==='mix';
+const mixHash=()=>'mix-'+mix.l+'-'+mix.th.join('-');
 const KR='<svg class="kringel" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 9C30 0 76 -1 91 6C102 16 101 82 94 93C80 101 20 101 6 94C-2 84 -2 22 5 9C15 1 48 2 64 6"/></svg>';
 const teile=()=>[...$('blatt').querySelectorAll('[data-i]')];
 const melde=t=>$('melde').innerHTML=t||'';
 
 function leiste(){
+  $('modus').innerHTML=`<button data-m="klasse" aria-pressed="${!istMix()}">Fertige Fälle</button><button data-m="mix" aria-pressed="${istMix()}">🎲 Themen wählen</button>`;
+  const w=istMix()&&!F.mix;$('wahl').hidden=!w;$('feld').hidden=$('nrn').hidden=w;$('tabs').hidden=istMix();if(w)return;
   $('tabs').innerHTML=[5,6,7,8,9].map(k=>`<button data-k="${k}" aria-pressed="${k===kl}">Kl. ${k}</button>`).join('');
   $('nrn').innerHTML=F[kl].map((f,i)=>`<button data-n="${i}" class="${st[id(kl,i)]?'fertig':''}" aria-current="${i===nr}" aria-label="Fall ${i+1}: ${f.t}${st[id(kl,i)]?', geschafft':''}">${st[id(kl,i)]?'✓':i+1}</button>`).join('');
 }
 function blatt(){
   const f=fall();let s=`<p class="aufgabe">${f.a}</p>`;
   if(f.z)s+=`<div class="zeilen">${f.z.map((z,i)=>`<button class="z" data-i="${i}">${f.bon?z:`<span>${z}</span>`}</button>`).join('')}</div>`;
-  if(f.k)s+=`<div class="kacheln${f.eins?' eins':''}">${f.k.map(([b,t],i)=>`<button class="kachel" data-i="${i}" aria-label="Bild ${i+1}: ${t}">${b}<span>${t}</span></button>`).join('')}</div>`;
+  if(f.k)s+=`<div class="kacheln${f.eins?' eins':''}">${f.k.map(([b,t],i)=>`<button class="kachel" data-i="${i}" ${f.mix?`>${`<span>${b}</span>`}`:`aria-label="Bild ${i+1}: ${t}">${b}<span>${t}</span>`}</button>`).join('')}</div>`;
   if(f.b)s+=`<div class="bild">${f.b}</div>`;
-  $('blatt').className='blatt '+(f.bon?'bon':f.z?'heft':'');$('blatt').innerHTML=s;
+  $('blatt').className='blatt '+(f.bon?'bon':f.z?'heft':f.mix?'mix':'');$('blatt').innerHTML=s;
 }
 function zeig(){
   const f=fall();phase='suche';daneben=0;versuche=0;leiste();blatt();
   $('kopf').textContent=f.t;$('text').textContent='Tippe den Fehler an. Aber Achtung: Manchmal ist alles richtig.';
   $('tun').innerHTML='<button class="k" data-a="ok">✓ Alles richtig</button><button class="k leer" data-a="tipp">💡 Tipp</button>';melde();
 }
-function geh(k,n,fokus){kl=k;nr=n;history.replaceState(null,'','#k'+k+'-'+(n+1));zeig();if(fokus)$('kopf').focus({preventScroll:true})}
+function geh(k,n,fokus){kl=k;nr=n;history.replaceState(null,'','#'+(istMix()?mixHash():'k'+k+'-'+(n+1)));zeig();if(fokus)$('kopf').focus({preventScroll:true})}
 function kringel(el){
   if(el.dataset.box){const[x,y,b,h]=el.dataset.box.split(',').map(Number);
     el.insertAdjacentHTML('beforeend',`<ellipse class="svgkringel" cx="${x+b/2}" cy="${y+h/2}" rx="${b/2}" ry="${h/2}"/>`)}
@@ -276,7 +355,7 @@ function kringel(el){
 function sperren(){teile().forEach(e=>{if(e.dataset.box)e.removeAttribute('tabindex');else e.disabled=true});$('blatt').classList.add('zu')}
 function tippe(i){
   if(phase!=='suche')return;const f=fall(),el=teile().find(e=>+e.dataset.i===i);
-  if(i===f.f){phase='fix';kringel(el);sperren();frage();return}
+  if(i===f.f){phase='fix';kringel(el);sperren();f.sofort?loese():frage();return}
   daneben++;
   if(f.z&&!f.frei&&f.f>=0&&i>f.f)return melde('Fast! Hier geht der Fehler nur weiter. Er steckt weiter oben.');
   if(!el.dataset.box)el.classList.add('stimmt');
@@ -286,7 +365,7 @@ function frage(){
   const f=fall();$('kopf').textContent='Gefunden! Jetzt verbessern.';$('text').textContent=f.q;melde();
   if(f.o){let o=f.o.map((t,i)=>[t,i]);const d=(nr+kl)%3;o=[...o.slice(d),...o.slice(0,d)];
     $('tun').innerHTML=o.map(([t,i])=>`<button class="k" data-o="${i}"><span>${t}</span></button>`).join('')}
-  else{$('tun').innerHTML=`<form class="ein"><label class="eing"><input inputmode="decimal" autocomplete="off" aria-label="${f.q}">${f.e?`<span>${f.e}</span>`:''}</label><button class="k haupt">Prüfen</button></form>`;
+  else{$('tun').innerHTML=`<form class="ein"><label class="eing">${f.pm?'<button type="button" class="pm" data-a="pm" aria-label="Vorzeichen wechseln">±</button>':''}<input inputmode="decimal" autocomplete="off" aria-label="${f.q}">${f.e?`<span>${f.e}</span>`:''}</label><button class="k haupt">Prüfen</button></form>`;
     $('tun').querySelector('input').focus({preventScroll:true})}
   if(innerWidth<=760)$('kopf').scrollIntoView({block:'center',behavior:'smooth'});
 }
@@ -308,22 +387,29 @@ function loese(gezeigt){
     else $('blatt').insertAdjacentHTML('beforeend',`<p class="bildneu">${f.neu[0]}</p>`);
   }else{sperren();teile().forEach(e=>e.classList.add('stimmt'))}
   leiste();melde();
-  $('kopf').textContent=gezeigt?'So ist es richtig':f.f<0?'Stimmt, alles richtig!':'Richtig verbessert!';
-  $('text').innerHTML=f.w;
+  $('kopf').textContent=gezeigt?'So ist es richtig':f.f<0?'Stimmt, alles richtig!':f.sofort?'Gefunden!':'Richtig verbessert!';
+  if(f.mix&&f.f>=0)teile()[f.f].classList.add('falsch');
+  $('text').innerHTML=f.mix?`<span class="regel">${f.w}</span>`:f.w;
   const alle=F[kl].every((x,i)=>st[id(kl,i)]),offen=F[kl].findIndex((x,i)=>!st[id(kl,i)]);
   let s='';
   if(alle){const g=F[kl].filter((x,i)=>st[id(kl,i)]===2).length;
     $('text').innerHTML+=`<br><br>Alle 8 Fälle geschafft, ${g} davon ohne Umweg. Jetzt du: Schreib eine Rechnung mit einem versteckten Fehler ins Heft. Findet ihn dein Nachbar?`;
-    s+=nr<7?'<button class="k haupt" data-a="weiter">Weiter</button>':kl<9?`<button class="k haupt" data-k="${kl+1}">Klasse ${kl+1} ausprobieren</button>`:'';
-    s+='<button class="k leer" data-a="neu">Klasse '+kl+' noch einmal</button>'}
+    if(istMix())s+='<button class="k haupt" data-a="los">Neue Runde, neue Aufgaben</button><button class="k leer" data-m="mix">Andere Themen</button>';
+    else{s+=nr<7?'<button class="k haupt" data-a="weiter">Weiter</button>':kl<9?`<button class="k haupt" data-k="${kl+1}">Klasse ${kl+1} ausprobieren</button>`:'';
+    s+='<button class="k leer" data-a="neu">Klasse '+kl+' noch einmal</button>'}}
   else s+=`<button class="k haupt" data-a="weiter" data-z="${nr<7&&!st[id(kl,nr+1)]?nr+1:offen}">Nächster Fall</button>`;
-  s+=`<a class="k leer" href="regelunterricht.html#${f.th}">Mehr zum Thema</a>`;
+  s+=f.mix?`<a class="k leer" href="trainings-werkstatt.html#thema-${f.mix}">Thema üben</a>`:`<a class="k leer" href="regelunterricht.html#${f.th}">Mehr zum Thema</a>`;
   $('tun').innerHTML=s;$('kopf').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-i],[data-k],[data-n],[data-o],[data-a]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-m],[data-t],[data-l],[data-i],[data-k],[data-n],[data-o],[data-a]');if(!t)return;const d=t.dataset;
   if(d.i!==undefined&&$('blatt').contains(t))return tippe(+d.i);
-  if(d.k)return geh(+d.k,0);
+  if(d.m){if(d.m==='mix')wahl();else{const k=letzte;geh(k,0)}return}
+  if(d.t){mix.th=mix.th.includes(d.t)?mix.th.filter(x=>x!==d.t):[...mix.th,d.t];wahl();return document.querySelector(`[data-t=${d.t}]`).focus({preventScroll:true})}
+  if(d.l){mix.l=+d.l;wahl();return document.querySelector(`[data-l="${d.l}"]`).focus({preventScroll:true})}
+  if(d.a==='los'){mixStart();scrollTo(0,0);return}
+  if(d.a==='pm'){const i=$('tun').querySelector('input');i.value=/^[-−]/.test(i.value)?i.value.slice(1):'−'+i.value;return i.focus({preventScroll:true})}
+  if(d.k){letzte=+d.k;return geh(+d.k,0)}
   if(d.n)return geh(kl,+d.n);
   if(d.o)return antwort(d.o==='0',t);
   if(d.a==='tipp')return melde('💡 '+fall().tip);
@@ -336,14 +422,15 @@ document.addEventListener('submit',e=>{e.preventDefault();const v=zahl(e.target.
   if(isNaN(v))return melde('Tippe eine Zahl ein.');antwort(Math.abs(v-fall().n)<1e-9)});
 function ausHash(){
   const h=decodeURIComponent(location.hash.slice(1));let m;
+  if(m=h.match(/^mix(?:-([1-3])-([a-z-]+))?$/)){const t=(m[2]||'').split('-').filter(x=>THEMEN[x]);if(t.length){mix.th=[...new Set(t)];mix.l=+m[1];return mixStart()}return wahl()}
   if(m=h.match(/^k([5-9])-([1-8])$/)){kl=+m[1];nr=m[2]-1}
   else if(m=h.match(/^k([5-9])-\w/)){kl=+m[1];nr=Math.max(0,F[kl].findIndex(f=>f.th===h))}
   else if(m=h.match(/^kl([5-9])$/)){kl=+m[1];nr=0}
-  zeig();
+  letzte=kl;zeig();
 }
 addEventListener('hashchange',ausHash);ausHash();
-window.FAELLE=F;
-if(window.RHQR)$('qr').append(RHQR.button(()=>'Finde den Fehler',()=>'mathe-fehler.html#k'+id()));
+window.FAELLE=F;window.FEHLERTEST={mixFall,falsche,THEMEN,mix};
+if(window.RHQR)$('qr').append(RHQR.button(()=>'Finde den Fehler',()=>'mathe-fehler.html#'+(!istMix()?'k'+id():F.mix||mix.th.length?mixHash():'mix')));
 }
 </script>
 </body>
