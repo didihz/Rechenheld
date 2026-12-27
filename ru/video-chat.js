@@ -5,8 +5,12 @@
      teile:   [{t:'Titel', video:[von,bis], weiter:[link,text], fragen:[() => Frage]}]
      lexikon: [[/muster/, 'Antwort', [von,bis]]]   (Muster gegen klein geschriebenen Text mit ae/oe/ue/ss)
    Frage: {art, q, bild, lob, tipps:[..], loesung, video:[von,bis], zeige(blase)}
-     art 'zahl':   pruefe(n)   -> true | Rückmeldung | nichts
-     art 'ziffer': zahl:'6742', pruefe(stelle) -> true | Rückmeldung
+     art 'zahl':   pruefe(n)   -> true | Rückmeldung | nichts   (Kommazahlen gehen auch)
+     art 'zeit':   pruefe(minuten); versteht '25 min', '1 h 25 min', '1:25'
+     art 'bruch':  pruefe({g,z,n}); versteht '5/6', '1 2/3', '2'
+     art 'ziffer': zahl:'6742', pruefe(stelle) -> true | Rückmeldung   (ein Komma zählt als Stelle mit)
+     art 'tipp':   im Bild antippen: <g data-w="wert" data-name="Name">, r = richtiger Wert, pruefe(wert)
+     art 'faerben': Felder im Bild färben: <path data-f>, pruefe(anzahl)
      art 'saeule': name, pruefe(hoehe) -> true | Rückmeldung
      art 'wahl':   opts:[[text, richtig, rückmeldung]], fest:true = Reihenfolge behalten
      art 'text':   pruefe(text) -> true | false | nichts (nicht erkannt: Kind vergleicht selbst) */
@@ -19,14 +23,35 @@ const mische = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).m
 const norm = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
 const WORTE = ['null', 'eins', 'zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'];
 
-// '3 000', '3.000 Leute', '5+3=8', 'acht' -> Zahl. Nichts oder nicht eindeutig -> null
+const ohneQuadrat = t => t.replace(/\b(mm|cm|dm|km|m)\s?[2²]/g, '$1');
+// '3 000', '3.000 Leute', '5+3=8', '2,40 €', 'acht' -> Zahl. Nichts oder nicht eindeutig -> null
 function leseZahl(s) {
-  const t = norm(s).split('=').pop();
-  const z = t.match(/\d{1,3}(?:[ .]\d{3})+(?!\d)|\d+/g);
-  if (z) return z.length === 1 ? +z[0].replace(/\D/g, '') : null;
+  const t = ohneQuadrat(norm(s)).split('=').pop();
+  const z = t.match(/[1-9]\d{0,2}(?:[ .]\d{3})+(?!\d)(?:,\d+)?|\d+(?:[.,]\d+)?/g);
+  if (z) {
+    if (z.length > 1) return null;
+    return /^[1-9]\d{0,2}([ .]\d{3})+(,|$)/.test(z[0]) ? +z[0].replace(/[ .]/g, '').replace(',', '.') : +z[0].replace(',', '.');
+  }
   const w = t.split(/[^a-z]+/).map(x => WORTE.indexOf(x)).filter(i => i >= 0);
   return w.length === 1 ? w[0] : null;
 }
+// Dauer in Minuten
+function leseZeit(s) {
+  const t = norm(s);
+  let m = t.match(/^(\d+)\s*(?:h|std\.?|stunden?|:)\s*(?:und\s*)?(\d+)?\s*(?:m|min\.?|minuten?|h)?$/);
+  if (m) return +m[1] * 60 + +(m[2] || 0);
+  m = t.match(/^(\d+)\s*(?:m|min\.?|minuten?)?$/);
+  return m ? +m[1] : null;
+}
+function leseBruch(s) {
+  const t = norm(s).split('=').pop().trim();
+  let m = t.match(/^(?:(\d+)\s*(?:und\s*)?\s)?(\d+)\s*[\/:]\s*(\d+)$/);
+  if (m) return +m[3] ? { g: +(m[1] || 0), z: +m[2], n: +m[3] } : null;
+  m = t.match(/^(\d+)$/);
+  return m ? { g: +m[1], z: 0, n: 1 } : null;
+}
+const LESE = { zahl: leseZahl, zeit: leseZeit, bruch: leseBruch };
+const SCHREIB = { zahl: 'Schreib mir bitte <b>eine Zahl</b>. 🙂', zeit: 'Schreib die Zeit zum Beispiel so: <b>25 min</b> oder <b>1 h 25 min</b>.', bruch: 'Schreib den Bruch mit Schrägstrich, zum Beispiel <b>2/3</b> oder <b>1 2/3</b>.' };
 
 window.VideoChat = function (el, video) {
   let lauf = 0, warte = null, daten = null, clip = null, vorlesen = false;
@@ -45,6 +70,8 @@ window.VideoChat = function (el, video) {
     if (!vorlesen || !stimme) return;
     const k = blase.cloneNode(true);
     k.querySelectorAll('svg').forEach(s => s.remove());
+    k.querySelectorAll('[data-s]').forEach(s => { s.textContent = ' ' + s.dataset.s + ' '; });
+    k.querySelectorAll('br').forEach(s => s.replaceWith(' '));
     const text = k.textContent.replace(/(\d)\s(?=\d{3})/g, '$1').replace(/≈/g, 'ungefähr').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '');
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'de-DE'; u.rate = .92;
@@ -126,7 +153,10 @@ window.VideoChat = function (el, video) {
   /* ---------- Eine Frage: 2 = allein geschafft, 1 = mit Hilfe, 0 = noch offen ---------- */
   function werkzeug(f) {
     if (f.art === 'wahl') return (f.fest ? f.opts : mische(f.opts)).map(o => knopf(o[0], o));
-    if (f.art === 'ziffer') return [...f.zahl].map((z, i) => knopf(z, i, 'ziffer'));
+    if (f.art === 'ziffer') return [...f.zahl].map((z, i) => {
+      if (z !== ',') return knopf(z, i, 'ziffer');
+      const k = document.createElement('span'); k.className = 'komma'; k.textContent = ','; return k;
+    });
     if (f.art === 'saeule') {
       let h = 0; const box = document.createElement('div'); box.className = 'bau';
       const male = () => {
@@ -142,13 +172,39 @@ window.VideoChat = function (el, video) {
     }
     return [];
   }
+  // Bilder zum Antippen und Färben
+  function belebe(f, b) {
+    const teile = [...b.querySelectorAll('[data-w],[data-f]')];
+    teile.forEach((t, i) => {
+      t.setAttribute('role', 'button'); t.setAttribute('tabindex', 0);
+      t.setAttribute('aria-label', t.dataset.name || 'Feld ' + (i + 1));
+      const los = () => {
+        if (b.classList.contains('zu') || t.classList.contains('falsch')) return;
+        if ('f' in t.dataset) t.setAttribute('aria-pressed', t.classList.toggle('voll'));
+        else sende({ typ: 'antwort', wert: t.dataset.w, text: t.dataset.name, b: t });
+      };
+      t.addEventListener('click', los);
+      t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); los(); } });
+    });
+    if (f.art !== 'faerben') return [];
+    const k = knopf('Fertig', 0, 'voll');
+    k.onclick = () => { const n = b.querySelectorAll('.voll').length; sende({ typ: 'antwort', wert: n, text: n === 1 ? '1 Feld gefärbt' : n + ' Felder gefärbt' }); };
+    return [k];
+  }
+  function schliesse(f, b) {
+    b.classList.add('zu');
+    b.querySelectorAll('[data-w],[data-f]').forEach(t => {
+      t.removeAttribute('tabindex'); t.setAttribute('aria-disabled', 'true');
+      if (f.art === 'tipp' && t.dataset.w === String(f.r)) t.classList.add('richtig');
+    });
+  }
   async function frage(f) {
     const blaseQ = await bot(f.q + (f.bild || ''));
     let fehler = 0, tipp = 0, hilfeGenutzt = false;
-    const max = f.art === 'wahl' ? f.opts.length - 1 : 3;
-    knoepfe(werkzeug(f)); hilfe.hidden = false;
+    const max = f.art === 'wahl' ? f.opts.length - 1 : f.art === 'ziffer' ? Math.min(3, f.zahl.replace(',', '').length - 1) : f.art === 'tipp' ? Math.min(3, blaseQ.querySelectorAll('[data-w]').length - 1) : 3;
+    knoepfe(f.art === 'tipp' || f.art === 'faerben' ? belebe(f, blaseQ) : werkzeug(f)); hilfe.hidden = false;
     const gibTipp = async () => { hilfeGenutzt = true; await bot('💡 ' + f.tipps[Math.min(tipp++, f.tipps.length - 1)]); };
-    const fertig = async (punkte, text) => { leeren(); hilfe.hidden = true; if (f.zeige) f.zeige(blaseQ); await bot(text); return punkte; };
+    const fertig = async (punkte, text) => { leeren(); hilfe.hidden = true; schliesse(f, blaseQ); if (f.zeige) f.zeige(blaseQ); await bot(text); return punkte; };
     for (;;) {
       const e = await eingabe();
       if (e.typ === 'tipp') { ich('💡 Tipp, bitte!'); await gibTipp(); continue; }
@@ -156,19 +212,23 @@ window.VideoChat = function (el, video) {
       ich(e.text);
       let r, wert = e.wert, b = e.b;
       if (e.typ === 'text') {
-        const t = norm(e.text), n = leseZahl(e.text), istFrage = t.includes('?') || /^(was|wie|warum|wieso|wann|wo|welche)\b/.test(t);
+        const t = norm(e.text), n = (LESE[f.art] || leseZahl)(e.text), istFrage = t.includes('?') || /^(was|wie|warum|wieso|wann|wo|welche)\b/.test(t);
         if (/\b(hilfe|hilf|tipp|tip)\b|weiss (es |ich )?(das )?nicht|keine ahnung|versteh/.test(t)) { await gibTipp(); continue; }
-        if (istFrage && f.art !== 'zahl' || istFrage && n === null) {
+        if (istFrage && !(LESE[f.art] && n !== null)) {
           if (!await lexikon(t)) await bot('Das weiß ich leider nicht. Frag deine Lehrkraft oder hol dir einen <b>💡 Tipp</b>.');
           await bot('Und jetzt wieder zu meiner Frage. 👆'); continue;
         }
-        if (f.art === 'zahl') {
-          if (n === null) { if (await lexikon(t)) await bot('Und jetzt wieder zu meiner Frage. 👆'); else await bot('Schreib mir bitte <b>eine Zahl</b>. 🙂'); continue; }
+        if (LESE[f.art]) {
+          if (n === null) { if (await lexikon(t)) await bot('Und jetzt wieder zu meiner Frage. 👆'); else await bot(SCHREIB[f.art]); continue; }
           wert = n;
         } else if (f.art === 'text') wert = t;
         else if (f.art === 'saeule' && n !== null) wert = n;
         else if (f.art === 'ziffer' && /^\d$/.test(t) && f.zahl.includes(t)) wert = f.zahl.indexOf(t);
-        else {
+        else if (f.art === 'tipp') {
+          b = [...blaseQ.querySelectorAll('[data-w]')].find(x => norm(x.dataset.name) === t || norm(x.dataset.w) === t);
+          if (!b) { if (!await lexikon(t)) await bot('Tippe die Antwort im Bild an. 👆'); continue; }
+          wert = b.dataset.w;
+        } else {
           const o = f.art === 'wahl' && f.opts.find(o => norm(o[0]) === t || n !== null && leseZahl(o[0]) === n);
           if (!o) { if (!await lexikon(t)) await bot('Tippe unten auf deine Antwort. 👇'); continue; }
           wert = o; b = [...wahl.children].find(x => x.textContent === o[0]);
@@ -184,7 +244,7 @@ window.VideoChat = function (el, video) {
         return p && hilfeGenutzt ? 1 : p;
       }
       fehler++;
-      if (b) b.disabled = true;
+      if (b) { b.disabled = true; b.classList.add('falsch'); }
       if (fehler >= max) return fertig(0, (typeof r === 'string' ? r + ' ' : 'Noch nicht ganz. ') + f.loesung);
       if (typeof r === 'string') await bot('Noch nicht ganz. ' + r); else { await bot('Noch nicht ganz.'); await gibTipp(); }
     }
