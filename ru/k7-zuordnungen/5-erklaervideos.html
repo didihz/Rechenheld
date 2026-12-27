@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erklärvideo: Zuordnungen – Rechenheld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1f7a4d;--l:#ecf7f1;--ink:#1d2430;--line:#dbe3ec}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:#f1f8f4}
+main{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.zur{display:inline-block;padding:8px 0;font-weight:800;color:var(--g);text-decoration:none}
+h1{font:800 1.7rem/1.15 "Baloo 2",Nunito,system-ui,sans-serif;margin:4px 0 12px;color:var(--g)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#fff;border:2px solid var(--line);border-radius:16px}
+.schritt{display:flex;align-items:center;gap:12px;margin:12px 0 18px;padding:12px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;font-weight:800;cursor:pointer}
+.schritt input{width:26px;height:26px;accent-color:var(--g);flex:none}
+nav[hidden]{display:none!important}nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+nav a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;font-weight:800}
+nav a b{width:34px;height:34px;border-radius:50%;background:var(--l);color:var(--g);display:grid;place-items:center;flex:none}
+nav a[aria-current]{border-color:var(--g);background:var(--l)}nav a[aria-current] b{background:var(--g);color:#fff}
+a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.teile{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.teile button{min-height:48px;padding:8px 16px;font:800 1rem Nunito,system-ui,sans-serif;color:var(--g);background:#fff;border:2px solid var(--line);border-radius:14px;cursor:pointer}
+.teile button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="zur" href="../../regelunterricht.html#k7-zuordnungen">← Zuordnungen</a>
+<h1 id="titel"></h1>
+<video id="v" controls playsinline preload="metadata"><track id="ut" kind="subtitles" srclang="de" label="Deutsch"></video>
+<div class="teile" id="teile" aria-label="Teile im Video"></div>
+<label class="schritt"><input type="checkbox" id="halt"> Bei „Überlege!“ von selbst anhalten</label>
+<nav id="wahl" aria-label="Alle Videos"></nav>
+</main>
+<script>
+// [Datei, Titel, Denkpausen in Sekunden, Teile: [Sekunde, Titel]]
+const VIDEOS=[
+ ["1-zuordnungen","Der Dreisatz",[31.3],[[0,"Erst auf eins, dann hoch"],[26.4,"Jetzt du"],[44,"Vorsicht: Mal geht es andersherum"]]]];
+const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
+let stopps=[],vorher=0;
+wahl.hidden=VIDEOS.length<2;
+wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
+function zeige(){
+  const n=Math.min(VIDEOS.length,Math.max(1,parseInt(location.hash.slice(1))||1)),[datei,titel,st,teile]=VIDEOS[n-1];
+  const box=document.getElementById('teile');box.innerHTML='';
+  teile.forEach(([s,t],i)=>{const b=document.createElement('button');b.type='button';b.textContent='▶ '+(i+1)+': '+t;b.onclick=()=>{v.currentTime=s;v.play()};box.append(b)});
+  document.getElementById('ut').src='videos/'+datei+'.vtt';
+  document.getElementById('titel').textContent=(VIDEOS.length>1?'Video '+n+': ':'')+titel;
+  v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=1';stopps=st;vorher=0;
+  wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  window.scrollTo(0,0);
+}
+v.addEventListener('timeupdate',()=>{
+  const t=v.currentTime;
+  // Nur beim normalen Abspielen anhalten, nicht beim Springen
+  if(halt.checked&&!v.paused&&!v.seeking&&t-vorher<1&&stopps.some(s=>vorher<s&&t>=s))v.pause();
+  vorher=t;
+});
+v.addEventListener('seeking',()=>{vorher=v.currentTime});
+window.addEventListener('hashchange',zeige);zeige();
+</script>
+</body>
+</html>

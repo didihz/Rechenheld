@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:05.330
+Ein Taxi kostet 4 € beim Einsteigen und 2 € für jeden Kilometer.
+
+2
+00:00:05.580 --> 00:00:07.150
+Wie sieht das als Bild aus?
+
+3
+00:00:07.950 --> 00:00:10.628
+Bei 0 Kilometern zahlst du schon 4 €.
+
+4
+00:00:10.878 --> 00:00:15.326
+Bei 1 Kilometer sind es 6 €, bei 2 Kilometern 8 €.
+
+5
+00:00:15.576 --> 00:00:18.025
+Jeder Kilometer bringt 2 € dazu.
+
+6
+00:00:18.275 --> 00:00:20.510
+Alle Punkte liegen auf einer geraden Linie.
+
+7
+00:00:21.310 --> 00:00:24.201
+Der Startwert heißt n. Hier ist n = 4
+
+8
+00:00:24.451 --> 00:00:27.383
+Die Steigung heißt m. Hier ist m = 2
+
+9
+00:00:27.633 --> 00:00:30.370
+Zusammen: y = 2x + 4
+
+10
+00:00:30.620 --> 00:00:34.502
+Wie viel kosten 10 Kilometer? Setz 10 für x ein.
+
+11
+00:00:40.552 --> 00:00:43.707
+2 mal 10 plus 4 sind 24 €.
+
+12
+00:00:44.507 --> 00:00:46.969
+Ist m positiv, steigt die Gerade.
+
+13
+00:00:47.219 --> 00:00:51.529
+Ist m negativ, fällt sie. Eine Kerze wird zum Beispiel immer kürzer.
+
+14
+00:00:51.779 --> 00:00:56.309
+Sie ist 12 Zentimeter hoch und wird jede Stunde 2 Zentimeter kürzer.
+
+15
+00:00:56.559 --> 00:00:57.923
+Welche Gleichung passt?
+
+16
+00:01:03.973 --> 00:01:09.276
+y = −2x + 12. Nach 6 Stunden ist die Kerze abgebrannt.
+
+17
+00:01:10.076 --> 00:01:13.743
+n ist der Startwert. Dort beginnt die Gerade auf der y-Achse.
+
+18
+00:01:13.993 --> 00:01:17.208
+m sagt, wie viel bei jedem Schritt dazukommt oder weggeht.
