@@ -25,6 +25,7 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 .teile button{min-height:48px;padding:8px 16px;font:800 1rem Nunito,system-ui,sans-serif;color:var(--g);background:#fff;border:2px solid var(--line);border-radius:14px;cursor:pointer}
 .teile button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
+<link rel="stylesheet" href="../video-chat.css">
 </head>
 <body>
 <main>
@@ -33,8 +34,14 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 <video id="v" controls playsinline preload="metadata"><track id="ut" kind="subtitles" srclang="de" label="Deutsch"></video>
 <div class="teile" id="teile" aria-label="Teile im Video"></div>
 <label class="schritt"><input type="checkbox" id="halt"> Bei „Überlege!“ von selbst anhalten</label>
+<section class="vc" id="chat" aria-label="Chat zum Video" hidden></section>
 <nav id="wahl" aria-label="Alle Videos"></nav>
 </main>
+<script src="../video-chat.js"></script>
+<script src="../video-chat-bilder.js"></script>
+<script src="videos/1-brueche-und-kommazahlen.chat.js"></script>
+<script src="videos/2-mit-bruechen-rechnen.chat.js"></script>
+<script src="videos/3-mit-kommazahlen-rechnen.chat.js"></script>
 <script>
 // [Datei, Titel, Denkpausen in Sekunden, Teile: [Sekunde, Titel]]
 const VIDEOS=[
@@ -42,6 +49,7 @@ const VIDEOS=[
  ["2-mit-bruechen-rechnen","Gemischte Zahlen, Brüche plus und minus",[23.7,58.7,82.1],[[0,"Gemischte Zahlen"],[34.5,"Brüche plus"],[67.3,"Brüche minus"]]],
  ["3-mit-kommazahlen-rechnen","Mit Kommazahlen rechnen und runden",[30.1,54.2,76.3,119.5],[[0,"Stellen hinter dem Komma"],[41.3,"Kommazahlen runden"],[86.1,"Komma unter Komma"]]]];
 const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
+const chat=new VideoChat(document.getElementById('chat'),v);
 let stopps=[],vorher=0;
 wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
 function zeige(){
@@ -52,6 +60,7 @@ function zeige(){
   document.getElementById('titel').textContent='Video '+n+': '+titel;
   v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=2';stopps=st;vorher=0;
   wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  chat.zeige(datei);
   window.scrollTo(0,0);
 }
 v.addEventListener('timeupdate',()=>{

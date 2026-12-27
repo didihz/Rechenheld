@@ -40,4 +40,18 @@
 .vc-form input{flex:1;min-width:0;min-height:48px;padding:8px 14px;font:700 1.05rem Nunito,system-ui,sans-serif;color:inherit;border:2px solid #8a97a8;border-radius:14px;background:#fff}
 .vc-form button{min-width:52px;min-height:48px;border:0;border-radius:14px;font:900 1.3rem Nunito,system-ui,sans-serif;cursor:pointer}
 .vc button:focus-visible,.vc input:focus-visible,.vc a:focus-visible,.vc-log:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+/* Brüche, Bilder zum Antippen und Färben (Bilder aus video-chat-bilder.js) */
+.vc-br{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.1;font-weight:800;margin:0 2px}
+.vc-br i{font-style:normal;padding:1px 4px}.vc-br i+i{border-top:2px solid currentColor}
+.vc-wahl .komma{align-self:flex-end;font-size:2rem;font-weight:900;line-height:1.4}
+.vc-log .kopf{display:block;font-size:1.35rem;font-weight:800;margin-top:6px}
+.vc-log [data-w],.vc-log [data-f]{cursor:pointer;touch-action:manipulation}
+.vc-log [data-w]:focus-visible,.vc-log [data-f]:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+.vc-log [data-f]{fill:#fff}.vc-log [data-f].voll{fill:#5fb487}
+.vc-log .zu [data-w],.vc-log .zu [data-f]{cursor:default}
+.vc-log [data-w] .ziel{fill:#fff;fill-opacity:.01}
+.vc-log [data-w]:hover .ziel{fill:#ffd84d;fill-opacity:.35}
+.vc-log [data-w].falsch .ziel{fill:#e88;fill-opacity:.45}
+.vc-log [data-w].richtig .ziel{fill:#3dbb78;fill-opacity:.5}
+.vc-log .zu [data-w]:not(.richtig):not(.falsch) .ziel{fill-opacity:.01}
 @media(prefers-reduced-motion:reduce){.vc-balken i{transition:none}}
