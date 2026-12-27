@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finde den Fehler</title>
+<meta name="claude:search" content="Fehlersuche für Klasse 5 bis 9: 40 Rechnungen und Bilder, je Klasse 8. Fehler antippen, verbessern, verstehen. Eine Rechnung je Klasse ist ganz richtig. Dazu 19 Themen zum Auswählen mit immer neuen Zufallsaufgaben in drei Stufen.">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--tisch:#1f3a5f;--rot:#d3172a;--tinte:#1b3a8a;--dunkel:#14243c;--gelb:#ffd84d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--tisch);color:#fff;font:700 18px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
+[hidden]{display:none!important}
+.in{max-width:1060px;margin:0 auto;padding:12px 16px 48px}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kopf a{color:inherit;text-decoration:none;font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+#qr .rhqr-btn{width:44px;height:44px;border-radius:12px;font-size:20px}
+h1{font-size:clamp(30px,5vw,44px);margin:2px 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tabs button{border:2px solid #fff;background:none;border-radius:12px;min-height:46px;padding:2px;font-weight:800}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--dunkel)}
+.modus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.modus button{border:0;border-radius:14px;min-height:54px;padding:4px 8px;background:#34537d;font-weight:800;font-size:19px;line-height:1.15}
+.modus button[aria-pressed=true]{background:var(--gelb);color:var(--dunkel)}
+#wahl h2{font-size:22px;margin:22px 0 10px}
+.themen{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.themen button{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;min-height:58px;padding:8px 12px;background:#fff;color:var(--dunkel);font-weight:800;text-align:left;line-height:1.15}
+.themen i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;color:#fff;font:800 17px Nunito,sans-serif}
+.themen button[aria-pressed=true]{background:var(--gelb)}
+.themen button{position:relative}
+.themen button[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:4px;font-weight:900;font-size:17px;line-height:1}
+.stufen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px}
+.stufen button{border:2px solid #fff;background:none;border-radius:12px;min-height:50px;font-weight:800;padding:2px}
+.stufen button[aria-pressed=true]{background:#fff;color:var(--dunkel)}
+#wahl .haupt{margin-top:22px;width:100%;max-width:520px;justify-content:center;font-size:22px;min-height:60px}
+.mix .kachel{font-size:20px;line-height:1.35;text-align:left;padding:14px 34px 14px 14px;display:flex;flex-direction:column;justify-content:center}
+.mix .kachel svg:not(.kringel){max-height:120px;width:auto;max-width:100%;margin:0 auto 6px}
+.fig text{font-size:13px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.hs{color:var(--tinte);font:700 1.16em/1.2 Kalam,cursive;white-space:nowrap}
+.falsch .hs{text-decoration:line-through;text-decoration-color:var(--rot);text-decoration-thickness:3px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.chip{display:inline-block;border:2px solid #8794a6;border-radius:6px;padding:0 6px;margin:2px}
+.dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin:1px}
+.tr{font-size:.7em;background:var(--dunkel);color:#fff;border-radius:4px;padding:1px 5px}
+.regel{background:#fff;color:var(--dunkel);border-radius:12px;padding:12px 14px;display:block;font-size:17px;line-height:1.6}
+.pm{border:0;background:#dbe7f3;border-radius:10px;width:44px;height:44px;font-size:22px;font-weight:900;flex:none}
+.nrn{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.nrn button{border:0;border-radius:10px;min-height:44px;padding:0;background:#34537d;font-weight:800}
+.nrn button.fertig{background:#bfe8cf;color:#0d4a2a}
+.nrn button[aria-current=true]{box-shadow:0 0 0 3px var(--gelb)}
+
+.feld{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.blatt{color:var(--tinte);background:#fff;border-radius:6px;padding:20px 22px 24px;box-shadow:0 14px 30px #0b182c66}
+.blatt.heft{background:linear-gradient(90deg,transparent 41px,#f0a0a8 41px,#f0a0a8 43px,transparent 43px),repeating-linear-gradient(0deg,#dbe7f3 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#dbe7f3 0 1px,transparent 1px 22px),#fff;padding-left:54px}
+.blatt.bon{max-width:400px;margin:0 auto;width:100%}
+.aufgabe{color:var(--dunkel);font-size:19px;margin:0 0 12px;font-weight:800}
+.heft .aufgabe{background:#fff;border-radius:4px;box-shadow:0 0 0 5px #fff}
+.zeilen{display:grid;gap:8px}
+.z,.kachel{position:relative;border:0;background:none;text-align:left;border-radius:10px;padding:6px 12px;min-height:54px}
+.z{font:700 clamp(21px,3vw,27px)/1.35 Kalam,"Comic Sans MS",cursive;width:100%;display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+.z.fest{cursor:default}
+.bon .z{justify-content:space-between;font:800 19px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--dunkel)}
+.bon .z:last-child{border-top:2px dashed #8794a6;border-radius:0}
+button.z:not(:disabled):hover,.kachel:not(:disabled):hover{background:#ffd84d66}
+.z:disabled,.kachel:disabled{cursor:default;color:var(--tinte)}.kachel:disabled{color:var(--dunkel)}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kacheln.eins{grid-template-columns:minmax(0,1fr)}
+.kachel{border:2px solid #c9d5e3;text-align:center;font-size:21px;font-weight:800;color:var(--dunkel);padding:10px}
+.kachel svg,.bild svg{display:block;width:100%;height:auto}
+.kachel svg{max-height:170px}
+.kacheln.eins svg{max-height:none}
+svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+.stimmt::after{content:"✓";position:absolute;right:8px;top:4px;color:#12733c;font:900 24px/1 Nunito,sans-serif}
+.tap{cursor:pointer;outline-offset:0}
+.tap .hit{fill:transparent}
+.tap:hover .hit{fill:#ffd84d55}
+.zu .tap{cursor:default;pointer-events:none}
+.kringel{position:absolute;inset:-7px -5px;width:calc(100% + 10px)!important;height:calc(100% + 14px)!important;max-height:none!important;pointer-events:none;overflow:visible}
+.kringel path,.svgkringel{fill:none;stroke:var(--rot);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.kringel,.svgkringel{animation:rein .3s ease-out}
+@keyframes rein{from{opacity:0;scale:1.12}}
+.svgkringel{transform-box:fill-box;transform-origin:center}
+.z s{text-decoration-color:var(--rot);text-decoration-thickness:3px;opacity:.75}
+.neu{color:var(--rot)}
+.kachel .neu{display:block;font:700 24px/1.3 Kalam,cursive}
+.bildneu{color:var(--rot);font:700 25px/1.3 Kalam,cursive;margin:10px 0 0;text-align:center}
+.br{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.12;margin:0 3px;font-size:.86em}
+.br i{font-style:normal;padding:0 5px}
+.br i+i{border-top:2.5px solid currentColor}
+.wz{border-top:2.5px solid currentColor;padding:0 3px}
+
+.neben h2{font-size:clamp(24px,3vw,31px);margin-bottom:8px}
+.neben p{margin:0 0 14px}
+.knoepfe{display:grid;gap:10px}
+.k{border:0;border-radius:14px;min-height:54px;padding:8px 18px;background:#fff;color:var(--dunkel);font-weight:800;font-size:19px;text-align:left;text-decoration:none;display:flex;align-items:center}
+.k:hover:not(:disabled){box-shadow:0 0 0 3px var(--gelb)}
+.k.haupt{background:var(--gelb)}
+.k.leer{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.k:disabled{opacity:.5;text-decoration:line-through;cursor:default}
+.ein{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.eing{display:flex;align-items:center;gap:8px;background:#fff;color:var(--dunkel);border-radius:14px;padding:0 14px}
+.eing input{flex:1;width:100%;border:0;background:none;min-height:54px;font-size:24px;font-weight:800;outline:0}
+.eing:focus-within{outline:3px solid var(--gelb);outline-offset:3px}
+.melde{min-height:28px;margin:14px 0 0!important;font-weight:800;color:var(--gelb)}
+
+@media(max-width:760px){
+ .feld{grid-template-columns:minmax(0,1fr);gap:18px}
+ .blatt{padding:16px 14px 18px}
+ .blatt.heft{padding-left:22px;background:linear-gradient(90deg,transparent 11px,#f0a0a8 11px,#f0a0a8 13px,transparent 13px),repeating-linear-gradient(0deg,#dbe7f3 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#dbe7f3 0 1px,transparent 1px 22px),#fff}
+ .nrn{gap:5px}.tabs{gap:6px}.tabs button{font-size:16px}
+ .modus button{font-size:17px}.themen{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.themen button{padding:6px 8px;gap:8px;font-size:15px}.themen i{width:34px;height:34px;font-size:13px}
+ .mix .kacheln{grid-template-columns:minmax(0,1fr)}
+ .kacheln{gap:10px}.kachel{font-size:18px;padding:8px 6px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script src="qr-share.js?v=20261221"></script>
+<script src="lib/aufgaben.js?v=20261227"></script>
+</head>
+<body>
+<div class="in">
+  <div class="kopf"><a href="index.html">← Rechenheld</a><span id="qr"></span></div>
+  <h1>Finde den Fehler</h1>
+  <div class="modus" id="modus" role="group" aria-label="Art wählen"></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Klasse wählen"></div>
+  <div class="nrn" id="nrn" role="group" aria-label="Fall wählen"></div>
+  <div id="wahl" hidden></div>
+  <div class="feld" id="feld">
+    <div id="blatt"></div>
+    <div class="neben">
+      <h2 id="kopf" tabindex="-1"></h2>
+      <p id="text"></p>
+      <div class="knoepfe" id="tun"></div>
+      <p class="melde" id="melde" role="status"></p>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const B=(a,b)=>`<span class="br"><i>${a}</i><i>${b}</i></span>`;
+const W=x=>`√<span class="wz">${x}</span>`;
+const D='#14243c',BL='#2f6fb5',HB='#bcd8f2',OR='#e8862e';
+const svg=(b,h,s,t='')=>`<svg viewBox="0 0 ${b} ${h}" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}>${s}</svg>`;
+const T=(x,y,t,g=20,a='middle',f=D)=>`<text x="${x}" y="${y}" font-size="${g}" text-anchor="${a}" fill="${f}">${t}</text>`;
+const L=(x1,y1,x2,y2,w=3,f=D)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${f}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+const P=(pts,f=HB,w=3)=>`<path d="M${pts.map(p=>p.join(' ')).join('L')}Z" fill="${f}" stroke="${D}" stroke-width="${w}" stroke-linejoin="round"/>`;
+/* tippbarer Bereich in einem großen Bild */
+const tap=(i,x,y,b,h,s,name)=>`<g class="tap" data-i="${i}" data-box="${x},${y},${b},${h}" tabindex="0" role="button" aria-label="${name}">${s}<rect class="hit" x="${x}" y="${y}" width="${b}" height="${h}" rx="8"/></g>`;
+
+/* ── Bilder ─────────────────────────────────────── */
+const saeulen=(()=>{let s='';const y=v=>268-v*28;
+  for(let v=0;v<=8;v++)s+=L(50,y(v),530,y(v),v?1.5:3,v?'#c4d0dd':D)+T(38,y(v)+7,v,19,'end');
+  [['Hund',8],['Katze',6],['Hase',3],['Fisch',4]].forEach(([n,v],i)=>{const x=80+i*115;
+    s+=tap(i,x-14,30,98,275,`<rect x="${x}" y="${y(v)}" width="70" height="${v*28}" fill="${BL}"/>`+T(x+35,296,n,21),`Säule ${n}`)});
+  return svg(550,312,s)})();
+const netz=f=>{const X=f.map(a=>a[0]),Y=f.map(a=>a[1]),q=34,x0=(180-(Math.max(...X)+1)*q)/2,y0=(130-(Math.max(...Y)+1)*q)/2;
+  return svg(180,130,f.map(([a,b])=>`<rect x="${x0+a*q}" y="${y0+b*q}" width="${q}" height="${q}" fill="${HB}" stroke="${D}" stroke-width="3"/>`).join(''))};
+const lineal=(a,b)=>{let s=`<rect x="10" y="44" width="500" height="50" rx="4" fill="#ffe9a8" stroke="${D}" stroke-width="2"/>`;
+  for(let i=0;i<=8;i++)s+=L(30+i*57,44,30+i*57,60,2.5)+T(30+i*57,85,i,20);
+  for(let i=0;i<8;i++)s+=L(30+i*57+28.5,44,30+i*57+28.5,52,1.5);
+  return svg(520,100,s+L(30+a*57,28,30+b*57,28,7,BL)+L(30+a*57,16,30+a*57,40,3,BL)+L(30+b*57,16,30+b*57,40,3,BL))};
+const kreis4=svg(180,130,`<circle cx="90" cy="65" r="56" fill="#fff" stroke="${D}" stroke-width="3"/><path d="M90 65V9A56 56 0 0 1 146 65Z" fill="${OR}"/>`+L(90,9,90,121)+L(34,65,146,65));
+const streifen=(gr,an)=>{let x=14,s='';gr.forEach((g,i)=>{s+=`<rect x="${x}" y="26" width="${g}" height="78" fill="${an.includes(i)?OR:'#fff'}" stroke="${D}" stroke-width="3"/>`;x+=g});return svg(180,130,s)};
+const strahl=(von,bis,teil,marken,punkte)=>{const X=v=>40+(v-von)/(bis-von)*520;let s=L(24,110,582,110,4);
+  const n=Math.round((bis-von)/teil);for(let i=0;i<=n;i++){const v=von+i*teil;s+=L(X(v),100,X(v),120,2.5)}
+  marken.forEach(v=>s+=T(X(v),150,String(v).replace('-','−'),21));
+  punkte.forEach(([v,t],i)=>s+=tap(i,X(v)-37,22,74,100,`<circle cx="${X(v)}" cy="110" r="8" fill="${OR}"/>`+L(X(v),62,X(v),98,2.5,OR)+T(X(v),50,t,24),`Zahl ${t}`));
+  return svg(600,162,s)};
+const winkel=(g,start=0)=>{const r=a=>a*Math.PI/180,l=78,cx=g>90?95:52,cy=106,p=(a,q)=>[cx+q*Math.cos(r(a)),cy-q*Math.sin(r(a))];
+  const [x1,y1]=p(start,l),[x2,y2]=p(start+g,l),[a1,b1]=p(start,30),[a2,b2]=p(start+g,30);
+  return svg(180,130,`<path d="M${cx} ${cy}L${a1} ${b1}A30 30 0 0 0 ${a2} ${b2}Z" fill="${HB}"/>`+L(cx,cy,x1,y1,4)+L(cx,cy,x2,y2,4))};
+/* Dreieck aus zwei Winkeln unten, Winkel beschriftet */
+const dreieck=(a,b,t)=>{const r=x=>x*Math.PI/180,ta=Math.tan(r(a)),tb=Math.tan(r(b));
+  let q=ta*tb/(ta+tb);if(a===90)q=tb;if(b===90)q=ta;            // Höhe bei Grundseite 1
+  if(a>90)q=1/(1/ta+1/tb);
+  const fx=a===90?0:q/ta,li=Math.min(0,fx),re=Math.max(1,fx),k=Math.min(168/(re-li),150/q),x0=(240-(re-li)*k)/2-li*k,y0=186;
+  const A=[x0,y0],Bp=[x0+k,y0],C=[x0+fx*k,y0-q*k],M=[(A[0]+Bp[0]+C[0])/3,(A[1]+Bp[1]+C[1])/3];
+  const inn=(p,w,s)=>[p[0]+(M[0]-p[0])*s,p[1]+(M[1]-p[1])*s];
+  let s=P([A,Bp,C]);[[A,t[0]],[Bp,t[1]],[C,t[2]]].forEach(([p,w])=>{const d=Math.hypot(M[0]-p[0],M[1]-p[1]),e=[p[0]-(M[0]-p[0])/d*17,p[1]-(M[1]-p[1])/d*17];
+    s+=T(Math.max(20,Math.min(220,e[0])),e[1]+(p===C?2:12),w+'°',20)});
+  return svg(240,216,s)};
+const schild=(p,a,n)=>svg(200,130,`<path d="M8 34L34 8H192V122H34L8 96Z" fill="${OR}"/><circle cx="28" cy="65" r="8" fill="#fff"/>`+T(112,44,'−'+p+' %',31)+T(112,75,'statt '+a+' €',20)+T(112,111,n+' €',34));
+const koord=(()=>{const X=v=>50+v*62,Y=v=>370-v*58;let s='';
+  for(let i=0;i<=6;i++)s+=L(X(i),Y(0),X(i),Y(6),1.5,'#c4d0dd')+L(X(0),Y(i),X(6),Y(i),1.5,'#c4d0dd');
+  s+=L(X(0),Y(0),X(6)+14,Y(0),3.5)+L(X(0),Y(0),X(0),Y(6)-14,3.5)+T(X(6)+22,Y(0)+26,'x',22)+T(X(0)-24,Y(6)-4,'y',22);
+  for(let i=1;i<6;i++)s+=T(X(i),Y(0)+26,i,19)+T(X(0)-18,Y(i)+7,i,19,'middle');
+  [[2,3,'A(2|3)'],[4,1,'B(4|1)'],[5,3,'C(3|5)'],[1,5,'D(1|5)']].forEach(([x,y,t],i)=>
+    s+=tap(i,X(x)-44,Y(y)-46,88,64,`<circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="${OR}"/>`+T(X(x),Y(y)-18,t,21),`Punkt ${t}`));
+  return svg(470,410,s)})();
+const graph=(m,b)=>{const X=v=>90+v*17,Y=v=>75-v*17;let s='';
+  for(let i=-4;i<=4;i++)s+=L(X(i),Y(-4),X(i),Y(4),1,'#c4d0dd')+L(X(-4),Y(i),X(4),Y(i),1,'#c4d0dd');
+  s+=L(X(-4),Y(0),X(4),Y(0),2.5)+L(X(0),Y(-4),X(0),Y(4),2.5)+L(X(1),Y(0)-4,X(1),Y(0)+4,2.5)+L(X(0)-4,Y(1),X(0)+4,Y(1),2.5)+T(X(1)+2,Y(0)+18,1,14)+T(X(0)-10,Y(1)+5,1,14);
+  const g=[-4,4].map(x=>{let y=m*x+b;if(y>4){y=4;x=(4-b)/m}if(y<-4){y=-4;x=(-4-b)/m}return[X(x),Y(y)]});
+  return svg(180,150,s+L(...g[0],...g[1],4.5,OR))};
+const recht=(p,hyp)=>{/* p[0] = rechter Winkel */const n=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/d*15,(b[1]-a[1])/d*15]};
+  const u=n(p[0],p[1]),v=n(p[0],p[2]),q=p[0],s=[[p[1],p[2]],[p[0],p[1]],[p[0],p[2]]][hyp];
+  return svg(180,140,P(p)+`<path d="M${q[0]+u[0]} ${q[1]+u[1]}l${v[0]} ${v[1]}l${-u[0]} ${-u[1]}" fill="none" stroke="${D}" stroke-width="2.5"/>`+L(...s[0],...s[1],8,OR))};
+const koerper={
+ quader:svg(180,130,P([[25,45],[115,45],[115,115],[25,115]])+P([[25,45],[60,18],[150,18],[115,45]],'#dcebf9')+P([[115,45],[150,18],[150,88],[115,115]],'#8fbbe4')),
+ drei:svg(180,130,P([[20,112],[52,42],[84,112]])+P([[52,42],[128,18],[160,88],[84,112]],'#8fbbe4')),
+ pyr:svg(180,130,P([[30,98],[108,118],[92,14]])+P([[108,118],[152,86],[92,14]],'#8fbbe4')),
+ sechs:svg(180,130,P([[38,34],[66,46],[66,120],[38,104]])+P([[66,46],[114,46],[114,120],[66,120]],'#dcebf9')+P([[114,46],[142,34],[142,104],[114,120]],'#8fbbe4')+P([[38,34],[66,22],[114,22],[142,34],[114,46],[66,46]],'#fff'))};
+const trick=(()=>{const y=v=>300-(v-95)*68;let s='';
+  s+=tap(0,20,8,510,48,T(275,42,'Verkauf: 96 und 98 Fahrräder',26),'Überschrift');
+  for(let v=96;v<=98;v++)s+=L(96,y(v),530,y(v),1.5,'#c4d0dd')+T(76,y(v)+8,v,23,'end');
+  s+=L(96,300,530,300,3)+L(96,82,96,300,3)+tap(1,28,272,62,50,T(76,308,95,23,'end'),'Anfang der Achse, 95');
+  [['2024',96],['2025',98]].forEach(([n,v],i)=>{const x=150+i*190;s+=tap(2+i,x-16,82,142,258,`<rect x="${x}" y="${y(v)}" width="110" height="${300-y(v)}" fill="${i?OR:BL}"/>`+T(x+55,330,n,23),`Säule ${n}`)});
+  return svg(550,346,s)})();
+
+/* ── Fälle ──────────────────────────────────────────
+   th Thema im Regelunterricht · t Titel · a Aufgabe
+   z Zeilen | k Kacheln [Bild,Text] | b großes Bild
+   f Nummer des Fehlers (0 = erste), -1 = alles richtig
+   frei: die anderen Zeilen hängen nicht vom Fehler ab
+   q Frage zum Verbessern · n Zahl (e Einheit) oder o Antworten (erste ist richtig)
+   neu richtige Zeilen ab dem Fehler · tip · w Erklärung */
+const F={
+5:[
+ {th:'k5-zahlen-daten',t:'Runden',a:'Runde auf Tausender.',frei:1,z:['3 482 ≈ 3 000','7 609 ≈ 8 000','12 500 ≈ 12 000','29 730 ≈ 30 000'],f:2,n:13000,q:'Was ist 12 500 gerundet?',neu:['13 000'],tip:'Schau auf die Hunderter.',w:'Ab 5 wird aufgerundet.'},
+ {th:'k5-zahlen-daten',t:'Haustiere',a:'Umfrage: Hund 8 · Katze 6 · Hase 3 · Fisch 5',b:saeulen,f:3,n:5,q:'Wie hoch muss die Säule sein?',neu:['Fisch: bis zur 5'],tip:'Vergleiche jede Säule mit der Zahl oben.',w:'Die Säule ging nur bis 4. Es sind aber 5 Fische.'},
+ {th:'k5-koerper-flaechen-linien',t:'Würfelnetze',a:'Aus jedem Netz soll ein Würfel werden.',k:[[netz([[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]]),'A'],[netz([[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]]),'B'],[netz([[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]]),'C'],[netz([[0,0],[2,0],[0,1],[1,1],[2,1],[3,1]]),'D']],f:3,q:'Was geht beim Falten schief?',o:['Zwei Flächen landen aufeinander','Es sind zu wenige Quadrate','Der Würfel wird zu groß'],neu:['Der Boden fehlt!'],tip:'Falte in Gedanken: Hat jeder Würfel Deckel und Boden?',w:'Beide Klappen sitzen oben. Unten bleibt der Würfel offen.'},
+ {th:'k5-zeichnen-konstruieren',t:'Strecken messen',a:'Wie lang ist die blaue Strecke?',eins:1,k:[[lineal(0,4),'4 cm'],[lineal(1,6),'6 cm'],[lineal(2,5),'3 cm']],f:1,n:5,e:'cm',q:'Wie lang ist sie wirklich?',neu:['5 cm'],tip:'Wo fängt die Strecke an?',w:'Sie beginnt bei 1, nicht bei 0. Zähle die Schritte.'},
+ {th:'k5-groessen',t:'Zugfahrt',a:'Abfahrt 9:45 Uhr, Ankunft 11:20 Uhr. Wie lange dauert die Fahrt?',z:['9:45 bis 10:00 → 15 min','10:00 bis 11:00 → 1 h','11:00 bis 11:20 → 20 min','zusammen: 1 h 35 min'],f:-1,tip:'Prüfe Sprung für Sprung.',w:'In Sprüngen bis zur vollen Stunde klappt es immer.'},
+ {th:'k5-groessen',t:'Einheiten',a:'Wandle um.',frei:1,z:['3 km = 3 000 m','4 kg = 4 000 g','2 m 5 cm = 25 cm','1 h 30 min = 90 min'],f:2,n:205,e:'cm',q:'Wie viele cm sind 2 m 5 cm?',neu:['205 cm'],tip:'Wie viele cm hat 1 m?',w:'2 m sind schon 200 cm. Dazu kommen 5 cm.'},
+ {th:'k5-umfang-flaecheninhalt',t:'Zaun ums Beet',a:'Das Beet ist 6 m lang und 4 m breit. Wie viel Zaun braucht man?',z:['Zaun = einmal außen herum','6 · 4 = 24','Der Zaun ist 24 m lang.'],f:1,q:'Wie rechnest du richtig?',o:['6 + 4 + 6 + 4','6 + 4','6 · 4 · 2'],neu:['6 + 4 + 6 + 4 = 20','20 m'],tip:'Geh in Gedanken einmal um das Beet.',w:'6 · 4 ist die Fläche. Der Zaun ist der Umfang.'},
+ {th:'k5-brueche-dezimalzahlen',t:'Ein Viertel',a:'Überall soll ¼ gefärbt sein.',k:[[kreis4,'A'],[streifen([19,19,19,19,19,19,19,19],[2,3]),'B'],[streifen([24,38,45,45],[0]),'C'],[streifen([38,38,38,38],[3]),'D']],f:2,q:'Warum ist das kein Viertel?',o:['Die Teile sind nicht gleich groß','Es sind zu viele Teile','Der falsche Teil ist gefärbt'],neu:['Teile gleich groß machen!'],tip:'Vergleiche die Größe der Teile.',w:'Bei Brüchen müssen alle Teile gleich groß sein. B stimmt: 2 von 8 ist auch ein Viertel.'}
+],
+6:[
+ {th:'k6-zahlen-teilbarkeit',t:'Teilbar durch 3?',a:'Ist die Zahl durch 3 teilbar?',frei:1,z:['51: ja, denn 5 + 1 = 6','73: ja, am Ende steht eine 3','84: ja, denn 8 + 4 = 12','100: nein, denn 1 + 0 + 0 = 1'],f:1,q:'Was stimmt für 73?',o:['nein, denn 7 + 3 = 10','ja, denn 7 + 3 = 10','nein, denn 73 ist ungerade'],neu:['nein, denn 7 + 3 = 10'],tip:'Bei der 3 zählt die Quersumme.',w:'Die letzte Ziffer hilft bei 2, 5 und 10. Bei 3 brauchst du die Quersumme.'},
+ {th:'k6-brueche',t:'Pizza-Reste',a:`Übrig sind ${B(1,2)} und ${B(1,3)} Pizza. Wie viel zusammen?`,z:[`${B(1,2)} + ${B(1,3)}`,`= ${B('1 + 1','2 + 3')}`,`= ${B(2,5)}`],f:1,q:'Wie geht es richtig weiter?',o:[`${B(3,6)} + ${B(2,6)}`,`${B(1,6)} + ${B(1,6)}`,`${B(1,5)} + ${B(1,5)}`],neu:[`= ${B(3,6)} + ${B(2,6)}`,`= ${B(5,6)}`],tip:'Ist das Ergebnis mehr als eine halbe Pizza?',w:`Erst in gleich große Stücke schneiden, dann zählen. ${B(2,5)} wäre sogar weniger als ${B(1,2)}.`},
+ {th:'k6-brueche',t:'Größer oder kleiner?',a:'Vergleiche die Brüche.',frei:1,z:[`${B(1,2)} > ${B(1,3)}`,`${B(3,4)} > ${B(2,4)}`,`${B(2,3)} = ${B(4,6)}`,`${B(1,4)} < ${B(1,8)}`],f:3,q:'Was stimmt?',o:[`${B(1,4)} > ${B(1,8)}`,`${B(1,4)} = ${B(1,8)}`,`${B(1,4)} < ${B(2,8)}`],neu:[`${B(1,4)} > ${B(1,8)}`],tip:'Denk an Pizza: 4 Stücke oder 8 Stücke?',w:'Mehr Teile heißt: Jedes Stück ist kleiner.'},
+ {th:'k6-dezimalzahlen',t:'Kassenzettel',a:'Prüfe den Kassenzettel.',bon:1,z:['<span>3 Brötchen<br>je 0,45 €</span><span>1,35 €</span>','<span>2 Säfte<br>je 1,20 €</span><span>2,40 €</span>','<span>4 Bananen<br>je 0,30 €</span><span>0,12 €</span>','<span>Summe</span><span>3,87 €</span>'],f:2,n:1.2,e:'€',q:'Was kosten 4 Bananen?',neu:['1,20 €','4,95 €'],tip:'Rechne in Cent.',w:'4 · 30 Cent sind 120 Cent, also 1,20 €.'},
+ {th:'k6-dezimalzahlen',t:'Zahlenstrahl',a:'Stimmen die vier Zahlen?',b:strahl(0,1,.1,[0,1],[[.2,'0,2'],[.45,'0,45'],[.7,'0,70'],[.9,'0,09']]),f:3,n:.9,q:'Welche Zahl gehört dorthin?',neu:['0,9'],tip:'Zähle die Zehntel ab der 0.',w:'0,09 liegt ganz nah an der 0. Neun Zehntel sind 0,9.'},
+ {th:'k6-kreise-winkel-symmetrien',t:'Winkel',a:'Passen die Gradzahlen?',k:[[winkel(90),'90°'],[winkel(50,8),'130°'],[winkel(120),'120°'],[winkel(35),'35°']],f:1,q:'Welche Größe passt?',o:['50°','100°','150°'],neu:['50°'],tip:'Ist der Winkel spitz oder stumpf?',w:'Der Winkel ist spitz, also kleiner als 90°. Am Geodreieck war es die falsche Skala.'},
+ {th:'k6-flaechen-rauminhalt',t:'Aquarium',a:'50 cm lang, 30 cm breit, 40 cm hoch. Wie viele Liter passen hinein?',z:['V = 50 · 30 · 40','V = 60 000 cm³','1 Liter = 100 cm³','60 000 : 100 = 600 Liter'],f:2,n:1000,e:'cm³',q:'Wie viele cm³ sind 1 Liter?',neu:['1 Liter = 1 000 cm³','60 000 : 1 000 = 60 Liter'],tip:'Passt so viel Wasser in ein Aquarium?',w:'1 Liter ist ein Würfel mit 10 cm Kante: 10 · 10 · 10 = 1 000.'},
+ {th:'k6-daten-zufall',t:'Tore im Schnitt',a:'Tore in 5 Spielen: 2, 0, 3, 1, 4. Wie viele sind es im Durchschnitt?',z:['2 + 0 + 3 + 1 + 4 = 10','Es sind 5 Spiele.','10 : 5 = 2','Im Durchschnitt 2 Tore'],f:-1,tip:'Zählt das Spiel mit 0 Toren auch?',w:'Auch das Spiel mit 0 Toren zählt mit.'}
+],
+7:[
+ {th:'k7-rationale-zahlen',t:'Plus und Minus',a:'Rechne aus.',frei:1,z:['−3 − 5 = −8','−7 + 4 = −11','2 − 9 = −7','−6 + 6 = 0'],f:1,q:'Was ist −7 + 4?',o:['−3','3','11'],neu:['−3'],tip:'Es sind −7 °C und es wird 4 Grad wärmer.',w:'Von −7 geht es 4 Schritte nach oben, bis −3.'},
+ {th:'k7-rationale-zahlen',t:'Zahlengerade',a:'Stimmen die vier Zahlen?',b:strahl(-5,5,1,[-5,0,5],[[-4,'−4'],[-2.5,'−2,5'],[-.5,'−1,5'],[3,'3']]),f:2,q:'Welche Zahl gehört dorthin?',o:['−0,5','0,5','−1'],neu:['−0,5'],tip:'Geh von der 0 aus nach links.',w:'Der Punkt liegt zwischen 0 und −1.'},
+ {th:'k7-zuordnungen',t:'Maler',a:'5 Maler brauchen 6 Tage. Wie lange brauchen 10 Maler?',z:['5 Maler → 6 Tage','doppelt so viele Maler','doppelt so viele Tage','10 Maler → 12 Tage'],f:2,q:'Was passiert mit den Tagen?',o:['halb so viele Tage','gleich viele Tage','5 Tage mehr'],neu:['halb so viele Tage','10 Maler → 3 Tage'],tip:'Dauert es mit mehr Leuten länger?',w:'Je mehr Maler, desto weniger Tage. Das ist antiproportional.'},
+ {th:'k7-zuordnungen',t:'Kinokarten',a:'4 Karten kosten 18 €. Was kosten 7 Karten?',z:['4 Karten → 18 €','1 Karte → 18 : 4 = 4,50 €','7 Karten → 7 · 4,50 €','7 Karten → 31,50 €'],f:-1,tip:'Prüfe zuerst den Preis für 1 Karte.',w:'Erst auf 1 zurück, dann mal 7. So geht der Dreisatz.'},
+ {th:'k7-prozente',t:'Sneaker im Sale',a:'Sneaker für 80 €. Es gibt 25 % Rabatt. Was zahlst du?',z:['1 % von 80 € = 0,80 €','25 % von 80 € = 20 €','Ich zahle 20 €.'],f:2,n:60,e:'€',q:'Was zahlst du wirklich?',neu:['80 € − 20 € = 60 €'],tip:'Was genau sind die 20 €?',w:'20 € ist nur der Rabatt. Den ziehst du noch ab.'},
+ {th:'k7-prozente',t:'Preisschilder',a:'Stimmen die neuen Preise?',k:[[schild(50,40,20),'A'],[schild(25,20,15),'B'],[schild(10,60,50),'C'],[schild(20,50,40),'D']],f:2,n:54,e:'€',q:'Welcher Preis ist richtig?',neu:['54 €'],tip:'Wie viel sind 10 % vom alten Preis?',w:'10 % von 60 € sind 6 €, nicht 10 €.'},
+ {th:'k7-dreiecke',t:'Winkel im Dreieck',a:'Kann das stimmen?',k:[[dreieck(60,60,[60,60,60]),'A'],[dreieck(100,50,[100,50,40]),'B'],[dreieck(90,45,[90,45,45]),'C'],[dreieck(70,30,[70,30,80]),'D']],f:1,n:30,e:'°',q:'100° und 50° stimmen. Wie groß ist der dritte Winkel?',neu:['30° statt 40°'],tip:'Zähle die drei Winkel zusammen.',w:'Im Dreieck sind es zusammen immer 180°.'},
+ {th:'k7-daten-zufall',t:'Handyzeit',a:'Fünf Tage: 2 h, 5 h, 1 h, 3 h, 4 h',frei:1,z:['kleinster Wert: 1 h','größter Wert: 5 h','Spannweite: 5 + 1 = 6 h','Durchschnitt: 15 : 5 = 3 h'],f:2,n:4,e:'h',q:'Wie groß ist die Spannweite?',neu:['5 − 1 = 4 h'],tip:'Wie weit liegen 1 und 5 auseinander?',w:'Die Spannweite ist der Abstand: größter minus kleinster Wert.'}
+],
+8:[
+ {th:'k8-flaechenberechnung',t:'Dreieck',a:'Grundseite 8 cm, Höhe 5 cm. Wie groß ist das Dreieck?',z:['g = 8 cm, h = 5 cm','A = g · h','A = 8 · 5','A = 40 cm²'],f:1,q:'Welche Formel passt?',o:['A = g · h : 2','A = g + h','A = 2 · g · h'],neu:['A = g · h : 2','A = 8 · 5 : 2','A = 20 cm²'],tip:'Wie groß wäre ein Rechteck mit 8 cm und 5 cm?',w:'Das Dreieck ist nur halb so groß wie das Rechteck.'},
+ {th:'k8-terme-gleichungen',t:'Klammer auflösen',a:'Löse die Gleichung.',z:['3 · (x + 4) = 21','3x + 4 = 21','3x = 17','x ≈ 5,7'],f:1,q:'Wie heißt die Zeile richtig?',o:['3x + 12 = 21','3x + 7 = 21','x + 12 = 21'],neu:['3x + 12 = 21','3x = 9','x = 3'],tip:'Die 3 steht vor der ganzen Klammer.',w:'Die 3 wird mit x und mit 4 malgenommen.'},
+ {th:'k8-terme-gleichungen',t:'Terme kürzen',a:'Fasse zusammen.',frei:1,z:['a + a + a = 3a','4 · 2b = 8b','2x + 3y bleibt so','5x − x = 5'],f:3,q:'Was ist 5x − x?',o:['4x','5x','x'],neu:['4x'],tip:'5 Äpfel minus 1 Apfel.',w:'x heißt 1x. Also 5x − 1x = 4x.'},
+ {th:'k8-zinsrechnung',t:'Sparbuch',a:'800 € liegen 6 Monate auf dem Konto. Zinssatz: 3 % im Jahr.',z:['3 % von 800 € = 24 €','6 Monate → 24 € Zinsen','neuer Kontostand: 824 €'],f:1,n:12,e:'€',q:'Wie viel Zinsen gibt es für 6 Monate?',neu:['6 Monate → 12 € Zinsen','812 €'],tip:'Für welche Zeit gelten die 3 %?',w:'24 € gibt es für ein ganzes Jahr. 6 Monate sind die Hälfte.'},
+ {th:'k8-lineare-funktionen',t:'Punkte',a:'Stimmen die Namen der Punkte?',b:koord,f:2,q:'Wie heißt Punkt C richtig?',o:['C(5|3)','C(5|5)','C(3|3)'],neu:['C(5|3)'],tip:'Erst nach rechts, dann nach oben.',w:'x kommt zuerst: 5 nach rechts, 3 nach oben.'},
+ {th:'k8-lineare-funktionen',t:'Werte berechnen',a:'y = 2x + 1',frei:1,z:['x = 0 → y = 1','x = 3 → y = 7','x = −2 → y = 5','x = 10 → y = 21'],f:2,q:'Was ist y bei x = −2?',o:['−3','3','−5'],neu:['y = −3'],tip:'Rechne zuerst 2 · (−2).',w:'2 · (−2) = −4. Dann + 1 ergibt −3.'},
+ {th:'k8-prismen',t:'Zelt',a:'Ein Dreiecksprisma: Dreieck mit g = 6 cm und h = 4 cm, Körperhöhe 10 cm. Wie groß ist das Volumen?',z:['Dreieck: 6 · 4 : 2 = 12 cm²','V = Grundfläche · Körperhöhe','V = 12 · 10','V = 120 cm³'],f:-1,tip:'Prüfe zuerst die Dreiecksfläche.',w:'Erst die Grundfläche, dann mal Körperhöhe.'},
+ {th:'k8-prismen',t:'Alles Prismen?',a:'Vier Körper, alle sollen Prismen sein.',k:[[koerper.quader,'A'],[koerper.sechs,'B'],[koerper.drei,'C'],[koerper.pyr,'D']],f:3,q:'Warum ist D kein Prisma?',o:['D läuft oben spitz zu','D hat zu wenige Ecken','D steht schief'],neu:['Pyramide'],tip:'Ein Prisma hat zwei gleiche Flächen gegenüber.',w:'Beim Prisma sind Grund- und Deckfläche gleich. D ist eine Pyramide.'}
+],
+9:[
+ {th:'k9-pythagoras',t:'Längste Seite',a:'Die Katheten sind 6 cm und 8 cm. Wie lang ist die Hypotenuse c?',z:['c² = 6² + 8²','c² = 12 + 16','c² = 28','c ≈ 5,3 cm'],f:1,q:'Wie heißt die Zeile richtig?',o:['c² = 36 + 64','c² = 14²','c² = 36 + 16'],neu:['c² = 36 + 64','c² = 100','c = 10 cm'],tip:'Kann c kürzer sein als 8 cm?',w:'6² heißt 6 · 6, nicht 6 · 2.'},
+ {th:'k9-pythagoras',t:'Hypotenuse',a:'Orange soll immer die Hypotenuse sein.',k:[[recht([[25,120],[155,120],[25,25]],0),'A'],[recht([[90,20],[20,120],[160,120]].map((p,i)=>[[72,38],[18,120],[195,120]][i]).map(p=>[p[0]*.85+4,p[1]]),0),'B'],[recht([[150,115],[150,20],[30,115]],2),'C'],[recht([[30,20],[30,120],[150,20]],0),'D']],f:2,q:'Wo liegt die Hypotenuse?',o:['gegenüber vom rechten Winkel','immer unten','direkt am rechten Winkel'],neu:['Die schräge Seite!'],tip:'Suche zuerst den rechten Winkel.',w:'Die Hypotenuse liegt gegenüber vom rechten Winkel und ist die längste Seite.'},
+ {th:'k9-potenzen-wurzeln',t:'Potenzen',a:'Rechne aus.',frei:1,z:['2³ = 8','10⁴ = 10 000','5⁰ = 0','3² · 3³ = 3⁵'],f:2,n:1,q:'Was ist 5⁰?',neu:['1'],tip:'5³ = 125, 5² = 25, 5¹ = 5. Wie geht es weiter?',w:'Bei jedem Schritt teilst du durch 5. Aus 5 wird 1.'},
+ {th:'k9-potenzen-wurzeln',t:'Wurzel',a:'Rechne aus.',z:[W('9 + 16'),`= ${W(9)} + ${W(16)}`,'= 3 + 4','= 7'],f:1,q:'Wie geht es richtig weiter?',o:[`= ${W(25)}`,`= ${W(144)}`,`= ${W(9)} · ${W(16)}`],neu:[`= ${W(25)}`,'= 5',''],tip:'Was steht unter der Wurzel?',w:'Erst unter der Wurzel addieren, dann die Wurzel ziehen.'},
+ {th:'k9-kreis-zylinder',t:'Pizza',a:'Die Pizza hat 30 cm Durchmesser. Wie groß ist ihre Fläche?',z:['d = 30 cm','A = π · r²','A = π · 30²','A ≈ 2 827 cm²'],f:2,q:'Wie heißt die Zeile richtig?',o:['A = π · 15²','A = 2 · π · 15','A = π · 30'],neu:['A = π · 15²','A ≈ 707 cm²'],tip:'Was bedeutet r?',w:'r ist der Radius, also die Hälfte vom Durchmesser.'},
+ {th:'k9-lineare-funktionen',t:'Geraden',a:'Passt die Gleichung zur Geraden?',k:[[graph(-1,3),'y = −x + 3'],[graph(2,0),'y = 2x'],[graph(.5,-1),'y = 0,5x − 1'],[graph(1,2),'y = 2x + 1']],f:3,q:'Welche Gleichung passt?',o:['y = x + 2','y = −x + 2','y = 2x + 2'],neu:['y = x + 2'],tip:'Wo schneidet die Gerade die y-Achse?',w:'Sie startet bei 2 und steigt um 1. Die Zahlen waren vertauscht.'},
+ {th:'k9-aehnlichkeit',t:'Wanderkarte',a:'Maßstab 1 : 25 000. Der Weg ist auf der Karte 4 cm lang. Wie lang ist er wirklich?',z:['1 cm → 25 000 cm','4 cm → 100 000 cm','100 000 cm = 1 000 m','Der Weg ist 1 km lang.'],f:-1,tip:'Wie viele cm hat 1 m?',w:'Durch 100 macht aus cm Meter: 100 000 cm = 1 000 m = 1 km.'},
+ {th:'k9-daten-wahrscheinlichkeit',t:'Mega-Wachstum?',a:'„Dreimal so viele Räder verkauft!“ Was täuscht hier?',b:trick,f:1,n:2,e:'Räder',q:'Wie viele Räder mehr waren es wirklich?',neu:['Achse muss bei 0 anfangen!'],tip:'Schau unten links.',w:'Die Achse beginnt bei 95. So sieht ein kleiner Unterschied riesig aus.'}
+]};
+
+/* ── Themen wählen: Zufallsaufgaben aus lib/aufgaben.js ── */
+const {R,P:Zufall,rd,f:zf,fm,sh,B:KASTEN,T:THEMEN}=RHA;
+const MINUS=['rat','lin','gle','ter'];            // hier darf ein falsches Ergebnis negativ sein
+const mix={th:[],l:1};
+const bruch=h=>{const m=h.replace(/<[^>]+>/g,' ').match(/\d+/g)||[];return m.length===2?[+m[0],+m[1]]:m.length===1?[+m[0],1]:null};
+/* mögliche falsche Antworten zu einer Aufgabe, typische Fehler zuerst */
+function falsche(t,th){
+  const aus=[];
+  if(t.chk.t==='num'){const v=t.chk.v,ok=x=>isFinite(x)&&Math.abs(x-v)>1e-9&&(MINUS.includes(th)||v<0||x>0)&&(rd(x,2)===x||rd(v,2)!==v);
+    [...(t.distV||[]).filter(ok).slice(0,3),v+1].forEach((x,i)=>{if(i<3||!aus.length){const h=t.money?fm(x)+' €':zf(x,5)+(t.unit?' '+t.unit:'');if(h!==t.ah&&!aus.some(a=>a.h===h))aus.push({h,v:x})}})}
+  else if(t.frac){const wert=[t.chk.n/t.chk.d];
+    [...t.distH,...[[1,0],[0,1],[1,1]].map(([a,b])=>RHA.FH(t.chk.n+a,t.chk.d+b))].forEach(h=>{const b=bruch(h);if(!b||!b[0]||!b[1])return;const w=b[0]/b[1];if(wert.every(x=>Math.abs(x-w)>1e-9)){wert.push(w);aus.push({h})}})}
+  else (t.distH||[]).forEach(h=>{if(h!==t.ah&&!aus.some(a=>a.h===h))aus.push({h})});
+  return aus;
+}
+/* Aufgabe mit eingetragener Antwort */
+function mitAntwort(t,h){
+  const q=t.q.replace(/ ?<small>.*?<\/small>/g,'').trim(),hs=x=>`<span class="hs">${x}</span>`;
+  if(q.includes(KASTEN)){const ohne=t.unit&&h.endsWith(' '+t.unit)?h.slice(0,-t.unit.length-1):h;return q.replace(KASTEN,hs(ohne))}
+  return q+(/(=| ist)$/.test(q)?' ':'<br>')+hs(h);
+}
+function mixFall(th,l){
+  const A=[];let such=0;
+  while(A.length<4&&such++<400){const t=THEMEN[th].gen(l,Math.random()<.3);t.fa=falsche(t,th);if(t.fa.length&&!A.some(x=>x.q===t.q))A.push(t)}
+  const alles=Math.random()<.15,fl=alles?-1:R(0,A.length-1),w=alles?null:A[fl],x=w&&(w.fa.length>1&&Math.random()<.35?w.fa[1]:w.fa[0]);
+  const grad=h=>h.replace(/ °$/,'°');
+  const c={mix:th,t:THEMEN[th].name,a:'Rechne nach: Wo steckt der Fehler?',k:A.map((t,i)=>[grad(mitAntwort(t,i===fl?x.h:t.ah).replace(/ °<\/span>$/,'°</span>')),'']),f:fl,tip:THEMEN[th].ex,w:THEMEN[th].ex,A,x};
+  if(w){c.neu=[grad(w.ah)];
+    if(w.chk.t==='num')Object.assign(c,{q:'Wie heißt die richtige Antwort?',n:w.chk.v,e:w.money?'€':w.unit,pm:MINUS.includes(th)});
+    else if(w.chk.t==='text'&&w.fa.length<2)c.sofort=1;
+    else c.q='Welche Antwort ist richtig?',c.o=[w.ah,...[x,...w.fa.filter(y=>y!==x)].slice(0,2).map(y=>y.h)]}
+  return c;
+}
+function mixStart(){
+  Object.keys(st).filter(k=>k.startsWith('mix')).forEach(k=>delete st[k]);
+  const r=sh(mix.th);F.mix=Array.from({length:8},(x,i)=>mixFall(r[i%r.length],mix.l));geh('mix',0);
+}
+function wahl(){
+  kl='mix';F.mix=null;history.replaceState(null,'','#mix');leiste();
+  const teil=g=>Object.entries(THEMEN).filter(([k,t])=>(t.grp==='89')===g).map(([k,t])=>`<button data-t="${k}" aria-pressed="${mix.th.includes(k)}"><i style="background:${t.col}">${t.sym}</i><span>${t.name.replace(/rechnung/,"&shy;rechnung")}</span></button>`).join('');
+  $('wahl').innerHTML=`<h2>Themen: Tippe eins oder mehrere an</h2><div class="themen">${teil(false)}</div><h2>Klasse 7 bis 9</h2><div class="themen">${teil(true)}</div>
+  <h2>Wie schwer?</h2><div class="stufen">${['leicht','mittel','schwer'].map((x,i)=>`<button data-l="${i+1}" aria-pressed="${mix.l===i+1}">${x}</button>`).join('')}</div>
+  <button class="k haupt" data-a="los" ${mix.th.length?'':'disabled'} style="text-decoration:none">${mix.th.length?'Fehler suchen':'Wähle zuerst ein Thema'}</button>`;
+}
+
+/* ── Ablauf ─────────────────────────────────────── */
+const KEY='rh-fehler';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const merke=(id,v)=>{if(!st[id]||v>st[id])st[id]=v;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let letzte=5,kl=5,nr=0,phase='suche',daneben=0,versuche=0;
+const fall=()=>F[kl][nr],id=(k=kl,n=nr)=>k+'-'+(n+1),istMix=()=>kl==='mix';
+const mixHash=()=>'mix-'+mix.l+'-'+mix.th.join('-');
+const KR='<svg class="kringel" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 9C30 0 76 -1 91 6C102 16 101 82 94 93C80 101 20 101 6 94C-2 84 -2 22 5 9C15 1 48 2 64 6"/></svg>';
+const teile=()=>[...$('blatt').querySelectorAll('[data-i]')];
+const melde=t=>$('melde').innerHTML=t||'';
+
+function leiste(){
+  $('modus').innerHTML=`<button data-m="klasse" aria-pressed="${!istMix()}">Fertige Fälle</button><button data-m="mix" aria-pressed="${istMix()}">🎲 Themen wählen</button>`;
+  const w=istMix()&&!F.mix;$('wahl').hidden=!w;$('feld').hidden=$('nrn').hidden=w;$('tabs').hidden=istMix();if(w)return;
+  $('tabs').innerHTML=[5,6,7,8,9].map(k=>`<button data-k="${k}" aria-pressed="${k===kl}">Kl. ${k}</button>`).join('');
+  $('nrn').innerHTML=F[kl].map((f,i)=>`<button data-n="${i}" class="${st[id(kl,i)]?'fertig':''}" aria-current="${i===nr}" aria-label="Fall ${i+1}: ${f.t}${st[id(kl,i)]?', geschafft':''}">${st[id(kl,i)]?'✓':i+1}</button>`).join('');
+}
+function blatt(){
+  const f=fall();let s=`<p class="aufgabe">${f.a}</p>`;
+  if(f.z)s+=`<div class="zeilen">${f.z.map((z,i)=>`<button class="z" data-i="${i}">${f.bon?z:`<span>${z}</span>`}</button>`).join('')}</div>`;
+  if(f.k)s+=`<div class="kacheln${f.eins?' eins':''}">${f.k.map(([b,t],i)=>`<button class="kachel" data-i="${i}" ${f.mix?`>${`<span>${b}</span>`}`:`aria-label="Bild ${i+1}: ${t}">${b}<span>${t}</span>`}</button>`).join('')}</div>`;
+  if(f.b)s+=`<div class="bild">${f.b}</div>`;
+  $('blatt').className='blatt '+(f.bon?'bon':f.z?'heft':f.mix?'mix':'');$('blatt').innerHTML=s;
+}
+function zeig(){
+  const f=fall();phase='suche';daneben=0;versuche=0;leiste();blatt();
+  $('kopf').textContent=f.t;$('text').textContent='Tippe den Fehler an. Aber Achtung: Manchmal ist alles richtig.';
+  $('tun').innerHTML='<button class="k" data-a="ok">✓ Alles richtig</button><button class="k leer" data-a="tipp">💡 Tipp</button>';melde();
+}
+function geh(k,n,fokus){kl=k;nr=n;history.replaceState(null,'','#'+(istMix()?mixHash():'k'+k+'-'+(n+1)));zeig();if(fokus)$('kopf').focus({preventScroll:true})}
+function kringel(el){
+  if(el.dataset.box){const[x,y,b,h]=el.dataset.box.split(',').map(Number);
+    el.insertAdjacentHTML('beforeend',`<ellipse class="svgkringel" cx="${x+b/2}" cy="${y+h/2}" rx="${b/2}" ry="${h/2}"/>`)}
+  else el.insertAdjacentHTML('beforeend',KR);
+}
+function sperren(){teile().forEach(e=>{if(e.dataset.box)e.removeAttribute('tabindex');else e.disabled=true});$('blatt').classList.add('zu')}
+function tippe(i){
+  if(phase!=='suche')return;const f=fall(),el=teile().find(e=>+e.dataset.i===i);
+  if(i===f.f){phase='fix';kringel(el);sperren();f.sofort?loese():frage();return}
+  daneben++;
+  if(f.z&&!f.frei&&f.f>=0&&i>f.f)return melde('Fast! Hier geht der Fehler nur weiter. Er steckt weiter oben.');
+  if(!el.dataset.box)el.classList.add('stimmt');
+  melde((f.b?'Das stimmt.':'✓ Das ist richtig.')+' Such weiter.'+(daneben>1?' 💡 '+f.tip:''));
+}
+function frage(){
+  const f=fall();$('kopf').textContent='Gefunden! Jetzt verbessern.';$('text').textContent=f.q;melde();
+  if(f.o){let o=f.o.map((t,i)=>[t,i]);const d=(nr+kl)%3;o=[...o.slice(d),...o.slice(0,d)];
+    $('tun').innerHTML=o.map(([t,i])=>`<button class="k" data-o="${i}"><span>${t}</span></button>`).join('')}
+  else{$('tun').innerHTML=`<form class="ein"><label class="eing">${f.pm?'<button type="button" class="pm" data-a="pm" aria-label="Vorzeichen wechseln">±</button>':''}<input inputmode="decimal" autocomplete="off" aria-label="${f.q}">${f.e?`<span>${f.e}</span>`:''}</label><button class="k haupt">Prüfen</button></form>`;
+    $('tun').querySelector('input').focus({preventScroll:true})}
+  if(innerWidth<=760)$('kopf').scrollIntoView({block:'center',behavior:'smooth'});
+}
+const zahl=s=>{s=s.replace(/[^\d.,−-]/g,'').replace('−','-').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s===''?NaN:+s};
+function antwort(ok,btn){
+  if(phase!=='fix')return;
+  if(ok)return loese();
+  versuche++;if(btn)btn.disabled=true;
+  if(versuche>1)return loese(true);
+  melde('Noch nicht. 💡 '+fall().tip);
+}
+function loese(gezeigt){
+  const f=fall();phase='fertig';merke(id(),daneben||gezeigt?1:2);
+  if(f.f>=0){
+    if(f.z)f.neu.forEach((n,j)=>{const el=teile()[f.f+j],alt=el.firstElementChild;
+      if(f.bon){const p=el.lastElementChild.classList.contains('kringel')?el.children[1]:el.lastElementChild;p.innerHTML=`<s>${p.innerHTML}</s> <span class="neu">${n}</span>`}
+      else{alt.outerHTML=`<s>${alt.innerHTML}</s>`;if(n)el.insertAdjacentHTML('beforeend',`<span class="neu">${n}</span>`)}});
+    else if(f.k)teile()[f.f].insertAdjacentHTML('beforeend',`<span class="neu">${f.neu[0]}</span>`);
+    else $('blatt').insertAdjacentHTML('beforeend',`<p class="bildneu">${f.neu[0]}</p>`);
+  }else{sperren();teile().forEach(e=>e.classList.add('stimmt'))}
+  leiste();melde();
+  $('kopf').textContent=gezeigt?'So ist es richtig':f.f<0?'Stimmt, alles richtig!':f.sofort?'Gefunden!':'Richtig verbessert!';
+  if(f.mix&&f.f>=0)teile()[f.f].classList.add('falsch');
+  $('text').innerHTML=f.mix?`<span class="regel">${f.w}</span>`:f.w;
+  const alle=F[kl].every((x,i)=>st[id(kl,i)]),offen=F[kl].findIndex((x,i)=>!st[id(kl,i)]);
+  let s='';
+  if(alle){const g=F[kl].filter((x,i)=>st[id(kl,i)]===2).length;
+    $('text').innerHTML+=`<br><br>Alle 8 Fälle geschafft, ${g} davon ohne Umweg. Jetzt du: Schreib eine Rechnung mit einem versteckten Fehler ins Heft. Findet ihn dein Nachbar?`;
+    if(istMix())s+='<button class="k haupt" data-a="los">Neue Runde, neue Aufgaben</button><button class="k leer" data-m="mix">Andere Themen</button>';
+    else{s+=nr<7?'<button class="k haupt" data-a="weiter">Weiter</button>':kl<9?`<button class="k haupt" data-k="${kl+1}">Klasse ${kl+1} ausprobieren</button>`:'';
+    s+='<button class="k leer" data-a="neu">Klasse '+kl+' noch einmal</button>'}}
+  else s+=`<button class="k haupt" data-a="weiter" data-z="${nr<7&&!st[id(kl,nr+1)]?nr+1:offen}">Nächster Fall</button>`;
+  s+=f.mix?`<a class="k leer" href="trainings-werkstatt.html#thema-${f.mix}">Thema üben</a>`:`<a class="k leer" href="regelunterricht.html#${f.th}">Mehr zum Thema</a>`;
+  $('tun').innerHTML=s;$('kopf').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-m],[data-t],[data-l],[data-i],[data-k],[data-n],[data-o],[data-a]');if(!t)return;const d=t.dataset;
+  if(d.i!==undefined&&$('blatt').contains(t))return tippe(+d.i);
+  if(d.m){if(d.m==='mix')wahl();else{const k=letzte;geh(k,0)}return}
+  if(d.t){mix.th=mix.th.includes(d.t)?mix.th.filter(x=>x!==d.t):[...mix.th,d.t];wahl();return document.querySelector(`[data-t=${d.t}]`).focus({preventScroll:true})}
+  if(d.l){mix.l=+d.l;wahl();return document.querySelector(`[data-l="${d.l}"]`).focus({preventScroll:true})}
+  if(d.a==='los'){mixStart();scrollTo(0,0);return}
+  if(d.a==='pm'){const i=$('tun').querySelector('input');i.value=/^[-−]/.test(i.value)?i.value.slice(1):'−'+i.value;return i.focus({preventScroll:true})}
+  if(d.k){letzte=+d.k;return geh(+d.k,0)}
+  if(d.n)return geh(kl,+d.n);
+  if(d.o)return antwort(d.o==='0',t);
+  if(d.a==='tipp')return melde('💡 '+fall().tip);
+  if(d.a==='ok'){if(fall().f<0)return loese();daneben++;return melde('Doch, hier steckt ein Fehler. Schau noch einmal.')}
+  if(d.a==='weiter'){geh(kl,d.z?+d.z:nr+1,true);if(innerWidth<=760)$('nrn').scrollIntoView({behavior:'smooth'});return}
+  if(d.a==='neu'){F[kl].forEach((x,i)=>delete st[id(kl,i)]);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}geh(kl,0,true)}
+});
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tap');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tippe(+t.dataset.i)}});
+document.addEventListener('submit',e=>{e.preventDefault();const v=zahl(e.target.querySelector('input').value);
+  if(isNaN(v))return melde('Tippe eine Zahl ein.');antwort(Math.abs(v-fall().n)<1e-9)});
+function ausHash(){
+  const h=decodeURIComponent(location.hash.slice(1));let m;
+  if(m=h.match(/^mix(?:-([1-3])-([a-z-]+))?$/)){const t=(m[2]||'').split('-').filter(x=>THEMEN[x]);if(t.length){mix.th=[...new Set(t)];mix.l=+m[1];return mixStart()}return wahl()}
+  if(m=h.match(/^k([5-9])-([1-8])$/)){kl=+m[1];nr=m[2]-1}
+  else if(m=h.match(/^k([5-9])-\w/)){kl=+m[1];nr=Math.max(0,F[kl].findIndex(f=>f.th===h))}
+  else if(m=h.match(/^kl([5-9])$/)){kl=+m[1];nr=0}
+  letzte=kl;zeig();
+}
+addEventListener('hashchange',ausHash);ausHash();
+window.FAELLE=F;window.FEHLERTEST={mixFall,falsche,THEMEN,mix};
+if(window.RHQR)$('qr').append(RHQR.button(()=>'Finde den Fehler',()=>'mathe-fehler.html#'+(!istMix()?'k'+id():F.mix||mix.th.length?mixHash():'mix')));
+}
+</script>
+</body>
+</html>
