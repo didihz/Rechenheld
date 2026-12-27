@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warum brauche ich Mathe?</title>
+<meta name="claude:search" content="Interaktive Seite für Klasse 5 bis 9: fünf Alltagsrätsel zum Tippen und Ausprobieren (Teppich, Beat, Sneaker, Roller, Pizza) und acht Berufe mit kurzen Mathefragen zum Aufdecken.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd166;--ink:#1d1a33;--soft:#fff;--ak:#0f6b7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#1d1a33;font:700 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button,a,input{touch-action:manipulation}
+button{cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#qr .rhqr-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fff;font-size:20px;cursor:pointer}
+[hidden]{display:none!important}
+.in{max-width:1040px;margin:0 auto;padding:0 16px}
+
+#buehne{background:var(--bg);color:var(--ink);padding:12px 0 36px;transition:background .3s}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kopf a{color:inherit;text-decoration:none;font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+h1{font-size:clamp(30px,5vw,46px);margin:2px 0 14px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.tabs button{border:2px solid var(--ink);background:none;border-radius:14px;min-height:56px;padding:4px 2px;font-weight:800;line-height:1.15;font-size:15px}
+.tabs button b{display:block;font-size:14px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.szene{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}
+.bild svg{display:block;width:100%;height:auto}
+.bild svg text{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}
+h2{font-size:clamp(23px,3vw,31px)}
+.lage{margin:8px 0 14px}
+.tipps{display:grid;gap:10px}
+.tipps button,.weiter{background:var(--soft);color:#1d1a33;border:0;border-radius:14px;min-height:52px;padding:8px 18px;font-weight:800;font-size:18px;text-align:left;text-decoration:none}
+.tipps button:hover{box-shadow:0 0 0 3px var(--ink)}
+.auftrag{font-weight:800;font-size:19px;margin:12px 0}
+.regler{margin:0 0 12px}
+.regler label{display:flex;justify-content:space-between;font-weight:800}
+.regler div{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center}
+.regler button{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:26px;font-weight:800;line-height:1;padding:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+.noten{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.noten button{border:0;border-radius:14px;min-height:52px;min-width:60px;padding:0 14px;font-weight:900;font-size:19px;background:var(--soft);color:#1d1a33}
+.noten button:disabled{opacity:.45;cursor:default}
+.noten .play{background:#ffd84d}
+.aha{background:var(--soft);color:#1d1a33;border-radius:18px;padding:16px 18px;margin-top:6px}
+.aha h3{font-size:23px;margin-bottom:4px}
+.aha p{margin:0 0 8px}
+.aha .mehr{font-weight:800}
+.aha .knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.aha .weiter{background:#1d1a33;color:#fff;font-size:16px;min-height:48px;display:inline-flex;align-items:center}
+.aha .weiter.leer{background:none;color:#1d1a33;box-shadow:inset 0 0 0 2px #1d1a33}
+
+#berufe{padding:40px 0 56px}
+#berufe .lage{font-weight:700}
+.wahl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:16px 0}
+.wahl button{border:0;border-radius:16px;background:#e3f1f3;padding:10px 4px;min-height:92px;font-weight:800;font-size:15px;line-height:1.15}
+.wahl button span{display:block;font-size:32px;line-height:1.25}
+.wahl button[aria-pressed=true]{background:var(--ak);color:#fff}
+.fragen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.frage{background:var(--ak);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.frage p{margin:0;font-size:19px;line-height:1.35;flex:1}
+.frage button{border:0;border-radius:12px;min-height:56px;background:#ffd84d;color:#1d1a33;font-weight:900;font-size:18px}
+.frage .loes{min-height:56px;display:grid;place-items:center;background:#fff;color:#1d1a33;border-radius:12px;font:800 27px "Baloo 2",Nunito,sans-serif}
+.frage a{color:#fff;min-height:44px;display:inline-flex;align-items:center}
+
+@media(max-width:760px){
+ .szene{grid-template-columns:minmax(0,1fr);gap:14px}
+ .bild{max-width:520px;width:100%;margin:0 auto}
+ .wahl{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fragen{grid-template-columns:minmax(0,1fr)}
+ .tabs{gap:6px}.tabs button b{font-size:13px}
+}
+@media(max-width:380px){.wahl button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="qr-share.js?v=20261221"></script>
+</head>
+<body>
+<section id="buehne"><div class="in">
+  <div class="kopf"><a href="index.html">← Rechenheld</a><span id="qr"></span></div>
+  <h1>Warum brauche ich Mathe?</h1>
+  <div class="tabs" id="tabs" role="group" aria-label="Rätsel wählen"></div>
+  <div class="szene">
+    <div class="bild" id="bild"></div>
+    <div>
+      <h2 id="frage" tabindex="-1"></h2>
+      <p class="lage" id="lage"></p>
+      <div id="tun"></div>
+      <div id="aha" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="berufe"><div class="in">
+  <h2>Was willst du mal machen?</h2>
+  <p class="lage">Wähle einen Beruf. Rechne erst selbst, dann decke auf.</p>
+  <div class="wahl" id="wahl" role="group" aria-label="Beruf wählen"></div>
+  <div class="fragen" id="fragen"></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const z=(n,s=0)=>n.toLocaleString('de-DE',{useGrouping:false,minimumFractionDigits:s,maximumFractionDigits:s});
+const euro=n=>z(n,Number.isInteger(Math.round(n*100)/100)?0:2)+' €';
+const themaLink=id=>'regelunterricht.html#'+id;
+const T=(x,y,t,g=28,a='middle',f='currentColor')=>`<text x="${x}" y="${y}" font-size="${g}" text-anchor="${a}" fill="${f}">${t}</text>`;
+const svg=(inhalt,titel)=>`<svg viewBox="0 0 600 350" role="img" aria-label="${titel}">${inhalt}</svg>`;
+
+/* ── Bilder ───────────────────────────────────────── */
+function zimmer({l,b}){
+  const k=46,x=(600-l*k)/2,y=(326-b*k)/2;let s='';
+  s+=`<rect x="${x-10}" y="${y-10}" width="${l*k+20}" height="${b*k+20}" rx="4" fill="#1d1a33"/>`;
+  for(let i=0;i<l;i++)for(let j=0;j<b;j++)
+    s+=`<rect x="${x+i*k+1}" y="${y+j*k+1}" width="${k-2}" height="${k-2}" rx="3" fill="${i<3&&j<2?'#e4572e':(i+j)%2?'#2a9d9d':'#38b3b0'}"/>`;
+  return svg(s+T(300,y+b*k+38,`${l} · ${b} = ${l*b} Fliesen`,30),`Zimmer mit ${l*b} Teppichfliesen`);
+}
+const NOTE={4:['½','#ff8fa3'],2:['¼','#ffd84d'],1:['⅛','#6be0c8']};
+function takt({n},jetzt=-1){
+  let s='<rect x="18" y="70" width="564" height="190" rx="18" fill="#21103a"/>',p=0;
+  for(let i=0;i<8;i++)s+=`<rect x="${30+i*67.5}" y="${i%2?100:88}" width="3" height="${i%2?130:154}" fill="#7d63a8"/>`;
+  n.forEach(v=>{const x=34+p*67.5,an=jetzt>=p&&jetzt<p+v;
+    s+=`<rect x="${x}" y="${an?98:108}" width="${v*67.5-6}" height="${an?134:114}" rx="14" fill="${NOTE[v][1]}"/>`+T(x+v*33.75-3,178,NOTE[v][0],40,'middle','#1d1a33');p+=v});
+  s+=T(30,50,'1 Takt',28,'start')+T(570,50,p===8?'voll':'noch Platz',28,'end');
+  return svg(s,`Takt, gefüllt zu ${p} Achteln`);
+}
+function schuh({p}){
+  const h=100*(1+p/100),r=h*(1-p/100),B=[['Vorher',100],['Teurer',h],['Rabatt',r]];
+  let s=`<g transform="translate(30 6)"><path d="M20 112V52c0-10 14-14 22-7 18 16 40 14 52-3 6-9 18-9 25-1l48 47c12 11 45 9 57 24 5 6 6 14 6 22H20z" fill="#fff"/><path d="M20 112V86c40 14 70 26 210 28v20H20z" fill="#ffd84d"/><path d="M14 128h222c0 17-7 24-20 24H30c-11 0-16-8-16-24z" fill="#1d1a33"/><path d="M122 68l18-15M140 86l18-15M158 102l17-14" stroke="#1d1a33" stroke-width="6" stroke-linecap="round"/></g>`;
+  s+=T(585,72,'+ '+p+' %',38,'end')+T(585,116,'dann − '+p+' %',38,'end');
+  B.forEach(([n,w],i)=>{const y=182+i*56,br=w*2.0;
+    s+=T(14,y+30,n,25,'start')+`<rect x="122" y="${y}" width="${br}" height="42" rx="8" fill="${i===2?'#1d1a33':'#fff'}"/>`+T(Math.max(122+br,322)+12,y+31,euro(w),29,'start')});
+  s+=`<path d="M322 174V346" stroke="#1d1a33" stroke-width="3" stroke-dasharray="7 7"/>`;
+  return svg(s,`100 Euro, dann ${euro(h)}, dann ${euro(r)}`);
+}
+function roller({m}){
+  const X=t=>58+t*15.6,Y=e=>296-e*27,a=1+.2*m,b=.3*m;
+  let s='<rect x="0" y="0" width="600" height="350" rx="18" fill="#fff"/>';
+  for(let e=0;e<=8;e+=2)s+=`<path d="M58 ${Y(e)}H545" stroke="#d3e2ea" stroke-width="2"/>`+T(48,Y(e)+8,e+' €',21,'end','#1d1a33');
+  for(let t=0;t<=30;t+=10)s+=T(X(t),328,t+(t===30?' min':''),21,'middle','#1d1a33');
+  s+=`<path d="M58 ${Y(1)}L${X(m)} ${Y(a)}" stroke="#d6336c" stroke-width="7" stroke-linecap="round"/><path d="M58 ${Y(0)}L${X(m)} ${Y(b)}" stroke="#1c5fc4" stroke-width="7" stroke-linecap="round"/>`;
+  s+=`<circle cx="${X(m)}" cy="${Y(a)}" r="10" fill="#d6336c"/><circle cx="${X(m)}" cy="${Y(b)}" r="10" fill="#1c5fc4"/>`;
+  s+=T(62,46,'Flitz '+z(a,2)+' €',29,'start','#d6336c')+T(330,46,'Zisch '+z(b,2)+' €',29,'start','#1c5fc4');
+  return svg(s,`Bei ${m} Minuten kostet Flitz ${z(a,2)} Euro und Zisch ${z(b,2)} Euro`);
+}
+function pizzaKreis(x,y,r){
+  let s=`<circle cx="${x+4}" cy="${y+7}" r="${r}" fill="#0b3b27"/><circle cx="${x}" cy="${y}" r="${r}" fill="#d98a3a"/><circle cx="${x}" cy="${y}" r="${r*.88}" fill="#ffd36b"/>`;
+  [[0,-.55],[.5,-.22],[.36,.45],[-.3,.52],[-.56,-.08],[-.02,.02]].forEach(([a,b])=>s+=`<circle cx="${x+a*r}" cy="${y+b*r}" r="${r*.15}" fill="#d43d2a"/>`);
+  return s;
+}
+function pizza({d}){
+  const k=6.2,A=Math.PI*(d/2)**2,B=2*Math.PI*12**2,s=pizzaKreis(130,150,d/2*k)+pizzaKreis(350,150,12*k)+pizzaKreis(512,150,12*k);
+  return svg(s+T(130,336,z(A)+' cm²',30)+T(431,336,z(B)+' cm²',30),`Große Pizza ${z(A)} Quadratzentimeter, zwei kleine zusammen ${z(B)}`);
+}
+
+/* ── Rätsel ───────────────────────────────────────── */
+const S=[
+ {k:5,n:'Teppich',bg:'#ffd166',ink:'#1d1a33',u:'k5-umfang-flaecheninhalt',th:'Umfang und Flächeninhalt',
+  f:'Länge und Breite doppelt: Wie viel Teppich?',l:'3 m mal 2 m: Das sind 6 Fliesen. Das neue Zimmer ist doppelt so lang und doppelt so breit.',
+  t:['12 Fliesen','18 Fliesen','24 Fliesen'],r:2,bild:zimmer,start:{l:3,b:2},
+  auf:'Baue das Zimmer: 6 m lang, 4 m breit.',
+  reg:[['l','Länge',1,9,' m'],['b','Breite',1,6,' m']],ziel:s=>s.l===6&&s.b===4,
+  a:'Viermal so viel!',e:'Doppelt lang und doppelt breit: 2 · 2 = 4.',m:'Und wenn alles dreimal so groß wird?',wer:'Fliesen legen, Malern, Gartenbau'},
+ {k:6,n:'Beat',bg:'#4a2478',ink:'#ffffff',u:'k6-brueche',th:'Brüche',
+  f:'Ist der Takt schon voll?',l:'In deinem Beat liegen ½ + ¼ + ⅛. Ein ganzer Takt ist 1.',
+  t:['Ja, er ist voll','Es fehlt ⅛','Es fehlt ¼'],r:1,bild:takt,start:{n:[4,2,1]},
+  auf:'Fülle den Takt genau und hör ihn dir an.',noten:true,ziel:s=>s.n.reduce((a,b)=>a+b,0)===8,
+  a:'Takt voll!',e:s=>s.n.map(v=>NOTE[v][0]).join(' + ')+' = 1',m:'Lösche alles. Wie viele andere volle Takte findest du?',wer:'Musik produzieren, Schlagzeug, Tanz'},
+ {k:7,n:'Sneaker',bg:'#ff7a5c',ink:'#1d1a33',u:'k7-prozente',th:'Prozente',
+  f:'Erst 20 % teurer, dann 20 % Rabatt. Preis?',l:'Die Sneaker kosten am Anfang 100 €.',
+  t:['96 €','100 €','104 €'],r:0,bild:schuh,start:{p:0},
+  auf:'Stelle 20 % ein. Vergleiche mit der gestrichelten Linie.',reg:[['p','Prozent',0,50,' %']],ziel:s=>s.p===20,
+  a:'96 €, nicht 100 €!',e:'Der Rabatt rechnet von 120 €. Das sind 24 € weniger.',m:'Was passiert bei 50 %?',wer:'Verkauf, Onlineshop, Buchhaltung'},
+ {k:8,n:'Roller',bg:'#7fcdf0',ink:'#12263f',u:'k8-lineare-funktionen',th:'Lineare Funktionen',
+  f:'Ab wann ist Flitz billiger?',l:'Flitz: 1 € Start, dann 20 ct pro Minute. Zisch: kein Start, 30 ct pro Minute.',
+  t:['nach 5 Minuten','nach 10 Minuten','nach 20 Minuten'],r:1,bild:roller,start:{m:0},
+  auf:'Fahr los! Finde die Minute, in der beide gleich viel kosten.',reg:[['m','Fahrzeit',0,30,' min']],ziel:s=>s.m===10,
+  a:'Treffpunkt: 10 Minuten',e:'Beide kosten 3 €. Fährst du länger, ist Flitz billiger.',m:'Wie viel sparst du bei 30 Minuten?',wer:'Handyvertrag, Strom, Mietwagen'},
+ {k:9,n:'Pizza',bg:'#14694a',ink:'#ffffff',u:'k9-kreis-zylinder',th:'Kreis und Zylinder',
+  f:'Gleicher Preis: Wo ist mehr Pizza?',l:'Eine große mit 36 cm Durchmesser oder zwei kleine mit je 24 cm?',
+  t:['Eine große','Zwei kleine','Gleich viel'],r:0,bild:pizza,start:{d:24},
+  auf:'Mach die linke Pizza 36 cm groß.',reg:[['d','Durchmesser',20,40,' cm']],ziel:s=>s.d===36,
+  a:'Die große gewinnt!',e:'1018 cm² gegen 905 cm². Der Radius zählt zweimal mit: π · r · r.',m:'Ab welchem Durchmesser gewinnt die große?',wer:'Gastronomie, Radbau, Rohre verlegen'}
+];
+let nr=0,tipp=-1,st={},fertig=false,ton=null,uhr=[];
+
+function male(j){$('bild').innerHTML=S[nr].bild(st,j)}
+function stopp(){uhr.forEach(clearTimeout);uhr=[]}
+function pruefe(){
+  const s=S[nr];if(fertig||!s.ziel(st))return;fertig=true;
+  const ok=tipp===s.r,e=typeof s.e==='function'?s.e(st):s.e;
+  $('aha').innerHTML=`<div class="aha"><h3>${s.a}</h3><p>${e}</p><p>${ok?'Dein Tipp hat gestimmt.':`Dein Tipp war „${s.t[tipp]}“. Gut, dass du es geprüft hast.`}</p>
+  <p class="mehr">Forsche weiter: ${s.m}</p><p>Das brauchst du für: ${s.wer}.</p>
+  <div class="knoepfe">${nr<4?'<button class="weiter" id="nxt">Nächstes Rätsel</button>':'<a class="weiter" href="#berufe">Zu den Berufen</a>'}<a class="weiter leer" href="${themaLink(s.u)}">Thema: ${s.th}</a></div></div>`;
+  if($('nxt'))$('nxt').onclick=()=>{location.hash='kl'+S[nr+1].k};
+}
+function geaendert(){
+  const s=S[nr];
+  if(s.noten&&fertig&&s.ziel(st))$('aha').querySelector('p').textContent=s.e(st);
+  male();pruefe();
+}
+function regler(s){
+  $('tun').innerHTML=`<p class="auftrag">${s.auf}</p>`+s.reg.map(([id,n,a,b])=>`<div class="regler"><label for="r-${id}"><span>${n}</span><output id="o-${id}"></output></label><div><button data-r="${id}" data-d="-1" aria-label="${n} kleiner">−</button><input type="range" id="r-${id}" min="${a}" max="${b}" value="${st[id]}"><button data-r="${id}" data-d="1" aria-label="${n} größer">+</button></div></div>`).join('');
+  s.reg.forEach(([id,,a,b,e])=>{
+    const i=$('r-'+id),setze=v=>{st[id]=Math.max(a,Math.min(b,v));i.value=st[id];i.setAttribute('aria-valuetext',st[id]+e);$('o-'+id).textContent=st[id]+e;geaendert()};
+    i.oninput=()=>setze(+i.value);
+    $('tun').querySelectorAll(`[data-r=${id}]`).forEach(k=>k.onclick=()=>setze(st[id]+ +k.dataset.d));
+    i.setAttribute('aria-valuetext',st[id]+e);$('o-'+id).textContent=st[id]+e;
+  });
+}
+function spiele(){
+  stopp();const C=window.AudioContext||window.webkitAudioContext;
+  if(C){ton=ton||new C();if(ton.resume)ton.resume().catch(()=>{})}
+  const klang=(t,f,d,v,art)=>{if(!ton)return;const o=ton.createOscillator(),g=ton.createGain();o.type=art;o.frequency.setValueAtTime(f,t);if(art==='sine')o.frequency.exponentialRampToValueAtTime(45,t+.12);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ton.destination);o.start(t);o.stop(t+d+.02)};
+  const a=.28,n0=ton?ton.currentTime+.08:0,H={4:262,2:330,1:392};
+  for(let w=0;w<2;w++){
+    for(let i=0;i<8;i+=2)klang(n0+(w*8+i)*a,150,.16,.55,'sine');
+    let p=0;st.n.forEach(v=>{klang(n0+(w*8+p)*a,H[v],v*a*.92,.22,'triangle');p+=v});
+    for(let i=0;i<8;i++)uhr.push(setTimeout(()=>male(i),80+(w*8+i)*a*1000));
+  }
+  uhr.push(setTimeout(()=>male(),80+16*a*1000));
+}
+function noten(s){
+  $('tun').innerHTML=`<p class="auftrag">${s.auf}</p><div class="noten"><button data-n="4">+ ½</button><button data-n="2">+ ¼</button><button data-n="1">+ ⅛</button><button data-x="1">Zurück</button><button data-x="all">Alles löschen</button><button class="play">▶ Anhören</button></div>`;
+  const K=[...$('tun').querySelectorAll('button')],frei=()=>{const p=st.n.reduce((a,b)=>a+b,0);K.forEach(k=>{if(k.dataset.n)k.disabled=p+ +k.dataset.n>8;else k.disabled=!p})};
+  K.forEach(k=>k.onclick=()=>{
+    if(k.className==='play')return spiele();
+    stopp();
+    if(k.dataset.n)st.n.push(+k.dataset.n);else if(k.dataset.x==='all')st.n=[];else st.n.pop();
+    frei();geaendert()});
+  frei();
+}
+function zeige(i){
+  stopp();nr=i;tipp=-1;fertig=false;const s=S[i];st=JSON.parse(JSON.stringify(s.start));
+  $('buehne').style.setProperty('--bg',s.bg);$('buehne').style.setProperty('--ink',s.ink);
+  $('tabs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $('frage').textContent=s.f;$('lage').textContent=s.l;$('aha').innerHTML='';male();
+  $('tun').innerHTML='<p class="auftrag">Was glaubst du?</p><div class="tipps">'+s.t.map((t,j)=>`<button data-j="${j}">${t}</button>`).join('')+'</div>';
+  $('tun').querySelectorAll('button').forEach(b=>b.onclick=()=>{tipp=+b.dataset.j;s.noten?noten(s):regler(s);const e=$('tun').querySelector('button:not(:disabled)');if(e)e.focus({preventScroll:true})});
+}
+$('tabs').innerHTML=S.map(s=>`<button data-k="${s.k}">Kl. ${s.k}<b>${s.n}</b></button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h='#kl'+b.dataset.k;location.hash===h?ausHash():location.hash=h};
+function ausHash(){
+  const m=location.hash.match(/^#kl([5-9])$/);
+  if(m){zeige(m[1]-5);$('buehne').scrollIntoView();$('frage').focus({preventScroll:true})}
+}
+window.addEventListener('hashchange',ausHash);
+zeige(0);ausHash();
+if(window.RHQR)$('qr').append(RHQR.button(()=>'Warum brauche ich Mathe?',()=>'warum-mathe.html#kl'+S[nr].k));
+
+/* ── Berufe: [Frage, Lösung, Thema, Name] ─────────── */
+const B=[
+ ['🩺','Pflege',[['500 ml Infusion laufen in 4 Stunden. Wie viel pro Stunde?','125 ml','k7-zuordnungen','Zuordnungen'],['Eine Tablette hat 500 mg. Du brauchst 250 mg.','½ Tablette','k6-brueche','Brüche'],['Fieber: erst 38,2 °C, dann 39,1 °C. Wie viel mehr?','0,9 °C','k6-dezimalzahlen','Dezimalzahlen']]],
+ ['🔧','Werkstatt',[['6 Liter Kühlmittel, 1 : 1 gemischt. Wie viel Frostschutz?','3 Liter','k7-zuordnungen','Zuordnungen'],['Reparatur 200 €, dazu 19 % Steuer. Endpreis?','238 €','k7-prozente','Prozente'],['Ein Rad ist 60 cm hoch. Wie weit rollt es bei einer Umdrehung?','rund 188 cm','k9-kreis-zylinder','Kreis']]],
+ ['🍳','Küche',[['4 Personen: 400 g Nudeln. Und 10 Personen?','1 kg','k7-zuordnungen','Zuordnungen'],['Das Rezept sagt ¾ Liter Milch. Wie viel ml?','750 ml','k6-brueche','Brüche'],['Der Braten muss um 17:45 Uhr rein, für 90 Minuten. Fertig?','19:15 Uhr','k5-groessen','Größen']]],
+ ['🪚','Tischlerei',[['Ein Brett ist 2,40 m lang. Du sägst 4 gleiche Teile.','60 cm','k6-dezimalzahlen','Dezimalzahlen'],['Seiten 60 cm und 80 cm. Wie lang ist die Diagonale beim rechten Winkel?','100 cm','k9-pythagoras','Pythagoras'],['Tischplatte: 1,5 m mal 0,8 m. Wie viel Fläche für Lack?','1,2 m²','k6-flaechen-rauminhalt','Flächen']]],
+ ['🎮','Games',[['Der Gegner steht 3 Felder rechts, 4 Felder hoch. Abstand?','5 Felder','k9-pythagoras','Pythagoras'],['5 % Chance auf Gold. Wie oft ungefähr bei 200 Truhen?','etwa 10-mal','k9-daten-wahrscheinlichkeit','Wahrscheinlichkeit'],['Deine Figur steht bei −3 und läuft 8 nach rechts. Wo ist sie?','bei 5','k7-rationale-zahlen','Rationale Zahlen']]],
+ ['💇','Friseur',[['Farbe und Entwickler 1 : 2. Du hast 40 ml Farbe.','80 ml Entwickler','k7-zuordnungen','Zuordnungen'],['Termin um 14:30 Uhr, 45 Minuten. Wann ist Schluss?','15:15 Uhr','k5-groessen','Größen'],['Schnitt 40 €, heute 15 % Rabatt. Preis?','34 €','k7-prozente','Prozente']]],
+ ['🌱','Garten',[['Hochbeet: 2 m lang, 1 m breit, 0,5 m hoch. Wie viel Erde?','1 m³','k6-flaechen-rauminhalt','Rauminhalt'],['30 g Dünger pro m². Das Beet hat 12 m².','360 g','k7-zuordnungen','Zuordnungen'],['Dreieckiges Beet: Seite 6 m, Höhe darauf 4 m. Fläche?','12 m²','k8-flaechenberechnung','Flächenberechnung']]],
+ ['⚽','Sport',[['18 von 24 Würfen treffen. Wie viel Prozent?','75 %','k7-prozente','Prozente'],['5 km in 30 Minuten. Wie lange für 1 km?','6 Minuten','k7-zuordnungen','Zuordnungen'],['Punkte: 12, 8 und 16. Durchschnitt?','12 Punkte','k6-daten-zufall','Daten']]]
+];
+$('wahl').innerHTML=B.map(b=>`<button><span aria-hidden="true">${b[0]}</span>${b[1]}</button>`).join('');
+function beruf(i){
+  [...$('wahl').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  $('fragen').innerHTML=B[i][2].map(f=>`<div class="frage"><p>${f[0]}</p><div aria-live="polite"><button style="width:100%">Aufdecken</button></div><a href="${themaLink(f[2])}">Thema: ${f[3]}</a></div>`).join('');
+  $('fragen').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{b.parentNode.innerHTML=`<div class="loes">${B[i][2][j][1]}</div>`});
+}
+[...$('wahl').children].forEach((b,i)=>b.onclick=()=>beruf(i));
+beruf(0);
+}
+</script>
+</body>
+</html>
