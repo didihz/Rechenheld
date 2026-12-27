@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:06.013
+Fünf Freunde bekommen Taschengeld. Im Durchschnitt sind es 28 € im Monat.
+
+2
+00:00:06.263 --> 00:00:10.464
+Bekommt also jeder ungefähr 28 €? Schauen wir genauer hin.
+
+3
+00:00:11.264 --> 00:00:15.118
+Diese Türme sind verschieden hoch: 5, 2 und 2 Steine.
+
+4
+00:00:15.368 --> 00:00:18.571
+Wir verteilen die Steine, bis alle Türme gleich hoch sind.
+
+5
+00:00:18.821 --> 00:00:22.753
+Zusammen sind es 9 Steine. Geteilt durch 3 Türme sind das 3.
+
+6
+00:00:23.003 --> 00:00:24.353
+Das ist der Mittelwert.
+
+7
+00:00:25.153 --> 00:00:33.230
+Zurück zum Taschengeld: 9, 10, 11, 12 und 98 €. Der Mittelwert ist 28 €.
+
+8
+00:00:33.480 --> 00:00:39.064
+Aber 28 € bekommt hier niemand. Ein einziger hoher Wert zieht den Durchschnitt nach oben.
+
+9
+00:00:39.314 --> 00:00:43.554
+Besser passt der Median: Sortiere alle Werte und nimm den in der Mitte.
+
+10
+00:00:43.804 --> 00:00:45.739
+Der Median ist 11 €.
+
+11
+00:00:45.989 --> 00:00:49.700
+Jetzt du: Wie groß ist der Median von 7, 3 und 5?
+
+12
+00:00:55.750 --> 00:00:59.802
+Sortiert: 3, 5, 7. Der Median ist 5.
+
+13
+00:01:00.602 --> 00:01:05.015
+Ein Würfel hat 6 gleiche Seiten. Die Chance auf eine Sechs ist 1 von 6.
+
+14
+00:01:05.265 --> 00:01:08.086
+Bei wenigen Würfen ist das Ergebnis sehr bunt.
+
+15
+00:01:08.336 --> 00:01:11.531
+Wir würfeln immer weiter: hundertmal, tausendmal.
+
+16
+00:01:11.781 --> 00:01:16.293
+Die Säulen werden fast gleich hoch. Jede Zahl kommt in etwa 17 Prozent der Würfe.
+
+17
+00:01:16.543 --> 00:01:21.573
+Aber der Würfel merkt sich nichts. Auch nach drei Sechsen bleibt die Chance 1 von 6.
+
+18
+00:01:22.373 --> 00:01:25.663
+Mittelwert: alles zusammenzählen und gerecht verteilen.
+
+19
+00:01:25.913 --> 00:01:28.668
+Median: sortieren und die Mitte nehmen.
+
+20
+00:01:28.918 --> 00:01:32.157
+Wahrscheinlichkeit: passende Möglichkeiten geteilt durch alle.
