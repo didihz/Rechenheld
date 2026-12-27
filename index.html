@@ -21,12 +21,6 @@
     --border: #cbd5e1;
     --radius: 14px;
     --shadow: 0 4px 18px rgba(26,95,168,0.10);
-
-    --c5: #1a5fa8;
-    --c6: #7c3aed;
-    --c7: #0891b2;
-    --c8: #16a34a;
-    --c9: #dc2626;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -80,143 +74,8 @@
     padding: 32px 16px 80px;
   }
 
-  /* ── SEARCH ── */
-  .search-wrap {
-    margin-bottom: 28px; position: relative;
-  }
-  .search-wrap input {
-    width: 100%;
-    padding: 13px 18px 13px 46px;
-    border: 2px solid var(--border);
-    border-radius: 50px;
-    font-family: 'Nunito', sans-serif;
-    font-size: 0.97rem; font-weight: 600;
-    color: var(--text); background: var(--card);
-    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
-    box-shadow: var(--shadow);
-  }
-  .search-wrap input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(26,95,168,0.12);
-  }
-  .search-icon {
-    position: absolute; left: 16px; top: 50%;
-    transform: translateY(-50%);
-    font-size: 1.1rem; pointer-events: none;
-  }
-
-  /* ── CLASS SECTION ── */
-  .class-section {
-    margin-bottom: 36px;
-    animation: fadeIn 0.4s ease both;
-  }
-  .class-section:nth-child(1) { animation-delay: 0.05s; }
-  .class-section:nth-child(2) { animation-delay: 0.10s; }
-  .class-section:nth-child(3) { animation-delay: 0.15s; }
-  .class-section:nth-child(4) { animation-delay: 0.20s; }
-  .class-section:nth-child(5) { animation-delay: 0.25s; }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .class-header {
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 14px;
-  }
-  .class-badge {
-    width: 44px; height: 44px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800;
-    color: white; flex-shrink: 0;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  }
-  .class-title {
-    font-family: 'Baloo 2', cursive;
-    font-size: 1.25rem; font-weight: 700;
-    color: var(--text);
-  }
-  .class-count {
-    font-size: 0.8rem; color: var(--muted);
-    font-weight: 600; margin-left: 4px;
-  }
-
-  /* ── TOPIC GRID ── */
-  .topic-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
-  }
-
-  .topic-card {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 16px 14px;
-    text-decoration: none; color: inherit;
-    box-shadow: var(--shadow);
-    transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
-    display: flex; flex-direction: column; gap: 8px;
-    cursor: pointer;
-    position: relative; overflow: hidden;
-  }
-  .topic-card::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0;
-    height: 3px;
-    opacity: 0; transition: opacity 0.18s;
-  }
-  .topic-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 28px rgba(26,95,168,0.15);
-  }
-  .topic-card:hover::before { opacity: 1; }
-
   .qr-pos { position:absolute; top:8px; right:8px; z-index:2; }
   .game .qr-pos { background:#ffffff33; box-shadow:none; }
-  .th-panel h2 .rhqr-btn { vertical-align: middle; margin-left: 8px; }
-  .heft-btn { position:absolute; right:10px; bottom:10px; background:#fff4e6; border:1px solid #ffc078; color:#7a3e00; border-radius:999px; padding:4px 10px; font-size:.75rem; font-weight:800; z-index:2; }
-  .heft-btn:hover { background:#ffe8cc; }
-  .topic-icon { font-size: 1.5rem; line-height: 1; }
-  .topic-name {
-    font-weight: 800; font-size: 0.93rem;
-    line-height: 1.35; color: var(--text);
-  }
-  .topic-sub {
-    font-size: 0.78rem; color: var(--muted);
-    font-weight: 600;
-  }
-  .topic-arrow {
-    margin-top: auto; font-size: 0.8rem;
-    font-weight: 800; opacity: 0.4;
-    transition: opacity 0.18s, transform 0.18s;
-  }
-  .topic-card:hover .topic-arrow {
-    opacity: 1; transform: translateX(3px);
-  }
-
-  /* Per-class color theming */
-  .k5 .topic-card:hover { border-color: var(--c5); }
-  .k5 .topic-card::before { background: var(--c5); }
-  .k5 .class-badge { background: var(--c5); }
-
-  .k6 .topic-card:hover { border-color: var(--c6); }
-  .k6 .topic-card::before { background: var(--c6); }
-  .k6 .class-badge { background: var(--c6); }
-
-  .k7 .topic-card:hover { border-color: var(--c7); }
-  .k7 .topic-card::before { background: var(--c7); }
-  .k7 .class-badge { background: var(--c7); }
-
-  .k8 .topic-card:hover { border-color: var(--c8); }
-  .k8 .topic-card::before { background: var(--c8); }
-  .k8 .class-badge { background: var(--c8); }
-
-  .k9 .topic-card:hover { border-color: var(--c9); }
-  .k9 .topic-card::before { background: var(--c9); }
-  .k9 .class-badge { background: var(--c9); }
-
 
   /* ── TRAININGS-WERKSTATT ── */
   .train-banner {
@@ -255,42 +114,6 @@
   .ext span.e-d { font-size: .78rem; color: #94a3b8; }
 
 
-  /* ── THEMEN-ANSICHT ── */
-  .view-toggle { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: var(--shadow); margin: 4px 0 18px; gap: 4px; }
-  .view-toggle button { border: 0; background: none; border-radius: 999px; min-height: 44px; padding: 0 18px; font: inherit; font-weight: 800; cursor: pointer; color: inherit; }
-  .view-toggle button.on { background: var(--primary); color: #fff; }
-  body.view-themen .class-section { display: none !important; }
-  .th-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .th-tile { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 3px solid transparent; border-radius: var(--radius); padding: 14px 16px; color: #fff; cursor: pointer; font: inherit; box-shadow: var(--shadow); transition: transform .15s; }
-  .th-tile:hover { transform: translateY(-3px); }
-  .th-tile.on { border-color: #fff; outline: 3px solid var(--primary); }
-  .th-tile .ti { font-size: 1.9rem; }
-  .th-tile strong { font-size: 1.15rem; font-weight: 900; }
-  .th-tile span { font-size: .88rem; opacity: .92; }
-  .th-panel { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 28px; border-top: 8px solid; }
-  .th-panel h2 { margin: 0 0 4px; font-size: 1.5rem; }
-  .th-panel .sub { color: #64748b; margin: 0 0 14px; }
-  .stairs { display: flex; flex-direction: column; gap: 8px; }
-  .step { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; max-width: 560px; transition: transform .15s, border-color .15s; }
-  .step:hover { transform: translateX(4px); border-color: var(--primary-light); }
-  .step .kb { flex: none; width: 44px; height: 44px; border-radius: 12px; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.2rem; }
-  .step .si { font-size: 1.5rem; }
-  .step strong { display: block; }
-  .step small { color: #64748b; }
-  .th-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
-  .th-more b { width: 100%; font-size: .95rem; }
-  .th-heft a { background:#fff4e6 !important; border:1px solid #ffc078; }
-  .th-more a { text-decoration: none; background: #eef2ff; color: #1e293b; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: .92rem; }
-  @media (min-width: 700px) { .stairs .step { margin-left: calc(var(--i) * 34px); } }
-
-  /* ── NO RESULTS ── */
-  .no-results {
-    text-align: center; padding: 48px 16px;
-    color: var(--muted); display: none;
-  }
-  .no-results .emoji { font-size: 2.5rem; margin-bottom: 10px; }
-  .no-results p { font-size: 1rem; font-weight: 600; }
-
   /* ── FOOTER ── */
   footer {
     text-align: center; padding: 24px 16px;
@@ -298,10 +121,14 @@
   }
 
   @media (max-width: 480px) {
-    .topic-grid { grid-template-columns: 1fr 1fr; }
     header h1 { font-size: 1.5rem; }
   }
 </style>
+<script>
+  // Alte Links und gedruckte QR-Codes (index.html#thema=…) führen jetzt zur Verstärkung
+  function altLink(){if(/^#(thema=\w+|themen$)/.test(location.hash))location.replace('verstaerkung.html'+location.hash)}
+  altLink();window.addEventListener('hashchange',altLink);
+</script>
 <script src="qr-share.js?v=20261221"></script>
 </head>
 <body>
@@ -317,16 +144,19 @@
 </header>
 
 <main>
-  <div class="search-wrap">
-    <span class="search-icon">🔍</span>
-    <input type="search" id="searchInput" placeholder="Thema suchen, z. B. „Brüche" oder „Gleichungen" …" oninput="filterTopics()">
-  </div>
-
   <a class="train-banner" href="regelunterricht.html?v=20261227x" style="background:linear-gradient(135deg,#0f766e,#115e59)">
     <div class="tb-icon">🏫</div>
     <div class="tb-text">
       <strong>Regelunterricht</strong>
       <span>Digitale Einheiten &amp; Hefte · Kl. 5 und 6 alle sechs Themen · Kl. 7 alle fünf Themen mit Umfrageprojekt · Kl. 8 alle fünf Themen · Kl. 9 alle sechs Themen für G- und E-Kurs</span>
+    </div>
+    <div class="tb-go">Öffnen →</div>
+  </a>
+  <a class="train-banner" href="verstaerkung.html" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
+    <div class="tb-icon">💪</div>
+    <div class="tb-text">
+      <strong>Rechenheld/Verstärkung</strong>
+      <span>32 Lernmodule für Kl. 5 bis 9 und 15 Wiederholungshefte zum Ausdrucken · nach Klassen oder Themen</span>
     </div>
     <div class="tb-go">Öffnen →</div>
   </a>
@@ -362,283 +192,6 @@
   </div>
 
 
-  <div class="view-toggle" id="viewToggle"><button data-v="klassen" class="on">📚 Nach Klassen</button><button data-v="themen">🧭 Nach Themen</button></div>
-  <div id="themes" hidden>
-    <div class="th-grid" id="thGrid"></div>
-    <div id="thDetail"></div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       KLASSE 5
-  ════════════════════════════════════════════ -->
-  <div class="class-section k5" data-class="5">
-    <div class="class-header">
-      <div class="class-badge">5</div>
-      <div>
-        <span class="class-title">Klasse 5</span>
-        <span class="class-count" id="count-5"></span>
-      </div>
-    </div>
-    <div class="topic-grid" id="grid-5">
-      <a class="topic-card" href="5.1_natuerliche_zahlen.html">
-        <div class="topic-icon">🔢</div>
-        <div class="topic-name">Natürliche Zahlen</div>
-        <div class="topic-sub">Lernmodul 5.1</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="5.2_Koerper_Flaechen_Linien.html">
-        <div class="topic-icon">📦</div>
-        <div class="topic-name">Körper, Flächen & Linien</div>
-        <div class="topic-sub">Lernmodul 5.2</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="5.3_Zeichnen_und_Konstruieren.html">
-        <div class="topic-icon">✏️</div>
-        <div class="topic-name">Zeichnen & Konstruieren</div>
-        <div class="topic-sub">Lernmodul 5.3</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="5.4_Groessen_App.html">
-        <div class="topic-icon">📏</div>
-        <div class="topic-name">Größen</div>
-        <div class="topic-sub">Lernmodul 5.4</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="5.6_brueche_dezimal.html">
-        <div class="topic-icon">🍕</div>
-        <div class="topic-name">Brüche & Dezimalzahlen</div>
-        <div class="topic-sub">Lernmodul 5.6</div>
-        <div class="topic-arrow">→</div>
-      </a>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       KLASSE 6
-  ════════════════════════════════════════════ -->
-  <div class="class-section k6" data-class="6">
-    <div class="class-header">
-      <div class="class-badge">6</div>
-      <div>
-        <span class="class-title">Klasse 6</span>
-        <span class="class-count" id="count-6"></span>
-      </div>
-    </div>
-    <div class="topic-grid" id="grid-6">
-      <a class="topic-card" href="6.1_kgv_ggt_lernapp.html">
-        <div class="topic-icon">🔗</div>
-        <div class="topic-name">KGV & GGT</div>
-        <div class="topic-sub">Lernmodul 6.1</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="6.2_bruche_lernapp.html">
-        <div class="topic-icon">🍕</div>
-        <div class="topic-name">Brüche</div>
-        <div class="topic-sub">Lernmodul 6.2</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="6.3_dezimalzahlen_lernapp.html">
-        <div class="topic-icon">🔢</div>
-        <div class="topic-name">Dezimalzahlen</div>
-        <div class="topic-sub">Lernmodul 6.3</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="6.5_flaechen_rauminhalt_lernapp.html">
-        <div class="topic-icon">📐</div>
-        <div class="topic-name">Flächen & Rauminhalt</div>
-        <div class="topic-sub">Lernmodul 6.5</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="6.6_daten_zufall.html">
-        <div class="topic-icon">🎲</div>
-        <div class="topic-name">Daten & Zufall</div>
-        <div class="topic-sub">Lernmodul 6.6</div>
-        <div class="topic-arrow">→</div>
-      </a>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       KLASSE 7
-  ════════════════════════════════════════════ -->
-  <div class="class-section k7" data-class="7">
-    <div class="class-header">
-      <div class="class-badge">7</div>
-      <div>
-        <span class="class-title">Klasse 7</span>
-        <span class="class-count" id="count-7"></span>
-      </div>
-    </div>
-    <div class="topic-grid" id="grid-7">
-      <a class="topic-card" href="7.1.1_rationale_zahlen.html">
-        <div class="topic-icon">🔢</div>
-        <div class="topic-name">Rationale Zahlen I</div>
-        <div class="topic-sub">Lernmodul 7.1.1</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.1.2_rationale_zahlen.html">
-        <div class="topic-icon">➗</div>
-        <div class="topic-name">Rationale Zahlen II</div>
-        <div class="topic-sub">Lernmodul 7.1.2</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.2_zuordnungen.html">
-        <div class="topic-icon">🔀</div>
-        <div class="topic-name">Zuordnungen</div>
-        <div class="topic-sub">Lernmodul 7.2</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.3.1_Einfuehrung.html">
-        <div class="topic-icon">💡</div>
-        <div class="topic-name">Prozentrechnung – Einführung</div>
-        <div class="topic-sub">Lernmodul 7.3.1</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.3.2_Begriffe.html">
-        <div class="topic-icon">📖</div>
-        <div class="topic-name">Prozentrechnung – Begriffe</div>
-        <div class="topic-sub">Lernmodul 7.3.2</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.3.3_Prozentwert.html">
-        <div class="topic-icon">💯</div>
-        <div class="topic-name">Prozentwert</div>
-        <div class="topic-sub">Lernmodul 7.3.3</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.3.4_Grundwert.html">
-        <div class="topic-icon">🏛️</div>
-        <div class="topic-name">Grundwert</div>
-        <div class="topic-sub">Lernmodul 7.3.4</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.3.5_Prozentsatz.html">
-        <div class="topic-icon">📊</div>
-        <div class="topic-name">Prozentsatz</div>
-        <div class="topic-sub">Lernmodul 7.3.5</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.3.6_Prozentrechnung_gemischt.html">
-        <div class="topic-icon">🔄</div>
-        <div class="topic-name">Prozentrechnung – Gemischt</div>
-        <div class="topic-sub">Lernmodul 7.3.6</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.4._Lerneinheit_Befragung.html">
-        <div class="topic-icon">📋</div>
-        <div class="topic-name">Befragung</div>
-        <div class="topic-sub">Lernmodul 7.4</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.5_dreiecke.html">
-        <div class="topic-icon">📐</div>
-        <div class="topic-name">Dreiecke</div>
-        <div class="topic-sub">Lernmodul 7.5</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="7.6_daten_zufall.html">
-        <div class="topic-icon">🎲</div>
-        <div class="topic-name">Daten & Zufall</div>
-        <div class="topic-sub">Lernmodul 7.6</div>
-        <div class="topic-arrow">→</div>
-      </a>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       KLASSE 8
-  ════════════════════════════════════════════ -->
-  <div class="class-section k8" data-class="8">
-    <div class="class-header">
-      <div class="class-badge">8</div>
-      <div>
-        <span class="class-title">Klasse 8</span>
-        <span class="class-count" id="count-8"></span>
-      </div>
-    </div>
-    <div class="topic-grid" id="grid-8">
-      <a class="topic-card" href="8.1_flaechenberechnung.html">
-        <div class="topic-icon">📐</div>
-        <div class="topic-name">Flächenberechnung</div>
-        <div class="topic-sub">Lernmodul 8.1</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="8.2_terme_gleichungen.html">
-        <div class="topic-icon">⚖️</div>
-        <div class="topic-name">Terme & Gleichungen</div>
-        <div class="topic-sub">Lernmodul 8.2</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="8.3_prozent_und_zinsrechnung.html">
-        <div class="topic-icon">🏦</div>
-        <div class="topic-name">Prozent- & Zinsrechnung</div>
-        <div class="topic-sub">Lernmodul 8.3</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="8.4_lineare_funktionen.html">
-        <div class="topic-icon">📈</div>
-        <div class="topic-name">Lineare Funktionen</div>
-        <div class="topic-sub">Lernmodul 8.4</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="8.5_prismen.html">
-        <div class="topic-icon">📦</div>
-        <div class="topic-name">Prismen</div>
-        <div class="topic-sub">Lernmodul 8.5</div>
-        <div class="topic-arrow">→</div>
-      </a>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       KLASSE 9
-  ════════════════════════════════════════════ -->
-  <div class="class-section k9" data-class="9">
-    <div class="class-header">
-      <div class="class-badge">9</div>
-      <div>
-        <span class="class-title">Klasse 9</span>
-        <span class="class-count" id="count-9"></span>
-      </div>
-    </div>
-    <div class="topic-grid" id="grid-9">
-      <a class="topic-card" href="9.1_pythagoras.html">
-        <div class="topic-icon">📐</div>
-        <div class="topic-name">Satz des Pythagoras</div>
-        <div class="topic-sub">Lernmodul 9.1</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="9.2_kreis_zylinder.html">
-        <div class="topic-icon">⭕</div>
-        <div class="topic-name">Kreis & Zylinder</div>
-        <div class="topic-sub">Lernmodul 9.2</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="9.3_lineare_funktionen.html">
-        <div class="topic-icon">📈</div>
-        <div class="topic-name">Lineare Funktionen</div>
-        <div class="topic-sub">Lernmodul 9.3</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="9.4_aehnlichkeit.html">
-        <div class="topic-icon">🔍</div>
-        <div class="topic-name">Ähnlichkeit</div>
-        <div class="topic-sub">Lernmodul 9.4</div>
-        <div class="topic-arrow">→</div>
-      </a>
-      <a class="topic-card" href="9.5_prozent_zins.html">
-        <div class="topic-icon">🏦</div>
-        <div class="topic-name">Prozent- & Zinsrechnung</div>
-        <div class="topic-sub">Lernmodul 9.5</div>
-        <div class="topic-arrow">→</div>
-      </a>
-    </div>
-  </div>
-
-  <div class="no-results" id="noResults">
-    <div class="emoji">🔍</div>
-    <p>Kein Thema gefunden. Versuch einen anderen Suchbegriff!</p>
-  </div>
   <div style="margin-top:34px">
   <div class="games-title">🌐 Externe Seiten <span class="ext-note">öffnen in neuem Tab</span></div>
   <div class="ext" id="ext"></div>
@@ -671,85 +224,8 @@
 })();
 </script>
 <script>
-  // ── Karten zählen ──
-  [5,6,7,8,9].forEach(k => {
-    const count = document.querySelectorAll(`#grid-${k} .topic-card`).length;
-    document.getElementById(`count-${k}`).textContent = `· ${count} Module`;
-  });
-
-  // ── Suche ──
-  function filterTopics() {
-    const q = document.getElementById('searchInput').value.toLowerCase().trim();
-    let totalVisible = 0;
-
-    document.querySelectorAll('.class-section').forEach(section => {
-      let sectionVisible = 0;
-      section.querySelectorAll('.topic-card').forEach(card => {
-        const text = card.textContent.toLowerCase();
-        const match = !q || text.includes(q);
-        card.style.display = match ? '' : 'none';
-        if (match) sectionVisible++;
-      });
-      section.style.display = sectionVisible > 0 ? '' : 'none';
-      totalVisible += sectionVisible;
-    });
-
-    document.getElementById('noResults').style.display = totalVisible === 0 ? 'block' : 'none';
-  }
-
-  /* ── Themen-Ansicht ── */
-  (function(){
-    const HM={'5.1':['01','Natürliche Zahlen'],'5.2':['02','Körper, Flächen & Linien'],'5.3':['03','Zeichnen & Konstruieren'],'5.4':['04','Größen'],'5.6':['05','Brüche & Dezimalzahlen – Einstieg'],'6.1':['06','Teiler, Vielfache, kgV & ggT'],'6.2':['07','Brüche rechnen & vergleichen'],'6.3':['08','Dezimalzahlen'],'6.5':['09','Flächen & Rauminhalt'],'6.6':['10','Daten & Zufall – Grundlagen'],'7.1.1':['11','Rationale Zahlen'],'7.1.2':['11','Rationale Zahlen'],'7.2':['12','Zuordnungen & Dreisatz'],'7.3.1':['13','Prozentrechnung'],'7.3.2':['13','Prozentrechnung'],'7.3.3':['13','Prozentrechnung'],'7.3.4':['13','Prozentrechnung'],'7.3.5':['13','Prozentrechnung'],'7.3.6':['13','Prozentrechnung'],'7.5':['14','Dreiecke'],'7.4':['15','Befragung, Daten & Zufall'],'7.6':['15','Befragung, Daten & Zufall']};
-    document.querySelectorAll('.topic-card').forEach(c=>{const sub=c.querySelector('.topic-sub');if(!sub)return;const mm=sub.textContent.match(/[\d.]+$/);const h=mm&&HM[mm[0]];if(!h)return;
-      const b=document.createElement('span');b.className='heft-btn';b.textContent='📘 Heft '+h[0];b.title='Wiederholungsheft '+h[0]+' (PDF)';b.setAttribute('role','link');
-      b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.open('hefte/heft-'+h[0]+'.pdf','_blank','noopener')});c.append(b)});
-    if(window.RHQR){
-      document.querySelectorAll('.topic-card').forEach(c=>{const b=RHQR.button(()=>c.querySelector('.topic-name').textContent,c.getAttribute('href'),'Lernmodul öffnen');b.classList.add('qr-pos');c.prepend(b)});
-      document.querySelectorAll('.game').forEach(g=>{const b=RHQR.button(()=>g.querySelector('strong').textContent,g.getAttribute('href'));b.classList.add('qr-pos');g.prepend(b)});}
-    const TH=[
-      {id:'zahl',i:'🔢',n:'Zahlen & Rechnen',c:'#3b5bdb',m:['5.1','6.1','7.1.1','7.1.2'],w:[['nat','Natürliche Zahlen'],['tei','Teiler & Vielfache'],['rat','Negative Zahlen']],r:[['pvs','Punkt vor Strich'],['vorz','Vorzeichenregeln'],['teil','Teilbarkeit']]},
-      {id:'bruch',i:'½',n:'Brüche & Dezimalzahlen',c:'#d9480f',m:['5.6','6.2','6.3'],w:[['bru','Brüche'],['dez','Dezimalzahlen']],r:[['kurz','Kürzen & Erweitern'],['addb','Brüche addieren'],['komma','Kommazahlen'],['bdp','Bruch · Dezimal · Prozent']]},
-      {id:'prozent',i:'%',n:'Prozent & Zinsen',c:'#e8590c',m:['7.3.1','7.3.2','7.3.3','7.3.4','7.3.5','7.3.6','8.3','9.5'],w:[['pro','Prozentrechnung'],['zin','Zinsrechnung']],r:[['pdr','Prozent-Dreieck'],['schnell','Schnelle Prozente'],['rabatt','Rabatt & MwSt.'],['zins','Zinsen']]},
-      {id:'flaeche',i:'📦',n:'Größen, Flächen & Körper',c:'#0c8599',m:['5.2','5.4','6.5','8.1','8.5','9.2'],w:[['gro','Größen umrechnen'],['fla','Flächen & Körper'],['pri','Flächen & Prismen'],['kre','Kreis & Zylinder']],r:[['laenge','Längen umrechnen'],['fl','Flächeninhalte'],['vol','Volumen'],['kreis','Kreis & Zylinder']]},
-      {id:'geo',i:'📐',n:'Geometrie',c:'#2b8a3e',m:['5.3','7.5','9.1','9.4'],w:[['dri','Dreiecke'],['pyt','Pythagoras']],r:[['wink','Winkelsummen'],['pyt','Pythagoras']]},
-      {id:'funk',i:'📈',n:'Zuordnungen, Terme & Funktionen',c:'#6741d9',m:['7.2','8.2','8.4','9.3'],w:[['dre','Dreisatz'],['zuo','Zuordnungen'],['ter','Terme'],['gle','Gleichungen'],['lin','Lineare Funktionen']],r:[['prop','Dreisatz'],['zus','Terme zusammenfassen'],['gl','Gleichungen lösen'],['lin','Lineare Funktion']]},
-      {id:'daten',i:'🎲',n:'Daten & Zufall',c:'#c2255c',m:['6.6','7.4','7.6'],w:[['dat','Daten & Zufall']],r:[['dat','Mittelwert & Median'],['wk','Wahrscheinlichkeit']]}];
-    const MOD={};
-    document.querySelectorAll('.class-section').forEach(sec=>{const k=sec.dataset.class;sec.querySelectorAll('.topic-card').forEach(a=>{const sub=(a.querySelector('.topic-sub')||{}).textContent||'';const num=(sub.match(/\d+(\.\d+)+/)||[''])[0];
-      if(num)MOD[num]={k,href:a.getAttribute('href'),name:(a.querySelector('.topic-name')||{}).textContent||num,icon:(a.querySelector('.topic-icon')||{}).textContent||''}})});
-    const grid=document.getElementById('thGrid'),det=document.getElementById('thDetail');
-    const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-    TH.forEach(t=>{const b=mk('button','th-tile');b.style.background=t.c;b.dataset.id=t.id;const ks=[...new Set(t.m.map(m=>MOD[m]&&MOD[m].k).filter(Boolean))];
-      b.append(mk('span','ti',t.i),mk('strong',null,t.n),mk('span',null,t.m.filter(m=>MOD[m]).length+' Module · Klasse '+(ks.length?ks[0]+'–'+ks[ks.length-1]:'')));grid.append(b)});
-    function open(id){const t=TH.find(x=>x.id===id);[...grid.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));det.innerHTML='';if(!t)return;
-      const p=mk('div','th-panel');p.style.borderTopColor=t.c;const h2=mk('h2',null,t.i+' '+t.n);if(window.RHQR)h2.append(RHQR.button(t.n,'index.html#thema='+t.id,'Themen-Lernpfad öffnen'));p.append(h2,mk('p','sub','Lernpfad von Klasse 5 bis 9 – von oben nach unten baut alles aufeinander auf.'));
-      const st=mk('div','stairs');t.m.filter(m=>MOD[m]).forEach((m,i)=>{const d=MOD[m],a=mk('a','step');a.href=d.href;a.style.setProperty('--i',i);
-        const kb=mk('span','kb',d.k);kb.style.background='var(--c'+d.k+')';const tx=mk('span');tx.append(mk('strong',null,d.name),mk('small',null,'Lernmodul '+m));a.append(kb,mk('span','si',d.icon),tx);st.append(a)});p.append(st);
-      const mo=mk('div','th-more');mo.append(mk('b',null,'🎯 Üben in der Trainings-Werkstatt:'));t.w.forEach(([k,n])=>{const a=mk('a',null,n);a.href='trainings-werkstatt.html#thema-'+k;mo.append(a)});p.append(mo);
-      const mr=mk('div','th-more');mr.append(mk('b',null,'📌 Regeln dazu im Regel-Spicker:'));t.r.forEach(([k,n])=>{const a=mk('a',null,n);a.href='mathe-regeln.html#regel-'+k;mr.append(a)});p.append(mr);
-      const R5={zahl:[['zahlen-daten','Zahlen und Daten']],bruch:[['brueche-dezimalzahlen','Brüche und Dezimalzahlen']],flaeche:[['koerper-flaechen-linien','Körper, Flächen und Linien'],['groessen','Größen'],['umfang-flaecheninhalt','Umfang und Flächeninhalt']],geo:[['zeichnen-konstruieren','Zeichnen und Konstruieren']],daten:[['zahlen-daten','Zahlen und Daten']]}[t.id]||[];
-      const R6={zahl:[['zahlen-teilbarkeit','Zahlen, Größen und Teilbarkeit']],bruch:[['brueche','Rechnen mit Brüchen'],['dezimalzahlen','Dezimalzahlen']],flaeche:[['flaechen-rauminhalt','Flächen- und Rauminhalt']],geo:[['kreise-winkel-symmetrien','Kreise, Winkel und Symmetrien']],daten:[['daten-zufall','Daten und Zufall']]}[t.id];
-      if(R6){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));R5.forEach(([k,n])=>{const a=mk('a',null,'Kl. 5 · '+n+(({'zahlen-daten':8,'brueche-dezimalzahlen':11,'zeichnen-konstruieren':11,'koerper-flaechen-linien':9,'groessen':12,'umfang-flaecheninhalt':9})[k]?' ('+({'zahlen-daten':8,'brueche-dezimalzahlen':11,'zeichnen-konstruieren':11,'koerper-flaechen-linien':9,'groessen':12,'umfang-flaecheninhalt':9})[k]+' digitale Aufgaben + 7 Hefte nach Stationen)':' (7 Hefte nach Stationen)'));a.href='regelunterricht.html#k5-'+k;ru.append(a)});R6.forEach(([k,n])=>{const a=mk('a',null,'Kl. 6 · '+n+' ('+({'zahlen-teilbarkeit':11,'brueche':10,'dezimalzahlen':9,'kreise-winkel-symmetrien':12,'flaechen-rauminhalt':10,'daten-zufall':9})[k]+' digitale Aufgaben + 7 Hefte nach Stationen)');a.href='regelunterricht.html#k6-'+k;ru.append(a)});({flaeche:[['flaechenberechnung','Flächenberechnung'],['prismen','Prismen']]}[t.id]||[]).forEach(([k,n])=>{const a=mk('a',null,'Kl. 8 · '+n+' (7 Hefte nach Stationen)');a.href='regelunterricht.html#k8-'+k;ru.append(a)});({zahl:[['potenzen-wurzeln','Potenzen und Wurzeln']],flaeche:[['kreis-zylinder','Kreis und Zylinder']],geo:[['pythagoras','Satz des Pythagoras'],['aehnlichkeit','Ähnlichkeit']],daten:[['daten-wahrscheinlichkeit','Daten und Wahrscheinlichkeit']]}[t.id]||[]).forEach(([k,n])=>{const a=mk('a',null,'Kl. 9 · '+n+' (Hefte für G- und E-Kurs)');a.href='regelunterricht.html#k9-'+k;ru.append(a)});p.append(ru);}
-      if(t.id==='daten'){const ru=mk('div','th-more');ru.append(mk('b',null,'📊 Eigenes Projekt:'));const a=mk('a',null,'Kl. 7 · Umfrageprojekt (Projekt-Werkstatt, 8 digitale Aufgaben, Projektmappe)');a.href='regelunterricht.html#k7-daten-zufall';ru.append(a);p.append(ru);}
-      if(t.id==='prozent'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a=mk('a',null,'Kl. 7 · Prozente (7 Hefte nach Stationen)');a.href='regelunterricht.html#k7-prozente';ru.append(a);const a2=mk('a',null,'Kl. 8 · Zinsrechnung (digitale Einheiten + 7 Hefte nach Stationen)');a2.href='regelunterricht.html#k8-zinsrechnung';ru.append(a2);p.append(ru);}
-      if(t.id==='funk'){const ru=mk('div','th-more');ru.append(mk('b',null,'🏫 Aus dem Regelunterricht:'));const a0=mk('a',null,'Kl. 7 · Zuordnungen (Chat, Üben, Übungsarbeit, Hefte)');a0.href='regelunterricht.html#k7-zuordnungen';ru.append(a0);const a=mk('a',null,'Kl. 8 · Terme & Gleichungen (Video, Lernsnack, Escape, Waage)');a.href='regelunterricht.html#k8-terme-gleichungen';ru.append(a);const a3=mk('a',null,'Kl. 8 · Lineare Funktionen (10 digitale Aufgaben + 7 Hefte nach Stationen)');a3.href='regelunterricht.html#k8-lineare-funktionen';ru.append(a3);const a4=mk('a',null,'Kl. 9 · Lineare Funktionen (8 digitale Aufgaben + Hefte für G- und E-Kurs)');a4.href='regelunterricht.html#k9-lineare-funktionen';ru.append(a4);p.append(ru);}
-      const hs=[...new Set(t.m.filter(m=>HM[m]).map(m=>HM[m][0]))].sort();
-      if(hs.length){const mh=mk('div','th-more th-heft');mh.append(mk('b',null,'📘 Wiederholungshefte zum Ausdrucken (PDF):'));hs.forEach(h=>{const nm=Object.values(HM).find(v=>v[0]===h)[1];const a=mk('a',null,'Heft '+h+' · '+nm);a.href='hefte/heft-'+h+'.pdf';a.target='_blank';a.rel='noopener';mh.append(a)});p.append(mh);}
-      det.append(p);try{localStorage.setItem('rhTheme',id)}catch(e){}}
-    grid.addEventListener('click',e=>{const b=e.target.closest('.th-tile');if(b){open(b.dataset.id);det.scrollIntoView({behavior:'smooth',block:'start'})}});
-    function setView(v){document.body.classList.toggle('view-themen',v==='themen');document.getElementById('themes').hidden=v!=='themen';
-      document.querySelectorAll('#viewToggle button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));try{localStorage.setItem('rhView',v)}catch(e){}}
-    document.getElementById('viewToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
-    document.getElementById('searchInput').addEventListener('input',()=>{if(document.body.classList.contains('view-themen'))setView('klassen')});
-    let v='klassen',th=null;try{v=localStorage.getItem('rhView')||'klassen';th=localStorage.getItem('rhTheme')}catch(e){}
-    const si=document.getElementById('searchInput');
-    function resetSearch(){if(si.value){si.value='';filterTopics()}}
-    document.getElementById('viewToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v==='klassen')resetSearch()});
-    resetSearch();window.addEventListener('pageshow',resetSearch);
-    const hq=location.hash.match(/^#thema=(\w+)/);if(hq){v='themen';th=hq[1]}
-    if(location.hash==='#themen')v='themen';setView(v);if(th)open(th);
-    window.addEventListener('hashchange',()=>{const h=location.hash.match(/^#thema=(\w+)/);if(h){setView('themen');open(h[1]);det.scrollIntoView({block:'start'})}else if(location.hash==='#themen')setView('themen')});
-  })();
+  // QR-Codes auf den Spielkarten
+  if(window.RHQR)document.querySelectorAll('.game').forEach(g=>{const b=RHQR.button(()=>g.querySelector('strong').textContent,g.getAttribute('href'));b.classList.add('qr-pos');g.prepend(b)});
 </script>
 </body>
 </html>
