@@ -22,6 +22,7 @@ nav a b{width:34px;height:34px;border-radius:50%;background:var(--l);color:var(-
 nav a[aria-current]{border-color:var(--g);background:var(--l)}nav a[aria-current] b{background:var(--g);color:#fff}
 a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
+<link rel="stylesheet" href="../video-chat.css">
 </head>
 <body>
 <main>
@@ -29,8 +30,16 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 <h1 id="titel"></h1>
 <video id="v" controls playsinline preload="metadata"></video>
 <label class="schritt"><input type="checkbox" id="halt"> Nach jedem Schritt anhalten</label>
+<section class="vc" id="chat" aria-label="Chat zum Video" hidden></section>
 <nav id="wahl" aria-label="Alle Videos"></nav>
 </main>
+<script src="../video-chat.js"></script>
+<script src="../video-chat-bilder.js"></script>
+<script src="videos/1-daten-sammeln.chat.js"></script>
+<script src="videos/2-diagramme.chat.js"></script>
+<script src="videos/3-rangliste-median.chat.js"></script>
+<script src="videos/4-mittelwert.chat.js"></script>
+<script src="videos/5-zufall-haeufigkeit.chat.js"></script>
 <script>
 // [Datei, Titel, Haltepunkte in Sekunden]
 const VIDEOS=[
@@ -40,6 +49,7 @@ const VIDEOS=[
  ["4-mittelwert", "Mittelwert", [16.9, 29.9, 49.9, 66.9, 77.0, 91.5]],
  ["5-zufall-haeufigkeit", "Zufall und Häufigkeit", [18.7, 43.7, 60.7, 80.7, 92.1, 108.5]]];
 const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
+const chat=new VideoChat(document.getElementById('chat'),v);
 let stopps=[],vorher=0;
 wahl.innerHTML=VIDEOS.map(([,t],i)=>`<a href="#${i+1}"><b>${i+1}</b>${t}</a>`).join('');
 function zeige(){
@@ -47,6 +57,7 @@ function zeige(){
   document.getElementById('titel').textContent='Video '+n+': '+titel;
   v.poster='videos/'+datei+'.jpg';v.src='videos/'+datei+'.mp4?v=2';stopps=st;vorher=0;
   wahl.querySelectorAll('a').forEach((a,i)=>i===n-1?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  chat.zeige(datei);
   window.scrollTo(0,0);
 }
 v.addEventListener('timeupdate',()=>{

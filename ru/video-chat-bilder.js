@@ -4,16 +4,26 @@ const zuf = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const einer = a => a[zuf(0, a.length - 1)];
 const mische = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
-const komma = (n, stellen) => (stellen === undefined ? String(+n.toFixed(6)) : n.toFixed(stellen)).replace('.', ',');
+const komma = (n, stellen) => (stellen === undefined ? String(+n.toFixed(6)) : n.toFixed(stellen)).replace('.', ',').replace('-', '−');
 const euro = n => komma(n, 2) + '\u00a0€';
 const gleich = (a, b) => Math.abs(a - b) < 1e-6;
-const NENNER = { 2: 'Halbe', 3: 'Drittel', 4: 'Viertel', 5: 'Fünftel', 6: 'Sechstel', 7: 'Siebtel', 8: 'Achtel', 9: 'Neuntel', 10: 'Zehntel', 12: 'Zwölftel' };
+const NENNER = { 2: 'Halbe', 3: 'Drittel', 4: 'Viertel', 5: 'Fünftel', 6: 'Sechstel', 7: 'Siebtel', 8: 'Achtel', 9: 'Neuntel', 10: 'Zehntel', 11: 'Elftel', 12: 'Zwölftel', 13: 'Dreizehntel', 14: 'Vierzehntel', 15: 'Fünfzehntel', 16: 'Sechzehntel', 18: 'Achtzehntel', 20: 'Zwanzigstel', 100: 'Hundertstel' };
 const bruch = (z, n, g) => `<span role="math" aria-label="${g ? g + ' ' : ''}${z} ${NENNER[n] || 'durch ' + n}" data-s="${g ? g + ' ' : ''}${z} ${NENNER[n] || 'durch ' + n}">${g ? `<b>${g}</b>` : ''}<span class="vc-br"><i>${z}</i><i>${n}</i></span></span>`;
 
 /* ---------- Fragen kurz schreiben ---------- */
 // nah: typische Fehler als [[wert, Rückmeldung]]; r: richtige Antwort
 const zahl = f => ({ art: 'zahl', pruefe: z => gleich(z, f.r) || (f.nah || []).find(n => gleich(n[0], z))?.[1], loesung: `Es ist <b>${komma(f.r)}</b>.`, ...f });
 const zeit = f => ({ ...zahl(f), art: 'zeit' });
+// richtig ist z/n; form: 'gemischt' | 'kuerzen' | 'nenner' (genau dieser Nenner); nah: [[z, n, Rückmeldung]]
+const ggt = (a, b) => b ? ggt(b, a % b) : a;
+const bruchf = f => {
+  const g = f.form === 'gemischt' ? Math.floor(f.z / f.n) : 0, k = f.form === 'kuerzen' ? ggt(f.z, f.n) : 1;
+  return { art: 'bruch', r: { g, z: f.z / k - g * f.n, n: f.n / k }, loesung: `Es ist ${bruch(f.z / k - g * f.n, f.n / k, g)}.`, ...f, pruefe: b => {
+    const o = b.g * b.n + b.z;
+    if (o * f.n === f.z * b.n) return f.form === 'gemischt' ? b.g === g || 'Das ist gleich viel. Wie viele <b>Ganze</b> sind es?' : f.form === 'kuerzen' ? ggt(b.z, b.n) === 1 || 'Der Wert stimmt. Du kannst aber noch weiter <b>kürzen</b>.' : f.form === 'nenner' ? b.n === f.n || `Der Wert stimmt. Gesucht ist aber der Nenner <b>${f.n}</b>.` : true;
+    return (f.nah || []).find(n => n[0] === o && n[1] === b.n)?.[2] || (b.n === 1 && o === f.z ? 'So viele Stücke stimmt. Schreib den ganzen <b>Bruch</b>.' : o === f.n && b.n === f.z ? 'Oben und unten sind <b>vertauscht</b>.' : undefined);
+  } };
+};
 const tipp = f => ({ art: 'tipp', pruefe: w => w === String(f.r) || (typeof f.nah === 'function' ? f.nah(w) : (f.nah || []).find(n => String(n[0]) === w)?.[1]), loesung: 'Hier siehst du die Lösung im Bild.', ...f });
 // falsch: [[text, Rückmeldung]]; fest: Reihenfolge der Texte
 const wahl = f => {
@@ -22,7 +32,10 @@ const wahl = f => {
 };
 
 /* ---------- Bilder ---------- */
-const G = '#1f7a4d', H = '#d2ebde', T = '#1d2430', R = '#c92a2a', B = '#1864ab', O = '#f5b82e';
+// Klasse 6 ist blau, Klasse 5 grün: Grundfarbe der Seite übernehmen
+const BLAU = typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--g').trim() === '#1f5fa8';
+const [G, H, HELL, MITTE, VOLL] = BLAU ? ['#1f5fa8', '#d3e4f7', '#ecf3fb', '#a3c6ec', '#6fa3dc'] : ['#1f7a4d', '#d2ebde', '#ecf7f1', '#a5d6bd', '#5fb487'];
+const T = '#1d2430', R = '#c92a2a', B = '#1864ab', O = '#f5b82e';
 const svg = (w, h, s, label, max = w * 1.25) => `<svg viewBox="0 0 ${w} ${h}" style="max-width:${max}px" role="group" aria-label="${label}" font-weight="800" fill="${T}">${s}</svg>`;
 const text = (x, y, t, o = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" ${o}>${t}</text>`;
 const linie = (x, y, X, Y, f = T, b = 2.5, o = '') => `<path d="M${x} ${y}L${X} ${Y}" stroke="${f}" stroke-width="${b}" stroke-linecap="round" fill="none" ${o}/>`;
@@ -34,7 +47,7 @@ const ziel = (w, name, x, y, b, h, s = '') => `<g data-w="${w}" data-name="${nam
 // Rechteck a×b. raster: 'voll' | 'rand' (erste Reihe und Spalte) | nichts; innen, oben, links: Beschriftung
 function rechteck(a, b, { raster, innen, oben, links, farbe = H, e = Math.min(26, 220 / a, 150 / b) } = {}) {
   const x = 52, y = 26, w = a * e, h = b * e; let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${raster === 'rand' ? '#fff' : farbe}"/>`;
-  if (raster) for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) if (raster === 'voll' || !i || !j) s += `<rect x="${x + i * e}" y="${y + j * e}" width="${e}" height="${e}" fill="#a5d6bd" stroke="#fff" stroke-width="1.5"/>`;
+  if (raster) for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) if (raster === 'voll' || !i || !j) s += `<rect x="${x + i * e}" y="${y + j * e}" width="${e}" height="${e}" fill="${MITTE}" stroke="#fff" stroke-width="1.5"/>`;
   s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${T}" stroke-width="2.5"/>`;
   if (oben) s += text(x + w / 2, 17, oben); if (links) s += text(x - 8, y + h / 2 + 5, links, 'style="text-anchor:end"'); if (innen) s += text(x + w / 2, y + h / 2 + 5, innen);
   return svg(Math.max(x + w + 12, 170), y + h + 8, s, `Rechteck ${oben || ''} ${links || ''} ${innen || ''}`);
@@ -69,9 +82,9 @@ function kreise(z, n) {
   }
   return svg(k * w, 92, s, `${z} Stücke, ein Kreis hat ${n}`);
 }
-// Streifen mit n Feldern; farben = [[Anzahl, Farbe]]; faerben = Felder antippbar
-function streifen(n, farben = [], { faerben, weg = 0 } = {}) {
-  const reihen = n > 6 && faerben ? 2 : 1, sp = n / reihen, b = Math.min(56, 280 / sp), h = reihen > 1 ? 52 : 50; let s = '', f = [];
+// Streifen mit n Feldern; farben = [[Anzahl, Farbe]]; faerben = Felder antippbar; lang = immer volle Breite (zum Vergleichen)
+function streifen(n, farben = [], { faerben, weg = 0, lang } = {}) {
+  const reihen = n > 6 && faerben ? 2 : 1, sp = n / reihen, b = lang ? 280 / sp : Math.min(56, 280 / sp), h = reihen > 1 ? 52 : 50; let s = '', f = [];
   farben.forEach(([a, c]) => { for (let i = 0; i < a; i++) f.push(c); });
   for (let i = 0; i < n; i++) {
     const x = 3 + i % sp * b, y = 3 + Math.floor(i / sp) * h;
@@ -82,7 +95,7 @@ function streifen(n, farben = [], { faerben, weg = 0 } = {}) {
 }
 // Hunderterfeld: v Kästchen gefärbt (spaltenweise = Zehntel)
 function hundert(...werte) {
-  let s = ''; werte.forEach((v, k) => { for (let i = 0; i < 100; i++) s += `<rect x="${3 + k * 140 + Math.floor(i / 10) * 12}" y="${3 + i % 10 * 12}" width="12" height="12" fill="${i < v ? (k ? '#74a9d8' : '#5fb487') : '#fff'}" stroke="#8a97a8" stroke-width=".8"/>`; });
+  let s = ''; werte.forEach((v, k) => { for (let i = 0; i < 100; i++) s += `<rect x="${3 + k * 140 + Math.floor(i / 10) * 12}" y="${3 + i % 10 * 12}" width="12" height="12" fill="${i < v ? (k ? '#74a9d8' : VOLL) : '#fff'}" stroke="#8a97a8" stroke-width=".8"/>`; });
   return svg(werte.length * 140 - 14, 126, s, 'Hunderterfeld', werte.length * 170);
 }
 /* Koordinatensystem 0 bis 6; punkte = [[x,y,Name]], weg = [x,y] zeigt rechts und hoch */
@@ -102,7 +115,7 @@ function spiegel({ figuren = [], punkte = [], tippen, hilfe = [] } = {}) {
   s += linie(X(4), 4, X(4), Y(5) + 8, R, 3, 'stroke-dasharray="7 6"');
   figuren.forEach(([p, f]) => { s += vieleck(p.map(([x, y]) => [X(x), Y(y)]), f, 'fill-opacity=".8"'); });
   hilfe.forEach(([a, b, y]) => { s += linie(X(a), Y(y), X(b), Y(y), O, 4); });
-  punkte.forEach(([x, y, n, f]) => { s += punkt(X(x), Y(y), f || B, 6) + text(X(x) + (x < 4 ? -12 : 13), Y(y) - 9, n); });
+  punkte.forEach(([x, y, n, f]) => { s += punkt(X(x), Y(y), f || B, 6) + text(X(x) + (x === 8 || x > 0 && x < 4 ? -13 : 13), Y(y) + (y ? -9 : 22), n); });
   if (tippen) for (let x = 0; x <= 8; x++) for (let y = 0; y <= 5; y++) if (x !== 4) s += ziel(`${x}|${y}`, 'Punkt gesetzt', X(x) - 17, Y(y) - 17, 34, 34);
   return svg(296, 196, s, 'Karogitter mit roter Spiegelachse', 400);
 }
@@ -129,7 +142,7 @@ function falte(felder) {
 /* Quader als Kantenbild; farbig: 'Fläche' | 'Kante' | 'Ecke' */
 function quader(b, h, t, { farbig, alle, namen } = {}) {
   const x = 40, y = 24 + t * .6, d = [t, -t * .6], P = [[x, y], [x + b, y], [x + b, y + h], [x, y + h]], Q = P.map(p => [p[0] + d[0], p[1] + d[1]]);
-  let s = vieleck([P[0], Q[0], Q[1], P[1]], '#ecf7f1') + vieleck([P[1], Q[1], Q[2], P[2]], '#a5d6bd') + vieleck(P, farbig === 'Fläche' ? '#f08c7d' : H);
+  let s = vieleck([P[0], Q[0], Q[1], P[1]], HELL) + vieleck([P[1], Q[1], Q[2], P[2]], MITTE) + vieleck(P, farbig === 'Fläche' ? '#f08c7d' : H);
   const vers = [[Q[3], P[3]], [Q[3], Q[0]], [Q[3], Q[2]]]; vers.forEach(([a, c]) => { s += linie(...a, ...c, G, 1.8, 'stroke-dasharray="5 5"'); });
   if (farbig === 'Kante') s += linie(...P[1], ...P[2], R, 7);
   if (farbig === 'Ecke') s += punkt(...P[1], R, 9);
@@ -139,12 +152,12 @@ function quader(b, h, t, { farbig, alle, namen } = {}) {
   return svg(x + b + t + 60, y + h + 26, s, 'Quader');
 }
 const KOERPER = {
-  Würfel: () => vieleck([[14, 34], [14, 78], [58, 78], [58, 34]]) + vieleck([[14, 34], [32, 18], [76, 18], [58, 34]], '#ecf7f1') + vieleck([[58, 34], [76, 18], [76, 62], [58, 78]], '#a5d6bd'),
-  Quader: () => vieleck([[6, 42], [6, 76], [66, 76], [66, 42]]) + vieleck([[6, 42], [24, 26], [84, 26], [66, 42]], '#ecf7f1') + vieleck([[66, 42], [84, 26], [84, 60], [66, 76]], '#a5d6bd'),
+  Würfel: () => vieleck([[14, 34], [14, 78], [58, 78], [58, 34]]) + vieleck([[14, 34], [32, 18], [76, 18], [58, 34]], HELL) + vieleck([[58, 34], [76, 18], [76, 62], [58, 78]], MITTE),
+  Quader: () => vieleck([[6, 42], [6, 76], [66, 76], [66, 42]]) + vieleck([[6, 42], [24, 26], [84, 26], [66, 42]], HELL) + vieleck([[66, 42], [84, 26], [84, 60], [66, 76]], MITTE),
   Kugel: () => `<circle cx="45" cy="48" r="32" fill="${H}" stroke="${G}" stroke-width="2.5"/><ellipse cx="45" cy="48" rx="32" ry="9" fill="none" stroke="${G}" stroke-width="1.6" stroke-dasharray="4 4"/>`,
-  Zylinder: () => `<path d="M19 26V72A26 9 0 0 0 71 72V26" fill="${H}" stroke="${G}" stroke-width="2.5"/><ellipse cx="45" cy="26" rx="26" ry="9" fill="#ecf7f1" stroke="${G}" stroke-width="2.5"/>`,
+  Zylinder: () => `<path d="M19 26V72A26 9 0 0 0 71 72V26" fill="${H}" stroke="${G}" stroke-width="2.5"/><ellipse cx="45" cy="26" rx="26" ry="9" fill="${HELL}" stroke="${G}" stroke-width="2.5"/>`,
   Kegel: () => `<path d="M17 72L45 14L73 72A28 9 0 0 1 17 72" fill="${H}" stroke="${G}" stroke-width="2.5"/>`,
-  Pyramide: () => vieleck([[10, 64], [44, 14], [50, 80]]) + vieleck([[50, 80], [44, 14], [80, 58]], '#a5d6bd'),
+  Pyramide: () => vieleck([[10, 64], [44, 14], [50, 80]]) + vieleck([[50, 80], [44, 14], [80, 58]], MITTE),
 };
 const VIERECKE = {
   Quadrat: [[20, 20], [70, 20], [70, 70], [20, 70]], Rechteck: [[8, 26], [82, 26], [82, 66], [8, 66]], Raute: [[45, 14], [82, 45], [45, 76], [8, 45]],
@@ -165,6 +178,129 @@ function linienpaar(w, d) {
   const q = (d + 90) * Math.PI / 180, x = Math.cos(q) * 13, y = Math.sin(q) * 13; return g(46 - x, 46 - y, d) + g(46 + x, 46 + y, d);
 }
 
+/* ---------- Bilder für Klasse 6 ---------- */
+const rechnung = t => `<span class="kopf" style="font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre;line-height:1.35">${t}</span>`;
+// Punktefeld mit Reihen und Rest
+function punkte(reihen, spalten, rest = 0) {
+  const e = Math.min(24, 280 / Math.max(spalten, 1)), h = reihen + (rest ? 1 : 0); let s = '';
+  for (let j = 0; j < h; j++) for (let i = 0; i < (j < reihen ? spalten : rest); i++) s += punkt(4 + e * (i + .5), 4 + e * (j + .5), j < reihen ? G : R, e * .34);
+  return svg(spalten * e + 8, h * e + 8, s, `${reihen} Reihen mit je ${spalten} Punkten${rest ? ', Rest ' + rest : ''}`);
+}
+// Zahlenkarten; markiert/weg = Stellen in der Reihe; tippen = antippbar (Wert = Stelle)
+function karten(werte, { tippen, markiert = [], weg = [] } = {}) {
+  const n = werte.length, b = Math.min(58, 296 / n), s = werte.map((w, i) => {
+    const x = 2 + i * b, k = `<rect x="${x + 2}" y="4" width="${b - 6}" height="44" rx="8" fill="${markiert.includes(i) ? MITTE : HELL}" stroke="${G}" stroke-width="2"/>` + text(x + b / 2 - 1, 33, w, `style="font-size:${b < 42 ? 15 : 19}px"`) + (weg.includes(i) ? linie(x + 6, 44, x + b - 8, 8, R, 3) : '');
+    return tippen ? ziel(i, 'Karte ' + w, x, 2, b - 2, 48, k) : k;
+  }).join('');
+  return svg(n * b + 4, 52, s, 'Zahlenkarten');
+}
+// Zahlengerade von −n bis n; tippen = Striche antippbar (Wert = Zahl); bogen = [[von, bis, Text]]
+function gerade(n, { tippen, marken = [], bogen = [] } = {}) {
+  const X = v => 150 + v * 126 / n; let s = linie(10, 70, 290, 70) + '<path d="M294 70l-9-5v10z"/>';
+  for (let v = -n; v <= n; v++) {
+    s += linie(X(v), 63, X(v), 77, T, v ? 2 : 4) + (n < 7 || v % 2 === 0 ? text(X(v), 96, komma(v), 'style="font-size:12.5px"') : '');
+    if (tippen) s += ziel(v, 'Strich bei ' + komma(v), X(v) - 63 / n, 44, 126 / n, 46);
+  }
+  bogen.forEach(([a, b, t]) => { s += `<path d="M${X(a)} 62Q${(X(a) + X(b)) / 2} 14 ${X(b)} 60" fill="none" stroke="${G}" stroke-width="2.5"/>` + text((X(a) + X(b)) / 2, 28, t, `style="font-size:12.5px;fill:${G}"`); });
+  marken.forEach(([v, t]) => { s += punkt(X(v), 70, R, 7) + (t ? text(X(v), 50, t, `style="fill:${R}"`) : ''); });
+  const oben = bogen.length || marken.some(m => m[1]);
+  return svg(300, 104, s, 'Zahlengerade', 420).replace('0 0 300 104', oben ? '0 0 300 104' : '0 42 300 62');
+}
+function thermometer(v) {
+  const Y = g => 96 - g * 7; let s = `<rect x="38" y="8" width="16" height="172" rx="8" fill="#fff" stroke="${T}" stroke-width="2"/><rect x="42" y="${Y(v)}" width="8" height="${184 - Y(v)}" fill="${G}"/><circle cx="46" cy="186" r="14" fill="${G}" stroke="${T}" stroke-width="2"/>`;
+  for (let g = -10; g <= 10; g++) s += linie(58, Y(g), g % 5 ? 64 : 70, Y(g), T, g ? 1.4 : 3) + (g % 5 ? '' : text(88, Y(g) + 5, komma(g)));
+  return svg(150, 204, s, 'Thermometer', 170);
+}
+// Koordinatensystem mit vier Feldern, −4 bis 4; punkte = [[x,y,Name]], weg = [x,y]
+function vierfeld(pkt = [], { tippen, weg } = {}) {
+  const X = x => 150 + x * 32, Y = y => 150 - y * 32, k = 'style="font-size:12px"'; let s = '';
+  for (let i = -4; i <= 4; i++) s += linie(X(i), Y(-4), X(i), Y(4), '#c9d3de', 1.2) + linie(X(-4), Y(i), X(4), Y(i), '#c9d3de', 1.2) + (i ? text(X(i), 166, komma(i), k) + text(138, Y(i) + 4, komma(i), k) : '');
+  s += linie(12, 150, 288, 150) + linie(150, 288, 150, 12) + '<path d="M296 150l-10-5v10zM150 4l-5 10h10z"/>' + text(289, 140, 'x') + text(163, 16, 'y');
+  if (weg) s += linie(150, 150, X(weg[0]), 150, G, 5) + linie(X(weg[0]), 150, X(weg[0]), Y(weg[1]), O, 5) + punkt(X(weg[0]), Y(weg[1]), R, 6);
+  pkt.forEach(([x, y, n]) => { s += punkt(X(x), Y(y), R, 6) + text(X(x) + 13, Y(y) - 8, n); });
+  if (tippen) for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) s += ziel(`${x}|${y}`, 'Punkt gesetzt', X(x) - 16, Y(y) - 16, 32, 32);
+  return svg(300, 300, s, 'Koordinatensystem', 380);
+}
+// Säulendiagramm [[Name, Wert]]; oben = Werte über den Säulen
+function saeulen(daten, { max = 8, schritt = 1, oben, tippen, achse = true } = {}) {
+  const Y = v => 160 - v * 140 / max, b = 240 / daten.length; let s = '';
+  if (achse) for (let v = 0; v <= max; v += schritt) s += linie(36, Y(v), 290, Y(v), '#c9d3de', 1.2) + text(30, Y(v) + 4, v, 'style="font-size:12px;text-anchor:end"');
+  s += linie(36, 160, 290, 160) + (achse ? linie(36, 160, 36, 14) : '');
+  daten.forEach(([n, v], i) => { const x = 44 + i * b, k = `<rect x="${x + b * .15}" y="${Y(v)}" width="${b * .7}" height="${160 - Y(v)}" fill="${MITTE}" stroke="${G}" stroke-width="2"/>` + (oben ? text(x + b / 2, Y(v) - 5, v, 'style="font-size:14px"') : '') + text(x + b / 2, 178, n, `style="font-size:${daten.length > 4 ? 12 : 13.5}px"`); s += tippen ? ziel(n, n, x + 1, 6, b - 2, 178, k) : k; });
+  return svg(300, 186, s, 'Säulendiagramm', 400);
+}
+// Strichliste: immer 5 zusammen
+function striche(n) {
+  let s = '', x = 6; for (let r = n; r > 0; r -= 5) { for (let i = 0; i < Math.min(r, 4); i++) s += linie(x + i * 9, 6, x + i * 9, 36, T, 3); if (r > 4) s += linie(x - 5, 30, x + 32, 12, G, 3.5); x += 50; }
+  return svg(Math.max(x - 6, 60), 42, s, 'Strichliste');
+}
+// Tabelle; erste Zeile = Kopf
+function tabelle(zeilen, b = 84) {
+  return svg(zeilen[0].length * b + 4, zeilen.length * 34 + 4, zeilen.map((z, j) => z.map((c, i) => `<rect x="${2 + i * b}" y="${2 + j * 34}" width="${b}" height="34" fill="${j ? '#fff' : H}" stroke="${G}" stroke-width="2"/>` + text(2 + i * b + b / 2, 24 + j * 34, c)).join('')).join(''), 'Tabelle');
+}
+// Winkel w im Feld 90×90 oder größer; d = Drehung, l = Schenkellänge
+function winkel(w, { d = 0, l = 38, x = 45, y = 48, r = 16, name = '', L = l } = {}) {
+  const P = (a, q) => [x + q * Math.cos(a * Math.PI / 180), y - q * Math.sin(a * Math.PI / 180)].map(v => +v.toFixed(1));
+  const bogen = w === 360 ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${MITTE}" stroke="${G}" stroke-width="2"/>` : w === 90 ? '' : `<path d="M${x} ${y}L${P(d, r)}A${r} ${r} 0 ${w > 180 ? 1 : 0} 0 ${P(d + w, r)}Z" fill="${MITTE}" stroke="${G}" stroke-width="2"/>`;
+  const recht = w === 90 ? `<path d="M${x} ${y}L${P(d, r)}A${r} ${r} 0 0 0 ${P(d + 90, r)}Z" fill="${MITTE}" stroke="${G}" stroke-width="2"/>` + punkt(...P(d + 45, r * .55), T, 2.2) : '';
+  return bogen + recht + linie(x, y, ...P(d, l)) + linie(x, y, ...P(d + w, L)) + punkt(x, y, T, 3.5) + (name ? text(...P(d + w / 2, r + 13), name) : '');
+}
+const winkelbild = (w, o) => svg(200, 130, winkel(w, { x: w > 180 ? 100 : 100 - 60 * Math.cos(w * Math.PI / 360) * Math.cos(w * Math.PI / 360) + 10, y: w > 180 ? 65 : 112, l: w > 180 ? 55 : 85, r: 26, ...o }), 'Ein Winkel', 260);
+// Geodreieck-Skala: innen beginnt die 0 rechts, außen links
+function gradmesser(w) {
+  const P = (a, q) => [150 + q * Math.cos(a * Math.PI / 180), 150 - q * Math.sin(a * Math.PI / 180)]; let s = `<path d="M22 150A128 128 0 0 1 278 150Z" fill="${HELL}" stroke="${G}" stroke-width="2"/>`;
+  for (let a = 0; a <= 180; a += 5) s += linie(...P(a, 128), ...P(a, a % 10 ? 122 : 116), G, 1.6);
+  s += linie(150, 150, 290, 150, T, 3) + linie(150, 150, ...P(w, 142), R, 3) + punkt(150, 150, T, 4);
+  const rand = `paint-order:stroke;stroke:${HELL};stroke-width:4px`;   // Zahlen bleiben auch auf dem Schenkel lesbar
+  for (let a = 0; a <= 180; a += 20) { const [x, y] = P(a, 104), [X, Y] = P(a, 80), o = a === 0 || a === 180 ? -5 : 4; s += text(x, y + o, 180 - a, `style="font-size:11px;fill:#5a6475;${rand}"`) + text(X, Y + o, a, `style="font-size:11.5px;fill:${G};${rand}"`); }
+  return svg(300, 160, s, 'Geodreieck mit zwei Skalen', 420);
+}
+// Kreis mit Strecken zum Antippen: M, Radius, Durchmesser, Sehne
+function kreisteile(tippen, nur) {
+  const Z = { M: ['Punkt in der Mitte', punkt(100, 84, T, 6), 80, 64, 40, 40], r: ['Blaue Strecke', linie(100, 84, 121, 15, G, 5) + linie(100, 84, 121, 15, 'transparent', 24), 96, 16, 30, 46], d: ['Rote Strecke', linie(32, 112, 168, 56, R, 5) + linie(32, 112, 168, 56, 'transparent', 24), 112, 58, 54, 24], s: ['Gelbe Strecke', linie(50, 136, 142, 142, O, 5) + linie(50, 136, 142, 142, 'transparent', 24), 60, 128, 74, 24] };
+  return svg(200, 166, `<circle cx="100" cy="84" r="72" fill="${HELL}" stroke="${T}" stroke-width="3"/>` + ['s', 'd', 'r', 'M'].filter(k => !nur || nur.includes(k)).map(k => tippen ? ziel(k, Z[k][0], ...Z[k].slice(2), Z[k][1]) : Z[k][1]).join(''), 'Kreis mit Strecken', 280);
+}
+// Zimmer mit Ecke: ganz a×b, oben rechts fehlt c×d. masse = Beschriftung [oben, links, unten, rechts]
+function eckform(a, b, c, d, { teilen, loch, masse } = {}) {
+  const e = Math.min(190 / a, 130 / b), x = 52, y = 24, W = a * e, Q = b * e, u = c * e, v = d * e, xe = x + W - u, ye = y + v, m = masse || [a - c, b, a, b - d].map(k => k + ' m');
+  let s = vieleck([[x, y], [xe, y], [xe, ye], [x + W, ye], [x + W, y + Q], [x, y + Q]]);
+  if (teilen) s += linie(xe, ye, xe, y + Q, R, 3, 'stroke-dasharray="6 5"') + text((x + xe) / 2, y + Q / 2 + 5, 'A') + text(xe + u / 2, ye + (Q - v) / 2 + 5, 'B');
+  if (loch) s += `<rect x="${xe}" y="${y}" width="${u}" height="${v}" fill="#fff" stroke="${R}" stroke-width="2.5" stroke-dasharray="6 5"/>` + text(xe + u / 2, y + v / 2 + 5, 'fehlt', 'style="font-size:12px"');
+  s += text((x + xe) / 2, 16, m[0]) + text(x - 6, y + Q / 2 + 5, m[1], 'style="text-anchor:end"') + text(x + W / 2, y + Q + 20, m[2]) + text(x + W + 6, (ye + y + Q) / 2 + 5, m[3], 'style="text-anchor:start"');
+  return svg(x + W + 52, y + Q + 28, s, 'Zimmer mit Ecke');
+}
+// Stapel aus Einheitswürfeln: a lang, b tief, c hoch; schichten = so viele sind gefüllt
+function stapel(a, b, c) {
+  const e = 24, tx = 12, ty = 9, x = 6, y = 6 + b * ty; let s = '';
+  for (let i = 0; i < a; i++) for (let j = 0; j < c; j++) s += vieleck([[x + i * e, y + j * e], [x + i * e + e, y + j * e], [x + i * e + e, y + j * e + e], [x + i * e, y + j * e + e]], H);
+  for (let i = 0; i < a; i++) for (let k = 0; k < b; k++) { const X = x + i * e + k * tx, Y = y - k * ty; s += vieleck([[X, Y], [X + e, Y], [X + e + tx, Y - ty], [X + tx, Y - ty]], HELL); }
+  for (let j = 0; j < c; j++) for (let k = 0; k < b; k++) { const X = x + a * e + k * tx, Y = y + j * e - k * ty; s += vieleck([[X, Y], [X, Y + e], [X + tx, Y + e - ty], [X + tx, Y - ty]], MITTE); }
+  return svg(x + a * e + b * tx + 6, y + c * e + 6, s, `Quader aus Würfeln: ${a} lang, ${b} breit, ${c} hoch`);
+}
+// Hunderterfeld als Malfeld: a Streifen nach rechts, b nach oben
+function malfeld(a, b) {
+  let s = ''; for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) s += `<rect x="${12 + i * 13}" y="${4 + j * 13}" width="13" height="13" fill="${i < a && j >= 10 - b ? VOLL : '#fff'}" stroke="#8a97a8" stroke-width=".8"/>`;
+  s += linie(12, 142, 12 + a * 13, 142, R, 4) + linie(5, 134, 5, 134 - b * 13, O, 4); return svg(150, 148, s, 'Hunderterfeld', 190);
+}
+// Druckbuchstaben mit genauer Symmetrie, Feld 100×100
+const BUCHSTABEN = {
+  A: 'M15 90L50 10L85 90M28 60H72', T: 'M12 14H88M50 14V90', M: 'M14 90V10L50 60L86 10V90', W: 'M10 10L30 90L50 30L70 90L90 10', U: 'M18 10V58Q18 88 50 88Q82 88 82 58V10',
+  E: 'M80 14H22V86H80M22 50H72', K: 'M22 10V90M80 10L22 50L80 90', D: 'M22 14V86H46Q80 86 80 50Q80 14 46 14Z', H: 'M18 10V90M82 10V90M18 50H82', X: 'M16 10L84 90M84 10L16 90',
+  S: 'M78 26C70 8 26 8 24 30C23 50 77 50 76 70C74 92 30 92 22 74', Z: 'M16 14H84L16 86H84', N: 'M18 90V10L82 90V10', F: 'M24 90V14H80M24 50H70', L: 'M24 10V86H80', P: 'M24 90V14H56Q80 14 80 34Q80 54 56 54H24',
+};
+const buchstabe = (b, f = G) => `<path d="${BUCHSTABEN[b]}" fill="none" stroke="${f}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+// Karogitter 8×6 mit Zentrum Z in der Mitte
+function drehgitter({ figuren = [], pkt = [], tippen, weg } = {}) {
+  const X = x => 12 + x * 34, Y = y => 12 + y * 34; let s = '';
+  for (let i = 0; i <= 8; i++) s += linie(X(i), Y(0), X(i), Y(6), '#c9d3de', 1.2) + (i < 7 ? linie(X(0), Y(i), X(8), Y(i), '#c9d3de', 1.2) : '');
+  figuren.forEach(([p, f]) => { s += vieleck(p.map(([x, y]) => [X(x), Y(y)]), f, 'fill-opacity=".8"'); });
+  if (weg) s += linie(X(weg[0]), Y(weg[1]), X(weg[2]), Y(weg[1]), O, 4) + linie(X(weg[2]), Y(weg[1]), X(weg[2]), Y(weg[3]), O, 4);
+  s += punkt(X(4), Y(3), T, 6) + text(X(4) + 13, Y(3) - 7, 'Z');
+  pkt.forEach(([x, y, n, f]) => { s += punkt(X(x), Y(y), f || B, 6) + text(X(x) + (x === 8 || x > 0 && x < 4 ? -13 : 13), Y(y) + (y ? -8 : 22), n); });
+  if (tippen) for (let x = 0; x <= 8; x++) for (let y = 0; y <= 6; y++) if (x !== 4 || y !== 3) s += ziel(`${x}|${y}`, 'Punkt gesetzt', X(x) - 17, Y(y) - 17, 34, 34);
+  return svg(296, 228, s, 'Karogitter mit dem Punkt Z', 400);
+}
+
 /* ---------- Antworten, die in jedem Chat gleich sind ---------- */
 const allgemein = [
   [/\bki\b|roboter|\becht|wer bist/, 'Ich bin der Rechenheld-Bot. Meine Fragen und Tipps sind vorbereitet.'],
@@ -172,5 +308,5 @@ const allgemein = [
 ];
 const chat = (datei, d) => { (window.VIDEO_CHATS = window.VIDEO_CHATS || {})[datei] = { hallo: 'Hey! 👋 Hast du das Video gesehen? Dann zeig mir, was du verstanden hast.<br><b>Womit starten wir?</b>', ...d, lexikon: [...d.lexikon, ...allgemein] }; };
 
-return { zuf, einer, mische, fmt, komma, euro, gleich, bruch, NENNER, zahl, zeit, tipp, wahl, chat, svg, text, linie, punkt, vieleck, ziel, rechteck, strahl, spruenge, tafel, kreise, streifen, hundert, koordinaten, spiegel, netz, falte, quader, KOERPER, VIERECKE, form, einzeln, auswahl, abc, linienpaar, farbe: { G, H, T, R, B, O } };
+return { zuf, einer, mische, fmt, komma, euro, gleich, bruch, NENNER, zahl, zeit, tipp, wahl, chat, svg, text, linie, punkt, vieleck, ziel, rechteck, strahl, spruenge, tafel, kreise, streifen, hundert, koordinaten, spiegel, netz, falte, quader, KOERPER, VIERECKE, form, einzeln, auswahl, abc, linienpaar, ggt, bruchf, rechnung, punkte, karten, gerade, thermometer, vierfeld, saeulen, striche, tabelle, winkel, winkelbild, gradmesser, kreisteile, eckform, stapel, malfeld, buchstabe, drehgitter, farbe: { G, H, T, R, B, O, HELL, MITTE, VOLL } };
 })();
