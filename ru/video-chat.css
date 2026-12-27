@@ -1,0 +1,43 @@
+/* Chat zum Erklärvideo (gehört zu video-chat.js) */
+.vc{display:flex;flex-direction:column;height:min(640px,86vh);height:min(640px,86dvh);margin:0 0 22px;border:2px solid var(--line,#dbe3ec);border-radius:18px;overflow:hidden;background:#e6f2eb;scroll-margin-top:8px}
+.vc[hidden]{display:none}
+.vc-kopf{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--g,#1f7a4d);color:#fff}
+.vc-kopf .held{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:24px;flex:none}
+.vc-kopf h2{font:800 1.1rem/1.2 "Baloo 2",Nunito,system-ui,sans-serif;margin:0}
+.vc-kopf .mitte{flex:1;min-width:0}
+.vc-balken{height:7px;margin-top:5px;border-radius:9px;background:#ffffff45;overflow:hidden}
+.vc-balken i{display:block;height:100%;width:0;background:#ffd84d;border-radius:9px;transition:width .3s}
+.vc-ton{min-height:44px;padding:4px 12px;border:2px solid #ffffff90;border-radius:12px;background:none;color:#fff;font:800 .95rem Nunito,system-ui,sans-serif;cursor:pointer}
+.vc-ton[aria-pressed=true]{background:#fff;color:var(--g,#1f7a4d)}
+.vc-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.vc-log .m{max-width:min(88%,560px);padding:9px 13px;border-radius:16px;overflow-wrap:anywhere;flex:none}
+.vc-log .bot{align-self:flex-start;background:#fff;border-top-left-radius:4px}
+.vc-log .ich{align-self:flex-end;background:#c9efd8;border-top-right-radius:4px;font-weight:800}
+.vc-log .teil{align-self:center;background:#fff3c4;font-weight:800;font-size:.95rem;padding:5px 14px}
+.vc-log .tippt{color:#5a6475;letter-spacing:3px;font-weight:900}
+.vc-log svg{display:block;width:min(100%,360px);height:auto;margin-top:8px}
+.vc-log .bot:has(svg){width:min(88%,390px)}
+.vc-log a{color:var(--g,#1f7a4d);font-weight:800;display:inline-block;padding:6px 0}
+.vc-log .erg{display:grid;gap:8px;margin-top:6px}
+.vc-log .erg b{display:block}
+.vc-log .erg span{font-size:1.2rem;letter-spacing:3px}
+.vc-log .erg small{font-size:.9rem}
+.vc-unten{background:#fff;border-top:2px solid var(--line,#dbe3ec);padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+.vc-wahl{display:flex;flex-wrap:wrap;gap:8px}
+.vc-wahl:not(:empty){margin-bottom:10px}
+.vc button{touch-action:manipulation}
+.vc-wahl button,.vc-hilfe button{min-height:46px;padding:7px 15px;font:800 1rem/1.25 Nunito,system-ui,sans-serif;color:var(--g,#1f7a4d);background:#fff;border:2px solid var(--g,#1f7a4d);border-radius:14px;cursor:pointer;text-align:left}
+.vc-wahl button.voll,.vc-form button{background:var(--g,#1f7a4d);color:#fff}
+.vc-wahl button:disabled{opacity:.45;text-decoration:line-through;cursor:default}
+.vc-wahl .ziffer{font-size:1.7rem;min-width:54px;min-height:58px;text-align:center;padding:4px}
+.vc-wahl .bau{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.vc-wahl .bau svg{height:150px;width:auto}
+.vc-wahl .bau div{display:grid;gap:8px}
+.vc-hilfe{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.vc-hilfe button{border-color:var(--line,#dbe3ec);font-size:.95rem;min-height:44px;padding:5px 12px}
+.vc-hilfe[hidden]{display:none}
+.vc-form{display:flex;gap:8px}
+.vc-form input{flex:1;min-width:0;min-height:48px;padding:8px 14px;font:700 1.05rem Nunito,system-ui,sans-serif;color:inherit;border:2px solid #8a97a8;border-radius:14px;background:#fff}
+.vc-form button{min-width:52px;min-height:48px;border:0;border-radius:14px;font:900 1.3rem Nunito,system-ui,sans-serif;cursor:pointer}
+.vc button:focus-visible,.vc input:focus-visible,.vc a:focus-visible,.vc-log:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.vc-balken i{transition:none}}
