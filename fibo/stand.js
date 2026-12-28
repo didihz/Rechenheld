@@ -249,6 +249,13 @@ window.FIBO = window.FIBO || {};
       ['gruen', 'Grün', 60],
       ['schwarz', 'Schwarz', 120],
       ['regenbogen', 'Regenbogen', 400],
+      /* Beute: minus Welt = nur wer den Endgegner dieser Welt besiegt hat */
+      ['klecks', 'Klecks', -1],
+      ['kristall', 'Kristall', -2],
+      ['sturm', 'Sturm', -3],
+      ['frost', 'Frost', -4],
+      ['glut', 'Glut', -5],
+      ['teufel', 'Teufel', -6],
     ],
     spur: [
       ['', 'Ohne', 0],
@@ -259,9 +266,12 @@ window.FIBO = window.FIBO || {};
     ],
     tier: [
       ['', 'Ohne', 0],
-      ['kleckschen', 'Kleckschen', 1],
-      ['flieger', 'Flieger', 2],
-      ['birne', 'Glühbirne', 3],
+      ['kleckschen', 'Kleckschen', 1, 'zieht Münzen an'],
+      ['flieger', 'Flieger', 2, 'bremst den Fall'],
+      ['birne', 'Glühbirne', 3, 'leuchtet weiter'],
+      ['pingu', 'Pingu', 4, 'Schild am Start'],
+      ['funke', 'Funke', 5, 'Turbo am Start'],
+      ['teufelchen', 'Teufelchen', 6, 'ein Herz mehr'],
     ],
   };
 

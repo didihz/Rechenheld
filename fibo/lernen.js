@@ -95,7 +95,7 @@ window.FiboLernen = (() => {
       t.th = zahl(q.th, -3, 7, S.th);
       t.ok = Math.round(zahl(q.ok, 0, MAX, 0));
       t.l = Math.round(zahl(q.l, 1, MAX, 1));
-      for (const f of ['r', 'w', 'n', 'g', 'z', 'v', 'pause']) t[f] = zahl(q[f], 0, 1e9, 0);
+      for (const f of ['r', 'w', 'n', 'g', 'z', 'v', 'pause', 'tipp']) t[f] = zahl(q[f], 0, 1e9, 0);
       if (q.hilfe) t.hilfe = 1;
       if (INFO[q.sperre]) t.sperre = q.sperre;
     }
@@ -558,11 +558,13 @@ window.FiboLernen = (() => {
       m = [],
       g = a.g ?? (a.eingabe ? 0.03 : 0.33),
       d = D(a.id, a.l),
+      /* Richtig mit Tipp ist ein halber Schritt. Der letzte Schritt zum Aufstieg gelingt ohne Tipp */
       q = erg.ok ? (erg.tipp ? 0.6 : 1) : 0;
     const geraten = !erg.ok && erg.dt < 2;
     S.zeit++;
     S.gesamt++;
     t.n++;
+    if (erg.tipp) t.tipp = (t.tipp || 0) + 1;
     t.z = S.zeit;
     if (erg.ok) {
       S.richtig++;
@@ -575,7 +577,8 @@ window.FiboLernen = (() => {
     if (S.einst >= EINSTUFUNG) S.stand[tag] = rd(klasseVon(S), 1);
     S.kraft += erg.ok ? (a.eingabe ? 15 : 10) + a.l * 2 : 4;
     if (a.art == 'einstufung') {
-      S.th += erg.ok ? SCHRITT[S.einst] * (erg.tipp ? 0.2 : a.frei ? 1.1 : 0.6) : -SCHRITT[S.einst] * 1.15;
+      const zweimal = !erg.ok && S.einst > 0 && (S.lauf || []).at(-1) === 0;
+      S.th += erg.ok ? SCHRITT[S.einst] * (erg.tipp ? 0.2 : a.frei ? 1.1 : 0.6) : -SCHRITT[S.einst] * (zweimal ? 1.9 : 1.25);
       S.th = Math.max(-1.6, Math.min(S.k - 5 + 1.6, S.th));
       S.einst++;
       S.lauf = [...(S.lauf || []).slice(-7), erg.ok ? 1 : 0];
@@ -595,10 +598,12 @@ window.FiboLernen = (() => {
       return m;
     }
     const K = (t.n < 6 ? 0.55 : 0.35) * (geraten ? 0.4 : 1),
-      dif = q - pRichtig(t.th, d, g);
+      /* Ein Tipp darf die Einschätzung nie senken */
+      hoechstens = (p, x) => (erg.ok && erg.tipp ? Math.max(0, x - p) : x - p),
+      dif = hoechstens(pRichtig(t.th, d, g), q);
     t.th += K * dif;
     const jung = S.zeit < EINSTUFUNG + 15;
-    S.th += K * (jung ? 0.55 : 0.25) * (q - pRichtig(S.th, d, g));
+    S.th += K * (jung ? 0.55 : 0.25) * hoechstens(pRichtig(S.th, d, g), q);
     if (jung) nachziehen(S, a.id);
     S.lauf = [...(S.lauf || []).slice(-7), erg.ok ? 1 : 0];
     if (a.l >= t.l || a.art == 'wiederholung') {
@@ -606,6 +611,7 @@ window.FiboLernen = (() => {
         t.r++;
         t.w = 0;
       } else if (q > 0) {
+        t.r = Math.min(t.r + 0.5, 2);
         t.w = 0;
       } else {
         t.r = 0;
@@ -647,6 +653,20 @@ window.FiboLernen = (() => {
       }
       fokusFuellen(S);
     }
+    /* Die Grundlage sitzt doch: ohne Umweg zurück zum eigentlichen Thema */
+    if (t.hilfe && q == 1 && t.r >= 2) {
+      delete t.hilfe;
+      t.l = Math.min(MAX, t.ok + 1);
+      t.r = 0;
+      for (const i of IDS)
+        if (S.tp[i].sperre == a.id) {
+          S.tp[i].sperre = 0;
+          S.tp[i].w = 0;
+          S.fokus.unshift(i);
+          m.push({ art: 'zurueckZu', id: i, name: T[i].name });
+        }
+      fokusFuellen(S);
+    }
     /* zurück */
     if (t.w >= 2) {
       t.w = 0;
@@ -661,11 +681,13 @@ window.FiboLernen = (() => {
         S.fokus = S.fokus.filter(i => i != a.id);
         m.push({ art: 'ab', id: a.id, l: t.l, name: T[a.id].name });
       } else {
-        const v = [...INFO[a.id].v].filter(i => !S.tp[i].sperre).sort((x, y) => S.tp[x].th - D(x, 1) - (S.tp[y].th - D(y, 1)))[0];
+        /* Nur eine Grundlage holen, die wirklich wackelt. Sonst bleibt das Kind im Thema, mit Bild und Rechenweg */
+        const v = [...INFO[a.id].v]
+          .filter(i => !S.tp[i].sperre && S.tp[i].th - D(i, 1) < 0.7)
+          .sort((x, y) => S.tp[x].th - D(x, 1) - (S.tp[y].th - D(y, 1)))[0];
         if (v && !t.hilfe) {
           const x = S.tp[v];
           x.l = Math.max(1, Math.min(x.ok, 2));
-          x.ok = x.l - 1;
           x.r = 0;
           x.w = 0;
           x.hilfe = 1;
@@ -678,6 +700,10 @@ window.FiboLernen = (() => {
         } else if (t.hilfe) {
           delete t.hilfe;
           for (const i of IDS) if (S.tp[i].sperre == a.id) S.tp[i].sperre = 0;
+        } else {
+          S.fokus = S.fokus.filter(i => i != a.id);
+          t.pause = S.zeit + 8;
+          S.schlange.push({ id: a.id, l: 1, ab: S.zeit + 3, art: 'grundlage' });
         }
       }
     }

@@ -23,8 +23,23 @@
     ueb.innerHTML = h;
     ueb.className = 'an ' + k;
     ueb.scrollTop = 0;
+    /* Für Tastatur und Vorlesegerät: Fenster vorn, Spiel dahinter still */
+    ueb.setAttribute('role', 'dialog');
+    const u = ueb.querySelector('h1,h2');
+    ueb.setAttribute('aria-label', u ? u.textContent.trim() : 'Fenster');
+    for (const i of ['buehne', 'tasten']) $(i).inert = true;
+    const erst = ueb.querySelector('.kn.los') || $('gz') || ueb.querySelector('button:not([disabled])');
+    if (erst && !ueb.querySelector('.tresor')) erst.focus({ preventScroll: true });
+  };
+  /* Escape führt immer einen Schritt zurück */
+  X.ueberTaste = e => {
+    if (e.key != 'Escape' || !ueb.classList.contains('an') || X.modus == 'tresor' || !$('gz')) return false;
+    e.preventDefault();
+    $('gz').click();
+    return true;
   };
   X.zu = () => {
+    for (const i of ['buehne', 'tasten']) $(i).inert = false;
     ueb.className = '';
     ueb.innerHTML = '';
   };
@@ -141,7 +156,7 @@
     const bild = !f ? SCHLOSS : n == 'blitz' ? BLITZ : n == 'stern' ? TOR : n == 'boss' ? '<canvas width="150" height="150" id="kboss"></canvas>' : n;
     const unter = zahl
       ? f
-        ? `<small>${[0, 1, 2].map(k => (l && l.st.includes(k) ? '<em>★</em>' : '★')).join('')}</small>`
+        ? `${l && l.g ? '<b class="loch" title="Geheimraum gefunden"></b>' : ''}<small>${[0, 1, 2].map(k => (l && l.st.includes(k) ? '<em>★</em>' : '★')).join('')}</small>`
         : ''
       : `<u>${{ blitz: 'Blitz', stern: f ? 'Bonus' : `${X.sterneWelt(w)}/12 ★`, boss: 'Boss' }[n]}</u>`;
     const name = zahl ? 'Level ' + n : { blitz: 'Blitzbahn', stern: 'Sternentor', boss: TX.BOSS[w] }[n];
@@ -322,14 +337,15 @@
       ende = boss && i.w == X.WELTEN,
       reihe = typeof i.n == 'number';
     const auf = [...new Map(i.meld.filter(a => a.art == 'auf').map(a => [a.id, a])).values()];
-    const tiere = !i.o.tinte && i.n == 'stern' && { 1: 'Kleckschen', 2: 'der Flieger', 3: 'die Glühbirne' }[i.w];
+    const tiere = !i.o.tinte && i.n == 'stern' && (X.LADEN.tier.find(a => a[2] == i.w) || [])[1],
+      beute = boss && X.LADEN.cape.find(a => a[2] == -i.w);
     X.zeig(
       `<div class="karte ergebnis"><canvas id="ejubel" width="300" height="260"></canvas><div><h2>${ende ? 'Du hast den Fehlerteufel besiegt!' : boss ? TX.BOSS[i.w] + ' ist besiegt!' : 'Geschafft!'}</h2>
       ${boss || i.n == 'stern' ? '' : `<div class="erg">${[0, 1, 2].map(x => (sterne.includes(x) ? `<em style="--i:${x}">★</em>` : '<span>★</span>')).join('')}</div>`}
       <p><span class="pill"><i class="mz"></i><b id="emz">+0</b></span> <span class="pill">Rechenkraft +${S.L.kraft - i.kraft0}</span></p>
       ${i.altZeit != null && reihe ? `<p>Laufzeit <b>${zeit(i.zeit)}</b>${i.altZeit && i.zeit < i.altZeit ? ' <b class="gruen">Bestzeit!</b>' : i.altZeit ? ` · Bestzeit ${zeit(i.altZeit)}` : ''}${i.geheim ? ' · <b>Geheimraum ✓</b>' : ' · Geheimraum: ?'}</p>` : ''}
       ${n ? `<p>${i.rg} von ${n} auf Anhieb richtig</p><div class="balk"><i style="width:0"></i></div>` : ''}
-      ${auf.length ? `<p class="dick gruen">Aufgestiegen: ${auf.map(a => `${a.name} <span class="goldst">${'★'.repeat(a.l)}</span>`).join(', ')}</p>` : ''}${neueWelt ? `<p class="dick">Neue Welt: ${G.WELTEN[neueWelt].name}</p>` : ''}${ende && !i.o.tinte ? '<p class="dick">Auf der Karte wartet die Tintenwelt!</p>' : ''}${tiere ? `<p class="dick">${tiere} begleitet dich! Schau in die Garderobe.</p>` : ''}</div>
+      ${auf.length ? `<p class="dick gruen">Aufgestiegen: ${auf.map(a => `${a.name} <span class="goldst">${'★'.repeat(a.l)}</span>`).join(', ')}</p>` : ''}${neueWelt ? `<p class="dick">Neue Welt: ${G.WELTEN[neueWelt].name}</p>` : ''}${ende && !i.o.tinte ? '<p class="dick">Auf der Karte wartet die Tintenwelt!</p>' : ''}${tiere ? `<p class="dick">${tiere} begleitet dich! Schau in die Garderobe.</p>` : ''}${beute ? `<p class="dick">Deine Beute: der Umhang „${beute[1]}“!</p>` : ''}</div>
       <div class="reihe drei"><button class="kn klein" id="ek">Karte</button><button class="kn los" id="en">${reihe ? 'Nächstes Level' : 'Weiter'}</button><button class="kn klein" id="ew">Noch mal</button></div></div>`,
       'dunkel',
     );
@@ -368,7 +384,7 @@
   /* ---- Garderobe ---- */
   function garderobe(t) {
     const S = X.S,
-      hat = (k, p) => !p || (t == 'tier' ? !!S.lv[p + '-stern'] : S.hat.includes(k));
+      hat = (k, p) => !p || (t == 'tier' ? !!S.lv[p + '-stern'] : p < 0 ? !!S.lv[-p + '-boss'] : S.hat.includes(k));
     X.zeig(
       `<div class="karte breit"><h2>Garderobe ${muenzen(S.mz)}</h2><div class="reihe eng">${[
         ['hut', 'Hüte'],
@@ -379,7 +395,7 @@
       ]
         .map(([k, n]) => `<button class="kn klein ${k == t ? 'an' : ''}" data-r="${k}">${n}</button>`)
         .join('')}</div>
-      <div class="gitter">${X.LADEN[t].map(([k, n, p]) => `<button class="ding ${S[t] == k ? 'an' : ''} ${hat(k, p) ? '' : 'fehlt'}" data-d="${k}" data-p="${p}"><canvas width="168" height="176"></canvas>${hat(k, p) ? n : t == 'tier' ? `Sternentor ${p}` : muenzen(p)}</button>`).join('')}</div><button class="kn unten" id="gz">Zurück</button></div>`,
+      <div class="gitter">${X.LADEN[t].map(([k, n, p, was]) => `<button class="ding ${S[t] == k ? 'an' : ''} ${hat(k, p) ? '' : 'fehlt'}" data-d="${k}" data-p="${p}"><canvas width="168" height="176"></canvas>${hat(k, p) ? n : t == 'tier' ? `Sternentor ${p}` : p < 0 ? `Boss ${-p}` : muenzen(p)}${was ? `<small>${was}</small>` : ''}</button>`).join('')}</div><div class="unten"><button class="kn" id="gz">Zurück</button></div></div>`,
       'dunkel',
     );
     alle('.ding', b => {
@@ -402,6 +418,11 @@
           if (t == 'tier') {
             Ton.spiel('kopf');
             hinweis(`Schaffe das Sternentor in Welt ${p}.`);
+            return;
+          }
+          if (p < 0) {
+            Ton.spiel('kopf');
+            hinweis(`Besiege den Endgegner von Welt ${-p}.`);
             return;
           }
           if (S.mz < p) {
@@ -450,7 +471,7 @@
           const h = S.album[id];
           return `<div class="ab ${h ? 'hat' : ''}"><canvas width="120" height="120" data-b="${id}"></canvas><b>${h ? name : '???'}</b><span>${text}</span>${h ? '' : `<div class="balk"><i style="width:${Math.min(100, ((S.st[zw] || 0) / soll) * 100)}%"></i></div>`}</div>`;
         },
-      ).join('')}</div><button class="kn unten" id="gz">Zurück</button></div>`,
+      ).join('')}</div><div class="unten"><button class="kn" id="gz">Zurück</button></div></div>`,
       'dunkel',
     );
     alle('[data-b]', el => leinwand(el, x => bildchen(x, X.ALBUM.find(a => a[0] == el.dataset.b)[1])));
@@ -502,7 +523,10 @@
         : []),
       ...(naechste(l) ? [`Als Nächstes üben: ${naechste(l)}`] : []),
       '',
-      ...da.map(i => `${T[i].name}: ${l.tp[i].ok}/3 Stufen${l.tp[i].v ? ' (noch zu prüfen)' : ''}, ${l.tp[i].n} Aufgaben, ${quote(l.tp[i])}`),
+      ...da.map(
+        i =>
+          `${T[i].name}: ${l.tp[i].ok}/3 Stufen${l.tp[i].v ? ' (noch zu prüfen)' : ''}, ${l.tp[i].n} Aufgaben, ${quote(l.tp[i])}${l.tp[i].tipp ? `, ${l.tp[i].tipp} mit Tipp` : ''}`,
+      ),
       ...(schwacheBlitze(l).length ? ['', 'Einmaleins üben: ' + schwacheBlitze(l).join(', ')] : []),
       ...(l.fehler.length
         ? [
@@ -525,9 +549,12 @@
       <div class="themen">${ids.map(i => `<div class="tz ${fertig && l.fokus.includes(i) ? 'jetzt' : ''}"><span class="sy" style="background:${T[i].col}">${T[i].sym}</span>${T[i].name}<span class="st">${[1, 2, 3].map(s => stern(l.tp[i], s)).join('')}</span></div>`).join('')}</div>
       <details><summary>Für Lehrkräfte</summary><p>Klasse ${l.k} · rechnet etwa auf dem Stand von Klasse ${fertig ? L.klasseVon(l).toFixed(1).replace('.', ',') : '?'} · ${l.gesamt} Aufgaben, ${l.gesamt ? Math.round((l.richtig / l.gesamt) * 100) : 0} % auf Anhieb richtig · ${Math.round(X.S.zeit / 60)} Minuten</p>
       ${naechste(l) ? `<p>Als Nächstes üben: <b>${naechste(l)}</b></p>` : ''}${verlaufBild(l)}
-      <table class="lt"><tr><th>Thema</th><th>Stufe</th><th>Aufgaben</th><th>auf Anhieb</th></tr>${L.IDS.filter(i => l.tp[i].n)
-        .map(i => `<tr><td>${T[i].name}</td><td>${l.tp[i].ok}/3${l.tp[i].v ? ' ?' : ''}</td><td>${l.tp[i].n}</td><td>${quote(l.tp[i])}</td></tr>`)
-        .join('')}</table>
+      <table class="lt"><tr><th>Thema</th><th>Stufe</th><th>Aufgaben</th><th>auf Anhieb</th><th>mit Tipp</th></tr>${L.IDS.filter(i => l.tp[i].n)
+        .map(
+          i =>
+            `<tr><td>${T[i].name}</td><td>${l.tp[i].ok}/3${l.tp[i].v ? ' ?' : ''}</td><td>${l.tp[i].n}</td><td>${quote(l.tp[i])}</td><td>${l.tp[i].tipp || '–'}</td></tr>`,
+        )
+        .join('')}</table>${wackel ? '<p>? = aus der Einstufung geschätzt, noch nicht gezeigt</p>' : ''}
       ${
         l.fehler.length
           ? `<p class="dick">Letzte Fehler</p>${l.fehler
@@ -545,7 +572,7 @@
       <p class="dick">Themen vorgeben (leer = automatisch)</p><div class="reihe eng">${L.IDS.filter(i => i != 'bas')
         .map(i => `<button class="kn klein ${l.nur.includes(i) ? 'an' : ''}" data-i="${i}">${T[i].name}</button>`)
         .join('')}</div>
-      <p>Link für die Klasse: <b id="llink" class="waehlbar"></b> <button class="kn klein" id="lqr">QR-Code</button></p></details><button class="kn unten" id="gz">Zurück</button></div>`,
+      <p>Link für die Klasse: <b id="llink" class="waehlbar"></b> <button class="kn klein" id="lqr">QR-Code</button></p></details><div class="unten"><button class="kn" id="gz">Zurück</button></div></div>`,
       'dunkel',
     );
     const link = () => `mathe-fibo.html#k${l.k}${l.nur.map(x => '-' + x).join('')}`,
@@ -593,7 +620,7 @@
       `<div class="karte"><h2>Einstellungen</h2><div class="reihe"><button class="kn klein" id="et">Ton: ${S.ton ? 'an' : 'aus'}</button><button class="kn klein" id="em">Musik: ${S.musik ? 'an' : 'aus'}</button><button class="kn klein" id="eb">Blitzbahn: ${S.blitzRuhig ? 'ruhig' : 'flott'}</button></div>
       <p>Meine Klasse</p><div class="klassen">${[5, 6, 7, 8, 9].map(k => `<button class="kn ${S.L.k == k ? 'an' : ''}" data-k="${k}">${k}</button>`).join('')}</div><div id="ekl"></div>
       <details><summary>Auf ein anderes Gerät umziehen</summary><p>Kopiere diesen Code und füge ihn dort hier ein.</p><textarea id="ecode" rows="3" aria-label="Spielstand-Code"></textarea><div class="reihe"><button class="kn klein" id="ekop">Kopieren</button><button class="kn klein" id="elad">Code laden</button></div></details>
-      <details><summary>Von vorn anfangen</summary><p>Löscht den ganzen Spielstand auf diesem Gerät.</p><button class="kn klein" id="eweg">Alles löschen</button></details><button class="kn unten" id="gz">Zurück</button></div>`,
+      <details><summary>Von vorn anfangen</summary><p>Löscht den ganzen Spielstand auf diesem Gerät.</p><button class="kn klein" id="eweg">Alles löschen</button></details><div class="unten"><button class="kn" id="gz">Zurück</button></div></div>`,
       'dunkel',
     );
     $('ecode').value = X.alsCode();

@@ -153,6 +153,10 @@ window.FiboTon = (() => {
     },
     boing: () => ton(200, 0.2, { bis: 600, art: 'sine', l: 0.2 }),
   };
+  S.klirr = () => {
+    rausch(0.18, 0.16, 5200, { art: 'highpass' });
+    ton(1500, 0.16, { bis: 900, art: 'triangle', l: 0.1 });
+  };
   S.grollen = () => rausch(0.9, 0.3, 160, { bis: 70 });
   S.ziel = S.sieg;
   S.pumpe = n => ton(260 * 2 ** ((n || 0) / 24), 0.13, { bis: 330 * 2 ** ((n || 0) / 24), art: 'triangle', l: 0.2 });

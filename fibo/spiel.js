@@ -17,7 +17,14 @@
     c = cv.getContext('2d', { alpha: false }),
     ueb = $('ueber');
   const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const zufall = a => a[Math.floor(Math.random() * a.length)];
+  /* zufällig, aber nie zweimal dasselbe hintereinander */
+  const zuletzt = new Map(),
+    zufall = a => {
+      let i = Math.floor(Math.random() * a.length);
+      if (a.length > 1 && i == zuletzt.get(a)) i = (i + 1) % a.length;
+      zuletzt.set(a, i);
+      return a[i];
+    };
   const BUNT = ['#ff6b6b', '#ffd43b', '#51cf66', '#4dabf7', '#cc5de8'];
 
   /* modus: titel | karte | spiel | tresor | blitz | ergebnis */
@@ -58,7 +65,7 @@
       d = Math.min(devicePixelRatio || 1, 2);
     const flach = !hochkant() && h < 520 && finger();
     unten = flach ? 122 : 70;
-    if (hochkant()) X.z = Math.min(h / 560, w / (X.W && X.W.boss ? 800 : 600));
+    if (hochkant()) X.z = Math.min(h / 560, w / (X.W && X.W.boss ? 740 : 600));
     else X.z = h > 620 && w > 900 ? Math.min(h / 620, w / 900) : Math.min(h / (flach ? 605 : 560), w / 610);
     X.px = Math.min(d, 2600 / w);
     cv.width = Math.round(w * X.px);
@@ -79,6 +86,8 @@
   addEventListener('resize', () => {
     X.mass();
     const q = innerWidth > innerHeight;
+    /* Die Landkarte hat hochkant einen anderen Weg */
+    if (q != quer && X.modus == 'karte' && $('kfibo')) X.karte();
     if (q != quer && finger() && (X.modus == 'spiel' || X.modus == 'blitz') && !X.pausiert) X.pause();
     quer = q;
   });
@@ -124,6 +133,8 @@
     if (e.target.matches && e.target.matches('input,textarea')) return;
     if ('lr'.includes(TASTEN[e.code] || '-')) gedrueckt.add(TASTEN[e.code]);
     if (X.rechnerTaste && X.rechnerTaste(e)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (X.ueberTaste && X.ueberTaste(e)) return;
     if (X.modus == 'tresor') return tresorTaste(e);
     const laeuft = X.modus == 'spiel' || X.modus == 'blitz';
     if ((e.code == 'Escape' || e.code == 'KeyP') && laeuft) {
@@ -417,6 +428,7 @@
     return p;
   }
   X.levelStart = (w, n, o = {}) => {
+    if (!X.S.L) return X.titel();
     o = { tinte: X.S.tinte && !o.tag && !o.endlos, tag: false, endlos: false, ...o };
     X.zu();
     warte = [];
@@ -428,6 +440,7 @@
     X.W = n == 'boss' ? F.arena({ welt: w, kraft: F.kraefte(o.tinte ? 6 : w), hp: o.tinte ? 5 : 0 }) : F.level(bauplan(w, n, o));
     const W = X.W;
     X.lv = { w, n, o, rg: 0, rf: 0, mzr: 0, zeit: 0, geheim: false, kraft0: X.S.L.kraft, meld: [], bezahlt: false };
+    begleiten(W);
     const hatte = (X.S.lv[X.lkey(w, n, o.tinte)] || {}).st || [];
     if (!o.tag && !o.endlos) for (const q of W.obj) if (q.a == 'stern') q.hatte = hatte.includes(q.nr);
     X.modus = 'spiel';
@@ -448,6 +461,17 @@
     Ton.musik(W.welt, n == 'boss');
     startAnsagen(w, n, o);
   };
+  /* Jeder Begleiter hilft ein bisschen */
+  function begleiten(W) {
+    const h = W.h,
+      t = X.S.tier;
+    if (t == 'kleckschen') W.sog = 95;
+    if (t == 'flieger') W.sanft = 640;
+    if (t == 'birne') W.hell = 1.45;
+    if (t == 'pingu') h.schild = 1;
+    if (t == 'funke') h.turbo = 6;
+    if (t == 'teufelchen') h.herz = ++h.max;
+  }
   function startAnsagen(w, n, o) {
     const S = X.S,
       W = X.W;
@@ -486,7 +510,7 @@
     }
     if (w == 1 && n == 1 && !S.lv['1-1'])
       spaeter(ab, () => ansage(finger() ? 'Lauf mit ◀ ▶ und tippe auf Sprung' : 'Pfeiltasten laufen · Leertaste springt', 'hin', 3.4));
-    else if (!th) spaeter(0.9, () => teufelSagt(zufall(TX.START), 3, 'flug'));
+    else if (!th) spaeter(1.9, () => teufelSagt(zufall(TX.START), 3, 'flug'));
   }
   const hud = (X.hud = () => {
     const h = X.W.h;
@@ -523,6 +547,13 @@
   function fragen(s, vorher) {
     const art = ART[s.a] || '',
       a = vorher ? L.aehnlich(X.S.L, vorher, art) : L.aufgabe(X.S.L, art);
+    /* Passt das Thema nicht zur Station (Vorgabe der Lehrkraft), wird sie zum Antwortblock */
+    if (a.statt || (s.a == 'strahl' && !a.skala) || (s.a == 'jagd' && !a.karten) || (art && a.o && a.t.chk.t != 'num')) {
+      s.a = 'block';
+      if (s.boss) s.mx = 11 * K;
+    }
+    s.hoch = !!s.boss && s.a == 'jagd' && hochkant();
+    $('labels').innerHTML = '';
     X.aktiv = { s, a, t0: X.zeit, tipp: false, fehler: 0, runde: vorher ? 2 : 1, klar: false, fertig: false };
     Object.assign(s, {
       fehlt: [],
@@ -1027,8 +1058,37 @@
     bosswach() {
       ansage('Er ist wieder wach!<small>Gleich kriegst du ihn.</small>', 'hin', 2);
     },
+    ritt(e) {
+      teufel = null;
+      sprueh(e.x, e.y, 20, ['#fff', '#ffe066'], { v: 260, d: 0.6, g: 0 });
+      ansage(`Raketenritt!<small>${finger() ? 'Halte Sprung' : 'Halte die Leertaste'}: hoch. Loslassen: runter.</small>`, 'auf', 3);
+      Ton.spiel('gabe');
+      return true;
+    },
+    ab(e) {
+      sprueh(e.x, e.y, 16, BUNT, { v: 260, d: 0.8, a: 'p' });
+      ansage('Super geflogen!', 'gut', 1.4);
+      Ton.spiel('doppel');
+      return true;
+    },
+    floss() {
+      teufel = null;
+      ansage('Floßfahrt!<small>Hüpf über alles, was im Weg ist.</small>', 'auf', 2.8);
+      Ton.spiel('gabe');
+      return true;
+    },
+    klirr(e) {
+      sprueh(e.x, e.y, 14, ['#9ff3ff', '#c77dff', '#fff'], { v: 260 });
+    },
+    spitz() {
+      X.zaehl('spitz');
+      return true;
+    },
     geheim(e) {
-      const v = X.aktiv;
+      /* Eine offene Aufgabe bleibt draußen und kommt beim Zurückkommen neu */
+      X.aktiv = null;
+      $('frage').hidden = true;
+      $('labels').innerHTML = '';
       $('ansage').innerHTML = '';
       if (e.rein) {
         if (!X.lv.geheim) {
@@ -1037,10 +1097,6 @@
         }
         ansage('Geheimraum!<small>Knack den Tresor. Dahinter liegt der Schatz.</small>', 'auf', 2.8);
         Ton.spiel('gabe');
-      } else if (v && v.s.geheim) {
-        X.aktiv = null;
-        $('frage').hidden = true;
-        $('labels').innerHTML = '';
       }
       teufel = null;
       cam.x = e.x - X.vw * 0.42;
@@ -1133,6 +1189,7 @@
       const k = X.lkey(i.w, i.n, i.o.tinte),
         erstes = !S.lv[k],
         l = S.lv[k] || { st: [] };
+      if (erstes && i.n == 'boss') bonus = 150;
       if (erstes && i.n == 'boss' && i.w < X.WELTEN) {
         neueWelt = i.w + 1;
         S.wo = neueWelt;
@@ -1176,7 +1233,7 @@
       y = BODEN + unten - vh;
     if (a && !a.boss) {
       const m = a.a == 'tresor' ? a.mx + K : a.mx;
-      x = vw > 900 ? Math.min(hx - vw * 0.4, m - vw / 2 + 60) : m - vw / 2;
+      x = vw > 900 ? Math.min(hx - vw * 0.4, m - vw / 2 + 60) : m - vw / 2 - (a.a == 'strahl' && finger() && !hochkant() ? 30 : 0);
       if (Math.abs(hx - (x + vw / 2)) > vw / 2 - 50) x = hx - vw / 2 + Math.sign(x + vw / 2 - hx) * (vw / 2 - 60);
     }
     if (W.boss) {
@@ -1185,12 +1242,15 @@
       x = !eng
         ? mitte - vw / 2
         : ['frage', 'benommen', 'muede'].includes(W.boss.phase)
-          ? Math.max(hx - vw + 50, Math.min(hx - 50, mitte + 70 - vw / 2))
-          : hx * 0.6 + W.boss.x * 0.4 - vw / 2;
+          ? Math.max(hx - vw + 50, Math.min(hx - 50, 566 - vw / 2))
+          : (W.boss.phase == 'intro' ? 510 : hx * 0.6 + W.boss.x * 0.4) - vw / 2;
     }
-    if (hy - y < vh * 0.38 && !a) y = hy - vh * 0.38;
+    if (h.ritt) {
+      x = hx - vw * 0.27;
+      y = Math.min(BODEN + unten - vh, Math.max(-20, hy - vh * 0.5));
+    } else if (hy - y < vh * 0.38 && !a) y = hy - vh * 0.38;
     /* Antworten nie unter der Aufgabenkarte: Welt so weit nach unten schieben, wie der Boden noch zu sehen bleibt */
-    if (a && frageU) y = Math.max(BODEN + 34 - vh, Math.min(y, BODEN - (OBEN[a.a] || 200) - frageU / X.z - 8));
+    if (a && frageU) y = Math.max(BODEN + 34 - vh, Math.min(y, BODEN - (a.hoch ? 340 : OBEN[a.a] || 200) - frageU / X.z - 8));
     const [lo, hi] = F.grenzen(W),
       l = (hi - lo) * 1 - vw;
     x = l < 0 ? lo + l / 2 : Math.max(lo, Math.min(lo + l, x));
@@ -1248,7 +1308,10 @@
         return G.gegner(c, o, x, y, h.x, dunkel);
       case 'feder':
         return G.feder(c, x, y, o.t);
+      case 'falle':
+        return G.falle(c, o, x, y, t, y0, BODEN - y0);
       case 'faehre':
+        if (o.floss) return G.floss(c, o, x, y + Math.sin(t * 2.4) * 1.5, X.W.welt, t);
         return G.faehre(c, o, x, y, t);
       case 'gabe':
         return o.g == 'muenze' ? G.muenze(c, x, y, t) : G.gabe(c, o.g, x, y, t);
@@ -1268,7 +1331,8 @@
         G.fibo(c, x - h.vx * 0.022 * i, y - h.vy * 0.022 * i, z);
         c.globalAlpha = 1;
       }
-    G.fibo(c, x, y, z);
+    if (h.ritt) G.rakete(c, x + 4, y + 10, Math.max(-0.4, Math.min(0.4, h.vy / 800)), t, z);
+    else G.fibo(c, x, y, z);
     if (h.schild || h.blase > 0) {
       const b = h.blase > 0;
       G.el(c, x, y - 26, b ? 46 : 39);
@@ -1387,9 +1451,18 @@
       y0 = Math.round((cam.y + wack()) * f) / f;
     const sicht = (x, r = 80) => x > x0 - r && x < x0 + vw + r;
     G.hintergrund(c, h.geheim ? (W.welt == 2 ? 6 : 2) : W.welt, x0, cam.y - (BODEN + unten - vh), vw, vh, t, f);
+    if (W.tinte) {
+      /* Tintenwelt: alles wie durch blaue Tinte gesehen */
+      c.fillStyle = '#2a1f8a5c';
+      c.fillRect(0, 0, vw, vh);
+    }
     stationenMalen(W, x0, y0, sicht);
     if (W.ziel) G.ziel(c, W.ziel + 30 - x0, BODEN - y0, t);
     for (const o of W.obj) if (!o.weg && o.a == 'wind' && sicht(o.x)) G.wind(c, o, o.x - x0, o.y - y0, t);
+    for (const q of W.zonen)
+      if (q.a == 'floss' && q.x1 > x0 && q.x0 < x0 + vw)
+        G.see(c, Math.max(-30, q.x0 - x0), Math.min(vw + 30, q.x1 - x0), BODEN + 26 - y0, vh, W.welt, t);
+    for (const o of W.obj) if (o.a == 'pfeiler' && sicht(o.x)) G.pfeiler(c, o, o.x - x0, y0, t);
     G.boden(c, W, x0, y0, vw, f);
     for (const s of W.stationen)
       if (sicht(s.mx, 400)) {
@@ -1445,7 +1518,7 @@
     }
     if (W.thema == 'dunkel' && !W.fertig && !h.geheim) {
       const s = W.stationen.find(q => q.aktiv && !q.offen);
-      if (!s) G.dunkelheit(c, hx - x0, hy - 30 - y0, vw, vh, t);
+      if (!s) G.dunkelheit(c, hx - x0, hy - 30 - y0, vw, vh, t, W.hell);
     }
     teufelMalen(d, x0, y0);
     const wort = $('tOeffnen').dataset.wort;
@@ -1458,7 +1531,7 @@
       const [x, y] = imSchritt(b);
       G.boss(c, b, x - x0, y - y0, X.zeit);
     }
-    if (b.phase == 'tot' || b.phase == 'frage') return;
+    if (b.phase == 'tot' || !$('frage').hidden) return;
     const B = Math.min(320, X.vw * 0.5),
       n = B / b.max;
     for (let i = 0; i < b.max; i++) {
@@ -1514,7 +1587,8 @@
     const b = $('tOeffnen');
     if (b.dataset.wort == (wort || '')) return;
     b.dataset.wort = wort || '';
-    b.hidden = !wort;
+    /* Steht „Verstanden!“ schon auf der Karte, braucht es unten keine zweite Taste */
+    b.hidden = !wort || wort == 'Weiter';
     b.textContent = wort || '';
     if (wort == 'Rein' && !X.S.gesehen.loch) {
       X.S.gesehen.loch = 1;
@@ -1530,7 +1604,7 @@
     }
     if (X.modus == 'spiel' && !X.pausiert) {
       X.S.zeit += d;
-      if (!X.aktiv && !X.W.fertig) X.lv.zeit += d;
+      if (!X.aktiv && !X.W.fertig && !X.W.h.geheim) X.lv.zeit += d;
       if (X.wackel > 0) X.wackel -= d;
       if (halt > 0) halt -= d;
       else for (rest += d; rest >= DT && X.modus == 'spiel'; rest -= DT) schritt();
@@ -1560,6 +1634,27 @@
     teufel = null;
     X.mass();
   };
+  let pannen = 0;
+  function retten() {
+    const W = X.W;
+    if (X.modus == 'tresor') X.zu();
+    if (!W || !['spiel', 'tresor'].includes(X.modus)) return;
+    X.modus = 'spiel';
+    X.aktiv = null;
+    $('frage').hidden = true;
+    $('labels').innerHTML = '';
+    warte = [];
+    W.ev = [];
+    const s = W.stationen.find(s => s.aktiv && !s.offen);
+    if (s && s.boss) s.verloren = true;
+    else if (s) {
+      const a = s.a;
+      s.a = 'frei';
+      F.richtig(W, s, 0);
+      s.a = a;
+    }
+    Object.assign(W.h, { flug: null, verdeckt: 0, nachher: null, ritt: null, x: W.h.cp.x, y: W.h.cp.y, vx: 0, vy: 0 });
+  }
   X.schritt = schritt;
   X.los = () => {
     Ton.ton(X.S.ton);
@@ -1570,7 +1665,19 @@
       requestAnimationFrame(takt);
       const d = Math.min(0.1, (n - alt) / 1000 || 0);
       alt = n;
-      if (!X.halten) X.bild(d);
+      if (X.halten) return;
+      /* Ein Fehler darf das Spiel nie einfrieren: Nach mehreren hintereinander geht es am letzten Fähnchen weiter */
+      try {
+        X.bild(d);
+        pannen = 0;
+      } catch (e) {
+        console.error(e);
+        if (++pannen == 8) retten();
+        if (pannen > 60) {
+          pannen = 0;
+          X.karte();
+        }
+      }
     };
     requestAnimationFrame(takt);
   };

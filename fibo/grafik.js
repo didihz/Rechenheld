@@ -299,14 +299,23 @@ window.FiboGrafik = (() => {
           x.lineTo(13, -70);
           x.lineTo(13, 40);
           x.closePath();
-          x.fillStyle = '#5d1526';
+          x.fillStyle = '#8a2f35';
+          x.fill();
+          x.fillStyle = '#ffffff1c';
+          x.fillRect(-13, -70, 8, 110);
+          x.beginPath();
+          x.moveTo(-13, -70);
+          x.lineTo(0, -100);
+          x.lineTo(13, -70);
+          x.closePath();
+          x.fillStyle = '#c98f6a';
           x.fill();
           x.beginPath();
           x.moveTo(-5, -88);
           x.lineTo(0, -100);
           x.lineTo(5, -88);
           x.closePath();
-          x.fillStyle = '#ff5a3c';
+          x.fillStyle = '#5d1526';
           x.fill();
           x.restore();
         }
@@ -352,9 +361,9 @@ window.FiboGrafik = (() => {
     x.translate(a, y);
     x.scale(q, q);
     x.fillStyle = '#e9b35f';
-    x.fillRect(-7, -60, 14, 90);
+    x.fillRect(-7, -60, 14, 170);
     x.fillStyle = '#d1943c';
-    x.fillRect(2, -60, 5, 90);
+    x.fillRect(2, -60, 5, 170);
     const f = ['#2f8f57', '#399f61', '#4bb071'][k % 3];
     x.fillStyle = f;
     if (k % 2) {
@@ -384,7 +393,7 @@ window.FiboGrafik = (() => {
     x.translate(a, y);
     x.scale(q, q);
     x.fillStyle = '#8a6a57';
-    x.fillRect(-6, -30, 12, 60);
+    x.fillRect(-6, -30, 12, 140);
     for (let i = 0; i < 3; i++) {
       x.beginPath();
       x.moveTo(-44 + i * 9, -24 - i * 32);
@@ -843,6 +852,12 @@ window.FiboGrafik = (() => {
     gruen: ['#25b35a', '#0f7337'],
     schwarz: ['#33323f', '#111'],
     regenbogen: null,
+    klecks: ['#5b8cff', '#2a3fb0'],
+    kristall: ['#c77dff', '#7b2cbf'],
+    sturm: ['#38d9a9', '#087f5b'],
+    frost: ['#d0f4ff', '#66c5e8'],
+    glut: ['#ff922b', '#c92a2a'],
+    teufel: ['#5f3dc4', '#1a1133'],
   };
   /* z: {vx,vy,boden,t,blick,skin,cape,hut,blinzel,stoss,gleitet,jubel,ducken} */
   function fibo(c, x, y, z, q = 1) {
@@ -1213,6 +1228,79 @@ window.FiboGrafik = (() => {
     t: ['#495057', '#212529'],
     r: ['#f03e3e', '#8f1414'],
   };
+  /* Augen der Endgegner: jeder schaut anders */
+  function bossaugen(c, w, x, y, r, bl, ab, t) {
+    const zu = t % 3.7 < 0.12;
+    for (const s of [-1, 1]) {
+      const X = x + s * ab;
+      c.save();
+      c.translate(X, y);
+      if (zu) c.scale(1, 0.12);
+      if (w == 2) {
+        /* geschliffen: Rauten mit Schlitz */
+        c.beginPath();
+        c.moveTo(-r * 1.25, s * 3);
+        c.lineTo(0, -r);
+        c.lineTo(r * 1.25, -s * 3);
+        c.lineTo(0, r * 0.9);
+        c.closePath();
+        fs(c, '#e8fbff', 2.6);
+        c.fillStyle = LI;
+        c.fillRect(bl * r * 0.35 - 2.4, -r * 0.62, 4.8, r * 1.2);
+      } else if (w == 5) {
+        /* glühende Halbmonde */
+        c.beginPath();
+        c.moveTo(-r * 1.1, -s * 6 - 2);
+        c.lineTo(r * 1.1, s * 6 - 2);
+        c.quadraticCurveTo(r * 0.9, r * 1.1, 0, r * 1.1);
+        c.quadraticCurveTo(-r * 0.9, r * 1.1, -r * 1.1, -s * 6 - 2);
+        c.closePath();
+        fs(c, '#fff3bf', 2.8);
+        el(c, bl * 4, 4, 4.5, 5.5);
+        c.fillStyle = '#c92a2a';
+        c.fill();
+      } else if (w == 6) {
+        /* schmale Teufelsaugen */
+        el(c, 0, 0, r * 0.95, r * 1.15, s * 0.25);
+        fs(c, '#ffe14d', 2.8);
+        el(c, bl * 4, 1, 3, r * 0.75);
+        c.fillStyle = LI;
+        c.fill();
+      } else {
+        /* 1 kugelrund und ungleich, 3 und 4 mit schwerem Lid */
+        const g = w == 1 ? (s < 0 ? 1.22 : 0.86) : 1;
+        el(c, 0, 0, r * g, r * 1.12 * g);
+        fs(c, '#fff', 2.6);
+        el(c, bl * r * 0.35, 1, r * 0.42 * g, r * 0.52 * g);
+        c.fillStyle = LI;
+        c.fill();
+        el(c, bl * r * 0.35 - 2.5, -3, 2.4);
+        c.fillStyle = '#fff';
+        c.fill();
+        if (w > 2) {
+          c.beginPath();
+          c.ellipse(0, 0, r * 1.02, r * 1.14, 0, Math.PI, TAU);
+          c.closePath();
+          c.fillStyle = w == 3 ? '#12b886' : '#a5dcf0';
+          c.save();
+          c.translate(0, -4);
+          c.fill();
+          c.restore();
+        }
+      }
+      c.restore();
+      /* Brauen */
+      if (w != 5) {
+        c.beginPath();
+        c.moveTo(X + s * r, y - r * (w == 4 ? 1.1 : 1.45));
+        c.lineTo(X - s * r * 0.8, y - r * (w == 4 ? 1.45 : 0.75));
+        c.lineWidth = w == 4 ? 3 : 4;
+        c.strokeStyle = LI;
+        c.lineCap = 'round';
+        c.stroke();
+      }
+    }
+  }
   function augen(c, x, y, r, bl, bose = 1, ab = 9) {
     for (const s of [-1, 1]) {
       el(c, x + s * ab, y, r, r * 1.15);
@@ -1700,7 +1788,7 @@ window.FiboGrafik = (() => {
     } else {
       if (w == 3 || w == 4) {
         /* Schnabel oder Möhrennase statt breitem Maul */
-        augen(c, bl * 6, -64, 13, bl, 1, 18);
+        bossaugen(c, w, bl * 6, -64, 13, bl, 18, t);
         c.beginPath();
         c.moveTo(bl * 4, -56);
         c.quadraticCurveTo(bl * 30, -56, bl * (w == 4 ? 48 : 40), w == 4 ? -48 : -36);
@@ -1714,13 +1802,28 @@ window.FiboGrafik = (() => {
         c.strokeStyle = LI;
         c.stroke();
       } else {
-        augen(c, bl * 6, -60, 14, bl, 1, 20);
+        bossaugen(c, w, bl * 6, -60, 14, bl, 20, t);
         c.beginPath();
-        c.moveTo(bl * 6 - 28, -32);
-        c.quadraticCurveTo(bl * 6, -12, bl * 6 + 28, -32);
-        c.quadraticCurveTo(bl * 6, -22, bl * 6 - 28, -32);
-        fs(c, LI, 3);
-        for (let i = -1; i < 2; i++) {
+        if (w == 1) {
+          /* Blubbermund mit zwei Zahnstummeln */
+          el(c, bl * 6, -26, 17, warnt ? 15 : 9 + Math.sin(t * 4) * 2);
+          fs(c, LI, 3);
+          c.fillStyle = '#fff';
+          c.fillRect(bl * 6 - 10, -35, 7, 7);
+          c.fillRect(bl * 6 + 4, -35, 6, 6);
+        } else if (w == 2) {
+          /* Zickzackmaul */
+          for (let i = 0; i < 7; i++) c.lineTo(bl * 6 - 27 + i * 9, -28 + (i % 2 ? 9 : 0));
+          c.lineWidth = 5;
+          c.strokeStyle = LI;
+          c.stroke();
+        } else {
+          c.moveTo(bl * 6 - 28, -32);
+          c.quadraticCurveTo(bl * 6, -12, bl * 6 + 28, -32);
+          c.quadraticCurveTo(bl * 6, w == 5 ? -34 : -22, bl * 6 - 28, -32);
+          fs(c, w == 5 ? '#ffe066' : LI, 3);
+        }
+        for (let i = -1; i < 2 && w == 6; i++) {
           c.beginPath();
           c.moveTo(bl * 6 + i * 13 - 5, -27 + Math.abs(i) * -1);
           c.lineTo(bl * 6 + i * 13, -18);
@@ -1857,6 +1960,256 @@ window.FiboGrafik = (() => {
     fs(c, '#ff4d6d', 3);
     c.fillStyle = '#ffb3c1';
     c.fillRect(x - 18, y - h - 5, 30, 3);
+  }
+  /* Tintensee unter der Floßfahrt */
+  function see(c, x0, x1, y, h, w, t) {
+    const [f1, f2] = { 2: ['#4636b8', '#8f7bff'], 4: ['#2b6fb0', '#a5e4ff'], 5: ['#d9400f', '#ffd43b'], 6: ['#1b2470', '#6f7dff'] }[w] || [
+      '#2f2a8c',
+      '#6d68e0',
+    ];
+    for (const [d, f, a] of [
+      [0, f2, 1],
+      [9, f1, 1],
+    ]) {
+      c.beginPath();
+      c.moveTo(x0, y + 700);
+      for (let x = x0; x < x1 + 24; x += 24) c.lineTo(Math.min(x, x1), y + d + Math.sin(x * 0.021 + t * 2 + d) * 5);
+      c.lineTo(x1, y + 700);
+      c.closePath();
+      c.globalAlpha = a;
+      c.fillStyle = f;
+      c.fill();
+    }
+    c.fillStyle = f2;
+    for (let i = 0; i < (x1 - x0) / 170; i++) {
+      const X = x0 + 60 + i * 170,
+        p = (t * 0.5 + rnd(i)) % 1;
+      el(c, X, y + 70 - p * 48, 3 + p * 4);
+      c.globalAlpha = 0.5 * (1 - p);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  /* Floß: in jeder Welt aus etwas anderem */
+  function floss(c, o, x, y, w, t) {
+    const s = Math.sin(t * 2.4) * 2;
+    c.save();
+    c.translate(x, y);
+    if (w == 4) {
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(o.w, 0);
+      c.lineTo(o.w - 16, 30);
+      c.lineTo(o.w * 0.6, 40);
+      c.lineTo(o.w * 0.3, 32);
+      c.lineTo(14, 36);
+      c.closePath();
+      fs(c, '#dff6ff', 3.4);
+      c.fillStyle = '#fff';
+      c.fillRect(6, 2, o.w - 12, 7);
+    } else if (w == 5) {
+      rr(c, 0, 0, o.w, 30, 9);
+      fs(c, '#6b2f2a', 3.4);
+      c.strokeStyle = '#ff922b';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(20, 30);
+      c.lineTo(40, 14);
+      c.lineTo(70, 24);
+      c.lineTo(110, 10);
+      c.lineTo(150, 28);
+      c.stroke();
+    } else {
+      /* drei zusammengebundene Buntstifte */
+      ['#ffd43b', '#ff8787', '#69db7c'].forEach((f, i) => {
+        c.beginPath();
+        c.moveTo(0, i * 11);
+        c.lineTo(o.w - 22, i * 11);
+        c.lineTo(o.w, i * 11 + 5.5);
+        c.lineTo(o.w - 22, i * 11 + 11);
+        c.lineTo(0, i * 11 + 11);
+        c.closePath();
+        fs(c, f, 2.8);
+      });
+      c.fillStyle = '#8a5a34';
+      for (const q of [26, o.w - 52]) c.fillRect(q, -2, 9, 37);
+    }
+    /* Fähnchen */
+    c.beginPath();
+    c.moveTo(12, 0);
+    c.lineTo(12, -52);
+    c.lineWidth = 4;
+    c.strokeStyle = LI;
+    c.stroke();
+    c.beginPath();
+    c.moveTo(12, -52);
+    c.quadraticCurveTo(30, -56 + s * 2, 44, -44 + s);
+    c.quadraticCurveTo(28, -40 + s, 12, -34);
+    c.closePath();
+    fs(c, '#ff4d6d', 3);
+    c.restore();
+  }
+  /* Hindernis beim Raketenritt: zwei dicke Stifte mit Lücke */
+  function pfeiler(c, o, x, y0, t) {
+    const f = [
+        ['#ff6b6b', '#c92a2a'],
+        ['#4dabf7', '#1864ab'],
+        ['#ffd43b', '#e08e00'],
+        ['#69db7c', '#2b8a3e'],
+        ['#da77f2', '#862e9c'],
+      ][o.i % 5],
+      stift = (s, y, l) => {
+        c.save();
+        c.translate(x, y);
+        c.scale(1, s);
+        c.beginPath();
+        c.rect(-27, 34, 54, l);
+        fs(c, f[0], 4);
+        c.fillStyle = f[1];
+        c.fillRect(11, 36, 14, l);
+        c.fillStyle = '#ffffff66';
+        c.fillRect(-20, 36, 8, l);
+        c.beginPath();
+        c.moveTo(-27, 36);
+        c.lineTo(-8, 7);
+        c.quadraticCurveTo(0, 0, 8, 7);
+        c.lineTo(27, 36);
+        c.closePath();
+        fs(c, '#ffe3b8', 4);
+        c.beginPath();
+        c.moveTo(-10, 10);
+        c.quadraticCurveTo(0, -4, 10, 10);
+        c.lineTo(6, 16);
+        c.lineTo(-6, 16);
+        c.closePath();
+        c.fillStyle = f[1];
+        c.fill();
+        c.restore();
+      };
+    stift(1, o.m + o.l / 2 - y0, 900);
+    stift(-1, o.m - o.l / 2 - y0, 900);
+  }
+  /* Gefahr der Welt */
+  function falle(c, o, x, y, t, y0, b) {
+    const w = o.phase == 'warn' ? Math.sin(o.t * 55) * 3 : 0;
+    if (o.typ == 'kristall') {
+      if (o.phase == 'weg') {
+        c.globalAlpha = Math.max(0, 1 - o.t * 1.5);
+        for (let i = 0; i < 5; i++) {
+          c.fillStyle = i % 2 ? '#9ff3ff' : '#c77dff';
+          c.fillRect(x - 34 + i * 15, y - 10 - o.t * 40 * (1 + rnd(i)), 9, 9);
+        }
+        c.globalAlpha = Math.min(1, Math.max(0, o.t - 1.8) * 1.4);
+        y = o.y0 - y0;
+      }
+      c.save();
+      c.translate(x + w, y);
+      if (o.phase != 'fall') {
+        c.beginPath();
+        c.rect(-3, -700, 6, 640);
+        c.fillStyle = '#2a1d3f88';
+        c.fill();
+      }
+      c.beginPath();
+      c.moveTo(-20, -62);
+      c.lineTo(20, -62);
+      c.lineTo(13, -20);
+      c.lineTo(0, 6);
+      c.lineTo(-13, -20);
+      c.closePath();
+      fs(c, '#7ef0ff', 4);
+      c.beginPath();
+      c.moveTo(-20, -62);
+      c.lineTo(0, -62);
+      c.lineTo(0, 6);
+      c.lineTo(-13, -20);
+      c.closePath();
+      c.fillStyle = '#ffffff88';
+      c.fill();
+      c.restore();
+      c.globalAlpha = 1;
+      if (o.phase == 'warn' || o.phase == 'fall') {
+        el(c, x, b, 30, 6);
+        c.fillStyle = '#0008';
+        c.fill();
+      }
+    } else if (o.typ == 'boe') {
+      /* Pusteblume im Topf zeigt, wann der Wind kommt */
+      const q = o.an ? o.ri * 0.7 : Math.sin(t * 2) * 0.08;
+      rr(c, x - 13, b - 20, 26, 20, 5);
+      fs(c, '#ff8fab', 3);
+      c.save();
+      c.translate(x, b - 20);
+      c.rotate(q);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(0, -44);
+      c.lineWidth = 4;
+      c.strokeStyle = '#2b8a3e';
+      c.stroke();
+      for (let i = 0; i < 9; i++) {
+        el(c, Math.cos(i * 0.7) * 13, -54 + Math.sin(i * 0.7) * 13, 5);
+        fs(c, '#fff', 1.6, '#8f84a8');
+      }
+      c.restore();
+      if (o.an)
+        for (let i = 0; i < 7; i++) {
+          const p = (t * 1.5 + i * 0.29) % 1,
+            X = x - o.ri * 200 + o.ri * p * 420,
+            Y = b - 26 - ((i * 47) % 200);
+          c.globalAlpha = Math.sin(p * Math.PI) * 0.9;
+          c.beginPath();
+          c.moveTo(X, Y);
+          c.quadraticCurveTo(X - o.ri * 30, Y - 8, X - o.ri * 62, Y + 2);
+          c.lineWidth = 4;
+          c.lineCap = 'round';
+          c.strokeStyle = '#fff';
+          c.stroke();
+        }
+      c.globalAlpha = 1;
+    } else if (o.typ == 'schnee') {
+      /* Schneeball-Kanone, holt kurz vor dem Schuss Luft */
+      const q = Math.max(0, Math.min(1, (o.t - 2.1) / 0.6));
+      c.save();
+      c.translate(x, b);
+      c.scale(1 + q * 0.12, 1 - q * 0.1);
+      rr(c, -26, -18, 52, 18, 6);
+      fs(c, '#5c7cfa', 3.4);
+      rr(c, -20, -62, 40, 48, 14);
+      fs(c, '#91a7ff', 3.4);
+      el(c, 0, -62, 22, 9);
+      fs(c, '#2a1d3f', 3.4);
+      if (q > 0) {
+        el(c, 0, -64 - q * 5, 15 * q);
+        fs(c, '#fff', 2.6);
+      }
+      augen(c, 0, -38, 5, 0, 1, 8);
+      c.restore();
+    } else if (o.typ == 'geysir') {
+      el(c, x, b, 36, 8);
+      fs(c, '#ff922b', 3.4);
+      el(c, x, b, 22, 4);
+      c.fillStyle = '#ffe066';
+      c.fill();
+      if (Math.floor(t * 3 + x) % 2) {
+        el(c, x + 8, b - 8, 4);
+        c.fillStyle = '#ffd43b';
+        c.fill();
+      }
+    } else if (o.typ == 'stempel') {
+      const wa = o.warn ? Math.sin(t * 60) * 3 : 0;
+      el(c, x, b, 42, 6);
+      c.fillStyle = o.warn ? '#ff4d5ecc' : '#0004';
+      c.fill();
+      c.fillStyle = '#495057';
+      c.fillRect(x - 6 + wa, -200, 12, y + 110);
+      rr(c, x - 17 + wa, y - 100, 34, 64, 12);
+      fs(c, '#b5793f', 4);
+      rr(c, x - 46 + wa, y - 42, 92, 30, 7);
+      fs(c, '#d6995a', 4);
+      rr(c, x - 42 + wa, y - 14, 84, 13, 4);
+      fs(c, '#ff4d5e', 3.4);
+    }
   }
   function faehre(c, o, x, y, t) {
     /* Papierflieger/Radiergummi */ rr(c, x, y, o.w, o.h + 4, 8);
@@ -2260,6 +2613,63 @@ window.FiboGrafik = (() => {
       c.closePath();
       fs(c, '#a5d8ff', 2.4);
     }
+    if (a == 'pingu') {
+      el(c, 0, -5, 13, 16);
+      fs(c, '#3b4a6b', 2.6);
+      el(c, 2, -2, 8, 11);
+      c.fillStyle = '#fff';
+      c.fill();
+      augen(c, 2, -12, 3.6, 1, 0, 4.5);
+      c.beginPath();
+      c.moveTo(3, -8);
+      c.lineTo(13, -5);
+      c.lineTo(3, -3);
+      c.closePath();
+      fs(c, '#ffa94d', 2);
+      const f = Math.sin(t * 9) * 0.5;
+      el(c, -12, -4, 3.6, 9, 0.5 + f);
+      fs(c, '#3b4a6b', 2);
+      for (const q of [-5, 5]) {
+        el(c, q, 11, 5, 2.6);
+        fs(c, '#ffa94d', 2);
+      }
+    }
+    if (a == 'funke') {
+      const f = Math.sin(t * 11) * 3;
+      c.beginPath();
+      c.moveTo(-13, 4);
+      c.quadraticCurveTo(-16, -12, -6, -15);
+      c.quadraticCurveTo(-4, -22, 1, -28 - f);
+      c.quadraticCurveTo(6, -18, 8, -14);
+      c.quadraticCurveTo(16, -10, 13, 4);
+      c.quadraticCurveTo(0, 16, -13, 4);
+      c.closePath();
+      fs(c, '#ff7a1a', 2.6);
+      el(c, 0, 0, 8, 7);
+      c.fillStyle = '#ffe066';
+      c.fill();
+      augen(c, 1, -5, 3.8, 1, 0, 5);
+    }
+    if (a == 'teufelchen') {
+      for (const q of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(q * 5, -16);
+        c.quadraticCurveTo(q * 7, -26, q * 15, -25);
+        c.quadraticCurveTo(q * 13, -18, q * 11, -12);
+        c.closePath();
+        fs(c, '#ffe3b8', 2.2);
+        el(c, q * 16, -4 + Math.sin(t * 14) * 3, 7, 4, q * -0.6);
+        fs(c, '#9775fa', 2);
+      }
+      el(c, 0, -5, 13);
+      fs(c, '#7048e8', 2.6);
+      augen(c, 1, -7, 4, 1, 0, 5);
+      c.beginPath();
+      c.arc(1, -1, 5, 0.3, 2.8);
+      c.lineWidth = 2.2;
+      c.strokeStyle = LI;
+      c.stroke();
+    }
     if (a == 'birne') {
       el(c, 0, -6, 13, 13);
       fs(c, '#ffe066', 2.6);
@@ -2326,8 +2736,8 @@ window.FiboGrafik = (() => {
     }
     c.globalAlpha = 1;
   }
-  function dunkelheit(c, x, y, b, h, t) {
-    const g = c.createRadialGradient(x, y, 95, x, y, 290 + Math.sin(t * 6) * 6);
+  function dunkelheit(c, x, y, b, h, t, hell = 1) {
+    const g = c.createRadialGradient(x, y, 95 * hell, x, y, 290 * hell + Math.sin(t * 6) * 6);
     g.addColorStop(0, '#08051800');
     g.addColorStop(0.7, '#080518b8');
     g.addColorStop(1, '#080518e0');
@@ -2375,6 +2785,13 @@ window.FiboGrafik = (() => {
   function loch(c, x, y, t, nah, raus) {
     c.save();
     c.translate(x, y);
+    c.scale(1.55, 1.55);
+    if (!raus) {
+      /* leiser Schimmer verrät, dass hier etwas ist */
+      el(c, 0, -18, 34 + Math.sin(t * 2.5) * 4, 28);
+      c.fillStyle = '#ffe14d33';
+      c.fill();
+    }
     c.beginPath();
     c.moveTo(-24, 1);
     c.bezierCurveTo(-26, -44, 26, -44, 24, 1);
@@ -2564,6 +2981,10 @@ window.FiboGrafik = (() => {
     fibo(c, x - 6, y - 8, { ...z, boden: true, vx: 0, t, blick: 1 }, 0.95);
   }
   return {
+    see,
+    floss,
+    pfeiler,
+    falle,
     strahl,
     pumpe,
     anzeige,
