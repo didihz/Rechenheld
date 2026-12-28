@@ -58,15 +58,30 @@
       d = Math.min(devicePixelRatio || 1, 2);
     const flach = !hochkant() && h < 520 && finger();
     unten = flach ? 122 : 70;
-    if (hochkant()) X.z = Math.min(h / 560, w / (X.W && X.W.boss ? 720 : 610));
+    if (hochkant()) X.z = Math.min(h / 560, w / (X.W && X.W.boss ? 800 : 600));
     else X.z = h > 620 && w > 900 ? Math.min(h / 620, w / 900) : Math.min(h / (flach ? 605 : 560), w / 610);
     X.px = Math.min(d, 2600 / w);
     cv.width = Math.round(w * X.px);
     cv.height = Math.round(h * X.px);
     X.vw = w / X.z;
     X.vh = h / X.z;
+    if (X.BL) X.blitzMass();
+    frageMessen();
   };
-  addEventListener('resize', () => X.mass());
+  /* Unterkante der Aufgabenkarte: Die Kamera schiebt die Antworten darunter */
+  let frageU = 0;
+  const frageMessen = () => {
+    const f = $('frage');
+    frageU = f.hidden ? 0 : f.getBoundingClientRect().bottom - $('buehne').getBoundingClientRect().top;
+  };
+  if (window.ResizeObserver) new ResizeObserver(frageMessen).observe($('frage'));
+  let quer = innerWidth > innerHeight;
+  addEventListener('resize', () => {
+    X.mass();
+    const q = innerWidth > innerHeight;
+    if (q != quer && finger() && (X.modus == 'spiel' || X.modus == 'blitz') && !X.pausiert) X.pause();
+    quer = q;
+  });
   addEventListener('orientationchange', () => setTimeout(X.mass, 250));
 
   /* ---- Uhr für verzögerte Ereignisse: steht in der Pause still und wird bei jedem Wechsel geleert ---- */
@@ -96,11 +111,18 @@
     ArrowDown: 'o',
     KeyS: 'o',
   };
+  /* gedrückt = Tasten, die gerade wirklich unten sind: Nach Pause, Tresor und Rechner laufen sie weiter */
+  const gedrueckt = new Set();
   const loslassen = () => {
     ein.l = ein.r = ein.j = 0;
   };
+  X.anknuepfen = () => {
+    if (daumen.size) laufen();
+    else for (const t of ['l', 'r']) ein[t] = gedrueckt.has(t) ? 1 : 0;
+  };
   addEventListener('keydown', e => {
     if (e.target.matches && e.target.matches('input,textarea')) return;
+    if ('lr'.includes(TASTEN[e.code] || '-')) gedrueckt.add(TASTEN[e.code]);
     if (X.rechnerTaste && X.rechnerTaste(e)) return;
     if (X.modus == 'tresor') return tresorTaste(e);
     const laeuft = X.modus == 'spiel' || X.modus == 'blitz';
@@ -132,9 +154,15 @@
   addEventListener('keyup', e => {
     const t = TASTEN[e.code];
     if (t == 'j') ein.j = 0;
-    if (t == 'l' || t == 'r') ein[t] = 0;
+    if (t == 'l' || t == 'r') {
+      ein[t] = 0;
+      gedrueckt.delete(t);
+    }
   });
-  addEventListener('blur', loslassen);
+  addEventListener('blur', () => {
+    gedrueckt.clear();
+    loslassen();
+  });
   addEventListener(
     'pointerdown',
     e => {
@@ -288,6 +316,17 @@
         c.rotate(p.t * 9 + p.r);
         c.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
         c.restore();
+      } else if (p.a == 'h') {
+        const r = p.r * (0.5 + a * 0.6);
+        c.beginPath();
+        c.moveTo(x, y + r);
+        c.bezierCurveTo(x - r * 2, y - r * 0.4, x - r * 0.7, y - r * 1.5, x, y - r * 0.4);
+        c.bezierCurveTo(x + r * 0.7, y - r * 1.5, x + r * 2, y - r * 0.4, x, y + r);
+        c.fill();
+      } else if (p.a == 'n') {
+        c.font = `800 ${Math.max(12, p.r * 1.3)}px sans-serif`;
+        c.textAlign = 'center';
+        c.fillText('♪', x, y);
       } else if (p.a == 's2') {
         G.sternPfad(c, x, y, p.r * a + 2, p.t * 5);
         c.fill();
@@ -355,7 +394,11 @@
         kraft: F.kraefte(hoch),
       };
     }
-    if (o.endlos) return { welt: 1 + Math.floor(Math.random() * hoch), seed: Math.floor(Math.random() * 1e9), endlos: true, kraft: F.kraefte(hoch) };
+    /* Endloslauf: jeden Tag eine neue Strecke, am selben Tag immer dieselbe. So lohnt sich Üben */
+    if (o.endlos) {
+      const s = [...X.tagHeute()].reduce((a, x) => (a * 31 + x.charCodeAt(0)) | 0, 11);
+      return { welt: 1 + (Math.abs(s) % hoch), seed: s, endlos: true, kraft: F.kraefte(hoch) };
+    }
     if (n == 'stern')
       return { welt: w, seed: w * 733 + 9, stationen: 2, teile: 3, schwer: w * 0.62 + 0.9, thema: 'muenz', kraft: F.kraefte(t ? 6 : w) };
     const p = {
@@ -384,7 +427,7 @@
     loslassen();
     X.W = n == 'boss' ? F.arena({ welt: w, kraft: F.kraefte(o.tinte ? 6 : w), hp: o.tinte ? 5 : 0 }) : F.level(bauplan(w, n, o));
     const W = X.W;
-    X.lv = { w, n, o, rg: 0, rf: 0, mzr: 0, kraft0: X.S.L.kraft, meld: [], bezahlt: false };
+    X.lv = { w, n, o, rg: 0, rf: 0, mzr: 0, zeit: 0, geheim: false, kraft0: X.S.L.kraft, meld: [], bezahlt: false };
     const hatte = (X.S.lv[X.lkey(w, n, o.tinte)] || {}).st || [];
     if (!o.tag && !o.endlos) for (const q of W.obj) if (q.a == 'stern') q.hatte = hatte.includes(q.nr);
     X.modus = 'spiel';
@@ -413,7 +456,7 @@
       teufelSagt(TX.AUFTRITT[w], 3.2, 'boss');
       if (!S.gesehen.boss) {
         S.gesehen.boss = 1;
-        spaeter(3.2, () => ansage('Weich aus, bis er müde ist!', 'hin', 2.6));
+        spaeter(3.2, () => ansage('Weich aus, bis er müde ist!<small>Dann rechne und hüpf ihm auf den Kopf.</small>', 'hin', 3.4));
       }
       return;
     }
@@ -421,7 +464,7 @@
       o.tag
         ? 'Level des Tages'
         : o.endlos
-          ? 'Endloslauf<small>Wie weit kommst du?</small>'
+          ? 'Endloslauf<small>Heute gibt es diese Strecke. Wie weit kommst du?</small>'
           : n == 'stern'
             ? 'Sternentor!'
             : `${G.WELTEN[w].name}${o.tinte ? ' in Tinte' : ''} · ${n}`,
@@ -465,9 +508,9 @@
     `<span class="th" style="background:${T[a.id].col}">${T[a.id].name}</span><span class="stufe">${[1, 2, 3].map(i => `<i class="${i <= a.l ? 'an' : ''}"></i>`).join('')}</span>`);
   /* Rechenweg: erst nur der Anfang, nach dem zweiten Fehler ganz */
   const hilfe = (X.hilfe = (a, voll) => {
-    const s = a.weg || Wg.schritte(a.id, a.t) || [T[a.id].ex],
-      b = a.weg ? '' : Wg.bild(a.id, a.t);
-    const zeilen = a.weg && voll ? [...s, a.t.ah] : voll ? s : s.slice(0, s.length > 2 ? 2 : 1);
+    const b = a.weg ? '' : Wg.bild(a.id, a.t, voll),
+      ganz = a.weg || Wg.schritte(a.id, a.t) || [T[a.id].ex];
+    const zeilen = a.weg ? (voll ? [...ganz, a.t.ah] : ganz) : voll ? ganz : Wg.tipp(a.id, a.t) || ganz.slice(0, 1);
     return `<div class="hilfe">${b || ''}<div>${zeilen.map(x => `<p>${x}</p>`).join('')}</div></div>`;
   });
   /* Zeichnung neben den Text setzen */
@@ -490,24 +533,33 @@
       skala: a.skala || null,
       bereit: ['tresor', 'strahl', 'jagd'].includes(s.a),
     });
-    s.antw = s.a == 'pumpe' ? ['−1', '+1', '+10'] : s.bereit ? null : a.o;
+    s.antw = s.a == 'pumpe' ? ['−1', '+1', '+5', '+10'] : s.bereit ? null : a.o;
     Ton.spiel('station');
-    if (!vorher && !s.boss) $('ansage').innerHTML = '';
+    if (!s.geheim) $('ansage').innerHTML = '';
     if (s.a == 'tresor') {
       $('frage').hidden = true;
       if (vorher) tresorAuf(s);
-      else ansage('Ein Tresor!<small>Geh hin und öffne ihn.</small>', 'hin', 2);
+      else if (!s.geheim) ansage('Ein Tresor!<small>Geh hin und öffne ihn.</small>', 'hin', 2);
     } else zeigFrage();
-    if (!vorher && !s.boss) teufelSagt(zufall(TX.STATION), 3.4, 'wand', s);
+    if (!vorher && !s.boss && !s.geheim) teufelSagt(zufall(TX.STATION), 3.4, 'wand', s);
   }
+  X.zeigFrage = zeigFrage;
   function zeigFrage(unterhalb = '', wie) {
     const { a, s } = X.aktiv,
       f = $('frage'),
       neu = f.hidden;
     f.className = neu ? 'neu' : '';
-    f.innerHTML = `<div class="kopf">${kopf(a)}<span class="wie">${wie ?? TX.WIE[s.a]}</span></div><div class="q">${frageText(a.t.q)}</div>${unterhalb}
-      <div class="fuss">${X.aktiv.klar ? '<button class="kn klein los2" id="bklar">Verstanden!</button>' : `${unterhalb ? '' : '<button class="tipp" id="btipp">Tipp</button>'}${a.t.tr ? '<button class="tipp" id="brech">Rechner</button>' : ''}`}</div>`;
+    const klar = X.aktiv.klar,
+      weiter = '<button class="kn klein los2" id="bklar">Verstanden!</button>',
+      flach = innerHeight < 520;
+    f.innerHTML = `<div class="kopf">${kopf(a)}<span class="wie">${wie ?? TX.WIE[s.a]}</span>${klar ? (flach ? weiter : '') : `${unterhalb ? '' : '<button class="tipp" id="btipp">Tipp</button>'}${a.t.tr ? '<button class="tipp" id="brech">Rechner</button>' : ''}`}</div><div class="innen ${unterhalb ? 'zwei' : ''}"><div class="q">${frageText(a.t.q)}</div>${unterhalb && `<div class="unterh">${unterhalb}</div>`}</div>${klar && !flach ? `<div class="fuss">${weiter}</div>` : ''}`;
     f.hidden = false;
+    /* eine Nachricht vom Album wartet, bis die Aufgabe gelöst ist */
+    const n = $('nachricht').firstChild;
+    if (n) {
+      post.unshift(n.innerHTML);
+      n.remove();
+    }
     const an = (id, fn) => {
       const b = $(id);
       if (b) b.onclick = fn;
@@ -533,7 +585,10 @@
       const d = document.createElement('div'),
         n = Wg.text(h).length;
       d.innerHTML = h;
-      d.style.fontSize = (s.a == 'jagd' ? (n > 12 ? 14 : n > 8 ? 17 : 22) : n > 14 ? 14.5 : n > 10 ? 18 : n > 7 ? 21 : 27) + 'px';
+      const px = s.a == 'jagd' ? (n > 12 ? 17 : n > 8 ? 20 : 25) : n > 14 ? 16 : n > 10 ? 19 : n > 7 ? 23 : 28;
+      /* auf kleinen Bildschirmen nie unter 15 Pixel; lange Antworten brechen um */
+      d.style.fontSize = Math.max(px, 15 / X.z) + 'px';
+      d.classList.toggle('lang', n > 8);
       b.append(d);
     }
   }
@@ -541,7 +596,7 @@
     const a = X.aktiv,
       s = a && a.s;
     if (!s || a.fertig) return;
-    const y0 = { block: F.BLOCKU - 34, tuer: BODEN - 165, kanone: BODEN - 51 }[s.a];
+    const y0 = { block: F.BLOCKU - 34, tuer: BODEN - 165, kanone: BODEN - 188 }[s.a];
     $('labels').classList.toggle('gesperrt', s.sperre > 0 && s.a != 'jagd');
     [...$('labels').children].forEach((d, i) => {
       let x, y;
@@ -650,7 +705,7 @@
     hud();
   }
   /* 1. Fehler: kurzer Stopp und Tipp. 2. Fehler: ganzer Rechenweg, danach eine ähnliche Aufgabe */
-  function daneben(e, i, gab, hinweis) {
+  function daneben(e, i, gab, hinweis, grund) {
     const v = X.aktiv,
       { s, a } = v;
     v.fehler++;
@@ -667,7 +722,8 @@
       s.sperre = 1e9;
       zeigFrage(hilfe(a, true), 'So geht’s');
     } else {
-      zeigFrage(hilfe(a, false), hinweis || 'Schau dir den Tipp an');
+      const w = grund || (!hinweis && s.a != 'jagd' && Wg.warum(a.id, a.t, gab));
+      zeigFrage((w ? `<p class="warum">${w}</p>` : '') + hilfe(a, false), hinweis || (w ? 'Fast!' : 'Schau dir den Tipp an'));
       if (!s.boss) teufelSagt(zufall(TX.FALSCH), 2.4, 'wand', s);
     }
     hud();
@@ -727,17 +783,17 @@
   }
   function pumpen(e) {
     const s = e.s,
-      plus = [-1, 1, 10][e.i],
+      plus = [-1, 1, 5, 10][e.i],
       neu = Math.max(0, Math.min(99, s.wert + plus));
     Ton.spiel(neu == s.wert ? 'kopf' : 'pumpe', neu);
     s.wert = neu;
-    schrift(e.x, e.y - 40, ['−1', '+1', '+10'][e.i], '#ffe14d', 24);
+    schrift(e.x, e.y - 40, ['−1', '+1', '+5', '+10'][e.i], '#ffe14d', 24);
   }
   function karteGefangen(e) {
     const v = X.aktiv,
       s = e.s;
     if (!v || v.fertig || v.klar || s !== v.s) return;
-    if (!e.ok) return daneben(e, null, s.karten[e.i].h);
+    if (!e.ok) return daneben(e, null, s.karten[e.i].h, null, Wg.karte(v.a.t.q, s.karten[e.i].h));
     Ton.spiel('plopp');
     sprueh(e.x, e.y, 14, ['#74c0fc', '#fff'], { v: 200, g: 0 });
     const offen = s.karten.filter(k => k.ok && !k.weg).length;
@@ -755,17 +811,20 @@
     loslassen();
     getippt = '';
     v.t0 = X.zeit;
+    $('ansage').innerHTML = '';
     const tasten = ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', 'OK', '0', ','];
     X.zeig(
-      `<div class="karte tresor"><button class="zu" id="tzu" aria-label="Zurück ins Level">✕</button><div><h2>Knack den Tresor!</h2><div class="kopf mitte">${kopf(a)}</div><div class="grossq">${a.t.q}</div><div id="thilfe"><button class="tipp" id="ttipp">Tipp</button></div></div>
+      `<div class="karte tresor"><button class="zu" id="tzu" aria-label="Zurück ins Level">✕</button><div><h2>Knack den Tresor!</h2><div class="kopf mitte">${kopf(a)}</div><div class="grossq">${a.t.q}</div><div id="thilfe">${v.fehler || v.tipp ? hilfe(a, false) : '<button class="tipp" id="ttipp">Tipp</button>'}</div>${a.t.tr ? '<button class="tipp" id="trech">Rechner</button>' : ''}</div>
       <div><div class="anz"><span id="anz">?</span>${a.t.unit ? `<small>${a.t.unit}</small>` : ''}</div><div class="tast">${tasten.map(x => `<button class="kn${x == 'OK' ? ' ok' : ''}${x == '0' ? ' breit' : ''}" data-t="${x}">${x}</button>`).join('')}</div></div></div>`,
       'dunkel',
     );
     $('tzu').onclick = tresorVerlassen;
-    $('ttipp').onclick = () => {
-      v.tipp = true;
-      $('thilfe').innerHTML = hilfe(a, false);
-    };
+    if ($('ttipp'))
+      $('ttipp').onclick = () => {
+        v.tipp = true;
+        $('thilfe').innerHTML = hilfe(a, false);
+      };
+    if ($('trech')) $('trech').onclick = () => X.rechner();
     ueb.querySelectorAll('[data-t]').forEach(b => {
       b.onclick = () => tresorTipp(b.dataset.t);
     });
@@ -774,6 +833,7 @@
     if (X.aktiv.klar) return;
     X.zu();
     X.modus = 'spiel';
+    X.anknuepfen();
   };
   function tresorTaste(e) {
     if (e.key == 'Escape') {
@@ -815,12 +875,14 @@
       return setTimeout(() => tresorZu(true), 450);
     }
     v.fehler++;
-    if (v.fehler == 1) werten(false, getippt);
+    const falsch = getippt;
+    if (v.fehler == 1) werten(false, falsch);
     Ton.spiel('falsch');
     void anz.offsetWidth;
     anz.parentNode.classList.add('nein');
     getippt = '';
-    $('thilfe').innerHTML = hilfe(v.a, v.fehler > 1);
+    const w = v.fehler == 1 && Wg.warum(v.a.id, v.a.t, falsch);
+    $('thilfe').innerHTML = (w ? `<p class="warum">${w}</p>` : '') + hilfe(v.a, v.fehler > 1);
     if (v.fehler > 1) {
       v.klar = true;
       $('thilfe').insertAdjacentHTML('beforeend', '<button class="kn klein los2" id="tweiter">Verstanden!</button>');
@@ -833,6 +895,7 @@
       erst = v.fehler == 0;
     X.zu();
     X.modus = 'spiel';
+    X.anknuepfen();
     if (!ok) {
       verstanden();
       return;
@@ -849,11 +912,13 @@
   const EREIGNIS = {
     sprung(e, staub) {
       sprueh(e.x, e.y, 5, staub, { v: 90, d: 0.35, g: 0 });
+      spur(e.x, e.y, 6);
       X.W.h.sq = -0.2;
       X.zaehl('sprung');
     },
     doppel(e) {
       sprueh(e.x, e.y, 12, '#fff', { v: 150, d: 0.4, g: 0 });
+      spur(e.x, e.y, 10);
       X.W.h.dr = 6.28;
     },
     landung(e, staub) {
@@ -874,10 +939,21 @@
     },
     besiegt(e) {
       sprueh(e.x, e.y, 16, { k: '#3b5bdb', h: '#12b886', f: '#e64980', t: '#495057', r: '#f03e3e' }[e.typ], { v: 260, r: 6 });
-      schrift(e.x, e.y - 24, zufall(['Platsch!', 'Flatsch!', 'Quietsch!', 'Pitsch!']));
+      const ko = e.kette > 1 && e.wie == 'sprung';
+      schrift(
+        e.x,
+        e.y - 24,
+        e.herz ? 'Extra-Herz!' : ko ? `${e.kette}er-Kombo! +${e.mz}` : `${zufall(['Platsch!', 'Flatsch!', 'Quietsch!', 'Pitsch!'])} +1`,
+        ko ? '#ffe14d' : '#fff',
+        ko ? 26 : 22,
+      );
       halt = 0.06;
+      Ton.spiel('besiegt', e.kette);
+      if (e.kette > 1) X.zaehl('kombo', 1);
+      hud();
       X.zaehl('klecks');
       X.zaehl(e.typ);
+      return true;
     },
     autsch(e) {
       getroffen(e);
@@ -944,6 +1020,32 @@
     bossmuede() {
       ansage('Er ist müde! Jetzt!', 'gut', 1.4);
     },
+    bossoffen() {
+      ansage(X.W.kraft.stoss ? 'Jetzt! Hüpf drauf oder stoß zu!' : 'Jetzt! Hüpf ihm auf den Kopf!', 'gut', 2.2);
+      teufelSagt(zufall(TX.BOSSSCHLAG), 2.4, 'boss');
+    },
+    bosswach() {
+      ansage('Er ist wieder wach!<small>Gleich kriegst du ihn.</small>', 'hin', 2);
+    },
+    geheim(e) {
+      const v = X.aktiv;
+      $('ansage').innerHTML = '';
+      if (e.rein) {
+        if (!X.lv.geheim) {
+          X.lv.geheim = true;
+          X.zaehl('geheim');
+        }
+        ansage('Geheimraum!<small>Knack den Tresor. Dahinter liegt der Schatz.</small>', 'auf', 2.8);
+        Ton.spiel('gabe');
+      } else if (v && v.s.geheim) {
+        X.aktiv = null;
+        $('frage').hidden = true;
+        $('labels').innerHTML = '';
+      }
+      teufel = null;
+      cam.x = e.x - X.vw * 0.42;
+      cam.y = BODEN + unten - X.vh;
+    },
     bosslacht() {
       ansage('Er verschnauft. Gleich noch mal!', 'hin', 1.8);
     },
@@ -976,6 +1078,17 @@
       tresorAuf(e.s);
       return true;
     },
+  };
+  /* gekaufte Sprungspur */
+  const SPUR = {
+    sterne: [['#ffe14d', '#fff'], 's2', 7],
+    herzen: [['#ff6b9d', '#ffc2d6'], 'h', 7],
+    noten: [['#4dabf7', '#cc5de8', '#51cf66'], 'n', 18],
+    konfetti: [BUNT, 'p', 6],
+  };
+  const spur = (x, y, n) => {
+    const s = SPUR[X.S.spur];
+    if (s) sprueh(x, y - 6, n, s[0], { v: 130, d: 0.8, g: 60, a: s[1], r: s[2] });
   };
   const beben = s => {
     if (!ruhig) X.wackel = s;
@@ -1026,6 +1139,11 @@
       }
       if (erstes && i.n == 'stern') bonus = 100;
       if (i.n != 'stern') l.st = [...new Set([...l.st, ...h.sterne])];
+      if (i.geheim) l.g = 1;
+      /* Bestzeit ohne die Zeit an den Rechenstationen: Schnell rechnen bringt nichts, schnell laufen schon */
+      const z = Math.round(i.zeit * 10) / 10;
+      i.altZeit = S.zeiten[k] || 0;
+      if (!i.altZeit || z < i.altZeit) S.zeiten[k] = z;
       S.lv[k] = l;
     }
     i.mzr += bonus;
@@ -1041,6 +1159,7 @@
   }
 
   /* ---- Kamera ---- */
+  const OBEN = { block: 222, pumpe: 222, tuer: 208, kanone: 220, jagd: 272, strahl: 118, tresor: 190 };
   const imSchritt = o => {
     const p = Math.min(1, rest / DT);
     return o.vorX == null || Math.abs(o.x - o.vorX) > 90 || Math.abs(o.y - o.vorY) > 90
@@ -1065,13 +1184,16 @@
         eng = vw <= 22 * K;
       x = !eng
         ? mitte - vw / 2
-        : W.boss.phase == 'frage'
-          ? Math.max(hx - vw + 50, Math.min(hx - 50, mitte - vw / 2))
+        : ['frage', 'benommen', 'muede'].includes(W.boss.phase)
+          ? Math.max(hx - vw + 50, Math.min(hx - 50, mitte + 70 - vw / 2))
           : hx * 0.6 + W.boss.x * 0.4 - vw / 2;
     }
     if (hy - y < vh * 0.38 && !a) y = hy - vh * 0.38;
-    const l = W.b * K - vw;
-    x = l < 0 ? l / 2 : Math.max(0, Math.min(l, x));
+    /* Antworten nie unter der Aufgabenkarte: Welt so weit nach unten schieben, wie der Boden noch zu sehen bleibt */
+    if (a && frageU) y = Math.max(BODEN + 34 - vh, Math.min(y, BODEN - (OBEN[a.a] || 200) - frageU / X.z - 8));
+    const [lo, hi] = F.grenzen(W),
+      l = (hi - lo) * 1 - vw;
+    x = l < 0 ? lo + l / 2 : Math.max(lo, Math.min(lo + l, x));
     cam.x += (x - cam.x) * Math.min(1, d * 6);
     cam.y += (y - cam.y) * Math.min(1, d * (h.boden ? 6 : 3.2));
   }
@@ -1098,7 +1220,7 @@
   function stationenMalen(W, x0, y0, sicht) {
     const t = X.zeit;
     for (const s of W.stationen) {
-      if ((s.boss && !(s.aktiv && s.antw)) || !sicht(s.mx, 700)) continue;
+      if ((s.boss && !s.aktiv) || !sicht(s.mx, 700)) continue;
       if (s.a == 'tresor') G.tresor(c, s.mx + K - x0, BODEN - y0, t, s.offen, s.nah == 0);
       else if (s.a == 'jagd') {
         if (s.karten && !s.offen) G.karten(c, W, s, x0, y0, t);
@@ -1130,6 +1252,8 @@
         return G.faehre(c, o, x, y, t);
       case 'gabe':
         return o.g == 'muenze' ? G.muenze(c, x, y, t) : G.gabe(c, o.g, x, y, t);
+      case 'loch':
+        return G.loch(c, x, y, t, X.W.amLoch === o, !o.rein);
       case 'fahne':
         return G.fahne(c, x, y, o.s.aktiv || o.s.offen, t);
     }
@@ -1164,19 +1288,21 @@
     }
   }
   function sprechblase(text, x, y) {
-    c.font = '800 17px "Baloo 2",sans-serif';
+    const g = Math.max(17, 13 / X.z),
+      zh = g * 1.18;
+    c.font = `800 ${g}px "Baloo 2",sans-serif`;
     c.textAlign = 'center';
     const zeilen = [];
     let z = '';
     for (const w of text.split(' ')) {
-      if (z && c.measureText(z + ' ' + w).width > 185) {
+      if (z && c.measureText(z + ' ' + w).width > g * 11) {
         zeilen.push(z);
         z = w;
       } else z += (z ? ' ' : '') + w;
     }
     zeilen.push(z);
     const b = Math.max(...zeilen.map(q => c.measureText(q).width)) + 26,
-      h = zeilen.length * 20 + 16;
+      h = zeilen.length * zh + 16;
     x = Math.max(b / 2 + 8, Math.min(X.vw - b / 2 - 8, x));
     y = Math.max(h + 6, y);
     G.rr(c, x - b / 2, y - h, b, h, 13);
@@ -1190,8 +1316,23 @@
     c.stroke();
     c.fillRect(x - 8, y - 5, 18, 5);
     c.fillStyle = G.LI;
-    zeilen.forEach((q, i) => c.fillText(q, x, y - h + 24 + i * 20));
+    zeilen.forEach((q, i) => c.fillText(q, x, y - h + 7 + g + i * zh));
   }
+  /* Tastenhinweis über dem Kopf, solange es hier etwas zu tun gibt */
+  function tastenHinweis(t, wort, x, y) {
+    c.font = '800 19px "Baloo 2",sans-serif';
+    c.textAlign = 'left';
+    const b = c.measureText(wort).width + 48;
+    G.rr(c, x - b / 2, y - 17, b, 34, 12);
+    G.fs(c, '#fffdf7', 3);
+    G.rr(c, x - b / 2 + 6, y - 11, 24, 22, 6);
+    G.fs(c, '#ffe14d', 2.4);
+    c.fillStyle = G.LI;
+    c.fillText(wort, x - b / 2 + 38, y + 7);
+    c.textAlign = 'center';
+    c.fillText(t, x - b / 2 + 18, y + 7);
+  }
+  let wellenTakt = 0;
   function teufelMalen(d, x0, y0) {
     const e = teufel;
     if (!e) return;
@@ -1225,7 +1366,8 @@
       G.teufel(c, x, y, X.zeit, 1.35, true);
       y -= 78;
     }
-    if (!weg) sprechblase(e.text, x, y);
+    /* nie über die Aufgabenkarte reden */
+    if (!weg && !(frageU && e.art != 'flug' && (y - 62) * X.z < frageU)) sprechblase(e.text, x, y);
   }
   function tierMalen(d, x, y, blick) {
     if (!X.S.tier) return;
@@ -1244,13 +1386,14 @@
     const x0 = Math.round((cam.x + wack()) * f) / f,
       y0 = Math.round((cam.y + wack()) * f) / f;
     const sicht = (x, r = 80) => x > x0 - r && x < x0 + vw + r;
-    G.hintergrund(c, W.welt, x0, cam.y - (BODEN + unten - vh), vw, vh, t, f);
+    G.hintergrund(c, h.geheim ? (W.welt == 2 ? 6 : 2) : W.welt, x0, cam.y - (BODEN + unten - vh), vw, vh, t, f);
     stationenMalen(W, x0, y0, sicht);
     if (W.ziel) G.ziel(c, W.ziel + 30 - x0, BODEN - y0, t);
     for (const o of W.obj) if (!o.weg && o.a == 'wind' && sicht(o.x)) G.wind(c, o, o.x - x0, o.y - y0, t);
     G.boden(c, W, x0, y0, vw, f);
     for (const s of W.stationen)
       if (sicht(s.mx, 400)) {
+        if (s.boss && !s.aktiv) continue;
         if (s.a == 'strahl' && !(s.offen && s.t > 2)) G.strahl(c, W, s, x0, y0, t, RHA.f);
         if (s.a == 'pumpe' && s.antw && !s.offen) G.anzeige(c, s, x0, y0);
       }
@@ -1283,12 +1426,30 @@
     heldMalen(h, hx - x0, hy - y0);
     X.teilchenMalen(x0, y0);
     if (!ruhig) G.vorne(c, W.welt, vw, vh, x0, t);
-    if (W.welle && W.welle.x > x0 - 60) G.welle(c, W.welle.x - x0, vh, t);
-    if (W.thema == 'dunkel' && !W.fertig) {
+    if (W.welle && !h.geheim) {
+      const w = W.welle,
+        n = w.t >= 0 && !W.fertig ? w.nah || 0 : 0;
+      if (w.x > x0 - 60) G.welle(c, w.x - x0, vh, t);
+      else if (n > 0) {
+        /* Sie ist noch nicht im Bild, aber der Rand wird dunkel */
+        const g = c.createLinearGradient(0, 0, 150, 0);
+        g.addColorStop(0, `rgba(47,42,140,${0.35 + 0.5 * n})`);
+        g.addColorStop(1, 'rgba(47,42,140,0)');
+        c.fillStyle = g;
+        c.fillRect(0, 0, 150, vh);
+      }
+      if (n > 0.25 && !X.pausiert && (wellenTakt -= d) < 0) {
+        wellenTakt = 1.1 - n * 0.4;
+        Ton.spiel('grollen');
+      }
+    }
+    if (W.thema == 'dunkel' && !W.fertig && !h.geheim) {
       const s = W.stationen.find(q => q.aktiv && !q.offen);
       if (!s) G.dunkelheit(c, hx - x0, hy - 30 - y0, vw, vh, t);
     }
     teufelMalen(d, x0, y0);
+    const wort = $('tOeffnen').dataset.wort;
+    if (wort && !finger()) tastenHinweis('E', wort, hx - x0, hy - y0 - 92);
     if (X.lv.o.endlos && $('frage').hidden) schreibe(Math.max(0, Math.floor(h.x / K)) + ' m', vw / 2, hoch ? 96 : 34, 24, '#fff');
     labelsLegen();
   }
@@ -1341,15 +1502,23 @@
     const s = W.stationen.find(q => q.aktiv && !q.offen),
       v = X.aktiv;
     const wort =
-      v && v.klar ? 'Weiter' : s && s.nah >= 0 && !(s.sperre > 0) ? { tuer: 'Öffnen', tresor: 'Öffnen', strahl: 'Hier!', pumpe: 'Fertig' }[s.a] : '';
+      v && v.klar
+        ? 'Weiter'
+        : W.amLoch
+          ? W.amLoch.rein
+            ? 'Rein'
+            : 'Raus'
+          : s && s.nah >= 0 && !(s.sperre > 0)
+            ? { tuer: 'Öffnen', tresor: 'Öffnen', strahl: 'Hier!', pumpe: 'Fertig' }[s.a]
+            : '';
     const b = $('tOeffnen');
     if (b.dataset.wort == (wort || '')) return;
     b.dataset.wort = wort || '';
     b.hidden = !wort;
     b.textContent = wort || '';
-    if (wort && !finger() && !X.S.gesehen['e' + wort]) {
-      X.S.gesehen['e' + wort] = 1;
-      ansage(`Drück E oder ↓: ${wort}`, 'hin', 2.2);
+    if (wort == 'Rein' && !X.S.gesehen.loch) {
+      X.S.gesehen.loch = 1;
+      teufelSagt(TX.GEHEIM[0], 3, 'flug');
     }
   }
   X.bild = d => {
@@ -1361,6 +1530,7 @@
     }
     if (X.modus == 'spiel' && !X.pausiert) {
       X.S.zeit += d;
+      if (!X.aktiv && !X.W.fertig) X.lv.zeit += d;
       if (X.wackel > 0) X.wackel -= d;
       if (halt > 0) halt -= d;
       else for (rest += d; rest >= DT && X.modus == 'spiel'; rest -= DT) schritt();

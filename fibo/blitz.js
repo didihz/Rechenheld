@@ -54,6 +54,14 @@
     );
     naechstesTor();
   };
+  /* Drehen oder Fenstergröße: Tor und Dinge bleiben gleich weit vor der Rakete */
+  X.blitzMass = () => {
+    const b = X.BL,
+      hx = heldX();
+    if (b.hx && b.tor) for (const o of [b.tor, ...b.obj]) o.x += hx - b.hx;
+    b.hx = hx;
+    b.y = spurY(b.sp);
+  };
   X.blitzSpur = d => {
     const b = X.BL,
       n = Math.max(0, Math.min(2, b.sp + d));

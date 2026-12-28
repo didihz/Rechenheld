@@ -31,7 +31,10 @@ window.FiboWeg = (() => {
       if (a < 0 || b < 0 || r < 0) {
         if (b < 0)
           return [`${op == '+' ? '+ (−)' : '− (−)'} wird zu ${op == '+' ? '−' : '+'}`, `${n(a)} ${op == '+' ? '−' : '+'} ${n(-b)} = ${erg(n(r))}`];
-        return [`Starte bei ${n(a)}. Geh ${n(b)} Schritte nach ${s > 0 ? 'rechts' : 'links'}.`, `${n(a)} ${op} ${n(b)} = ${erg(n(r))}`];
+        return [
+          `Starte bei ${n(a)}. Geh ${n(b)}${Number.isInteger(b) ? (b == 1 ? ' Schritt' : ' Schritte') : ''} nach ${s > 0 ? 'rechts' : 'links'}.`,
+          `${n(a)} ${op} ${n(b)} = ${erg(n(r))}`,
+        ];
       }
       if (Number.isInteger(a) && Number.isInteger(b) && b > 9) {
         const t = [],
@@ -120,6 +123,8 @@ window.FiboWeg = (() => {
     return [`Frag umgekehrt: ${n(b)} · ? = ${n(a)}`, `${n(b)} · ${n(r)} = ${n(a)} → ${erg(n(r))}`];
   }
 
+  /* Geldbeträge: 8,80 statt 8,8 */
+  const eu = x => (Number.isInteger(x) ? n(x) : fm(x));
   const kurz = (a, op, b) => {
     const r = rd(op == '+' ? a + b : op == '−' ? a - b : op == '·' ? a * b : a / b, 5);
     return [`${n(a)} ${op} ${kl(b)} = ${erg(n(r))}`];
@@ -369,7 +374,7 @@ window.FiboWeg = (() => {
       }
       if ((m = q.match(/kostet (\d+) €. Im Sale gibt es (\d+) % Rabatt/))) {
         const r = rd((m[1] * m[2]) / 100, 2);
-        return [`Rabatt: ${m[2]} % von ${m[1]} € = ${n(r)} €`, `${m[1]} − ${n(r)} = ${erg(t.ah)}`];
+        return [`Rabatt: ${m[2]} % von ${m[1]} € = ${eu(r)} €`, `${m[1]} − ${eu(r)} = ${erg(t.ah)}`];
       }
       if ((m = q.match(/ohne MwSt. (\d+) €/))) return [`19 % von ${m[1]} € = ${fm(m[1] * 0.19)} €`, `${m[1]} + ${fm(m[1] * 0.19)} = ${erg(t.ah)}`];
       if ((m = q.match(/legst (\d+) € .*Zinssatz: (\d+) %/))) return [`1 % von ${m[1]} € = ${m[1] / 100} €`, `mal ${m[2]} = ${erg(t.ah)}`];
@@ -491,7 +496,7 @@ window.FiboWeg = (() => {
         return [`1 % sind ${m[2]} : ${m[1]} = ${m[2] / m[1]} €`, `100 % sind ${erg(t.ah)}`];
       if ((m = q.match(/(\d+) € zu ([\d,]+) % für (\d+) Monate/))) {
         const j = rd((m[1] * z(m[2])) / 100, 2);
-        return [`Ganzes Jahr: ${m[2]} % von ${m[1]} € = ${n(j)} €`, `${m[3]} von 12 Monaten: ${n(j)} · ${m[3]} : 12 = ${erg(t.ah)}`];
+        return [`Ganzes Jahr: ${m[2]} % von ${m[1]} € = ${eu(j)} €`, `${m[3]} von 12 Monaten: ${eu(j)} · ${m[3]} : 12 = ${erg(t.ah)}`];
       }
     },
     lin(q, t) {
@@ -507,13 +512,17 @@ window.FiboWeg = (() => {
         const a = m.slice(1, 5).map(z),
           dy = a[3] - a[1],
           dx = a[2] - a[0];
-        return [`Nach rechts: ${dx} · nach oben: ${n(dy)}`, `m = ${n(dy)} : ${dx} = ${erg(t.ah)}`];
+        return [
+          dy ? `Von P nach Q: ${dx} nach rechts, ${Math.abs(dy)} nach ${dy < 0 ? 'unten' : 'oben'}` : `Von P nach Q: ${dx} nach rechts, nicht hoch`,
+          `m = ${n(dy)} : ${dx} = ${erg(t.ah)}`,
+        ];
       }
       const g = lies();
       if (!g) return null;
       const ne = g.n ? (g.n < 0 ? ' − ' : ' + ') + Math.abs(g.n) : '';
       if ((m = q.match(/Berechne y für x = (\S+)\.$/))) {
         const x = z(m[1]);
+        if (g.m == 1) return [`Setze ${n(x)} für x ein.`, `${n(x)}${ne} = ${erg(t.ah)}`];
         return [`Setze ein: ${n(g.m)} · ${kl(x)}${ne}`, g.n ? `${n(g.m * x)}${ne} = ${erg(t.ah)}` : `= ${erg(t.ah)}`];
       }
       if ((m = q.match(/Für welches x ist y = (\S+)\?$/))) {
@@ -522,7 +531,7 @@ window.FiboWeg = (() => {
         return [
           `Setze y ein: ${n(y)} = ${mx}${ne}`,
           ...(g.n ? [`${g.n < 0 ? '+' : '−'} ${Math.abs(g.n)}: ${n(y - g.n)} = ${mx}`] : []),
-          `: ${kl(g.m)} → x = ${erg(t.ah)}`,
+          g.m == 1 ? `x = ${erg(t.ah)}` : `: ${kl(g.m)} → x = ${erg(t.ah)}`,
         ];
       }
       if ((m = q.match(/Punkt P\((\S+)\|(\S+)\)/))) {
@@ -535,7 +544,7 @@ window.FiboWeg = (() => {
         return [
           `Auf der x-Achse ist y = 0: 0 = ${mx}${ne}`,
           ...(g.n ? [`${g.n < 0 ? '+' : '−'} ${Math.abs(g.n)}: ${n(-g.n)} = ${mx}`] : []),
-          `: ${n(g.m)} → x = ${erg(t.ah)}`,
+          g.m == 1 ? `x = ${erg(t.ah)}` : `: ${n(g.m)} → x = ${erg(t.ah)}`,
         ];
       }
     },
@@ -596,7 +605,8 @@ window.FiboWeg = (() => {
       if ((m = q.match(/Durchmesser d = (\d+) cm. Wie groß ist der Radius/))) return ['Radius = halber Durchmesser', `${m[1]} : 2 = ${erg(t.ah)}`];
       if ((m = q.match(/1 : 100. .* (\d+) cm lang/))) return [`In echt 100-mal so lang: ${m[1] * 100} cm`, `100 cm = 1 m → ${erg(t.ah)}`];
       if ((m = q.match(/1 : 10 ist (\d+) cm/))) return ['In echt 10-mal so lang.', `${m[1]} · 10 = ${erg(t.ah)}`];
-      if ((m = q.match(/25 000.*sind es (\d+) cm/))) return ['1 cm = 25 000 cm = 250 m = 0,25 km', `${m[1]} · 0,25 = ${erg(t.ah)}`];
+      if ((m = q.match(/25 000.*sind es (\d+) cm/)))
+        return ['1 cm auf der Karte sind 25 000 cm in echt, also 250 m = 0,25 km.', `${m[1]} · 0,25 = ${erg(t.ah)}`];
       if ((m = q.match(/Zylinder: r = (\d+) cm, h = (\d+)/)))
         return [`Grundfläche: 3,14 · ${m[1]} · ${m[1]} = ${n(rd(3.14 * m[1] ** 2, 2))}`, `mal Höhe ${m[2]} = ${erg(t.ah)}`];
       if ((m = q.match(/r = (\d+) cm. Berechne den Umfang/))) return ['u = 2 · π · r', `2 · 3,14 · ${m[1]} = ${erg(t.ah)}`];
@@ -625,7 +635,8 @@ window.FiboWeg = (() => {
 
   /* ---- kleine Bilder zum Selbst-Entdecken ---- */
   const S = (w, h, i) => `<svg class="wb" viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img">${i}</svg>`;
-  function strahl(a, b) {
+  /* Tipp: nur Start, Richtung und Weite. Erst im ganzen Rechenweg ist das Ziel markiert */
+  function strahl(a, b, voll) {
     const e = a + b,
       lo = Math.min(a, e, 0) - 1,
       hi = Math.max(a, e, 0) + 1,
@@ -637,6 +648,13 @@ window.FiboWeg = (() => {
       s += `<line x1="${x(v)}" y1="41" x2="${x(v)}" y2="51" stroke="#334" stroke-width="${v ? 1.5 : 3}"/><text x="${x(v)}" y="66" text-anchor="middle" font-size="12" font-weight="${v ? 600 : 900}">${n(v)}</text>`;
     const m = (x(a) + x(e)) / 2;
     s += `<path d="M${x(a)} 44Q${m} 2 ${x(e)} 44" fill="none" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 4"/><circle cx="${x(a)}" cy="46" r="6" fill="#1971c2"/><text x="${m}" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">${b < 0 ? '−' : '+'} ${n(Math.abs(b))}</text><circle cx="${x(e)}" cy="46" r="6" fill="#fff" stroke="#e8590c" stroke-width="3"/>`;
+    if (!voll) {
+      const r = Math.sign(b) || 1,
+        p = Math.max(20, Math.min(W - 20, x(a) + r * 46));
+      s =
+        s.slice(0, s.indexOf('<path')) +
+        `<circle cx="${x(a)}" cy="46" r="6" fill="#1971c2"/><path d="M${x(a)} 32H${p}m${-7 * r} -6l${7 * r} 6l${-7 * r} 6" fill="none" stroke="#e8590c" stroke-width="3.5"/><text x="${Math.max(60, Math.min(W - 60, x(a) + r * 20))}" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">${n(Math.abs(b))} ${Math.abs(b) == 1 ? 'Schritt' : 'Schritte'}</text>`;
+    }
     return S(W, 70, s);
   }
   function balken(z1, n1, c, y = 0, W = 220) {
@@ -719,10 +737,12 @@ window.FiboWeg = (() => {
         `<text x="${10 + g.length * 14}" y="12" text-anchor="middle" font-size="11" font-weight="800">${a}</text><path d="M${24 + g.length * 30} 54h${Math.log10(k) * 30 - 6}l-6 -5m6 5l-6 5" fill="none" stroke="#e8590c" stroke-width="3"/>`,
     );
   }
-  function bild(id, t) {
+  function bild(id, t, voll = true) {
     const q = text(t.q);
     let m;
     try {
+      const sk = skizze(id, q);
+      if (sk) return sk;
       if (id == 'dre' || id == 'zuo') {
         if ((m = q.match(/^(\d+) (?:Hefte|Brötchen|Stifte|Kugeln Eis) kosten (\d+) €. Wie viel kosten (\d+)/)))
           return doppel(+m[1], +m[2], +m[3], 'Stück', '€');
@@ -761,13 +781,13 @@ window.FiboWeg = (() => {
               `<text x="${16 + i * 31}" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="${i == m[1] - 1 ? '#c2410c' : '#222'}">${i == m[1] - 1 ? '?' : m[2] * (i + 1)}</text>`,
           ).join(''),
         );
-      if (id == 'bas' && (m = q.match(/^(\d+) ([+−]) (\d+) =/))) return strahl(+m[1], m[2] == '+' ? +m[3] : -m[3]);
+      if (id == 'bas' && (m = q.match(/^(\d+) ([+−]) (\d+) =/))) return strahl(+m[1], m[2] == '+' ? +m[3] : -m[3], voll);
       if (id == 'rat') {
-        if ((m = q.match(/Morgens: (\S+) °C.*?(\d+) Grad/))) return strahl(z(m[1]), +m[2]);
+        if ((m = q.match(/Morgens: (\S+) °C.*?(\d+) Grad/))) return strahl(z(m[1]), +m[2], voll);
         if ((m = q.match(new RegExp(`^${NUM} ([+−]) ${NUM} =`)))) {
           const a = zz(m[1]),
             b = zz(m[3]) * (m[2] == '+' ? 1 : -1);
-          if (Number.isInteger(a) && Number.isInteger(b)) return strahl(a, b);
+          if (Number.isInteger(a) && Number.isInteger(b)) return strahl(a, b, voll);
         }
       }
       if (id == 'bru') {
@@ -802,5 +822,180 @@ window.FiboWeg = (() => {
     } catch (e) {}
     return '';
   }
-  return { schritte, bild, text };
+  /* Tipp: Anfang des Rechenwegs, aber nie das Ergebnis */
+  function tipp(id, t) {
+    const s = schritte(id, t);
+    if (!s) return null;
+    const e = text(String(t.ah)).replace(/[^\d,−]/g, ''),
+      drin = e && new RegExp(`(^|[^\\d,])${e}(?![\\d]|,\\d)`);
+    const aus = [drin && /Reihe|Teiler von/.test(s[0]) ? s[0].replace(/<\/?u>/g, '').replace(new RegExp(`${e}(?!\\d)(.*)$`), '…') : s[0]];
+    if (s.length > 2 && !/<b>|Reihe|Teiler von/.test(s[1]) && !(drin && drin.test(text(s[1])))) aus.push(s[1]);
+    return e ? aus.map(x => (x.includes('=') ? x.replace(new RegExp(`= ${e}(?![\\d,])[^=]*$`), '= ?') : x)) : aus;
+  }
+
+  /* Rückmeldung zur gewählten falschen Antwort: benennt den typischen Denkfehler. null = nichts Sicheres zu sagen */
+  function warum(id, t, gewaehlt) {
+    const q = text(t.q),
+      g = text(String(gewaehlt)),
+      c = zz(g.replace(/[^\d,−-]/g, '')),
+      v = t.chk.t == 'num' ? t.chk.v : NaN,
+      gl = (a, b) => Math.abs(a - b) < 1e-6;
+    let m;
+    if (/ja|nein|proportional/.test(t.ah)) return null;
+    if (id == 'bru') {
+      if (
+        (m = q.match(/^\[(\d+)\/(\d+)\] ([+−]) \[(\d+)\/(\d+)\] =/)) &&
+        m[2] != m[5] &&
+        g.includes(`/${m[3] == '+' ? +m[2] + +m[5] : Math.abs(m[2] - m[5]) || 1}]`)
+      )
+        return 'Die Nenner darf man nicht einfach verrechnen. Mach sie erst gleich.';
+      if (m && m[2] == m[5] && g.includes(`/${2 * m[2]}]`)) return 'Der Nenner bleibt gleich. Nur oben wird gerechnet.';
+      if ((m = q.match(/^\[(\d+)\/(\d+)\] · (\d+) =/)) && g.includes(`/${m[2] * m[3]}]`))
+        return 'Nur der Zähler wird malgenommen, der Nenner bleibt.';
+      if (/^Kürze/.test(q)) return 'Teile oben und unten durch dieselbe Zahl.';
+      if ((m = q.match(/^\[(\d+)\/(\d+)\] von (\d+) =/)) && gl(c, m[3] / m[2]) && m[1] > 1)
+        return `${g} ist erst ein Teil. Du brauchst ${m[1]} Teile.`;
+    }
+    if (id == 'ter') {
+      if ((m = q.match(/^Fasse zusammen: (\d+)(\w) \+ (\d+)\w =/)) && gl(c, m[1] * m[3])) return 'Da wurde malgenommen. Hier zählst du zusammen.';
+      if ((m = q.match(/(\d+)\((\w) ([+−]) (\d+)\)/)) && new RegExp(`(^|\\D)${m[4]}$`).test(g)) return `Die ${m[1]} trifft auch die ${m[4]}.`;
+      if (/ohne|\+ \d+ \+/.test(q) && /^\d+\w$/.test(g)) return 'Zahlen mit und ohne Buchstabe bleiben getrennt.';
+    }
+    if (!isFinite(v) || !isFinite(c)) return null;
+    if ((m = q.match(/^(\d+) \+ (\d+) · (\d+) =/)) && gl(c, (+m[1] + +m[2]) * m[3])) return `${g}? Da kam Plus zuerst dran. Punkt vor Strich!`;
+    if ((m = q.match(/^\((\d+) − (\d+)\) · (\d+) =/)) && gl(c, m[1] - m[2] * m[3])) return `${g}? Da kam Mal zuerst dran. Die Klammer geht vor!`;
+    if ((m = q.match(/^(\d+) · (\d+) =/))) {
+      const [a, b] = [+m[1], +m[2]];
+      if (gl(c, a + b)) return `${g} ist ${a} plus ${b}. Hier steht mal.`;
+      for (const d of [-1, 1]) if (b + d > 0 && gl(c, a * (b + d))) return `Knapp! ${g} ist ${a} · ${b + d}.`;
+      for (const d of [-1, 1]) if (a + d > 0 && gl(c, (a + d) * b)) return `Knapp! ${g} ist ${a + d} · ${b}.`;
+    }
+    if (/^Runde/.test(q)) return 'Schau noch mal: auf- oder abrunden?';
+    if (v && gl(c, -v)) return 'Die Zahl stimmt. Aber das Vorzeichen?';
+    if (id == 'gle' && (m = q.match(/^(\d+)x/)) && gl(c, m[1] * v)) return `${g} ist erst ${m[1]}x. Jetzt noch teilen!`;
+    if (id == 'pyt') {
+      if (gl(c, Math.round(v * v))) return 'Fast! Jetzt noch die Wurzel ziehen.';
+      return 'Mit den Quadraten rechnen, nicht mit den Längen selbst.';
+    }
+    if (id == 'fla' || id == 'dri' || id == 'pri') {
+      const s = svgT(t.q).map(x => z(x.replace(/[^\d,]/g, '')));
+      if (/Flächeninhalt A/.test(q) && id == 'fla' && gl(c, 2 * (s[0] + s[1]))) return `${g} ist der Umfang. Gesucht ist die Fläche.`;
+      if (/Umfang u/.test(q) && gl(c, s[0] * s[1])) return `${g} ist die Fläche. Gesucht ist der Umfang.`;
+      if (/Umfang u|u = /.test(q) && gl(2 * c, v)) return 'Das ist erst der halbe Umfang.';
+      if (/Quadrat/.test(q) && gl(c, 4 * s[0])) return `${g} ist der Umfang. Gesucht ist die Fläche.`;
+      if ((/Dreiecksprisma|Trapez/.test(q) || (id == 'dri' && /Flächeninhalt/.test(q))) && gl(c, 2 * v))
+        return 'Das ist doppelt so viel. Da fehlt noch die Hälfte.';
+      if (/Oberfläche/.test(q) && gl(2 * c, v)) return 'Jede Fläche gibt es zweimal.';
+      if (id == 'dri' && t.unit == '°' && c > v) return 'Zusammen wären das mehr als 180°.';
+    }
+    if (id == 'pro' && /Rabatt/.test(q) && gl(c, zz((schritte(id, t)[0].match(/= ([\d,]+) €/) || [])[1] || '')))
+      return `${g} ist der Rabatt. Zieh ihn noch ab.`;
+    if (id == 'dat') {
+      const w = [...t.q.matchAll(/class="chip">([^<]*)</g)].map(x => z(x[1]));
+      if (
+        /Mittelwert =/.test(q) &&
+        gl(
+          c,
+          w.reduce((a, x) => a + x, 0),
+        )
+      )
+        return `${g} ist die Summe. Teile noch durch ${w.length}.`;
+      if (/Median/.test(q)) return 'Erst sortieren, dann die Mitte suchen.';
+      if (/Spannweite/.test(q)) return 'Spannweite: vom kleinsten bis zum größten Wert.';
+    }
+    if (id == 'tei' && /kgV|Bus/.test(q))
+      return c > v && c % v == 0 ? 'Das passt für beide, aber es geht noch kleiner.' : 'Die Zahl muss in beiden Reihen stehen.';
+    if (id == 'tei' && /ggT/.test(q)) return v % c == 0 ? 'Das teilt beide, aber es geht noch größer.' : `${g} teilt nicht beide Zahlen.`;
+    if (id == 'lin' && /Steigung m bei/.test(q)) return 'Die Steigung steht direkt vor dem x.';
+    if (id == 'dre' && /Arbeiter|Pumpen|Pferde/.test(q)) return 'Überleg erst: Wird es mehr oder weniger?';
+    if (id == 'zuo' && /^Antiproportional/.test(q)) return 'Links mehr heißt hier: rechts weniger.';
+    if (v && [10, 100, 1000, 0.1, 0.01, 0.001].some(k => gl(c, v * k)))
+      return /gro|dez|kre|pro|zin/.test(id) ? 'Die Ziffern stimmen. Aber wie groß muss das Ergebnis sein?' : null;
+    return null;
+  }
+
+  /* Kartenjagd: Was ist die falsche Karte wirklich? */
+  function karte(frage, h) {
+    const q = text(frage),
+      g = text(h);
+    let m, k;
+    if ((m = q.match(/Vielfachen von (\d+)/)) && /^\d+$/.test(g)) return `${g} steht nicht in der ${m[1]}er-Reihe.`;
+    if ((m = q.match(/Teiler von (\d+)/)) && /^\d+$/.test(g)) return `${m[1]} : ${g} geht nicht auf.`;
+    if ((m = q.match(/was (−?\d+) ergibt/)) && (k = g.match(new RegExp(`^${NUM} ([+·−:]) ${NUM}$`)))) {
+      const a = zz(k[1]),
+        b = zz(k[3]),
+        e = { '+': a + b, '−': a - b, '·': a * b, ':': a / b }[k[2]];
+      return `${g} = ${n(rd(e, 3))}, nicht ${m[1]}.`;
+    }
+    if ((m = q.match(/passt x = (\d+)/)) && (k = g.match(/^(\d*)x(?: ([+−]) (\d+))? = (\d+)$/))) {
+      const links = (k[1] ? `${k[1]} · ` : '') + m[1] + (k[2] ? ` ${k[2]} ${k[3]}` : '');
+      return `${links} = ${(k[1] || 1) * m[1] + (k[2] ? (k[2] == '+' ? +k[3] : -k[3]) : 0)}, nicht ${k[4]}.`;
+    }
+    return null;
+  }
+
+  /* beschriftete Skizzen und Punktefeld */
+  function skizze(id, q) {
+    let m;
+    const tx = (x, y, s, f = '#222') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="800" fill="${f}">${s}</text>`,
+      form = 'fill="#e7f5ff" stroke="#1864ab" stroke-width="2.5" stroke-linejoin="round"',
+      hoehe = 'stroke="#e8590c" stroke-width="2.5" stroke-dasharray="5 4"';
+    if ((id == 'bas' || id == 'nat') && (m = q.match(/^(\d+) · (\d+) =/)) && m[1] <= 12 && m[2] <= 12) {
+      const [r, sp] = [+m[1], +m[2]].sort((a, b) => a - b);
+      let s = '';
+      for (let i = 0; i < r; i++)
+        for (let j = 0; j < sp; j++)
+          s += `<circle cx="${34 + j * 13 + (j > 4 ? 5 : 0) + (j > 9 ? 5 : 0)}" cy="${20 + i * 11 + (i > 4 ? 4 : 0)}" r="4.6" fill="${i > 4 == j > 4 ? '#ff922b' : '#4dabf7'}"/>`;
+      return S(210, 26 + r * 11 + (r > 5 ? 4 : 0), tx(30 + sp * 6.5, 10, sp) + tx(14, 22 + r * 5.5, r) + s);
+    }
+    if (id == 'kre') {
+      if ((m = q.match(/(r|d) = (\d+) cm/)) && !/Zylinder/.test(q))
+        return S(
+          130,
+          104,
+          `<circle cx="62" cy="52" r="46" ${form}/><path d="M${m[1] == 'r' ? 62 : 16} 52H108" ${hoehe}/><circle cx="62" cy="52" r="3.5" fill="#222"/>` +
+            tx(m[1] == 'r' ? 86 : 62, 45, `${m[1]} = ${m[2]}`),
+        );
+      if ((m = q.match(/Zylinder: r = (\d+) cm, h = (\d+)/)))
+        return S(
+          150,
+          110,
+          `<path d="M18 22V88A42 13 0 0 0 102 88V22" ${form}/><ellipse cx="60" cy="22" rx="42" ry="13" ${form}/><path d="M60 22H102M112 22V88" ${hoehe}/>` +
+            tx(80, 18, `r = ${m[1]}`) +
+            tx(130, 60, `h = ${m[2]}`),
+        );
+    }
+    if (id == 'pri') {
+      if ((m = q.match(/^Parallelogramm: g = (\d+) cm, h = (\d+)/)) || /^Parallelogramm/.test(q)) {
+        const a = q.match(/g = (\d+)/);
+        return S(
+          200,
+          92,
+          `<path d="M14 72H140L176 14H50Z" ${form}/><path d="M50 14V72" ${hoehe}/>` +
+            tx(90, 88, `g = ${a[1]}`) +
+            tx(76, 48, m ? `h = ${m[2]}` : 'h = ?'),
+        );
+      }
+      if ((m = q.match(/a = (\d+) d?c?m, c = (\d+) d?c?m, h = (\d+)/)))
+        return S(
+          200,
+          104,
+          `<path d="M14 84H176L134 24H60Z" ${form}/><path d="M60 24V84" ${hoehe}/>` +
+            tx(95, 100, `a = ${m[1]}`) +
+            tx(97, 18, `c = ${m[2]}`) +
+            tx(86, 60, `h = ${m[3]}`),
+        );
+      if ((m = q.match(/g = (\d+) cm, h = (\d+) cm; Körperhöhe (\d+)/)))
+        return S(
+          220,
+          108,
+          `<path d="M14 88H84L50 30Z" ${form}/><path d="M50 30L150 14L184 72L84 88Z" ${form}/><path d="M50 30V88" ${hoehe}/>` +
+            tx(49, 104, `g = ${m[1]}`) +
+            tx(66, 72, m[2]) +
+            tx(168, 102, `Körperhöhe ${m[3]}`),
+        );
+    }
+    return '';
+  }
+  return { schritte, tipp, warum, karte, bild, text };
 })();

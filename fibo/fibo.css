@@ -102,6 +102,11 @@ body {
   white-space: nowrap;
   will-change: transform;
 }
+#labels .lang {
+  white-space: normal;
+  width: max-content;
+  max-width: 138px;
+}
 #labels .aus {
   opacity: 0.25;
   text-decoration: line-through;
@@ -288,6 +293,22 @@ body {
   max-height: 120px;
   width: auto;
   flex: none;
+}
+#frage .kopf .tipp:first-of-type {
+  margin-left: 4px;
+}
+#frage .kopf .kn {
+  margin: 0 0 0 6px;
+}
+.warum {
+  margin: 5px 0 0;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: #ffe3e3;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: center;
 }
 #frage .q small {
   font-size: 0.72em;
@@ -803,8 +824,11 @@ body:not(.finger) #tasten {
   position: absolute;
   bottom: 7px;
   font-size: 18px;
-  letter-spacing: 1px;
-  color: #b9a14f;
+  left: 0;
+  right: 0;
+  text-align: center;
+  letter-spacing: 0;
+  color: #8a6d1f;
 }
 .punkt small em {
   font-style: normal;
@@ -815,7 +839,7 @@ body:not(.finger) #tasten {
 }
 .punkt.zu {
   background: #b9b2c8;
-  color: #7d7492;
+  color: #453a5e;
   box-shadow: 0 6px 0 #6d6383;
 }
 .punkt.neu {
@@ -921,10 +945,14 @@ body:not(.finger) #tasten {
 }
 .tz.jetzt {
   border-color: var(--blau);
+  position: relative;
 }
 .tz.jetzt::after {
   content: "dran";
-  font-size: 11px;
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  font-size: 12px;
   background: var(--blau);
   color: #fff;
   border-radius: 9px;
@@ -1302,6 +1330,16 @@ textarea {
   bottom: 0;
   z-index: 2;
   margin-top: 10px;
+  /* deckender Rand: durchlaufender Text endet darüber */
+  box-shadow:
+    0 4px 0 var(--li),
+    0 0 0 9px var(--papier);
+}
+.verlauf {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
 }
 .reihe.eng {
   gap: 6px;
@@ -1487,4 +1525,102 @@ body:has(#frage.blitzf:not([hidden])) #ansage {
 .punkt.boss u {
   -webkit-text-stroke: 4px var(--li);
   paint-order: stroke fill;
+}
+/* Handy quer: Karte bleibt flach, Tipp steht neben der Aufgabe */
+@media (max-height: 519px) and (orientation: landscape) {
+  #frage {
+    max-width: min(760px, calc(100% - 16px));
+    top: 4px;
+  }
+  #frage .innen.zwei {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #frage .innen.zwei .q {
+    flex: 0 1 auto;
+    max-width: 44%;
+    font-size: 17px;
+  }
+  #frage .unterh {
+    flex: 1 1 0;
+    min-width: 230px;
+  }
+  #frage .hilfe {
+    margin-top: 2px;
+    padding: 3px 8px;
+    font-size: 14.5px;
+    line-height: 1.25;
+    flex-wrap: nowrap;
+  }
+  #frage .hilfe .wb {
+    max-height: 62px;
+    width: auto;
+    max-width: 200px;
+    flex: 0 1 auto;
+  }
+  #frage .q svg.fig {
+    max-height: 84px;
+  }
+  #frage .warum {
+    margin-top: 2px;
+    padding: 3px 9px;
+    font-size: 14.5px;
+  }
+  #frage .kopf .kn {
+    min-height: 34px;
+    padding: 2px 12px;
+  }
+}
+/* große Bildschirme und Beamer: Anzeige und Karte wachsen mit */
+@media (min-width: 1000px) and (min-height: 700px) {
+  #hud {
+    zoom: 1.25;
+  }
+  .kopfz,
+  .extras {
+    zoom: 1.2;
+  }
+  .punkt {
+    width: 112px;
+    height: 112px;
+    font-size: 50px;
+  }
+  .punkt small {
+    font-size: 22px;
+  }
+  .punkt u {
+    font-size: 17px;
+  }
+  .karte {
+    font-size: 19px;
+  }
+}
+#frage .kopf .th {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#frage .kopf .wie {
+  flex: 1 1 0;
+  min-width: 74px;
+  text-align: right;
+}
+#frage .kopf .wie.mitte {
+  text-align: center;
+}
+#frage .kopf .tipp {
+  flex: none;
+  padding-inline: 11px;
+}
+/* kurzes Handy hochkant */
+@media (orientation: portrait) and (max-height: 720px) {
+  #frage .q svg.fig {
+    max-height: 84px;
+  }
+  .hilfe .wb {
+    max-height: 66px;
+    width: auto;
+  }
 }

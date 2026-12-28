@@ -72,24 +72,50 @@ window.FiboLernen = (() => {
     richtig: 0,
     gesamt: 0,
     tage: {},
+    stand: {},
     nur: [],
     fehler: [],
   });
   /* alte oder fremde Spielstände: fehlende Themen und Felder ergänzen */
   function pflege(S) {
-    const n = neu(S.k || 5);
-    for (const k in n) if (S[k] === undefined) S[k] = n[k];
-    for (const i of IDS) S.tp[i] = Object.assign(n.tp[i], S.tp[i] || { th: S.th });
-    for (const k in S.tp) if (!INFO[k]) delete S.tp[k];
-    S.fokus = S.fokus.filter(i => INFO[i]);
-    S.schlange = S.schlange.filter(x => INFO[x.id]);
-    S.nur = S.nur.filter(i => INFO[i]);
+    const zahl = (x, a, b, sonst) => (typeof x == 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : sonst),
+      liste = x => (Array.isArray(x) ? x : []),
+      ding = x => (x && typeof x == 'object' && !Array.isArray(x) ? x : {});
+    const k = Math.round(zahl(S.k, 5, 9, 5)),
+      n = neu(k),
+      alt = ding(S.tp);
+    S.v = 1;
+    S.k = k;
+    S.th = zahl(S.th, -3, 7, n.th);
+    for (const f of ['einst', 'zeit', 'kraft', 'richtig', 'gesamt']) S[f] = zahl(S[f], 0, 1e9, 0);
+    S.tp = {};
+    for (const i of IDS) {
+      const q = ding(alt[i]),
+        t = (S.tp[i] = n.tp[i]);
+      t.th = zahl(q.th, -3, 7, S.th);
+      t.ok = Math.round(zahl(q.ok, 0, MAX, 0));
+      t.l = Math.round(zahl(q.l, 1, MAX, 1));
+      for (const f of ['r', 'w', 'n', 'g', 'z', 'v', 'pause']) t[f] = zahl(q[f], 0, 1e9, 0);
+      if (q.hilfe) t.hilfe = 1;
+      if (INFO[q.sperre]) t.sperre = q.sperre;
+    }
+    S.fokus = liste(S.fokus).filter(i => INFO[i]);
+    S.nur = liste(S.nur).filter(i => INFO[i]);
+    S.letzte = liste(S.letzte).filter(i => INFO[i]);
+    S.fragen = liste(S.fragen).filter(x => typeof x == 'string');
+    S.lauf = liste(S.lauf).filter(x => x === 0 || x === 1);
+    S.schlange = liste(S.schlange).filter(x => x && INFO[x.id] && x.l >= 1 && x.l <= MAX && isFinite(x.ab));
+    S.fehler = liste(S.fehler).filter(
+      x => x && INFO[x.id] && [x.q, x.r, x.a].every(y => typeof y == 'string' && !/<(?!\/?(span|b|small|br|sup|sub|u)\b)|on\w+=/i.test(y)),
+    );
+    for (const f of ['tage', 'stand', 'bl'])
+      S[f] = Object.fromEntries(Object.entries(ding(S[f])).filter(([a, b]) => /^[\dx-]+$/.test(a) && typeof b == 'number'));
     return S;
   }
   const sig = x => 1 / (1 + Math.exp(-x));
   const pRichtig = (th, d, g) => g + (1 - g) * sig(1.6 * (th - d));
-  const EINSTUFUNG = 7,
-    SCHRITT = [0.9, 0.75, 0.6, 0.5, 0.4, 0.35, 0.3];
+  const EINSTUFUNG = 10,
+    SCHRITT = [0.9, 0.75, 0.6, 0.5, 0.4, 0.35, 0.3, 0.28, 0.25, 0.22];
 
   /* ---- Antwortmöglichkeiten: typische Fehler als falsche Antworten ---- */
   function auswahl(t, n = 3) {
@@ -99,7 +125,7 @@ window.FiboLernen = (() => {
         st = Number.isInteger(v) ? (Math.abs(v) >= 100 ? 10 : 1) : Math.abs(rd(v * 10) - v * 10) > 1e-9 ? 0.01 : 0.1;
       for (const x of [...sh((t.distV || []).slice(0, 4)), v + st, v - st, v + 2 * st, v - 2 * st, v + 5 * st]) {
         if (o.length >= n) break;
-        if (!isFinite(x)) continue;
+        if (!isFinite(x) || (t.unit == 'Tage' && !Number.isInteger(x))) continue;
         const xr = rd(x, 5);
         if (v >= 0 && xr < 0 && !/−/.test(t.q)) continue;
         const h = t.money ? fm(xr) + ' €' : f(xr, 5) + (t.unit ? ' ' + t.unit : '');
@@ -167,7 +193,7 @@ window.FiboLernen = (() => {
       const i = S.schlange.findIndex(x => x.ab <= S.zeit);
       if (i >= 0) {
         const x = S.schlange.splice(i, 1)[0];
-        return { id: x.id, l: x.l, art: x.art };
+        return { id: x.id, l: Math.min(x.l, S.tp[x.id].l), art: x.art };
       }
     }
     fokusFuellen(S);
@@ -212,7 +238,7 @@ window.FiboLernen = (() => {
   function aufgabe(S, art) {
     for (let v = 0; v < 14; v++) {
       let w = waehle(S);
-      if (S.letzte.slice(-3).filter(i => i == w.id).length == 3) continue;
+      if (v < 6 && S.letzte.slice(-3).filter(i => i == w.id).length == 3) continue;
       if (art == 'jagd') {
         if (S.einst < EINSTUFUNG && !JAGD[w.id]) continue;
         if (!JAGD[w.id]) {
@@ -227,7 +253,10 @@ window.FiboLernen = (() => {
       const a = baue(S, w, art);
       if (a) return a;
     }
-    return art == 'jagd' ? jagd(S, { id: 'bas', l: 2, art: 'fokus' }) : baue(S, { id: 'bas', l: 2, art: 'fokus' }, art);
+    /* Hat die Lehrkraft Themen vorgegeben, die nicht zur Station passen: normale Auswahlaufgabe (statt: Station wird zum Antwortblock) */
+    if (art && S.nur.length) return { ...aufgabe(S, ''), statt: true };
+    const w = { id: 'bas', l: S.tp.bas.l, art: 'fokus' };
+    return art == 'jagd' ? jagd(S, w) : baue(S, w, art);
   }
   /* Rechnung passt zur Station? */
   const PASST = {
@@ -503,6 +532,27 @@ window.FiboLernen = (() => {
   }
 
   /* ---- Antwort auswerten. erg: {ok: beim ersten Versuch richtig, tipp, dt in s} → Meldungen ---- */
+  const heute = () => {
+    const d = new Date(),
+      z = x => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+  };
+  /* Kurz nach der Einstufung folgen ungeübte Themen noch der Gesamtschätzung */
+  function nachziehen(S, ausser) {
+    for (const id of IDS) {
+      const x = S.tp[id];
+      if (id == ausser || x.r || x.w || x.ok != (x.v || 0) || x.hilfe || x.sperre || S.fokus.includes(id)) continue;
+      x.th = S.th;
+      x.ok = annahme(id, S.th);
+      x.v = x.ok;
+      x.l = Math.min(MAX, x.ok + 1);
+    }
+  }
+  function annahme(id, th) {
+    let ok = 0;
+    for (let l = 1; l <= MAX; l++) if (D(id, l) <= th - 0.6) ok = l;
+    return ok;
+  }
   function werte(S, a, erg) {
     const t = S.tp[a.id],
       m = [],
@@ -520,19 +570,22 @@ window.FiboLernen = (() => {
     }
     S.letzte.push(a.id);
     if (S.letzte.length > 12) S.letzte.shift();
-    const tag = new Date().toISOString().slice(0, 10);
+    const tag = heute();
     S.tage[tag] = (S.tage[tag] || 0) + 1;
+    if (S.einst >= EINSTUFUNG) S.stand[tag] = rd(klasseVon(S), 1);
     S.kraft += erg.ok ? (a.eingabe ? 15 : 10) + a.l * 2 : 4;
     if (a.art == 'einstufung') {
       S.th += erg.ok ? SCHRITT[S.einst] * (erg.tipp ? 0.2 : a.frei ? 1.1 : 0.6) : -SCHRITT[S.einst] * 1.15;
       S.th = Math.max(-1.6, Math.min(S.k - 5 + 1.6, S.th));
       S.einst++;
+      S.lauf = [...(S.lauf || []).slice(-7), erg.ok ? 1 : 0];
+      /* Nach 7 Aufgaben reicht es, wenn sich Richtig und Falsch die Waage halten. Sonst bis zu 3 mehr */
+      if (S.einst >= 7 && S.lauf.slice(-4).reduce((x, y) => x + y, 0) == 2) S.einst = EINSTUFUNG;
       for (const id of IDS) S.tp[id].th = S.th;
       if (S.einst == EINSTUFUNG) {
         for (const id of IDS) {
           const x = S.tp[id];
-          x.ok = 0;
-          for (let l = 1; l <= MAX; l++) if (D(id, l) <= S.th - 0.6) x.ok = l;
+          x.ok = annahme(id, S.th);
           x.v = x.ok;
           x.l = Math.min(MAX, x.ok + 1);
         }
@@ -544,7 +597,9 @@ window.FiboLernen = (() => {
     const K = (t.n < 6 ? 0.55 : 0.35) * (geraten ? 0.4 : 1),
       dif = q - pRichtig(t.th, d, g);
     t.th += K * dif;
-    S.th += K * 0.25 * (q - pRichtig(S.th, d, g));
+    const jung = S.zeit < EINSTUFUNG + 15;
+    S.th += K * (jung ? 0.55 : 0.25) * (q - pRichtig(S.th, d, g));
+    if (jung) nachziehen(S, a.id);
     S.lauf = [...(S.lauf || []).slice(-7), erg.ok ? 1 : 0];
     if (a.l >= t.l || a.art == 'wiederholung') {
       if (q == 1) {
@@ -562,8 +617,18 @@ window.FiboLernen = (() => {
       if (S.fehler.length > 12) S.fehler.shift();
     }
     if (!erg.ok && !S.schlange.some(x => x.id == a.id)) S.schlange.push({ id: a.id, l: a.l, ab: S.zeit + 1, art: 'nochmal' });
+    /* Nach geschaffter ähnlicher Aufgabe: Wiedersehen nach 5 und noch einmal nach 12 Aufgaben */
+    if (erg.ok && !S.schlange.some(x => x.id == a.id)) {
+      if (a.art == 'nochmal') S.schlange.push({ id: a.id, l: a.l, ab: S.zeit + 5, art: 'wiedersehen' });
+      if (a.art == 'wiedersehen') S.schlange.push({ id: a.id, l: a.l, ab: S.zeit + 12, art: 'wiederholung' });
+    }
     /* hoch */
-    if (q == 1 && a.l >= t.l && t.ok < a.l && ((t.r >= 3 && t.th - d > 0.5) || (a.frei && t.r >= 2 && t.th - d > 0.8))) {
+    if (
+      q == 1 &&
+      a.l >= t.l &&
+      t.ok < a.l &&
+      ((t.r >= (a.o && a.o.length == 2 ? 4 : 3) && t.th - d > 0.5) || (a.frei && t.r >= 2 && t.th - d > 0.8))
+    ) {
       t.ok = a.l;
       t.v = Math.min(t.v || 0, a.l - 1);
       t.l = Math.min(MAX, a.l + 1);

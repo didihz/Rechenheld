@@ -17,9 +17,11 @@ window.FIBO = window.FIBO || {};
     hat: ['fibo', 'rot'],
     skin: 'fibo',
     cape: 'rot',
+    spur: '',
     hut: '',
     tier: '',
     endlos: 0,
+    zeiten: {},
     blitz: {},
     blitzRuhig: false,
     tag: '',
@@ -37,20 +39,57 @@ window.FIBO = window.FIBO || {};
   /* Einen (alten, fremden oder kaputten) Stand auf die heutige Form bringen */
   function pruefe(a) {
     if (!a || a.v != 1) throw new Error('kein Fibo-Spielstand');
-    const s = Object.assign(leer(), a);
-    for (const k of ['lv', 'blitz', 'gesehen', 'st', 'album']) if (!s[k] || typeof s[k] != 'object') s[k] = {};
-    if (!Array.isArray(s.hat)) s.hat = ['fibo', 'rot'];
+    const s = Object.assign(leer(), a),
+      ding = x => (x && typeof x == 'object' && !Array.isArray(x) ? x : {}),
+      zahl = (x, sonst = 0) => (typeof x == 'number' && isFinite(x) && x >= 0 ? x : sonst),
+      zahlen = x => Object.fromEntries(Object.entries(ding(x)).filter(([, v]) => typeof v == 'number' && isFinite(v) && v >= 0));
+    for (const k of ['mz', 'endlos', 'zeit']) s[k] = zahl(s[k]);
+    s.wo = Math.max(1, Math.min(X.WELTEN, Math.round(zahl(s.wo, 1))));
+    s.blitz = zahlen(s.blitz);
+    s.st = zahlen(s.st);
+    s.album = zahlen(s.album);
+    s.zeiten = zahlen(s.zeiten);
+    s.gesehen = ding(s.gesehen);
+    s.lv = Object.fromEntries(
+      Object.entries(ding(s.lv))
+        .filter(([k]) => /^t?[1-6]-([1-5]|boss|stern)$/.test(k))
+        .map(([k, v]) => [
+          k,
+          { ...ding(v), st: Array.isArray(ding(v).st) ? [...new Set(v.st.filter(n => [0, 1, 2, 3].includes(n)))].slice(0, 3) : [] },
+        ]),
+    );
+    s.hat = Array.isArray(s.hat) ? s.hat.filter(x => typeof x == 'string') : [];
+    for (const k of ['fibo', 'rot']) if (!s.hat.includes(k)) s.hat.push(k);
+    for (const k of ['skin', 'cape', 'hut', 'tier', 'spur']) if (!X.LADEN[k].some(x => x[0] == s[k])) s[k] = leer()[k];
+    for (const k of ['ton', 'musik', 'tinte', 'blitzRuhig']) s[k] = !!s[k];
+    const h = ding(s.heute);
+    s.heute =
+      typeof h.d == 'string' && Array.isArray(h.ziele) && h.ziele.length == 3 && h.ziele.every(z => TAGES.some(a => a[0] == z))
+        ? { d: h.d, ziele: h.ziele, n: zahlen(h.n), ok: ding(h.ok) }
+        : null;
     if (s.L) {
-      if (!s.L.tp) throw new Error('Lernstand fehlt');
+      if (!ding(s.L).tp) throw new Error('Lernstand fehlt');
       L.pflege(s.L);
     }
     return s;
   }
   X.laden = () => {
+    let roh = null;
     try {
-      X.S = pruefe(JSON.parse(localStorage.getItem(SCHLUESSEL) || 'null'));
+      roh = localStorage.getItem(SCHLUESSEL);
+    } catch (e) {
+      /* privater Modus */
+    }
+    try {
+      X.S = roh ? pruefe(JSON.parse(roh)) : leer();
     } catch (e) {
       X.S = leer();
+      /* Unlesbarer Stand wird beiseitegelegt, nicht einfach überschrieben */
+      try {
+        localStorage.setItem(SCHLUESSEL + '.alt', roh);
+      } catch (z) {
+        /* kein Platz */
+      }
     }
   };
   X.sichern = () => {
@@ -62,25 +101,20 @@ window.FIBO = window.FIBO || {};
   };
   X.alsCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(X.S))));
   X.ausCode = code => {
-    X.S = pruefe(JSON.parse(decodeURIComponent(escape(atob(code.trim())))));
+    /* erst prüfen, dann übernehmen: Ein falscher Code lässt den Stand unberührt */
+    const neu = pruefe(JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s/g, ''))))));
+    try {
+      localStorage.setItem(SCHLUESSEL + '.alt', JSON.stringify(X.S));
+    } catch (e) {
+      /* kein Platz */
+    }
+    X.S = neu;
     X.sichern();
   };
   X.loeschen = () => {
     X.S = leer();
     X.sichern();
   };
-  X.laden();
-
-  /* Klassen-Link: #k7 oder #k7-pro-bru (Klasse, dann Themen) */
-  const m = location.hash.match(/^#k([5-9])((?:-[a-z]{3})*)$/);
-  X.vorgabe = m ? { k: +m[1], nur: m[2].split('-').filter(x => T[x]) } : null;
-  if (X.vorgabe && X.S.L) {
-    X.S.L.nur = X.vorgabe.nur;
-    X.S.L.k = X.vorgabe.k;
-    X.S.L.fokus = [];
-    X.S.L.schlange = [];
-  }
-
   /* ---- Fortschritt ---- */
   X.lkey = (w, n, t = X.S.tinte) => (t ? 't' : '') + w + '-' + n;
   X.frei = (w, n) => {
@@ -159,6 +193,8 @@ window.FIBO = window.FIBO || {};
     ['gold', 'flieger', 'Goldrakete', 'Goldmedaille auf der Blitzbahn', 'blitzGold', 1],
     ['welle', 'k', 'Trockene Socken', 'Einer Tintenwelle davongelaufen', 'welle', 1],
     ['dunkel', 'birne', 'Nachtfuchs', 'Ein dunkles Level geschafft', 'dunkel', 1],
+    ['geheim', 'muenze', 'Spürnase', '3 Geheimräume gefunden', 'geheim', 3],
+    ['kombo', 'k', 'Kleckshüpfer', '15-mal mehrere Kleckse in einem Sprung', 'kombo', 15],
     ['tage', 'fibo', 'Stammgast', 'An 7 Tagen gerechnet', 'tage', 7],
   ];
   /* etwas zählen; meldet fertige Tagesaufgaben und neue Albumbilder */
@@ -214,6 +250,13 @@ window.FIBO = window.FIBO || {};
       ['schwarz', 'Schwarz', 120],
       ['regenbogen', 'Regenbogen', 400],
     ],
+    spur: [
+      ['', 'Ohne', 0],
+      ['konfetti', 'Konfetti', 100],
+      ['sterne', 'Sterne', 160],
+      ['herzen', 'Herzen', 160],
+      ['noten', 'Musik', 220],
+    ],
     tier: [
       ['', 'Ohne', 0],
       ['kleckschen', 'Kleckschen', 1],
@@ -221,4 +264,17 @@ window.FIBO = window.FIBO || {};
       ['birne', 'Glühbirne', 3],
     ],
   };
+
+  X.laden();
+
+  /* Klassen-Link: #k7 oder #k7-pro-bru (Klasse, dann Themen) */
+  const m = location.hash.match(/^#k([5-9])((?:-[a-z]{3})*)$/);
+  X.vorgabe = m ? { k: +m[1], nur: m[2].split('-').filter(x => T[x]) } : null;
+  if (X.vorgabe && X.S.L) {
+    X.S.L.nur = X.vorgabe.nur;
+    X.S.L.k = X.vorgabe.k;
+    X.S.L.fokus = [];
+    X.S.L.schlange = [];
+  }
+  window.addEventListener('hashchange', () => /^#k[5-9]/.test(location.hash) && location.reload());
 })();

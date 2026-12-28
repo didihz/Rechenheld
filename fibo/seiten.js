@@ -248,6 +248,7 @@
     $('pw').onclick = X.weiter;
     $('pw').focus({ preventScroll: true });
     $('pk').onclick = () => {
+      rekord();
       X.einloesen();
       X.karte(X.lv.o.tag || X.lv.o.endlos ? 0 : X.lv.w);
     };
@@ -264,9 +265,17 @@
   X.weiter = () => {
     X.zu();
     X.pausiert = false;
+    X.anknuepfen();
+  };
+  /* Endloslauf: Auch wer mittendrin aufhört, behält seinen Rekord */
+  const rekord = () => {
+    if (!X.lv || !X.lv.o.endlos || !X.W) return;
+    const m = Math.floor(X.W.h.x / F.K);
+    if (m > X.S.endlos) X.S.endlos = m;
   };
   const nochmal = () => {
     const l = X.lv;
+    rekord();
     X.einloesen();
     l.n == 'blitz' ? X.blitzStart(l.w) : X.levelStart(l.w, l.n, l.o);
   };
@@ -303,6 +312,7 @@
       };
     requestAnimationFrame(f);
   }
+  const zeit = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   X.ergebnis = ({ muenzen: m, sterne, neueWelt }) => {
     $('ansage').innerHTML = '';
     const i = X.lv,
@@ -317,6 +327,7 @@
       `<div class="karte ergebnis"><canvas id="ejubel" width="300" height="260"></canvas><div><h2>${ende ? 'Du hast den Fehlerteufel besiegt!' : boss ? TX.BOSS[i.w] + ' ist besiegt!' : 'Geschafft!'}</h2>
       ${boss || i.n == 'stern' ? '' : `<div class="erg">${[0, 1, 2].map(x => (sterne.includes(x) ? `<em style="--i:${x}">★</em>` : '<span>★</span>')).join('')}</div>`}
       <p><span class="pill"><i class="mz"></i><b id="emz">+0</b></span> <span class="pill">Rechenkraft +${S.L.kraft - i.kraft0}</span></p>
+      ${i.altZeit != null && reihe ? `<p>Laufzeit <b>${zeit(i.zeit)}</b>${i.altZeit && i.zeit < i.altZeit ? ' <b class="gruen">Bestzeit!</b>' : i.altZeit ? ` · Bestzeit ${zeit(i.altZeit)}` : ''}${i.geheim ? ' · <b>Geheimraum ✓</b>' : ' · Geheimraum: ?'}</p>` : ''}
       ${n ? `<p>${i.rg} von ${n} auf Anhieb richtig</p><div class="balk"><i style="width:0"></i></div>` : ''}
       ${auf.length ? `<p class="dick gruen">Aufgestiegen: ${auf.map(a => `${a.name} <span class="goldst">${'★'.repeat(a.l)}</span>`).join(', ')}</p>` : ''}${neueWelt ? `<p class="dick">Neue Welt: ${G.WELTEN[neueWelt].name}</p>` : ''}${ende && !i.o.tinte ? '<p class="dick">Auf der Karte wartet die Tintenwelt!</p>' : ''}${tiere ? `<p class="dick">${tiere} begleitet dich! Schau in die Garderobe.</p>` : ''}</div>
       <div class="reihe drei"><button class="kn klein" id="ek">Karte</button><button class="kn los" id="en">${reihe ? 'Nächstes Level' : 'Weiter'}</button><button class="kn klein" id="ew">Noch mal</button></div></div>`,
@@ -363,6 +374,7 @@
         ['hut', 'Hüte'],
         ['skin', 'Fell'],
         ['cape', 'Umhang'],
+        ['spur', 'Sprungspur'],
         ['tier', 'Begleiter'],
       ]
         .map(([k, n]) => `<button class="kn klein ${k == t ? 'an' : ''}" data-r="${k}">${n}</button>`)
@@ -376,6 +388,14 @@
       leinwand(b.querySelector('canvas'), x => {
         G.fibo(x, t == 'tier' && k ? 54 : 44, 84, ich(t == 'tier' ? {} : { [t]: k }), 0.95);
         if (t == 'tier' && k) G.begleiter(x, k, 20, 30, 1);
+        if (t == 'spur' && k) {
+          const [z, f] = { konfetti: ['▰', X.BUNT], sterne: ['★', ['#ffb703']], herzen: ['♥', ['#ff4d85']], noten: ['♪', ['#4dabf7', '#cc5de8']] }[k];
+          x.font = '800 15px sans-serif';
+          for (let i = 0; i < 5; i++) {
+            x.fillStyle = f[i % f.length];
+            x.fillText(z, 6 + i * 16, 80 - ((i * 37) % 22));
+          }
+        }
       });
       b.onclick = () => {
         if (!hat(k, p)) {
@@ -443,6 +463,28 @@
     Object.entries(l.bl || {})
       .filter(e => e[1] < 0)
       .map(e => e[0].replace('x', ' · '));
+  const komma = x => x.toFixed(1).replace('.', ','),
+    tag = d => d.slice(8) + '.' + d.slice(5, 7) + '.',
+    verlauf = l =>
+      Object.entries(l.stand || {})
+        .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+        .slice(-14),
+    naechste = l => (l.einst < L.EINSTUFUNG ? '' : l.fokus.map(i => `${T[i].name} (Stufe ${l.tp[i].l})`).join(', '));
+  /* Verlauf des geschätzten Lernstands, ein Punkt je Übungstag */
+  function verlaufBild(l) {
+    const v = verlauf(l);
+    if (v.length < 2) return '';
+    const lo = Math.floor(Math.min(...v.map(x => x[1])) * 2) / 2 - 0.25,
+      hi = Math.max(lo + 1, Math.max(...v.map(x => x[1])) + 0.25),
+      x = i => 34 + (i / (v.length - 1)) * 330,
+      y = k => 84 - ((k - lo) / (hi - lo)) * 58;
+    return `<p class="dick">Verlauf</p><svg class="verlauf" viewBox="0 0 400 112" role="img" aria-label="Lernstand nach Übungstagen"><path d="M20 90H386" stroke="#cdc3e6" stroke-width="2"/><path d="${v.map((p, i) => `${i ? 'L' : 'M'}${x(i)} ${y(p[1])}`).join('')}" fill="none" stroke="#1c7ed6" stroke-width="3.5" stroke-linejoin="round"/>${v
+      .map(
+        ([d, k], i) =>
+          `<circle cx="${x(i)}" cy="${y(k)}" r="5" fill="#1c7ed6"/>${i == 0 || i == v.length - 1 ? `<text x="${x(i)}" y="${y(k) - 10}" text-anchor="middle" font-size="14" font-weight="800">${komma(k)}</text><text x="${x(i)}" y="106" text-anchor="middle" font-size="12">${tag(d)}</text>` : ''}`,
+      )
+      .join('')}</svg>`;
+  }
   function bericht() {
     const l = X.S.L,
       da = L.IDS.filter(i => l.tp[i].n),
@@ -451,6 +493,14 @@
       `Fibo-Lernstand, Klasse ${l.k}, ${new Date().toLocaleDateString('de-DE')}`,
       `Rechnet etwa auf dem Stand von Klasse ${L.klasseVon(l).toFixed(1).replace('.', ',')}`,
       `${l.gesamt} Aufgaben, ${l.gesamt ? Math.round((l.richtig / l.gesamt) * 100) : 0} % auf Anhieb richtig, ${Math.round(X.S.zeit / 60)} Minuten`,
+      ...(verlauf(l).length > 1
+        ? [
+            `Verlauf (Klasse): ${verlauf(l)
+              .map(([d, k]) => `${tag(d)} ${komma(k)}`)
+              .join(', ')}`,
+          ]
+        : []),
+      ...(naechste(l) ? [`Als Nächstes üben: ${naechste(l)}`] : []),
       '',
       ...da.map(i => `${T[i].name}: ${l.tp[i].ok}/3 Stufen${l.tp[i].v ? ' (noch zu prüfen)' : ''}, ${l.tp[i].n} Aufgaben, ${quote(l.tp[i])}`),
       ...(schwacheBlitze(l).length ? ['', 'Einmaleins üben: ' + schwacheBlitze(l).join(', ')] : []),
@@ -474,6 +524,7 @@
       `<div class="karte breit"><h2>Dein Lernstand</h2><p>${fertig ? `<em class="goldst">★</em> sicher${wackel ? ' &nbsp; <span class="goldst">☆</span> bestimmt schon drauf, zeig es noch' : ''}` : `Fibo lernt dich noch kennen: ${l.einst} von ${L.EINSTUFUNG} Aufgaben.`}</p>
       <div class="themen">${ids.map(i => `<div class="tz ${fertig && l.fokus.includes(i) ? 'jetzt' : ''}"><span class="sy" style="background:${T[i].col}">${T[i].sym}</span>${T[i].name}<span class="st">${[1, 2, 3].map(s => stern(l.tp[i], s)).join('')}</span></div>`).join('')}</div>
       <details><summary>Für Lehrkräfte</summary><p>Klasse ${l.k} · rechnet etwa auf dem Stand von Klasse ${fertig ? L.klasseVon(l).toFixed(1).replace('.', ',') : '?'} · ${l.gesamt} Aufgaben, ${l.gesamt ? Math.round((l.richtig / l.gesamt) * 100) : 0} % auf Anhieb richtig · ${Math.round(X.S.zeit / 60)} Minuten</p>
+      ${naechste(l) ? `<p>Als Nächstes üben: <b>${naechste(l)}</b></p>` : ''}${verlaufBild(l)}
       <table class="lt"><tr><th>Thema</th><th>Stufe</th><th>Aufgaben</th><th>auf Anhieb</th></tr>${L.IDS.filter(i => l.tp[i].n)
         .map(i => `<tr><td>${T[i].name}</td><td>${l.tp[i].ok}/3${l.tp[i].v ? ' ?' : ''}</td><td>${l.tp[i].n}</td><td>${quote(l.tp[i])}</td></tr>`)
         .join('')}</table>
@@ -642,20 +693,25 @@
   }
   X.rechne = rechne;
   let ausdruck = '';
+  let vorFokus = null;
   X.rechner = () => {
     const el = $('rechner');
+    vorFokus = document.activeElement;
     X.rechnerOffen = true;
     ausdruck = '';
     X.ein.l = X.ein.r = X.ein.j = 0;
     el.hidden = false;
-    el.innerHTML = `<div class="karte"><div class="anz"><span id="ran">0</span></div><div class="tast fuenf">${['7', '8', '9', ':', '⌫', '4', '5', '6', '·', 'C', '1', '2', '3', '−', '√', '0', ',', '²', '+', '=', '(', ')'].map(x => `<button class="kn${x == '=' ? ' ok1' : ''}" data-x="${x}">${x}</button>`).join('')}<button class="kn klein zur" id="rzu">Zurück zur Aufgabe</button></div></div>`;
+    el.innerHTML = `<div class="karte" role="dialog" aria-modal="true" aria-label="Taschenrechner"><div class="anz" aria-live="polite"><span id="ran">0</span></div><div class="tast fuenf">${['7', '8', '9', ':', '⌫', '4', '5', '6', '·', 'C', '1', '2', '3', '−', '√', '0', ',', '²', '+', '=', '(', ')'].map(x => `<button class="kn${x == '=' ? ' ok1' : ''}" data-x="${x}">${x}</button>`).join('')}<button class="kn klein zur" id="rzu">Zurück zur Aufgabe</button></div></div>`;
     el.querySelectorAll('[data-x]').forEach(b => {
       b.onclick = () => tipp(b.dataset.x);
     });
     $('rzu').onclick = rechnerZu;
+    el.querySelector('[data-x]').focus({ preventScroll: true });
   };
   const rechnerZu = () => {
     X.rechnerOffen = false;
+    X.anknuepfen();
+    if (vorFokus && vorFokus.isConnected) vorFokus.focus({ preventScroll: true });
     $('rechner').hidden = true;
     $('rechner').innerHTML = '';
   };
@@ -674,6 +730,16 @@
   }
   X.rechnerTaste = e => {
     if (!X.rechnerOffen) return false;
+    if (e.ctrlKey || e.metaKey || e.altKey) return true;
+    if (e.key == 'Tab') {
+      /* Fokus bleibt im Rechner */
+      const b = [...$('rechner').querySelectorAll('button')],
+        i = b.indexOf(document.activeElement);
+      e.preventDefault();
+      b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+      return true;
+    }
+    if (e.key == ' ' && document.activeElement.closest('#rechner')) return true;
     e.preventDefault();
     if (e.key == 'Escape') rechnerZu();
     const x = { Enter: '=', Backspace: '⌫', '*': '·', '/': ':', '-': '−', '.': ',', Delete: 'C' }[e.key] || e.key;

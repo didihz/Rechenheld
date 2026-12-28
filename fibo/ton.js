@@ -87,8 +87,9 @@ window.FiboTon = (() => {
       ton(b * 1.5, 0.16, { ab: 0.05, l: 0.07 });
     },
     stern: () => [0, 4, 7, 12, 16].forEach((x, i) => ton(660 * 2 ** (x / 12), 0.22, { ab: i * 0.07, art: 'triangle', l: 0.2 })),
-    besiegt: () => {
-      ton(420, 0.14, { bis: 120, l: 0.13 });
+    besiegt: n => {
+      ton(420 * 2 ** ((Math.min(n || 1, 8) - 1) / 6), 0.14, { bis: 120, l: 0.13 });
+      if (n > 1) ton(520 * 2 ** (n / 6), 0.16, { ab: 0.06, art: 'triangle', l: 0.16 });
       rausch(0.1, 0.14, 1400);
     },
     stoss: () => rausch(0.22, 0.2, 3200, { bis: 500 }),
@@ -152,6 +153,7 @@ window.FiboTon = (() => {
     },
     boing: () => ton(200, 0.2, { bis: 600, art: 'sine', l: 0.2 }),
   };
+  S.grollen = () => rausch(0.9, 0.3, 160, { bis: 70 });
   S.ziel = S.sieg;
   S.pumpe = n => ton(260 * 2 ** ((n || 0) / 24), 0.13, { bis: 330 * 2 ** ((n || 0) / 24), art: 'triangle', l: 0.2 });
   S.welle = () => {
