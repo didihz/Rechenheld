@@ -1,457 +1,2091 @@
 /* Fibo – Spielwelt: Levelbau, Bewegung, Gegner, Rechenstationen. Ohne Zeichnen und ohne Seite,
    damit die Level automatisch auf Schaffbarkeit geprüft werden können. */
-window.FiboWelt=(()=>{
-const K=48,H=16,BODEN=13; /* Kachelgröße, Höhe in Kacheln, Bodenzeile */
-/* Zeichen: # fest · = Lineal (von unten durchspringbar) · o Münze · B Kiste · U Überraschung · ^ Stacheln
+window.FiboWelt = (() => {
+  const K = 48,
+    H = 16,
+    BODEN = 13; /* Kachelgröße, Höhe in Kacheln, Bodenzeile */
+  /* Zeichen: # fest · = Lineal (von unten durchspringbar) · o Münze · B Kiste · U Überraschung · ^ Stacheln
    k Klecks · h Hüpfer · f Flieger · t Tintenfass · r Stachelklecks · s Feder · c Bröselbrett · S Stern
    m Fähre waagerecht (4 Felder nach rechts) · v Fähre senkrecht (4 Felder hoch) · w Aufwind · Zeile unten: # Boden, sonst Loch */
-/* [Mindestwelt, Schwierigkeit 1-5, Zeilen]; d=Doppelsprung, a=Kapenstoß, g=Gleiten nötig */
-const TEILE=[
-[1,1,`
+  /* [Mindestwelt, Schwierigkeit 1-5, Zeilen]; d=Doppelsprung, a=Kapenstoß, g=Gleiten nötig */
+  const TEILE = [
+    [
+      1,
+      1,
+      `
                     
           ooo       
         S           
    ooo  ===   k     
-####################`],
-[1,1,`
+####################`,
+    ],
+    [
+      1,
+      1,
+      `
          o   o      
         o     o     
      ooo   ^   ooo  
-####################`],
-[1,1,`
+####################`,
+    ],
+    [
+      1,
+      1,
+      `
     BUB             
                 S   
               ooo   
           k  #####  
-####################`],
-[1,1,`
+####################`,
+    ],
+    [
+      1,
+      1,
+      `
           oo        
          o  o       
     o              o
-#########   ########`],
-[1,1,`
+#########   ########`,
+    ],
+    [
+      1,
+      1,
+      `
        S            
       ===    ooo    
                     
   ===      =====    
      ooo            
     k       k   ooo 
-####################`],
-[1,1,`
+####################`,
+    ],
+    [
+      1,
+      1,
+      `
               o     
              o o    
    oo   #         k 
   oo   ##   ^^^     
-####################`],
-[1,2,`
+####################`,
+    ],
+    [
+      1,
+      2,
+      `
                S    
               ===   
    oo     BB        
             k       
   ===    =====      
-######      ########`],
-[1,2,`
+######      ########`,
+    ],
+    [
+      1,
+      2,
+      `
   ooo        ooo    
              o o    
       s          k  
-####################`],
-[1,2,`
+####################`,
+    ],
+    [
+      1,
+      2,
+      `
             S       
        oooo ##      
        =====##      
    k        ## B    
  s     oo   ##   k  
-####################`],
-[1,2,`
+####################`,
+    ],
+    [
+      1,
+      2,
+      `
      o     o        
     o o   o o     U 
          #          
   k     ##  ^^   k  
-####   ####  #######`],
-[1,2,`
+####   ####  #######`,
+    ],
+    [
+      1,
+      2,
+      `
                     
      oo   oo   oo   
      ==   ==   ==   
                     
-####   ==    ==  ###`],
-[2,2,`
+####   ==    ==  ###`,
+    ],
+    [
+      2,
+      2,
+      `
         oo          
        m            
                 S   
                ===  
     k               
-#####         ######`],
-[2,2,`
+#####         ######`,
+    ],
+    [
+      2,
+      2,
+      `
                     
      oooooo         
      cccccc      k  
-####           #####`],
-[2,2,`
+####           #####`,
+    ],
+    [
+      2,
+      2,
+      `
       S             
      ===     ooo    
              ===    
          v          
   k            h    
-######      ########`],
-[2,2,`
+######      ########`,
+    ],
+    [
+      2,
+      2,
+      `
     ooo     ooo     
                     
    k   h  ^   h  U  
-####################`],
-[2,3,`
+####################`,
+    ],
+    [
+      2,
+      3,
+      `
           f     S   
    oo          ===  
    ==   ccc         
                     
-####  c      c  ####`],
-[2,3,`
+####  c      c  ####`,
+    ],
+    [
+      2,
+      3,
+      `
      B    f    B    
                     
     k    ^^^   k oo 
-####  #######  #####`],
-[2,2,`
+####  #######  #####`,
+    ],
+    [
+      2,
+      2,
+      `
               oo    
              ####   
     f    ##   k     
    oo    ##  ^      
   s      ## ^^   oo 
-####################`],
-[2,3,`
+####################`,
+    ],
+    [
+      2,
+      3,
+      `
  d            S     
              ===    
      oo             
      ==     oo      
             ==      
          k          
-####   #####    ####`],
-[2,3,`
+####   #####    ####`,
+    ],
+    [
+      2,
+      3,
+      `
  d       ooo        
                     
      o   oo   o     
     o    ==    o    
-####            ####`],
-[3,3,`
+####            ####`,
+    ],
+    [
+      3,
+      3,
+      `
  d       S          
         ===   f     
     oo        oo    
     ==  ww    ==    
         ww          
-####    ww      ####`],
-[3,2,`
+####    ww      ####`,
+    ],
+    [
+      3,
+      2,
+      `
      o    o    o    
     ===  ===  ===   
                     
    t       k     t  
-####################`],
-[3,3,`
+####################`,
+    ],
+    [
+      3,
+      3,
+      `
  d   f    f         
        oo      oo   
    m        ===     
                  k  
-####            ####`],
-[3,3,`
+####            ####`,
+    ],
+    [
+      3,
+      3,
+      `
  d           oo     
      S      ====    
     ===  v          
          f          
    ^^          h  B 
-######      ########`],
-[3,3,`
+######      ########`,
+    ],
+    [
+      3,
+      3,
+      `
     ccc   f   ccc   
         ===         
    o           o    
   s     k           
-####  ######   #####`],
-[3,2,`
+####  ######   #####`,
+    ],
+    [
+      3,
+      2,
+      `
    oo         oo    
   o  o   U   o  o   
       ###            
   k   ### t  ^^  r  
-####################`],
-[3,3,`
+####################`,
+    ],
+    [
+      3,
+      3,
+      `
  a                  
      BBB  ooo   S   
      BBB  ===  ###  
   k  BBB   r   ###  
-####################`],
-[4,3,`
+####################`,
+    ],
+    [
+      4,
+      3,
+      `
  a   o  o  o        
              S      
              ==     
     oo      r       
-####      ##########`],
-[4,3,`
+####      ##########`,
+    ],
+    [
+      4,
+      3,
+      `
       f     f    oo 
    oo    oo     === 
    ==    ==         
               h     
-####  ^^  ^^ #######`],
-[4,4,`
+####  ^^  ^^ #######`,
+    ],
+    [
+      4,
+      4,
+      `
  d          S       
      f     ===      
     ==          oo  
          c c    ==  
               r     
-####     ^^ ########`],
-[4,3,`
+####     ^^ ########`,
+    ],
+    [
+      4,
+      3,
+      `
  d    ooo    ooo    
       m             
               t     
      ^^^^     ##    
-####################`],
-[4,4,`
+####################`,
+    ],
+    [
+      4,
+      4,
+      `
  g       o  o       
      oo       o   S 
      ##        o ###
  s   ##          ###
-#######          ###`],
-[5,4,`
+#######          ###`,
+    ],
+    [
+      5,
+      4,
+      `
  g ww       ww      
    ww oooo  ww oo   
    ww       ww      
    ww  f    ww      
-###ww  ==   ww   ###`],
-[5,4,`
+###ww  ==   ww   ###`,
+    ],
+    [
+      5,
+      4,
+      `
  a  r  ^  r  ^  oo  
     =======  ====   
  S                  
 ===   t      r      
-####################`],
-[5,4,`
+####################`,
+    ],
+    [
+      5,
+      4,
+      `
  d  cc   f   cc  S  
         ===     ### 
    v         v      
                     
-####            ####`],
-[5,4,`
+####            ####`,
+    ],
+    [
+      5,
+      4,
+      `
         h      ^    
    oo  ===  U  ===  
    B               o
    t  ^   ^  r    k 
-####################`],
-[6,5,`
+####################`,
+    ],
+    [
+      6,
+      5,
+      `
  g    f     f    S  
      oo    oo   === 
    m         ccc    
           ==        
-###              ###`],
-[6,5,`
+###              ###`,
+    ],
+    [
+      6,
+      5,
+      `
  d  t       t       
    ###  oo ###   oo 
    ###  cc ###  ^   
  r ###     ### ###  
-######     #########`],
-[6,5,`
+######     #########`,
+    ],
+    [
+      6,
+      5,
+      `
  a  ooo       ooo   
           r         
    ===  =====  ===  
       f      f      
-####   ^^ ^^    ####`]
-];
-const RAUM=TEILE.map(([w,s,z],i)=>{let l=z.split('\n').slice(1);const b=Math.max(...l.map(x=>x.length),l.at(-1).length);l=l.map(x=>x.padEnd(l.at(-1).length).slice(0,l.at(-1).length));
- const m=l[0].slice(0,3).match(/^ ([dag])/);if(m)l[0]='  '+l[0].slice(2);return {i,w,s,kann:m?m[1]:'',z:l,b:l.at(-1).length,stern:l.some(x=>x.includes('S'))}});
+####   ^^ ^^    ####`,
+    ],
+    /* ---- Räume der zweiten Ausbaustufe ---- */
+    [
+      1,
+      1,
+      `
+         BUB        
+                    
+   o o o     o o o  
+####################`,
+    ],
+    [
+      1,
+      1,
+      `
+              S     
+        oo   ===    
+       ====         
+  ==          k     
+####################`,
+    ],
+    [
+      1,
+      2,
+      `
+   o   o   o   o    
+                    
+  ###  ##  ##  ###  
+  ###  ##  ##  ###  
+####   ##  ##  #####`,
+    ],
+    [
+      1,
+      2,
+      `
+                 S  
+       o o o        
+                ### 
+  s    #####   ###  
+####   #####  ######`,
+    ],
+    [
+      1,
+      1,
+      `
+     oooo   oooo    
+    ======  =====   
+                    
+  k     B  B     k  
+####################`,
+    ],
+    [
+      1,
+      2,
+      `
+         oo         
+        o  o    BUB 
+       ######       
+     ##########     
+   k            k   
+####################`,
+    ],
+    [
+      1,
+      2,
+      `
+   S                
+  ===      o   o    
+      ==  o     o   
+             k      
+##     ####   ######`,
+    ],
+    [
+      2,
+      2,
+      `
+    o  o  o  o      
+                 S  
+    f        f  === 
+                    
+   ^^   ^^   ^^  k  
+####################`,
+    ],
+    [
+      2,
+      2,
+      `
+           ooo      
+  oo      =====     
+ ====  s         h  
+       ##    k      
+#########  #########`,
+    ],
+    [
+      2,
+      2,
+      `
+                    
+   o   o   o   o    
+  ccc ccc ccc ccc   
+                    
+###               ##`,
+    ],
+    [
+      2,
+      3,
+      `
+         S          
+        ===         
+     v       v      
+    ooo     ooo     
+                    
+###              ###`,
+    ],
+    [
+      2,
+      2,
+      `
+  BBBB   BBBB       
+              o o   
+                    
+   k   h   k   ^^   
+####################`,
+    ],
+    [
+      3,
+      3,
+      `
+      S             
+     ===     oo     
+         ww ====    
+         ww         
+   t     ww      k  
+######   ww   ######`,
+    ],
+    [
+      3,
+      3,
+      `
+   oo    oo    oo   
+                    
+  f    f    f    f  
+  ==   ==   ==   == 
+                    
+##                ##`,
+    ],
+    [
+      3,
+      2,
+      `
+          ooooo     
+    s    =======    
+   ##  t         r  
+   ##  ##   ##      
+####################`,
+    ],
+    [
+      3,
+      3,
+      `
+ a         o o o    
+                   S
+    BB     BB    ###
+  k BB  r  BB  t ###
+####################`,
+    ],
+    [
+      3,
+      4,
+      `
+ d      oooo        
+                    
+     m         ==   
+                    
+   ^^            r  
+#####         ######`,
+    ],
+    [
+      4,
+      3,
+      `
+     o     o     S  
+    o o   o o   === 
+                    
+  h  ^  h  ^  h     
+####################`,
+    ],
+    [
+      4,
+      4,
+      `
+        ooo         
+       =====        
+   cc         cc    
+         f          
+      ==    ==      
+##                ##`,
+    ],
+    [
+      4,
+      3,
+      `
+   U    B    B   U  
+                    
+  r     t     r     
+ ###   ###   ###    
+####################`,
+    ],
+    [
+      4,
+      4,
+      `
+ d        S         
+         ===        
+   v           v    
+       t    t       
+      ###  ###      
+###   ###  ###   ###`,
+    ],
+    [
+      5,
+      4,
+      `
+     ooo     ooo    
+    =====   =====   
+       r       r    
+      ===   ===     
+  s                 
+####   ^^ ^^   #####`,
+    ],
+    [
+      5,
+      4,
+      `
+        f    f      
+   oo   oo   oo     
+  cccc cccc cccc    
+                    
+##                ##`,
+    ],
+    [
+      5,
+      5,
+      `
+ g    ww            
+      ww  o o o o  S
+      ww         ###
+   s  ww    r    ###
+#####ww         ####`,
+    ],
+    [
+      6,
+      5,
+      `
+ a   t    r    t    
+    ===  ===  ===   
+  o   o  o  o   o   
+                    
+   c     c     c    
+###   ^^    ^^   ###`,
+    ],
+    [
+      6,
+      5,
+      `
+ d                 S
+     f   f   f   ###
+            ==   ###
+        ==       ###
+    ==           ###
+##               ###`,
+    ],
+    [
+      6,
+      4,
+      `
+   BUB  BUB  BUB    
+                    
+     r   h   r      
+   ###  ###  ###    
+ k      ^^      ^^  
+####################`,
+    ],
+  ];
+  /* Übungsräume: jede neue Kraft einmal ohne Gefahr ausprobieren (Zahl = Welt), dazu der Einstieg in 1-1 */
+  const UEBUNG = {
+    2: `
+          ooo       
+                    
+         ####       
+         ####       
+         ####       
+####################`,
+    3: `
+                    
+     BBB   BBB      
+     BBB   BBB  ooo 
+     BBB k BBB      
+####################`,
+    4: `
+     o   o  o       
+   ###        o     
+  ####           o  
+ #####              
+######         #####`,
+  };
+  const EINSTIEG = [
+    `
+                    
+                    
+     o  o  o  o     
+####################`,
+    `
+          o         
+         o o        
+                    
+        ###      k  
+####################`,
+    `
+                    
+         BUB        
+                S   
+   o o         ===  
+####################`,
+    `
+          oo        
+         o  o       
+                    
+         ##         
+#########  #########`,
+    `
+              S     
+      ooo    ===    
+     =====          
+             k      
+####################`,
+    `
+          o         
+    B    o o        
+                    
+         ^^      k  
+####################`,
+  ];
+  const lesen = (w, s, z, i) => {
+    let l = z.split('\n').slice(1);
+    const b = Math.max(...l.map(x => x.length), l.at(-1).length);
+    l = l.map(x => x.padEnd(l.at(-1).length).slice(0, l.at(-1).length));
+    const m = l[0].slice(0, 3).match(/^ ([dag])/);
+    if (m) l[0] = '  ' + l[0].slice(2);
+    return {
+      i,
+      w,
+      s,
+      fest: l.filter(x => x.at(-1) == '#').length > 3,
+      kann: m ? m[1] : '',
+      z: l,
+      b: l.at(-1).length,
+      stern: l.some(x => x.includes('S')),
+    };
+  };
+  const RAUM = TEILE.map(([w, s, z], i) => lesen(w, s, z, i)),
+    UEB = {};
+  for (const w in UEBUNG) UEB[w] = lesen(+w, 1, UEBUNG[w], 200 + +w);
+  const EIN = EINSTIEG.map((z, i) => lesen(1, 1, z, 300 + i));
+  /* gespiegelt ist ein Raum ein neuer Raum; Fähren fahren dann nach links */
+  const spiegel = r => ({ ...r, sp: true, z: r.z.map(x => [...x].reverse().join('')) });
 
-/* Zufall mit Startwert: gleiche Nummer, gleiches Level */
-function wuerfel(a){return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+  /* Zufall mit Startwert: gleiche Nummer, gleiches Level */
+  function wuerfel(a) {
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
 
-/* Kräfte, die der Held in Welt w schon hat */
-const kraefte=w=>({doppel:w>=2,stoss:w>=3,gleiten:w>=4,herz:w>=5?1:0,magnet:w>=6});
+  /* Kräfte, die der Held in Welt w schon hat */
+  const kraefte = w => ({ doppel: w >= 2, stoss: w >= 3, gleiten: w >= 4, herz: w >= 5 ? 1 : 0, magnet: w >= 6 });
 
-function neueWelt(o){return {K,H,b:0,tiles:[],obj:[],stationen:[],sterne:0,start:{x:6*K,y:BODEN*K},ziel:0,ev:[],t:0,...o,welt:o.welt||1,stationen:[]}}
-function setz(W,x,y,c){(W.neu=W.neu||new Set).add(x>>3);if(x%8==0)W.neu.add((x>>3)-1);if(x%8==7)W.neu.add((x>>3)+1);(W.tiles[y]=W.tiles[y]||[])[x]=c}
-const tile=(W,x,y)=>y<0?0:x<0||x>=W.b?1:y>=H?0:((W.tiles[y]||[])[x]||0);
-const FEST=c=>c==='#'||c==='B'||c==='U'||c==='X'||c===1;
+  function neueWelt(o) {
+    return {
+      K,
+      H,
+      b: 0,
+      regen: 2,
+      tiles: [],
+      obj: [],
+      stationen: [],
+      sterne: 0,
+      start: { x: 6 * K, y: BODEN * K },
+      ziel: 0,
+      ev: [],
+      t: 0,
+      ...o,
+      welt: o.welt || 1,
+      stationen: [],
+    };
+  }
+  /* neu = Streifen, die neu gemalt werden müssen; leer = nur ein Feld im fertigen Bild löschen (Kisten). Wand X und Zettel c stehen nicht im Streifenbild */
+  function setz(W, x, y, c) {
+    const alt = (W.tiles[y] || [])[x];
+    (W.tiles[y] = W.tiles[y] || [])[x] = c;
+    if (alt == 'X' || c == 'X' || alt == 'c' || c == 'c') return;
+    if (!c && (alt == 'B' || alt == 'U')) {
+      (W.leer = W.leer || []).push([x, y]);
+      return;
+    }
+    W.neu = W.neu || new Set();
+    W.neu.add(x >> 3);
+    if (x % 8 == 0) W.neu.add((x >> 3) - 1);
+    if (x % 8 == 7) W.neu.add((x >> 3) + 1);
+  }
+  const tile = (W, x, y) => (y < 0 ? 0 : x < 0 || x >= W.b ? 1 : y >= H ? 0 : (W.tiles[y] || [])[x] || 0);
+  const FEST = c => c === '#' || c === 'B' || c === 'U' || c === 'X' || c === 1;
 
-function teilBauen(W,r,stern){const x0=W.b;W.b+=r.b;
- r.z.forEach((zeile,j)=>{const y=BODEN-(r.z.length-1-j);[...zeile].forEach((c,i)=>{const x=x0+i;if(c==' ')return;
-  if(j==r.z.length-1){if(c=='#')for(let k=y;k<H;k++)setz(W,x,k,'#');else if(c=='='||c=='c')setz(W,x,y,c);else if(c=='w')W.obj.push({a:'wind',x:x*K,y:y*K,w:K,h:K*3});return}
-  if('#=^BUc'.includes(c))setz(W,x,y,c);
-  else if(c=='o')W.obj.push({a:'muenze',x:x*K+24,y:y*K+24});
-  else if(c=='S')W.obj.push(stern?{a:'stern',x:x*K+24,y:y*K+20,nr:W.sterne++}:{a:'muenze',x:x*K+24,y:y*K+24});
-  else if(c=='s')W.obj.push({a:'feder',x:x*K+24,y:(y+1)*K,t:0});
-  else if(c=='m')W.obj.push({a:'faehre',x0:x*K,y0:y*K+8,x:x*K,y:y*K+8,w:K*3,h:18,dx:4*K,dy:0,vx:0,vy:0});
-  else if(c=='v')W.obj.push({a:'faehre',x0:x*K,y0:(y+1)*K,x:x*K,y:(y+1)*K,w:K*2.5,h:18,dx:0,dy:-4*K,vx:0,vy:0});
-  else if(c=='w')W.obj.push({a:'wind',x:x*K,y:y*K,w:K,h:K});
-  else if('khftr'.includes(c))W.obj.push(gegner(c,x*K+24,(y+1)*K))})})}
-function gegner(c,x,y){const B={k:[40,34],h:[40,36],f:[40,30],t:[44,46],r:[44,34]}[c];return {a:'gegner',typ:c,x,y,x0:x,y0:y,w:B[0],h:B[1],vx:c=='k'?-62:c=='r'?-46:0,vy:0,t:(x*7%100)/50,ruhe:c=='h'?1:0,platt:0}}
-function flach(W,n){const x0=W.b;W.b+=n;for(let x=x0;x<W.b;x++)for(let y=BODEN;y<H;y++)setz(W,x,y,'#');return x0}
+  function teilBauen(W, r, stern) {
+    const x0 = W.b,
+      sp = r.sp ? -1 : 1;
+    W.b += r.b;
+    r.z.forEach((zeile, j) => {
+      const y = BODEN - (r.z.length - 1 - j);
+      [...zeile].forEach((c, i) => {
+        const x = x0 + i;
+        if (c == ' ') return;
+        if (j == r.z.length - 1) {
+          if (c == '#') for (let k = y; k < H; k++) setz(W, x, k, '#');
+          else if (c == '=' || c == 'c') setz(W, x, y, c);
+          else if (c == 'w') W.obj.push({ a: 'wind', x: x * K, y: y * K, w: K, h: K * 3 });
+          return;
+        }
+        if ('#=^BUc'.includes(c)) setz(W, x, y, c);
+        else if (c == 'o') W.obj.push({ a: 'muenze', x: x * K + 24, y: y * K + 24 });
+        else if (c == 'S')
+          W.obj.push(stern ? { a: 'stern', x: x * K + 24, y: y * K + 20, nr: W.sterne++ } : { a: 'muenze', x: x * K + 24, y: y * K + 24 });
+        else if (c == 's') W.obj.push({ a: 'feder', x: x * K + 24, y: (y + 1) * K, t: 0 });
+        else if (c == 'm')
+          W.obj.push({
+            a: 'faehre',
+            x0: (sp < 0 ? x - 2 : x) * K,
+            y0: y * K + 8,
+            x: (sp < 0 ? x - 2 : x) * K,
+            y: y * K + 8,
+            w: K * 3,
+            h: 18,
+            dx: 4 * K * sp,
+            dy: 0,
+            vx: 0,
+            vy: 0,
+          });
+        else if (c == 'v')
+          W.obj.push({
+            a: 'faehre',
+            x0: (sp < 0 ? x - 1.5 : x) * K,
+            y0: (y + 1) * K,
+            x: (sp < 0 ? x - 1.5 : x) * K,
+            y: (y + 1) * K,
+            w: K * 2.5,
+            h: 18,
+            dx: 0,
+            dy: -4 * K,
+            vx: 0,
+            vy: 0,
+          });
+        else if (c == 'w') W.obj.push({ a: 'wind', x: x * K, y: y * K, w: K, h: K });
+        else if ('khftr'.includes(c)) W.obj.push(gegner(c, x * K + 24, (y + 1) * K));
+      });
+    });
+  }
+  function gegner(c, x, y) {
+    const B = { k: [40, 34], h: [40, 36], f: [40, 30], t: [44, 46], r: [44, 34] }[c];
+    return {
+      a: 'gegner',
+      typ: c,
+      x,
+      y,
+      x0: x,
+      y0: y,
+      w: B[0],
+      h: B[1],
+      vx: c == 'k' ? -62 : c == 'r' ? -46 : 0,
+      vy: 0,
+      t: ((x * 7) % 100) / 50,
+      ruhe: c == 'h' ? 1 : 0,
+      platt: 0,
+    };
+  }
+  function flach(W, n) {
+    const x0 = W.b;
+    W.b += n;
+    for (let x = x0; x < W.b; x++) for (let y = BODEN; y < H; y++) setz(W, x, y, '#');
+    return x0;
+  }
 
-/* Rechenstation: flaches Stück, drei Antworten, Tintenwand dahinter */
-const ABST=164;
-function station(W,art){const x0=flach(W,18),s={a:art,nr:W.stationen.length,x0:x0*K,mx:(x0+8)*K,wx:(x0+14)*K,offen:false,aktiv:false,versuche:0,t:0,fehlt:[]};
- s.links=s.x0+K*1.2;for(let y=0;y<BODEN;y++)setz(W,x0+14,y,'X');
- if(art=='kanone')for(const d of [15,16])0;
- W.stationen.push(s);W.obj.push({a:'fahne',x:s.x0+K,y:BODEN*K,s});return s}
-const feld=(W,s,i,n)=>s.mx+(i-(n-1)/2)*ABST;
+  /* Rechenstation: flaches Stück, drei Antworten, Tintenwand dahinter */
+  const ABST = 164;
+  function station(W, art) {
+    const x0 = flach(W, 18),
+      s = {
+        a: art,
+        nr: W.stationen.length,
+        x0: x0 * K,
+        mx: (x0 + 7) * K,
+        wx: (x0 + 14) * K,
+        offen: false,
+        aktiv: false,
+        versuche: 0,
+        t: 0,
+        fehlt: [],
+      };
+    s.links = s.x0 + K * 1.2;
+    for (let y = 0; y < BODEN; y++) setz(W, x0 + 14, y, 'X');
+    W.stationen.push(s);
+    W.obj.push({ a: 'fahne', x: s.x0 + K, y: BODEN * K, s });
+    return s;
+  }
+  const feld = (W, s, i, n) => s.mx + (i - (n - 1) / 2) * ABST;
 
-function level(o){const W=neueWelt(o),z=wuerfel(o.seed),P=a=>a[Math.floor(z()*a.length)],k=o.kraft||kraefte(W.welt);
- const darf=r=>(r.kann==''||r.kann=='d'&&k.doppel||r.kann=='a'&&k.stoss||r.kann=='g'&&k.gleiten);
- const n=o.stationen??4,proTeil=o.teile??2,gesamt=n*proTeil+(o.schluss??1);
- /* neue Bausteine der Welt bevorzugen, Schwierigkeit steigt im Level an */
- const alle=RAUM.filter(r=>r.w<=W.welt&&darf(r));let zuletzt=[];const folge=[];
- for(let i=0;i<gesamt;i++){const soll=Math.min(5,(o.schwer??W.welt*.7)+.4+i/gesamt*1.1);
-  const kand=alle.filter(r=>!zuletzt.includes(r.i)).map(r=>({r,p:Math.abs(r.s-soll)+(W.welt-r.w)*.28+z()*1.1})).sort((a,b)=>a.p-b.p);
-  const r=kand[0].r;folge.push(r);zuletzt.push(r.i);if(zuletzt.length>Math.min(alle.length-3,14))zuletzt.shift()}
- /* genau drei Sterne, über das Level verteilt */
- const sp=folge.map((r,i)=>r.stern?i:-1).filter(i=>i>=0),st=new Set;for(const zi of [.15,.5,.85]){const c=sp.filter(i=>!st.has(i)).sort((a,b)=>Math.abs(a/gesamt-zi)-Math.abs(b/gesamt-zi))[0];if(c!==undefined)st.add(c)}
- flach(W,12);let j=0;const arten=o.arten||['block','tuer','kanone','tresor'];let ar=Math.floor(z()*arten.length);
- for(let s=0;s<n;s++){for(let i=0;i<proTeil;i++){teilBauen(W,folge[j],st.has(j));j++;if(i<proTeil-1)flach(W,2)}flach(W,1);station(W,arten[ar++%arten.length])}
- for(;j<gesamt;j++)teilBauen(W,folge[j],st.has(j));
- const x=flach(W,14);W.ziel=(x+6)*K;W.sterneMax=st.size;W.folge=folge.map(r=>r.i);
- for(;W.sterne<3&&!o.endlos;W.sterne++){W.obj.push({a:'stern',x:(x+1+W.sterne)*K,y:(BODEN-3)*K,nr:W.sterne})}
- heldNeu(W,k);return W}
+  /* Räume für ein Level auswählen: nichts aus den letzten zwei Leveln, dann nach Schwierigkeit ordnen,
+   nach je drei Räumen ein ruhigerer, der schwerste am Schluss */
+  function auswahlRaeume(o, gesamt, k, ausser) {
+    const z = wuerfel(o.seed),
+      welt = o.welt || 1,
+      darf = r => r.kann == '' || (r.kann == 'd' && k.doppel) || (r.kann == 'a' && k.stoss) || (r.kann == 'g' && k.gleiten);
+    const soll = o.schwer ?? welt * 0.7,
+      alle = RAUM.filter(r => r.w <= welt && darf(r)),
+      frisch = alle.filter(r => !ausser.has(r.i)),
+      pool = frisch.length >= gesamt ? frisch : [...frisch, ...alle.filter(r => ausser.has(r.i))].slice(0, Math.max(gesamt, frisch.length));
+    const l = pool
+      .map(r => ({ r, p: Math.abs(r.s - Math.min(4.6, soll + 0.6)) * 0.8 + (welt - r.w) * 0.3 + z() * 1.5 }))
+      .sort((a, b) => a.p - b.p)
+      .slice(0, gesamt)
+      .map(x => x.r);
+    l.sort((a, b) => a.s - b.s || a.i - b.i);
+    const aus = [],
+      rest = [...l];
+    while (rest.length) {
+      const leicht = aus.length % 4 == 3 && rest.length > 2;
+      aus.push(leicht ? rest.shift() : rest.length > 3 ? rest.splice(1, 1)[0] : rest.shift());
+    }
+    return aus.map(r => (z() < 0.5 && !r.fest ? spiegel(r) : r));
+  }
+  /* alle Räume eines Welt-Levels; hängt nur von Welt und Nummer ab */
+  const samen = (w, n, t) => w * 101 + n * 17 + 3 + (t ? 5000 : 0),
+    stufe = (w, n, t) => w * 0.62 + n * 0.16 + (t ? 1.3 : 0);
+  function plan(w, n, o, gesamt, k, tief = 2) {
+    const ausser = new Set();
+    if (tief > 0)
+      for (const m of [n - 1, n - 2])
+        if (m > 0)
+          plan(w, m, { ...o, seed: samen(w, m, o.tinte), schwer: stufe(w, m, o.tinte) }, (4 + (m > 3)) * 2 + 1, k, tief - 1).forEach(r =>
+            ausser.add(r.i),
+          );
+    return auswahlRaeume(o, gesamt, k, ausser);
+  }
+  const THEMA = {
+    1: ['', '', '', 'muenz', 'welle'],
+    2: ['', 'dunkel', '', 'welle', 'mond'],
+    3: ['', 'mond', '', 'muenz', 'welle'],
+    4: ['', 'welle', '', 'dunkel', 'mond'],
+    5: ['', 'dunkel', 'muenz', 'mond', 'welle'],
+    6: ['', 'welle', 'mond', 'dunkel', 'welle'],
+  };
+  function level(o) {
+    const W = neueWelt(o),
+      z = wuerfel(o.seed),
+      k = o.kraft || kraefte(W.welt);
+    W.thema = o.thema || '';
+    const n = o.stationen ?? 4,
+      proTeil = o.teile ?? 2,
+      gesamt = n * proTeil + (o.schluss ?? 1);
+    W.arten = o.arten || ['block', 'tuer', 'strahl', 'kanone', 'jagd', 'tresor', 'pumpe'];
+    W.artNr = o.arten ? 0 : Math.floor(z() * W.arten.length);
+    flach(W, 12);
+    if (o.endlos) {
+      W.z = z;
+      W.stnr = 0;
+      W.letzte = [];
+      heldNeu(W, k);
+      nachladen(W);
+      if (W.thema == 'welle') W.welle = { x: -700, t: -4 };
+      return W;
+    }
+    let folge = o.nr == 1 && W.welt == 1 && !o.tinte ? [...EIN] : o.nr ? plan(W.welt, o.nr, o, gesamt, k) : auswahlRaeume(o, gesamt, k, new Set());
+    if (o.nr == 1 && UEB[W.welt] && !o.tinte) folge = [UEB[W.welt], ...folge.slice(0, -1)];
+    while (folge.length < gesamt) folge.push(RAUM[[39, 1, 43][folge.length % 3]]);
+    const sp = folge.map((r, i) => (r.stern ? i : -1)).filter(i => i >= 0),
+      st = new Set();
+    for (const zi of [0.15, 0.5, 0.85]) {
+      const c = sp.filter(i => !st.has(i)).sort((a, b) => Math.abs(a / gesamt - zi) - Math.abs(b / gesamt - zi))[0];
+      if (c !== undefined) st.add(c);
+    }
+    let j = 0;
+    for (let s = 0; s < n; s++) {
+      for (let i = 0; i < proTeil; i++) {
+        teilBauen(W, folge[j], st.has(j));
+        j++;
+        if (i < proTeil - 1) flach(W, 2);
+      }
+      flach(W, 1);
+      station(W, W.arten[W.artNr++ % W.arten.length]);
+    }
+    for (; j < gesamt; j++) teilBauen(W, folge[j], st.has(j));
+    const x = flach(W, 14);
+    W.ziel = (x + 6) * K;
+    W.folge = folge.map(r => r.i);
+    for (; W.sterne < 3; W.sterne++) W.obj.push({ a: 'stern', x: (x + 1 + W.sterne) * K, y: (BODEN - 3) * K, nr: W.sterne });
+    if (W.thema == 'muenz') {
+      W.obj = W.obj.filter(q => q.a != 'gegner' || q.typ == 'f');
+      for (let q = 15; q < W.b - 14; q += 2)
+        if (tile(W, q, BODEN) == '#' && !tile(W, q, BODEN - 1) && !W.stationen.some(t => q * K > t.x0 - 40 && q * K < t.x0 + 18 * K))
+          W.obj.push({ a: 'muenze', x: q * K + 24, y: (BODEN - 1) * K + 20 });
+    }
+    if (W.thema == 'welle') W.welle = { x: -600, t: -3 };
+    heldNeu(W, k);
+    return W;
+  }
+  /* Endloslauf: vor dem Helden immer neue Räume anhängen, hinten aufräumen */
+  function nachladen(W) {
+    while (W.b * K - W.h.x < 60 * K) {
+      const soll = Math.min(5, 1 + W.stnr * 0.28),
+        k = W.kraft,
+        p = RAUM.filter(r => r.kann == '' || (r.kann == 'd' && k.doppel) || (r.kann == 'a' && k.stoss) || (r.kann == 'g' && k.gleiten));
+      for (let i = 0; i < 2; i++) {
+        const r = p
+          .filter(r => !W.letzte.includes(r.i))
+          .map(r => ({ r, p: Math.abs(r.s - soll) + W.z() * 1.2 }))
+          .sort((a, b) => a.p - b.p)[0].r;
+        W.letzte.push(r.i);
+        if (W.letzte.length > 16) W.letzte.shift();
+        teilBauen(W, W.z() < 0.5 && !r.fest ? spiegel(r) : r, false);
+        flach(W, 2);
+      }
+      station(W, W.arten[W.artNr++ % W.arten.length]);
+      W.stnr++;
+    }
+    const alt = W.h.x - 1600;
+    W.obj = W.obj.filter(o => o.x > alt || (o.a == 'faehre' && o.x0 > alt - 400));
+    W.stationen = W.stationen.filter(s => s.wx > alt);
+  }
 
-function arena(o){const W=neueWelt(o);flach(W,22);for(let y=0;y<BODEN;y++){setz(W,0,y,'X');setz(W,21,y,'X')}
- for(const x of [4,5,16,17])setz(W,x,BODEN-3,'=');
- W.boss={a:'boss',typ:W.welt,x:16*K,y:BODEN*K,w:110,h:110,vx:0,vy:0,hp:o.hp||3+(W.welt>2)+(W.welt>5),max:o.hp||3+(W.welt>2)+(W.welt>5),phase:'intro',t:0,n:0,blick:-1};
- W.stationen=[{a:'block',nr:0,x0:K,mx:11*K,wx:1e9,offen:false,aktiv:false,versuche:0,t:0,fehlt:[],boss:true,links:3*K}];
- W.start={x:4*K,y:BODEN*K};heldNeu(W,o.kraft||kraefte(W.welt));return W}
+  function arena(o) {
+    const W = neueWelt(o);
+    flach(W, 22);
+    for (let y = 0; y < BODEN; y++) {
+      setz(W, 0, y, 'X');
+      setz(W, 21, y, 'X');
+    }
+    for (const [x, y] of {
+      1: [
+        [4, 3],
+        [5, 3],
+        [16, 3],
+        [17, 3],
+      ],
+      2: [
+        [4, 3],
+        [5, 3],
+        [16, 3],
+        [17, 3],
+        [10, 6],
+        [11, 6],
+      ],
+      3: [
+        [2, 3],
+        [3, 3],
+        [18, 3],
+        [19, 3],
+        [7, 6],
+        [14, 6],
+      ],
+      4: [
+        [4, 3],
+        [17, 3],
+      ],
+      5: [
+        [3, 3],
+        [4, 3],
+        [17, 3],
+        [18, 3],
+      ],
+      6: [
+        [4, 3],
+        [5, 3],
+        [16, 3],
+        [17, 3],
+        [8, 6],
+        [13, 6],
+      ],
+    }[o.welt || 1])
+      setz(W, x, BODEN - y, '=');
+    W.boss = {
+      a: 'boss',
+      typ: W.welt,
+      x: 16 * K,
+      y: BODEN * K,
+      w: 110,
+      h: 110,
+      vx: 0,
+      vy: 0,
+      hp: o.hp || 3 + (W.welt > 2) + (W.welt > 5),
+      max: o.hp || 3 + (W.welt > 2) + (W.welt > 5),
+      phase: 'intro',
+      t: 0,
+      n: 0,
+      blick: -1,
+    };
+    W.stationen = [
+      { a: 'block', nr: 0, x0: K, mx: 11 * K, wx: 1e9, offen: false, aktiv: false, versuche: 0, t: 0, fehlt: [], boss: true, links: 3 * K },
+    ];
+    W.start = { x: 4 * K, y: BODEN * K };
+    heldNeu(W, o.kraft || kraefte(W.welt));
+    return W;
+  }
 
-function heldNeu(W,k){W.kraft=k;W.h={x:W.start.x,y:W.start.y,vx:0,vy:0,w:28,h:44,boden:true,coy:0,puf:0,sprung:0,blick:1,herz:3+(k.herz||0),max:3+(k.herz||0),unv:0,stoss:0,stossCd:0,schild:0,magnet:0,turbo:0,stumm:0,
-  sicher:{x:W.start.x,y:W.start.y},cp:{x:W.start.x,y:W.start.y},tode:0,blase:0,gleitet:false,muenzen:0,sterne:[],besiegt:0,stand:null,druck:0};W.drops=[];W.kamStation=null}
+  function heldNeu(W, k) {
+    W.kraft = k;
+    W.h = {
+      x: W.start.x,
+      y: W.start.y,
+      vx: 0,
+      vy: 0,
+      w: 28,
+      h: 44,
+      boden: true,
+      coy: 0,
+      puf: 0,
+      sprung: 0,
+      blick: 1,
+      herz: 3 + (k.herz || 0),
+      max: 3 + (k.herz || 0),
+      unv: 0,
+      stoss: 0,
+      stossCd: 0,
+      schild: 0,
+      magnet: 0,
+      turbo: 0,
+      stumm: 0,
+      sicher: { x: W.start.x, y: W.start.y },
+      cp: { x: W.start.x, y: W.start.y },
+      tode: 0,
+      blase: 0,
+      gleitet: false,
+      muenzen: 0,
+      sterne: [],
+      besiegt: 0,
+      stand: null,
+      druck: 0,
+    };
+    W.drops = [];
+    W.kamStation = null;
+  }
 
-const G=2350,VJ=-880,VMAX=300,ACC=2600;
-const stoert=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2&&a.y>b.y-b.h&&a.y-a.h<b.y;
-function ev(W,n,d){W.ev.push({n,...d})}
+  const G = 2350,
+    VJ = -880,
+    VMAX = 300,
+    ACC = 2600;
+  const stoert = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y > b.y - b.h && a.y - a.h < b.y;
+  function ev(W, n, d) {
+    W.ev.push({ n, ...d });
+  }
 
-/* ein Zeitschritt. ein = {l,r,j,jd (gerade gedrückt),ad (Stoß gerade gedrückt),od (Öffnen gerade gedrückt)} */
-function schritt(W,ein,dt){const h=W.h;W.t+=dt;
- if(h.tot>0){h.tot-=dt;if(h.tot<=0)wieder(W);return}
- if(h.flug){const f=h.flug;f.t+=dt/f.d;const p=Math.min(1,f.t);h.x=f.x0+(f.x1-f.x0)*p;h.y=f.y0+(f.y1-f.y0)*p-Math.sin(p*Math.PI)*f.h;h.vx=(f.x1-f.x0)/f.d;h.vy=p<.5?-300:300;if(p>=1){h.flug=null;h.vy=0;ev(W,'landung',{x:h.x,y:h.y,stark:1});if(f.fertig)f.fertig()}umgebung(W,dt);return}
- if(h.verdeckt>0){h.verdeckt-=dt;if(h.verdeckt<=0&&h.nachher){const n=h.nachher;h.nachher=null;n()}umgebung(W,dt);return}
- if(h.stumm>0){h.stumm-=dt;ein={}}
- const eis=W.welt==4&&h.boden,turbo=h.turbo>0?1.35:1;
- /* laufen */
- const ri=(ein.r?1:0)-(ein.l?1:0);if(ri)h.blick=ri;
- if(h.stoss<=0){const z=ri*VMAX*turbo,a=ACC*(h.boden?(eis?.32:1):.78)*(ri&&Math.sign(ri)!=Math.sign(h.vx)?1.5:1);
-  if(h.vx<z)h.vx=Math.min(z,h.vx+a*dt);else if(h.vx>z)h.vx=Math.max(z,h.vx-a*dt)}
- /* springen: Nachsicht nach der Kante (coy) und Vorausdrücken (puf) */
- if(ein.jd)h.puf=.13;else h.puf-=dt;h.coy=h.boden?.1:h.coy-dt;
- if(h.boden)h.sprung=0;
- if(h.puf>0){if(h.coy>0){h.vy=VJ;h.puf=0;h.coy=0;h.boden=false;h.sprung=1;h.steig=true;h.stand=null;ev(W,'sprung',{x:h.x,y:h.y})}
-  else if(W.kraft.doppel&&h.sprung<2){h.vy=VJ*.92;h.puf=0;h.sprung=2;h.steig=true;ev(W,'doppel',{x:h.x,y:h.y})}}
- if(h.steig&&!ein.j&&h.vy<-300){h.vy=-300;h.steig=false}if(h.vy>=0)h.steig=false;
- /* Kapenstoß */
- h.stossCd-=dt;if(ein.ad&&W.kraft.stoss&&h.stossCd<=0){h.stoss=.2;h.stossCd=.65;h.vy=0;ev(W,'stoss',{x:h.x,y:h.y})}
- if(h.stoss>0){h.stoss-=dt;h.vx=h.blick*760;h.vy=0;if(h.stoss<=0)h.vx=h.blick*VMAX}
- else h.vy+=G*(h.vy>0?1.12:1)*dt;
- h.gleitet=W.kraft.gleiten&&ein.j&&h.vy>90&&!h.boden;if(h.gleitet)h.vy=Math.min(h.vy,95);h.vy=Math.min(h.vy,820);
- for(const o of W.obj)if(o.a=='wind'&&h.x>o.x-6&&h.x<o.x+o.w+6&&h.y>o.y-30&&h.y-h.h<o.y+o.h){h.vy=Math.max(h.vy-5200*dt,-430);h.sprung=Math.min(h.sprung,1)}
- /* Fähren bewegen, Held mitnehmen */
- for(const o of W.obj)if(o.a=='faehre'){const p=(1-Math.cos(W.t*1.15))/2,nx=o.x0+o.dx*p,ny=o.y0+o.dy*p,mx=nx-o.x,my=ny-o.y;if(h.stand===o){h.x+=mx;h.y+=my}o.x=nx;o.y=ny}
- const vorher=h.boden,vyv=h.vy;bewege(W,h,dt);
- if(h.boden&&!vorher&&vyv>250)ev(W,'landung',{x:h.x,y:h.y,stark:vyv>650});
- if(h.boden&&!h.stand&&FEST(tile(W,Math.floor((h.x-20)/K),Math.floor((h.y+4)/K)))&&FEST(tile(W,Math.floor((h.x+20)/K),Math.floor((h.y+4)/K))))h.sicher={x:h.x,y:h.y};
- if(h.unv>0)h.unv-=dt;if(h.magnet>0)h.magnet-=dt;if(h.turbo>0)h.turbo-=dt;if(h.schildPause>0)h.schildPause-=dt;
- stacheln(W);if(h.y>H*K+80)sturz(W);
- umgebung(W,dt);stationen(W,ein,dt);if(W.boss)boss(W,dt);
- if(W.ziel&&h.x>W.ziel&&!W.fertig){W.fertig=true;ev(W,'ziel',{})}}
+  /* ein Zeitschritt. ein = {l,r,j,jd (gerade gedrückt),ad (Stoß gerade gedrückt),od (Öffnen gerade gedrückt)} */
+  function schritt(W, ein, dt) {
+    const h = W.h;
+    W.t += dt;
+    for (const s of W.stationen) if (s.sperre > 0) s.sperre -= dt;
+    if (h.tot > 0) {
+      h.tot -= dt;
+      if (h.tot <= 0) wieder(W);
+      return;
+    }
+    if (h.flug) {
+      const f = h.flug;
+      f.t += dt / f.d;
+      const p = Math.min(1, f.t);
+      h.x = f.x0 + (f.x1 - f.x0) * p;
+      h.y = f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * f.h;
+      h.vx = (f.x1 - f.x0) / f.d;
+      h.vy = p < 0.5 ? -300 : 300;
+      if (p >= 1) {
+        h.flug = null;
+        h.vy = 0;
+        ev(W, 'landung', { x: h.x, y: h.y, stark: 1 });
+        if (f.fertig) f.fertig();
+      }
+      umgebung(W, dt);
+      return;
+    }
+    if (h.verdeckt > 0) {
+      h.verdeckt -= dt;
+      if (h.verdeckt <= 0 && h.nachher) {
+        const n = h.nachher;
+        h.nachher = null;
+        n();
+      }
+      umgebung(W, dt);
+      return;
+    }
+    if (h.stumm > 0) {
+      h.stumm -= dt;
+      ein = {};
+    }
+    const eis = W.welt == 4 && h.boden,
+      turbo = h.turbo > 0 ? 1.35 : 1;
+    /* laufen */
+    const ri = (ein.r ? 1 : 0) - (ein.l ? 1 : 0);
+    if (ri) h.blick = ri;
+    if (h.stoss <= 0) {
+      const z = ri * VMAX * turbo,
+        a = ACC * (h.boden ? (eis ? 0.32 : 1) : 0.78) * (ri && Math.sign(ri) != Math.sign(h.vx) ? 1.5 : 1);
+      if (h.vx < z) h.vx = Math.min(z, h.vx + a * dt);
+      else if (h.vx > z) h.vx = Math.max(z, h.vx - a * dt);
+    }
+    /* springen: Nachsicht nach der Kante (coy) und Vorausdrücken (puf) */
+    if (ein.jd) h.puf = 0.13;
+    else h.puf -= dt;
+    h.coy = h.boden ? 0.1 : h.coy - dt;
+    if (h.boden) h.sprung = 0;
+    if (h.puf > 0) {
+      if (h.coy > 0) {
+        h.vy = VJ;
+        h.puf = 0;
+        h.coy = 0;
+        h.boden = false;
+        h.sprung = 1;
+        h.steig = true;
+        h.stand = null;
+        ev(W, 'sprung', { x: h.x, y: h.y });
+      } else if (W.kraft.doppel && h.sprung < 2) {
+        h.vy = VJ * 0.92;
+        h.puf = 0;
+        h.sprung = 2;
+        h.steig = true;
+        ev(W, 'doppel', { x: h.x, y: h.y });
+      }
+    }
+    if (h.steig && !ein.j && h.vy < -300) {
+      h.vy = -300;
+      h.steig = false;
+    }
+    if (h.vy >= 0) h.steig = false;
+    /* Kapenstoß */
+    h.stossCd -= dt;
+    if (ein.ad && W.kraft.stoss && h.stossCd <= 0) {
+      h.stoss = 0.2;
+      h.stossCd = 0.65;
+      h.vy = 0;
+      ev(W, 'stoss', { x: h.x, y: h.y });
+    }
+    if (h.stoss > 0) {
+      h.stoss -= dt;
+      h.vx = h.blick * 760;
+      h.vy = 0;
+      if (h.stoss <= 0) h.vx = h.blick * VMAX;
+    } else h.vy += G * (W.thema == 'mond' ? 0.56 : 1) * (h.vy > 0 ? 1.12 : 1) * dt;
+    h.gleitet = W.kraft.gleiten && ein.j && h.vy > 90 && !h.boden;
+    if (h.gleitet) h.vy = Math.min(h.vy, 95);
+    h.vy = Math.min(h.vy, 820);
+    for (const o of W.obj)
+      if (o.a == 'wind' && h.x > o.x - 6 && h.x < o.x + o.w + 6 && h.y > o.y - 30 && h.y - h.h < o.y + o.h) {
+        h.vy = Math.max(h.vy - 5200 * dt, -430);
+        h.sprung = Math.min(h.sprung, 1);
+      }
+    /* Fähren bewegen, Held mitnehmen */
+    for (const o of W.obj)
+      if (o.a == 'faehre') {
+        const p = (1 - Math.cos(W.t * 1.15)) / 2,
+          nx = o.x0 + o.dx * p,
+          ny = o.y0 + o.dy * p,
+          mx = nx - o.x,
+          my = ny - o.y;
+        if (h.stand === o) {
+          h.x += mx;
+          h.y += my;
+        }
+        o.x = nx;
+        o.y = ny;
+      }
+    const vorher = h.boden,
+      vyv = h.vy;
+    bewege(W, h, dt);
+    if (h.boden && !vorher && vyv > 250) ev(W, 'landung', { x: h.x, y: h.y, stark: vyv > 650 });
+    if (
+      h.boden &&
+      !h.stand &&
+      FEST(tile(W, Math.floor((h.x - 20) / K), Math.floor((h.y + 4) / K))) &&
+      FEST(tile(W, Math.floor((h.x + 20) / K), Math.floor((h.y + 4) / K)))
+    )
+      h.sicher = { x: h.x, y: h.y };
+    if (h.unv > 0) h.unv -= dt;
+    if (h.magnet > 0) h.magnet -= dt;
+    if (h.turbo > 0) h.turbo -= dt;
+    if (h.schildPause > 0) h.schildPause -= dt;
+    stacheln(W);
+    if (h.y > H * K + 80) sturz(W);
+    umgebung(W, dt);
+    stationen(W, ein, dt);
+    if (W.boss) boss(W, dt);
+    if (W.endlos) nachladen(W);
+    if (W.welle) welle(W, dt);
+    if (W.thema == 'muenz' && W.t > W.regen && !W.stationen.some(s => s.aktiv)) {
+      W.regen = W.t + 0.5;
+      W.obj.push({ a: 'gabe', g: 'muenze', x: h.x + ((((W.t * 977) | 0) % 9) - 3) * 70, y: h.y - 420, vy: 60, t: 0 });
+    }
+    if (W.ziel && h.x > W.ziel && !W.fertig) {
+      W.fertig = true;
+      ev(W, 'ziel', {});
+    }
+  }
 
-function bewege(W,h,dt){
- /* waagerecht */
- h.x+=h.vx*dt;const hw=h.w/2;
- for(const s of [-1,1]){const x=Math.floor((h.x+s*hw)/K);for(let y=Math.floor((h.y-h.h+2)/K);y<=Math.floor((h.y-3)/K);y++){const c=tile(W,x,y);if(FEST(c)){
-   if(h.stoss>0&&(c=='B'||c=='U')){kiste(W,x,y,true);continue}
-   if(s*(h.vx)>=0||true){h.x=s>0?x*K-hw-.01:(x+1)*K+hw+.01;if(s*h.vx>0)h.vx=0}break}}}
- /* senkrecht */
- const y0=h.y;h.y+=h.vy*dt;h.boden=false;let stand=null;
- const l=h.x-hw+3,r=h.x+hw-3;
- if(h.vy>=0){for(let y=Math.floor((y0-1)/K);y<=Math.floor(h.y/K);y++){const oben=y*K;if(oben<y0-1.5)continue;if(h.y<oben)break;let ok=false;
-   for(let x=Math.floor(l/K);x<=Math.floor(r/K);x++){const c=tile(W,x,y);if(FEST(c)||c=='='||c=='c'){ok=true;if(c=='c')broesel(W,x,y)}}
-   if(ok){h.y=oben;h.vy=0;h.boden=true;break}}
-  if(!h.boden)for(const o of W.obj)if(o.a=='faehre'&&r>o.x&&l<o.x+o.w&&y0<=o.y+10&&h.y>=o.y-1){h.y=o.y;h.vy=0;h.boden=true;stand=o;break}}
- else{const y=Math.floor((h.y-h.h)/K);for(let x=Math.floor(l/K);x<=Math.floor(r/K);x++){const c=tile(W,x,y);if(FEST(c)){
-   /* Kopf knapp an der Ecke: vorbeischieben statt hängen bleiben */
-   const links=h.x-(x*K-hw),rechts=(x+1)*K+hw-h.x;
-   if(links<12&&!FEST(tile(W,x-1,y))){h.x=x*K-hw-.01;continue}if(rechts<12&&!FEST(tile(W,x+1,y))){h.x=(x+1)*K+hw+.01;continue}
-   const m=tile(W,Math.floor(h.x/K),y);h.y=(y+1)*K+h.h;h.vy=40;const tx=(m=='B'||m=='U')?Math.floor(h.x/K):x;const cc=tile(W,tx,y);if(cc=='B'||cc=='U')kiste(W,tx,y,false);else ev(W,'kopf',{x:h.x,y:h.y-h.h});break}}
-  for(const s of W.stationen)if(s.aktiv&&s.a=='block'&&!s.offen&&!(s.sperre>0)&&s.antw)for(let i=0;i<s.antw.length;i++){if(s.fehlt.includes(i))continue;const bx=feld(W,s,i,s.antw.length);
-   if(Math.abs(h.x-bx)<70+hw-6&&h.y-h.h<BLOCKU&&h.y-h.h>BLOCKU-40){h.y=BLOCKU+h.h;h.vy=60;ev(W,'antwort',{s,i,x:bx,y:BLOCKU-34});break}}}
- h.stand=stand;
- const wmax=W.b*K;h.x=Math.max(hw+2,Math.min(wmax-hw-2,h.x))}
-const BLOCKU=BODEN*K-148;
+  function bewege(W, h, dt) {
+    /* waagerecht */
+    h.x += h.vx * dt;
+    const hw = h.w / 2;
+    for (const s of [-1, 1]) {
+      const x = Math.floor((h.x + s * hw) / K);
+      for (let y = Math.floor((h.y - h.h + 2) / K); y <= Math.floor((h.y - 3) / K); y++) {
+        const c = tile(W, x, y);
+        if (FEST(c)) {
+          if (h.stoss > 0 && (c == 'B' || c == 'U')) {
+            kiste(W, x, y, true);
+            continue;
+          }
+          if (s * h.vx >= 0 || true) {
+            h.x = s > 0 ? x * K - hw - 0.01 : (x + 1) * K + hw + 0.01;
+            if (s * h.vx > 0) h.vx = 0;
+          }
+          break;
+        }
+      }
+    }
+    /* senkrecht */
+    const y0 = h.y;
+    h.y += h.vy * dt;
+    h.boden = false;
+    let stand = null;
+    const l = h.x - hw + 3,
+      r = h.x + hw - 3;
+    if (h.vy >= 0) {
+      for (let y = Math.floor((y0 - 1) / K); y <= Math.floor(h.y / K); y++) {
+        const oben = y * K;
+        if (oben < y0 - 1.5) continue;
+        if (h.y < oben) break;
+        let ok = false;
+        for (let x = Math.floor(l / K); x <= Math.floor(r / K); x++) {
+          const c = tile(W, x, y);
+          if (FEST(c) || c == '=' || c == 'c') {
+            ok = true;
+            if (c == 'c') broesel(W, x, y);
+          }
+        }
+        if (ok) {
+          h.y = oben;
+          h.vy = 0;
+          h.boden = true;
+          break;
+        }
+      }
+      if (!h.boden)
+        for (const o of W.obj)
+          if (o.a == 'faehre' && r > o.x && l < o.x + o.w && y0 <= o.y + 10 && h.y >= o.y - 1) {
+            h.y = o.y;
+            h.vy = 0;
+            h.boden = true;
+            stand = o;
+            break;
+          }
+    } else {
+      const y = Math.floor((h.y - h.h) / K);
+      for (let x = Math.floor(l / K); x <= Math.floor(r / K); x++) {
+        const c = tile(W, x, y);
+        if (FEST(c)) {
+          /* Kopf knapp an der Ecke: vorbeischieben statt hängen bleiben */
+          const links = h.x - (x * K - hw),
+            rechts = (x + 1) * K + hw - h.x;
+          if (links < 12 && !FEST(tile(W, x - 1, y))) {
+            h.x = x * K - hw - 0.01;
+            continue;
+          }
+          if (rechts < 12 && !FEST(tile(W, x + 1, y))) {
+            h.x = (x + 1) * K + hw + 0.01;
+            continue;
+          }
+          const m = tile(W, Math.floor(h.x / K), y);
+          h.y = (y + 1) * K + h.h;
+          h.vy = 40;
+          const tx = m == 'B' || m == 'U' ? Math.floor(h.x / K) : x;
+          const cc = tile(W, tx, y);
+          if (cc == 'B' || cc == 'U') kiste(W, tx, y, false);
+          else ev(W, 'kopf', { x: h.x, y: h.y - h.h });
+          break;
+        }
+      }
+      for (const s of W.stationen)
+        if (s.aktiv && (s.a == 'block' || s.a == 'pumpe') && !s.offen && !(s.sperre > 0) && s.antw)
+          for (let i = 0; i < s.antw.length; i++) {
+            if (s.fehlt.includes(i)) continue;
+            const bx = feld(W, s, i, s.antw.length);
+            if (Math.abs(h.x - bx) < 70 + hw - 6 && h.y - h.h < BLOCKU && h.y - h.h > BLOCKU - 40) {
+              h.y = BLOCKU + h.h;
+              h.vy = 60;
+              ev(W, s.a == 'pumpe' ? 'pumpe' : 'antwort', { s, i, x: bx, y: BLOCKU - 34 });
+              s.stups = i;
+              s.stupsT = 0.18;
+              break;
+            }
+          }
+    }
+    h.stand = stand;
+    const wmax = W.b * K;
+    h.x = Math.max(hw + 2, Math.min(wmax - hw - 2, h.x));
+  }
+  const BLOCKU = BODEN * K - 148;
 
-function kiste(W,x,y,stoss){const c=tile(W,x,y),px=x*K+24,py=y*K+24;setz(W,x,y,0);if(c=='U'){const g=['schild','magnet','turbo'][Math.floor((x*31+y*17)%3)];W.obj.push({a:'gabe',g,x:px,y:py-20,vy:-260,t:0})}
- else{W.h.muenzen++;ev(W,'muenze',{x:px,y:py-30})}
- for(const o of W.obj)if(o.a=='gegner'&&!o.tot&&Math.abs(o.x-px)<40&&Math.abs(o.y-y*K)<14)besiege(W,o,'kiste');ev(W,'kiste',{x:px,y:py,c})}
-function broesel(W,x,y){const id=x+','+y;W.br=W.br||{};if(!W.br[id]){W.br[id]={x,y,t:0};ev(W,'knirsch',{x:x*K+24,y:y*K})}}
-function stacheln(W){const h=W.h;for(let x=Math.floor((h.x-9)/K);x<=Math.floor((h.x+9)/K);x++){const y=Math.floor((h.y-4)/K);if(tile(W,x,y)=='^'&&h.y>y*K+20&&h.vy>=0){if(h.unv<=0)autsch(W,x*K+24);h.vy=-560;h.boden=false;h.sprung=1}}}
-function autsch(W,vonx){const h=W.h;if(h.unv>0||h.stoss>0||h.tot>0)return;
- if(h.blase>0){h.blase--;h.unv=1.2;ev(W,'blase',{x:h.x,y:h.y});return}
- if(h.schild){h.schild=0;h.unv=1.3;ev(W,'schildweg',{x:h.x,y:h.y});return}
- h.herz--;h.unv=1.6;h.vx=(h.x<vonx?-1:1)*260;h.vy=-420;h.boden=false;h.stumm=.16;ev(W,'autsch',{x:h.x,y:h.y});if(h.herz<=0)sterben(W)}
-function sterben(W){const h=W.h;h.tot=1.1;h.tode++;ev(W,'tot',{x:h.x,y:h.y})}
-function sturz(W){const h=W.h;ev(W,'sturz',{x:h.x,y:H*K});
- if(h.blase>0)h.blase--;else if(h.schild)h.schild=0;else{h.herz--;if(h.herz<=0){sterben(W);return}}
- h.x=h.sicher.x;h.y=h.sicher.y;h.vx=h.vy=0;h.unv=1.8;h.stumm=.25;h.stand=null}
-function wieder(W){const h=W.h;h.tot=0;h.x=h.cp.x;h.y=h.cp.y;h.sicher={...h.cp};h.vx=h.vy=0;h.herz=h.max;h.unv=1.5;h.stand=null;h.blase=h.tode%3==0||h.tode>5?3:h.blase;ev(W,'wieder',{blase:h.blase});
- for(const o of W.obj)if(o.a=='gegner'&&!o.tot){o.x=o.x0;o.y=o.y0;o.vy=0}W.drops=[];if(W.boss&&W.boss.phase!='tot'){const b=W.boss;b.phase='ruhe';b.t=0;b.x=16*K;b.y=BODEN*K;b.vx=b.vy=0;const s=W.stationen[0];if(s.aktiv&&!s.offen){s.offen=false}}}
-function besiege(W,o,wie){o.tot=true;o.platt=.35;W.h.besiegt++;ev(W,'besiegt',{x:o.x,y:o.y-o.h/2,typ:o.typ,wie})}
+  function kiste(W, x, y, stoss) {
+    const c = tile(W, x, y),
+      px = x * K + 24,
+      py = y * K + 24;
+    setz(W, x, y, 0);
+    if (c == 'U') {
+      const g = ['schild', 'magnet', 'turbo'][Math.floor((x * 31 + y * 17) % 3)];
+      W.obj.push({ a: 'gabe', g, x: px, y: py - 20, vy: -260, t: 0 });
+    } else {
+      W.h.muenzen++;
+      ev(W, 'muenze', { x: px, y: py - 30 });
+    }
+    for (const o of W.obj) if (o.a == 'gegner' && !o.tot && Math.abs(o.x - px) < 40 && Math.abs(o.y - y * K) < 14) besiege(W, o, 'kiste');
+    ev(W, 'kiste', { x: px, y: py, c });
+  }
+  function broesel(W, x, y) {
+    const id = x + ',' + y;
+    W.br = W.br || {};
+    if (!W.br[id]) {
+      W.br[id] = { x, y, t: 0 };
+      ev(W, 'knirsch', { x: x * K + 24, y: y * K });
+    }
+  }
+  /* Tintenwelle: treibt an, wartet aber an jeder Rechenstation */
+  function welle(W, dt) {
+    const w = W.welle,
+      h = W.h;
+    w.t += dt;
+    if (w.t < 0 || h.flug || h.verdeckt > 0) return;
+    const s = W.stationen.find(s => s.aktiv && !s.offen);
+    if (s) {
+      w.x = Math.min(w.x, s.x0 - 260);
+      return;
+    }
+    const v = W.endlos ? Math.min(215, 120 + W.stnr * 7) : 104 + W.welt * 11;
+    w.x = Math.max(w.x + v * dt, h.x - 900);
+    if (w.x > h.x - 22 && !(h.tot > 0)) {
+      w.x -= 520;
+      h.unv = 0;
+      autsch(W, h.x - 10);
+      h.vx = 330;
+      ev(W, 'welle', { x: h.x, y: h.y });
+    }
+  }
+  function stacheln(W) {
+    const h = W.h;
+    for (let x = Math.floor((h.x - 9) / K); x <= Math.floor((h.x + 9) / K); x++) {
+      const y = Math.floor((h.y - 4) / K);
+      if (tile(W, x, y) == '^' && h.y > y * K + 20 && h.vy >= 0) {
+        if (h.unv <= 0) autsch(W, x * K + 24);
+        h.vy = -560;
+        h.boden = false;
+        h.sprung = 1;
+      }
+    }
+  }
+  function autsch(W, vonx) {
+    const h = W.h;
+    if (h.unv > 0 || h.stoss > 0 || h.tot > 0) return;
+    if (h.blase > 0) {
+      h.blase--;
+      h.unv = 1.2;
+      ev(W, 'blase', { x: h.x, y: h.y });
+      return;
+    }
+    if (h.schild) {
+      h.schild = 0;
+      h.unv = 1.3;
+      ev(W, 'schildweg', { x: h.x, y: h.y });
+      return;
+    }
+    h.herz--;
+    h.unv = 1.6;
+    h.vx = (h.x < vonx ? -1 : 1) * 260;
+    h.vy = -420;
+    h.boden = false;
+    h.stumm = 0.16;
+    ev(W, 'autsch', { x: h.x, y: h.y });
+    if (h.herz <= 0) sterben(W);
+  }
+  function sterben(W) {
+    const h = W.h;
+    h.tot = 1.1;
+    h.tode++;
+    ev(W, 'tot', { x: h.x, y: h.y });
+  }
+  function sturz(W) {
+    const h = W.h;
+    ev(W, 'sturz', { x: h.x, y: H * K });
+    if (h.blase > 0) h.blase--;
+    else if (h.schild) h.schild = 0;
+    else {
+      h.herz--;
+      if (h.herz <= 0) {
+        sterben(W);
+        return;
+      }
+    }
+    h.x = h.sicher.x;
+    h.y = h.sicher.y;
+    h.vx = h.vy = 0;
+    h.unv = 1.8;
+    h.stumm = 0.25;
+    h.stand = null;
+  }
+  function wieder(W) {
+    const h = W.h;
+    h.tot = 0;
+    h.x = h.cp.x;
+    h.y = h.cp.y;
+    h.sicher = { ...h.cp };
+    h.vx = h.vy = 0;
+    h.herz = h.max;
+    h.unv = 1.5;
+    h.stand = null;
+    h.blase = h.tode % 3 == 0 || h.tode > 5 ? 3 : h.blase;
+    ev(W, 'wieder', { blase: h.blase });
+    for (const o of W.obj)
+      if (o.a == 'gegner' && !o.tot) {
+        o.x = o.x0;
+        o.y = o.y0;
+        o.vy = 0;
+      }
+    W.drops = [];
+    if (W.welle) {
+      W.welle.x = h.x - 800;
+      W.welle.t = -1.5;
+    }
+    if (W.boss && W.boss.phase != 'tot') {
+      const b = W.boss;
+      b.phase = 'ruhe';
+      b.t = 0;
+      b.x = 16 * K;
+      b.y = BODEN * K;
+      b.vx = b.vy = 0;
+      const s = W.stationen[0];
+      if (s.aktiv && !s.offen) {
+        s.offen = false;
+      }
+    }
+  }
+  function besiege(W, o, wie) {
+    o.tot = true;
+    o.platt = 0.35;
+    W.h.besiegt++;
+    ev(W, 'besiegt', { x: o.x, y: o.y - o.h / 2, typ: o.typ, wie });
+  }
 
-function umgebung(W,dt){const h=W.h;
- for(const id in W.br||{}){const b=W.br[id];b.t+=dt;if(b.t>.42&&!b.weg){b.weg=true;setz(W,b.x,b.y,0);ev(W,'broesel',{x:b.x*K+24,y:b.y*K+10})}if(b.t>3){const frei=Math.abs(h.x-b.x*K-24)>50||h.y<b.y*K-4||h.y-h.h>b.y*K+30;if(frei){setz(W,b.x,b.y,'c');delete W.br[id]}}}
- const nah=1100;
- for(const o of W.obj){if(o.weg||Math.abs(o.x-h.x)>nah&&o.a!='faehre')continue;
-  if(o.a=='muenze'||o.a=='stern'){const dx=h.x-o.x,dy=h.y-24-o.y,d=Math.hypot(dx,dy);if((h.magnet>0||W.kraft.magnet&&o.a=='muenze')&&d<(h.magnet>0?210:120)&&o.a=='muenze'){o.x+=dx/d*620*dt;o.y+=dy/d*620*dt}
-   if(Math.abs(dx)<32&&Math.abs(dy)<40){o.weg=true;if(o.a=='stern'){h.sterne.push(o.nr);ev(W,'stern',{x:o.x,y:o.y})}else{h.muenzen++;ev(W,'muenze',{x:o.x,y:o.y})}}}
-  else if(o.a=='gabe'){o.t+=dt;o.vy+=900*dt;o.y+=o.vy*dt;const ty=Math.floor((o.y+16)/K),c=tile(W,Math.floor(o.x/K),ty);if(o.vy>0&&(FEST(c)||c=='=')){o.y=ty*K-16;o.vy=0}if(o.y>H*K+99)o.weg=true;
-   if(o.t>.35&&Math.abs(h.x-o.x)<36&&Math.abs(h.y-22-o.y)<44){o.weg=true;if(o.g=='schild')h.schild=1;if(o.g=='magnet')h.magnet=14;if(o.g=='turbo')h.turbo=9;ev(W,'gabe',{g:o.g,x:o.x,y:o.y})}}
-  else if(o.a=='feder'){if(o.t>0)o.t-=dt;if(h.vy>0&&Math.abs(h.x-o.x)<34&&h.y>o.y-26&&h.y<o.y+8&&!h.flug){h.vy=-1240;h.boden=false;h.sprung=1;h.steig=false;o.t=.35;h.y=o.y-27;ev(W,'feder',{x:o.x,y:o.y})}
-   else if(h.boden&&Math.abs(h.x-o.x)<22&&Math.abs(h.y-o.y)<6&&!(o.t>0)){h.vy=-1240;h.boden=false;h.sprung=1;h.steig=false;o.t=.35;ev(W,'feder',{x:o.x,y:o.y})}}
-  else if(o.a=='gegner')gegnerSchritt(W,o,dt)}
- for(const d of W.drops){d.vy+=(d.g??700)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.t=(d.t||0)+dt;const c=tile(W,Math.floor(d.x/K),Math.floor(d.y/K));if(d.y>H*K+50||d.t>7||FEST(c)&&!d.welle){d.weg=true;ev(W,'platsch',{x:d.x,y:d.y})}
-  if(!d.weg&&!h.flug&&Math.abs(h.x-d.x)<22&&d.y>h.y-h.h-6&&d.y<h.y+6){if(h.stoss<=0){autsch(W,d.x);if(!d.welle)d.weg=true}}}
- W.drops=W.drops.filter(d=>!d.weg);
- if(W.obj.some(o=>o.weg)&&Math.random()<.02)W.obj=W.obj.filter(o=>!o.weg)}
+  function umgebung(W, dt) {
+    const h = W.h;
+    for (const id in W.br || {}) {
+      const b = W.br[id];
+      b.t += dt;
+      if (b.t > 0.42 && !b.weg) {
+        b.weg = true;
+        setz(W, b.x, b.y, 0);
+        ev(W, 'broesel', { x: b.x * K + 24, y: b.y * K + 10 });
+      }
+      if (b.t > 3) {
+        const frei = Math.abs(h.x - b.x * K - 24) > 50 || h.y < b.y * K - 4 || h.y - h.h > b.y * K + 30;
+        if (frei) {
+          setz(W, b.x, b.y, 'c');
+          delete W.br[id];
+        }
+      }
+    }
+    const nah = 1100;
+    for (const o of W.obj) {
+      if (o.weg || (Math.abs(o.x - h.x) > nah && o.a != 'faehre')) continue;
+      if (o.a == 'muenze' || o.a == 'stern') {
+        const dx = h.x - o.x,
+          dy = h.y - 24 - o.y,
+          d = Math.hypot(dx, dy);
+        if ((h.magnet > 0 || (W.kraft.magnet && o.a == 'muenze')) && d < (h.magnet > 0 ? 210 : 120) && o.a == 'muenze') {
+          o.x += (dx / d) * 620 * dt;
+          o.y += (dy / d) * 620 * dt;
+        }
+        if (Math.abs(dx) < 32 && Math.abs(dy) < 40) {
+          o.weg = true;
+          if (o.a == 'stern') {
+            h.sterne.push(o.nr);
+            ev(W, 'stern', { x: o.x, y: o.y });
+          } else {
+            h.muenzen++;
+            ev(W, 'muenze', { x: o.x, y: o.y });
+          }
+        }
+      } else if (o.a == 'gabe') {
+        o.t += dt;
+        o.vy += 900 * dt;
+        o.y += o.vy * dt;
+        const ty = Math.floor((o.y + 16) / K),
+          c = tile(W, Math.floor(o.x / K), ty);
+        if (o.vy > 0 && (FEST(c) || c == '=')) {
+          o.y = ty * K - 16;
+          o.vy = 0;
+        }
+        if (o.y > H * K + 99) o.weg = true;
+        if (o.t > 0.35 && Math.abs(h.x - o.x) < 36 && Math.abs(h.y - 22 - o.y) < 44) {
+          o.weg = true;
+          if (o.g == 'schild') h.schild = 1;
+          if (o.g == 'muenze') {
+            h.muenzen += 2;
+            ev(W, 'muenze', { x: o.x, y: o.y });
+            continue;
+          }
+          if (o.g == 'magnet') h.magnet = 14;
+          if (o.g == 'turbo') h.turbo = 9;
+          ev(W, 'gabe', { g: o.g, x: o.x, y: o.y });
+        }
+      } else if (o.a == 'feder') {
+        if (o.t > 0) o.t -= dt;
+        if (h.vy > 0 && Math.abs(h.x - o.x) < 34 && h.y > o.y - 26 && h.y < o.y + 8 && !h.flug) {
+          h.vy = -1240;
+          h.boden = false;
+          h.sprung = 1;
+          h.steig = false;
+          o.t = 0.35;
+          h.y = o.y - 27;
+          ev(W, 'feder', { x: o.x, y: o.y });
+        } else if (h.boden && Math.abs(h.x - o.x) < 22 && Math.abs(h.y - o.y) < 6 && !(o.t > 0)) {
+          h.vy = -1240;
+          h.boden = false;
+          h.sprung = 1;
+          h.steig = false;
+          o.t = 0.35;
+          ev(W, 'feder', { x: o.x, y: o.y });
+        }
+      } else if (o.a == 'gegner') gegnerSchritt(W, o, dt);
+    }
+    for (const d of W.drops) {
+      d.vy += (d.g ?? 700) * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.t = (d.t || 0) + dt;
+      const c = tile(W, Math.floor(d.x / K), Math.floor(d.y / K));
+      if (d.ball && d.y > BODEN * K - 16 && d.vy > 0) {
+        d.y = BODEN * K - 16;
+        d.vy = -420;
+      }
+      if (d.y > H * K + 50 || d.t > 7 || (FEST(tile(W, Math.floor(d.x / K), Math.floor(d.y / K))) && !d.welle)) {
+        d.weg = true;
+        ev(W, 'platsch', { x: d.x, y: d.y });
+      }
+      if (!d.weg && !h.flug && !(h.verdeckt > 0) && Math.abs(h.x - d.x) < 22 && d.y > h.y - h.h - 6 && d.y < h.y + 6) {
+        if (h.stoss <= 0) {
+          autsch(W, d.x);
+          if (!d.welle) d.weg = true;
+        }
+      }
+    }
+    W.drops = W.drops.filter(d => !d.weg);
+    if (W.obj.some(o => o.weg) && Math.random() < 0.02) W.obj = W.obj.filter(o => !o.weg);
+  }
 
-function gegnerSchritt(W,o,dt){const h=W.h;if(o.tot){o.platt-=dt;if(o.platt<=0)o.weg=true;return}o.t+=dt;
- const boden=(x)=>{const c=tile(W,Math.floor(x/K),Math.floor((o.y+4)/K));return FEST(c)||c=='='};
- if(o.typ=='k'||o.typ=='r'){const nx=o.x+o.vx*dt,vorn=nx+Math.sign(o.vx)*o.w/2,wc=tile(W,Math.floor(vorn/K),Math.floor((o.y-10)/K));if(FEST(wc)||wc=='^'||!boden(vorn)||Math.abs(nx-o.x0)>K*5||W.stationen.some(s=>nx>s.x0-10&&nx<s.x0+18*K))o.vx*=-1;else o.x=nx}
- else if(o.typ=='h'){if(o.vy||!o.ruhe){o.vy+=1500*dt;o.y+=o.vy*dt;if(o.y>=o.y0&&o.vy>0){o.y=o.y0;o.vy=0;o.ruhe=1.1}}else{o.ruhe-=dt;if(o.ruhe<=0){o.ruhe=0;o.vy=-640}}}
- else if(o.typ=='f'){o.x=o.x0+Math.sin(o.t*1.1)*70;o.y=o.y0+Math.sin(o.t*2.3)*22}
- else if(o.typ=='t'){o.lad=(o.lad??1.2)-dt;if(o.lad<=0&&Math.abs(h.x-o.x)<520){o.lad=2.4;const ri=h.x<o.x?-1:1;W.drops.push({x:o.x,y:o.y-46,vx:ri*Math.min(260,60+Math.abs(h.x-o.x)*.6),vy:-430});ev(W,'schuss',{x:o.x,y:o.y-46})}}
- if(h.flug||h.tot>0||h.verdeckt>0)return;
- if(stoert(h,o)){if(h.stoss>0||h.turbo>0){besiege(W,o,'stoss');return}
-  if(h.vy>40&&h.y<o.y-o.h*.35&&o.typ!='r'){besiege(W,o,'sprung');h.vy=-620;h.sprung=1;h.steig=false}
-  else autsch(W,o.x)}}
+  function gegnerSchritt(W, o, dt) {
+    const h = W.h;
+    if (o.tot) {
+      o.platt -= dt;
+      if (o.platt <= 0) o.weg = true;
+      return;
+    }
+    o.t += dt;
+    const boden = x => {
+      const c = tile(W, Math.floor(x / K), Math.floor((o.y + 4) / K));
+      return FEST(c) || c == '=';
+    };
+    if (o.typ == 'k' || o.typ == 'r') {
+      const nx = o.x + o.vx * dt,
+        vorn = nx + (Math.sign(o.vx) * o.w) / 2,
+        wc = tile(W, Math.floor(vorn / K), Math.floor((o.y - 10) / K));
+      if (FEST(wc) || wc == '^' || !boden(vorn) || Math.abs(nx - o.x0) > K * 5 || W.stationen.some(s => nx > s.x0 - 10 && nx < s.x0 + 18 * K))
+        o.vx *= -1;
+      else o.x = nx;
+    } else if (o.typ == 'h') {
+      if (o.vy || !o.ruhe) {
+        o.vy += 1500 * dt;
+        o.y += o.vy * dt;
+        if (o.y >= o.y0 && o.vy > 0) {
+          o.y = o.y0;
+          o.vy = 0;
+          o.ruhe = 1.1;
+        }
+      } else {
+        o.ruhe -= dt;
+        if (o.ruhe <= 0) {
+          o.ruhe = 0;
+          o.vy = -640;
+        }
+      }
+    } else if (o.typ == 'f') {
+      o.x = o.x0 + Math.sin(o.t * 1.1) * 70;
+      o.y = o.y0 + Math.sin(o.t * 2.3) * 22;
+    } else if (o.typ == 't') {
+      o.lad = (o.lad ?? 1.2) - dt;
+      if (o.lad <= 0 && Math.abs(h.x - o.x) < 520) {
+        o.lad = 2.4;
+        const ri = h.x < o.x ? -1 : 1;
+        W.drops.push({ x: o.x, y: o.y - 46, vx: ri * Math.min(260, 60 + Math.abs(h.x - o.x) * 0.6), vy: -430 });
+        ev(W, 'schuss', { x: o.x, y: o.y - 46 });
+      }
+    }
+    if (h.flug || h.tot > 0 || h.verdeckt > 0) return;
+    if (stoert(h, o)) {
+      if (h.stoss > 0 || h.turbo > 0) {
+        besiege(W, o, 'stoss');
+        return;
+      }
+      if (h.vy > 40 && h.y < o.y - o.h * 0.35 && o.typ != 'r') {
+        besiege(W, o, 'sprung');
+        h.vy = -620;
+        h.sprung = 1;
+        h.steig = false;
+      } else autsch(W, o.x);
+    }
+  }
 
-/* ---- Stationen ---- */
-function stationen(W,ein,dt){const h=W.h;for(const s of W.stationen){if(s.sperre>0)s.sperre-=dt;if(s.offen){s.t+=dt;continue}
-  if(s.boss)continue;
-  if(!s.aktiv&&h.x>s.x0+K*1.5&&h.x<s.wx){s.aktiv=true;h.cp={x:s.links+20,y:BODEN*K};h.sicher={...h.cp};if(h.cpNr!==s.nr){h.cpNr=s.nr;h.tode=0;if(h.herz<h.max)h.herz++}ev(W,'station',{s})}
-  if(!s.aktiv||!s.antw&&s.a!='tresor')continue;
-  s.nah=-1;const n=s.antw?s.antw.length:1;
-  if(s.a=='tuer'||s.a=='tresor')for(let i=0;i<n;i++){const x=s.a=='tresor'?s.mx+K:feld(W,s,i,n);if(!s.fehlt.includes(i)&&Math.abs(h.x-x)<52&&h.boden)s.nah=i}
-  if(s.nah>=0&&ein.od&&!(s.sperre>0)){ev(W,s.a=='tresor'?'tresor':'antwort',{s,i:s.nah,x:h.x,y:h.y-60})}
-  if(s.a=='kanone'&&!(s.sperre>0)&&h.vy>0)for(let i=0;i<n;i++){const x=feld(W,s,i,n);if(!s.fehlt.includes(i)&&Math.abs(h.x-x)<40&&h.y>BODEN*K-104&&h.y<BODEN*K-66){h.x=x;ev(W,'antwort',{s,i,x,y:h.y-20});break}}}}
-/* Ergebnis der Rechenfrage in die Welt übertragen */
-function richtig(W,s,i){const h=W.h;s.offen=true;s.t=0;s.aktiv=false;if(s.boss)return;const x=Math.floor(s.wx/K);for(let y=0;y<BODEN;y++)setz(W,x,y,0);
- if(s.a=='kanone'){h.vx=0;h.verdeckt=.55;h.nachher=()=>{ev(W,'knall',{x:h.x,y:BODEN*K-90});h.flug={t:0,d:1.05,x0:h.x,y0:BODEN*K-90,x1:s.wx+K*2,y1:BODEN*K,h:330}}}
- if(s.a=='tuer'){h.vx=0;h.verdeckt=.5;h.nachher=()=>{h.x=s.wx+K*1.5;h.y=BODEN*K;h.sicher={x:h.x,y:h.y};ev(W,'plopp',{x:h.x,y:h.y-24})}}
- ev(W,'wandweg',{x:s.wx+24,s})}
-function falsch(W,s,i){const h=W.h;s.versuche++;s.fehlt.push(i);s.sperre=.5;
- if(s.a=='kanone'){h.vx=0;h.verdeckt=.35;h.nachher=()=>{ev(W,'puff',{x:h.x,y:BODEN*K-90});h.flug={t:0,d:.95,x0:h.x,y0:BODEN*K-90,x1:Math.max(s.links,h.x-170),y1:BODEN*K,h:240}}}
- if(s.a=='tuer'){h.vx=0;h.verdeckt=.35;h.nachher=()=>{h.flug={t:0,d:.6,x0:h.x,y0:BODEN*K,x1:Math.max(s.links,h.x-150),y1:BODEN*K,h:90};ev(W,'puff',{x:h.x,y:h.y-40})}}}
+  /* ---- Stationen ---- */
+  function stationen(W, ein, dt) {
+    const h = W.h;
+    for (const s of W.stationen) {
+      if (s.stupsT > 0) s.stupsT -= dt;
+      if (s.offen) {
+        s.t += dt;
+        continue;
+      }
+      if (s.boss) continue;
+      if (!s.aktiv && h.x > s.x0 + K * 1.5 && h.x < s.wx) {
+        s.aktiv = true;
+        h.cp = { x: s.links + 20, y: BODEN * K };
+        h.sicher = { ...h.cp };
+        if (h.cpNr !== s.nr) {
+          h.cpNr = s.nr;
+          h.tode = 0;
+          if (h.herz < h.max) h.herz++;
+        }
+        ev(W, 'station', { s });
+      }
+      if (!s.aktiv || (!s.antw && !s.bereit)) continue;
+      s.nah = -1;
+      const n = s.antw ? s.antw.length : 1;
+      if (s.a == 'tuer' || s.a == 'tresor')
+        for (let i = 0; i < n; i++) {
+          const x = s.a == 'tresor' ? s.mx + K : feld(W, s, i, n);
+          if (!s.fehlt.includes(i) && Math.abs(h.x - x) < 52 && h.boden) s.nah = i;
+        }
+      if (s.a == 'strahl' && h.boden && Math.abs(h.x - s.mx) < 5 * STRICH + 30)
+        s.nah = Math.max(0, Math.min(10, Math.round((h.x - s.mx) / STRICH) + 5));
+      if (s.a == 'pumpe' && s.wert && h.boden) s.nah = 0;
+      if (s.a == 'jagd' && !(s.sperre > 0))
+        s.karten.forEach((c, i) => {
+          if (c.weg || c.zu > 0) return;
+          const [x, y] = karteOrt(s, i, W.t);
+          if (Math.abs(h.x - x) < 46 && Math.abs(h.y - 24 - y) < 48) {
+            c.weg = c.ok;
+            c.zu = c.ok ? 0 : 1.6;
+            ev(W, 'karte', { s, i, ok: c.ok, x, y });
+          }
+        });
+      if (s.a == 'jagd') for (const c of s.karten) if (c.zu > 0) c.zu -= dt;
+      if (s.nah >= 0 && ein.od && !(s.sperre > 0)) {
+        ev(W, s.a == 'tresor' ? 'tresor' : 'antwort', { s, i: s.nah, x: h.x, y: h.y - 60 });
+      }
+      if (s.a == 'kanone' && !(s.sperre > 0) && h.vy > 0)
+        for (let i = 0; i < n; i++) {
+          const x = feld(W, s, i, n);
+          if (!s.fehlt.includes(i) && Math.abs(h.x - x) < 40 && h.y > BODEN * K - 104 && h.y < BODEN * K - 66) {
+            h.x = x;
+            ev(W, 'antwort', { s, i, x, y: h.y - 20 });
+            break;
+          }
+        }
+    }
+  }
+  /* Zahlenstrahl: Abstand der Striche; Jagd: Karten in zwei versetzten Reihen */
+  const STRICH = 42,
+    karteOrt = (s, i, t) => [s.mx + ((i % 3) - 1) * 158 + (i > 2 ? 79 : 0) - 30, BODEN * K - (i > 2 ? 226 : 122) + Math.sin(t * 2 + i * 1.3) * 5];
+  /* Ergebnis der Rechenfrage in die Welt übertragen */
+  function richtig(W, s, i) {
+    const h = W.h;
+    s.offen = true;
+    s.t = 0;
+    s.aktiv = false;
+    if (s.boss) return;
+    const x = Math.floor(s.wx / K);
+    for (let y = 0; y < BODEN; y++) setz(W, x, y, 0);
+    if (s.a == 'kanone') {
+      h.vx = 0;
+      h.verdeckt = 0.55;
+      h.nachher = () => {
+        ev(W, 'knall', { x: h.x, y: BODEN * K - 90 });
+        h.flug = { t: 0, d: 1.05, x0: h.x, y0: BODEN * K - 90, x1: s.wx + K * 2, y1: BODEN * K, h: 330 };
+      };
+    }
+    if (s.a == 'tuer') {
+      h.vx = 0;
+      h.verdeckt = 0.5;
+      h.nachher = () => {
+        h.x = s.wx + K * 1.5;
+        h.y = BODEN * K;
+        h.sicher = { x: h.x, y: h.y };
+        ev(W, 'plopp', { x: h.x, y: h.y - 24 });
+      };
+    }
+    ev(W, 'wandweg', { x: s.wx + 24, s });
+  }
+  function falsch(W, s, i) {
+    const h = W.h;
+    s.versuche++;
+    s.fehlt.push(i);
+    s.sperre = 3;
+    if (s.a == 'strahl') {
+      h.vy = -380;
+      h.boden = false;
+    }
+    if (s.a == 'kanone') {
+      h.vx = 0;
+      h.verdeckt = 0.35;
+      h.nachher = () => {
+        ev(W, 'puff', { x: h.x, y: BODEN * K - 90 });
+        h.flug = { t: 0, d: 0.95, x0: h.x, y0: BODEN * K - 90, x1: Math.max(s.links, h.x - 170), y1: BODEN * K, h: 240 };
+      };
+    }
+    if (s.a == 'tuer') {
+      h.vx = 0;
+      h.verdeckt = 0.35;
+      h.nachher = () => {
+        h.flug = { t: 0, d: 0.6, x0: h.x, y0: BODEN * K, x1: Math.max(s.links, h.x - 150), y1: BODEN * K, h: 90 };
+        ev(W, 'puff', { x: h.x, y: h.y - 40 });
+      };
+    }
+  }
 
-/* ---- Endgegner: greift an, wird müde, dann zählt die richtige Antwort ---- */
-function boss(W,dt){const b=W.boss,h=W.h,s=W.stationen[0],bod=BODEN*K,w=W.welt,wut=1+(b.max-b.hp)*.12+w*.03;b.t+=dt;if(b.treff>0)b.treff-=dt;
- const zu=p=>{b.phase=p;b.t=0};
- if(b.phase!='tot'&&b.phase!='frage')b.blick=h.x<b.x?-1:1;
- if(b.phase=='intro'){if(b.t>1.6)zu('ruhe')}
- else if(b.phase=='ruhe'){b.y+=(bod-b.y)*Math.min(1,dt*6);if(b.t>.8/wut){if(b.n>=2+(w>3)){b.n=0;zu('muede');ev(W,'bossmuede',{x:b.x,y:b.y})}
-   else{b.n++;const a=['sprung','regen','rollen','sturm','welle'];const mg=w==1?['sprung','rollen']:w==2?['sprung','regen']:w==3?['sturm','regen','sprung']:w==4?['rollen','welle','sprung']:w==5?['regen','welle','sprung']:a;b.angriff=mg[(b.n+(b.max-b.hp)*2+(W.t*3|0))%mg.length];zu('warn');ev(W,'bosswarn',{x:b.x,y:b.y-b.h})}}}
- else if(b.phase=='warn'){if(b.t>.6/Math.sqrt(wut)){b.zx=h.x;b.sx=b.x;b.k=0;zu(b.angriff)}}
- else if(b.phase=='sprung'){const d=.95/Math.sqrt(wut),p=Math.min(1,b.t/d);b.x=b.sx+(Math.max(2.5*K,Math.min(19.5*K,b.zx))-b.sx)*p;b.y=bod-Math.sin(p*Math.PI)*250;if(p>=1){ev(W,'bums',{x:b.x,y:bod});if(w>=2)for(const r of [-1,1])W.drops.push({x:b.x+r*50,y:bod-10,vx:r*300,vy:0,g:0,welle:1});zu(++b.kette<(w>=4?2:1)?'warn':'ruhe');if(b.phase=='ruhe')b.kette=0;else b.angriff='sprung'}b.kette=b.kette||0}
- else if(b.phase=='rollen'){const v=330*Math.sqrt(wut);b.rx=b.rx||(b.zx<b.sx?-1:1);b.x+=b.rx*v*dt;b.dreh=(b.dreh||0)+b.rx*v*dt/55;if(b.x<2.4*K||b.x>19.6*K){b.x=Math.max(2.4*K,Math.min(19.6*K,b.x));b.rx=0;b.dreh=0;ev(W,'bums',{x:b.x,y:bod});zu('ruhe')}}
- else if(b.phase=='regen'){b.y+=(bod-150-b.y)*Math.min(1,dt*4);const n=4+Math.min(4,w);if(b.k<n&&b.t>.5+b.k*.32){b.k++;W.drops.push({x:Math.max(2*K,Math.min(20*K,h.x+((b.k*97)%7-3)*62)),y:20,vx:0,vy:40,g:430,regen:1})}if(b.t>1.2+n*.32)zu('ruhe')}
- else if(b.phase=='sturm'){const p=b.t/2.2;b.x=b.sx+(b.sx>11*K?-1:1)*Math.min(1,p)*13*K;b.y=bod-120-Math.sin(p*Math.PI*3)*70;if(b.k<3&&b.t>.4+b.k*.6){b.k++;W.drops.push({x:b.x,y:b.y,vx:0,vy:60})}if(p>=1)zu('ruhe')}
- else if(b.phase=='welle'){if(b.k<2+(w>4)&&b.t>.3+b.k*.75){b.k++;ev(W,'bums',{x:b.x,y:bod});const r=h.x<b.x?-1:1;W.drops.push({x:b.x+r*50,y:bod-10,vx:r*340,vy:0,g:0,welle:1})}if(b.t>2.6)zu('ruhe')}
- else if(b.phase=='muede'){b.y+=(bod-b.y)*Math.min(1,dt*6);const z=h.x<11*K?18.2*K:3.8*K;b.x+=Math.max(-420*dt,Math.min(420*dt,18.6*K-b.x));if(b.t>.8&&Math.abs(b.x-18.6*K)<4){Object.assign(s,{offen:false,aktiv:true,versuche:0,fehlt:[],antw:null,sperre:.2});W.drops=[];zu('frage');ev(W,'station',{s})}}
- else if(b.phase=='frage'){b.y=bod;if(s.offen){s.offen=false;s.aktiv=false;s.antw=null;b.hp--;b.treff=.8;ev(W,'bosstreffer',{x:b.x,y:b.y-60,hp:b.hp});if(b.hp<=0){zu('tot');ev(W,'bosstot',{x:b.x,y:b.y})}else zu('getroffen')}else if(s.verloren){s.verloren=false;s.aktiv=false;s.antw=null;ev(W,'bosslacht',{x:b.x,y:b.y});zu('ruhe')}}
- else if(b.phase=='getroffen'){b.x+=Math.sin(b.t*50)*2;if(b.t>1)zu('ruhe')}
- else if(b.phase=='tot'){if(b.t>2.6&&!W.fertig){W.fertig=true;ev(W,'ziel',{})}}
- for(const d of W.drops)if(d.welle&&(d.x<1.2*K||d.x>20.8*K))d.weg=true;
- if(['sprung','rollen','sturm','regen','ruhe','warn'].includes(b.phase)&&!(h.tot>0)&&stoert(h,{x:b.x,y:b.y,w:b.w*.72,h:b.h*.8})&&b.phase!='ruhe'){if(h.vy>60&&h.y<b.y-b.h*.45){h.vy=-700;h.sprung=1;ev(W,'boing',{x:h.x,y:h.y})}else autsch(W,b.x)}}
+  /* ---- Endgegner: greift an, wird müde, dann zählt die richtige Antwort ---- */
+  function boss(W, dt) {
+    const b = W.boss,
+      h = W.h,
+      s = W.stationen[0],
+      bod = BODEN * K,
+      w = W.welt,
+      wut = 1 + (b.max - b.hp) * 0.1 + w * 0.03 + (b.hp <= b.max / 2 ? 0.25 : 0);
+    b.t += dt;
+    if (b.treff > 0) b.treff -= dt;
+    const zu = p => {
+      b.phase = p;
+      b.t = 0;
+    };
+    if (b.phase != 'tot' && b.phase != 'frage') b.blick = h.x < b.x ? -1 : 1;
+    if (b.phase == 'intro') {
+      if (b.t > 1.6) zu('ruhe');
+    } else if (b.phase == 'ruhe') {
+      b.y += (bod - b.y) * Math.min(1, dt * 6);
+      if (b.t > 0.8 / wut) {
+        if (b.n >= (b.hp == b.max ? 1 : 2) + (b.hp <= b.max / 2 && w > 2 ? 1 : 0)) {
+          b.n = 0;
+          zu('muede');
+          ev(W, 'bossmuede', { x: b.x, y: b.y });
+        } else {
+          b.n++;
+          const mg = [
+            0,
+            ['sprung', 'rollen'],
+            ['regen', 'sprung'],
+            ['sturm', 'puste', 'sprung'],
+            ['ball', 'rollen', 'sprung'],
+            ['geysir', 'welle', 'sprung'],
+            ['zauber', 'geysir', 'rollen', 'sturm', 'ball'],
+          ][w];
+          b.nr = (b.nr ?? -1) + 1;
+          b.angriff = mg[b.nr % mg.length];
+          zu('warn');
+          ev(W, 'bosswarn', { x: b.x, y: b.y - b.h });
+        }
+      }
+    } else if (b.phase == 'warn') {
+      if (b.t > 0.6 / Math.sqrt(wut)) {
+        b.zx = h.x;
+        b.sx = b.x;
+        b.k = 0;
+        zu(b.angriff);
+      }
+    } else if (b.phase == 'sprung') {
+      const d = 0.95 / Math.sqrt(wut),
+        p = Math.min(1, b.t / d);
+      b.x = b.sx + (Math.max(2.5 * K, Math.min(19.5 * K, b.zx)) - b.sx) * p;
+      b.y = bod - Math.sin(p * Math.PI) * 250;
+      if (p >= 1) {
+        ev(W, 'bums', { x: b.x, y: bod });
+        if (w >= 2) for (const r of [-1, 1]) W.drops.push({ x: b.x + r * 50, y: bod - 10, vx: r * 300, vy: 0, g: 0, welle: 1 });
+        zu(++b.kette < (w >= 4 ? 2 : 1) ? 'warn' : 'ruhe');
+        if (b.phase == 'ruhe') b.kette = 0;
+        else b.angriff = 'sprung';
+      }
+      b.kette = b.kette || 0;
+    } else if (b.phase == 'rollen') {
+      const v = 330 * Math.sqrt(wut);
+      b.rx = b.rx || (b.zx < b.sx ? -1 : 1);
+      b.x += b.rx * v * dt;
+      b.dreh = (b.dreh || 0) + (b.rx * v * dt) / 55;
+      if (b.x < 2.4 * K || b.x > 19.6 * K) {
+        b.x = Math.max(2.4 * K, Math.min(19.6 * K, b.x));
+        b.rx = 0;
+        b.dreh = 0;
+        ev(W, 'bums', { x: b.x, y: bod });
+        zu('ruhe');
+      }
+    } else if (b.phase == 'regen') {
+      b.y += (bod - 150 - b.y) * Math.min(1, dt * 4);
+      const n = 4 + Math.min(4, w);
+      if (b.k < n && b.t > 0.5 + b.k * 0.32) {
+        b.k++;
+        W.drops.push({ x: Math.max(2 * K, Math.min(20 * K, h.x + (((b.k * 97) % 7) - 3) * 62)), y: 20, vx: 0, vy: 40, g: 430, regen: 1 });
+      }
+      if (b.t > 1.2 + n * 0.32) zu('ruhe');
+    } else if (b.phase == 'sturm') {
+      const p = b.t / 2.2;
+      b.x = b.sx + (b.sx > 11 * K ? -1 : 1) * Math.min(1, p) * 13 * K;
+      b.y = bod - 120 - Math.sin(p * Math.PI * 3) * 70;
+      if (b.k < 3 && b.t > 0.4 + b.k * 0.6) {
+        b.k++;
+        W.drops.push({ x: b.x, y: b.y, vx: 0, vy: 60 });
+      }
+      if (p >= 1) zu('ruhe');
+    } else if (b.phase == 'welle') {
+      if (b.k < 2 + (w > 4) && b.t > 0.3 + b.k * 0.75) {
+        b.k++;
+        ev(W, 'bums', { x: b.x, y: bod });
+        const r = h.x < b.x ? -1 : 1;
+        W.drops.push({ x: b.x + r * 50, y: bod - 10, vx: r * 340, vy: 0, g: 0, welle: 1 });
+      }
+      if (b.t > 2.6) zu('ruhe');
+    } else if (b.phase == 'puste') {
+      /* Gegenwind, dazu Tropfen */ b.y += (bod - 60 - b.y) * Math.min(1, dt * 4);
+      const ri = b.x > 11 * K ? -1 : 1;
+      if (!(h.tot > 0)) h.x = Math.max(1.4 * K, Math.min(20.6 * K, h.x + ri * 105 * dt));
+      W.wind = ri;
+      if (b.k < 4 && b.t > 0.4 + b.k * 0.5) {
+        b.k++;
+        W.drops.push({ x: b.x, y: b.y - 40, vx: ri * (230 + b.k * 50), vy: -250, g: 420 });
+      }
+      if (b.t > 2.7) {
+        W.wind = 0;
+        zu('ruhe');
+      }
+    } else if (b.phase == 'ball') {
+      /* hüpfende Schneebälle */ if (b.k < 2 + (b.hp <= b.max / 2) && b.t > 0.3 + b.k * 0.85) {
+        b.k++;
+        const r = h.x < b.x ? -1 : 1;
+        W.drops.push({ x: b.x + r * 50, y: bod - 60, vx: r * 235, vy: -260, g: 900, ball: 1 });
+        ev(W, 'schuss', { x: b.x, y: b.y - 60 });
+      }
+      if (b.t > 3) zu('ruhe');
+    } else if (b.phase == 'geysir') {
+      /* erst brodelt es, dann schießt Lava hoch */ if (b.k < 3 + (b.hp <= b.max / 2) && b.t > 0.2 + b.k * 0.7) {
+        b.k++;
+        (W.geysire = W.geysire || []).push({ x: Math.max(2 * K, Math.min(20 * K, h.x)), t: 0 });
+      }
+      if (b.t > 4) zu('ruhe');
+    } else if (b.phase == 'zauber') {
+      /* verschwindet und taucht woanders auf */ if (b.t < 0.4) b.weg = b.t / 0.4;
+      else if (!b.k) {
+        b.k = 1;
+        b.x = h.x < 11 * K ? 17 * K : 5 * K;
+        ev(W, 'plopp', { x: b.x, y: bod - 50 });
+        for (const r of [-1, 1]) W.drops.push({ x: b.x, y: bod - 90, vx: r * 200, vy: -380, g: 700 });
+      } else b.weg = Math.max(0, 1 - (b.t - 0.4) / 0.3);
+      if (b.t > 1.1) {
+        b.weg = 0;
+        zu('ruhe');
+      }
+    } else if (b.phase == 'muede') {
+      b.y += (bod - b.y) * Math.min(1, dt * 6);
+      const z = h.x < 11 * K ? 18.2 * K : 3.8 * K;
+      b.x += Math.max(-420 * dt, Math.min(420 * dt, 18.6 * K - b.x));
+      if (b.t > 0.8 && Math.abs(b.x - 18.6 * K) < 4) {
+        Object.assign(s, { offen: false, aktiv: true, versuche: 0, fehlt: [], antw: null, sperre: 0.2 });
+        W.drops = [];
+        W.geysire = [];
+        zu('frage');
+        ev(W, 'station', { s });
+      }
+    } else if (b.phase == 'frage') {
+      b.y = bod;
+      if (s.offen) {
+        s.offen = false;
+        s.aktiv = false;
+        s.antw = null;
+        b.hp--;
+        b.treff = 0.8;
+        ev(W, 'bosstreffer', { x: b.x, y: b.y - 60, hp: b.hp });
+        if (b.hp <= 0) {
+          zu('tot');
+          ev(W, 'bosstot', { x: b.x, y: b.y });
+        } else zu('getroffen');
+      } else if (s.verloren) {
+        s.verloren = false;
+        s.aktiv = false;
+        s.antw = null;
+        ev(W, 'bosslacht', { x: b.x, y: b.y });
+        zu('ruhe');
+      }
+    } else if (b.phase == 'getroffen') {
+      b.x += Math.sin(b.t * 50) * 2;
+      if (b.t > 1) zu('ruhe');
+    } else if (b.phase == 'tot') {
+      if (b.t > 2.6 && !W.fertig) {
+        W.fertig = true;
+        ev(W, 'ziel', {});
+      }
+    }
+    if (b.phase != 'zauber') b.weg = 0;
+    if (b.phase != 'puste') W.wind = 0;
+    if (W.geysire) {
+      for (const g of W.geysire) {
+        const v = g.t;
+        g.t += dt;
+        if (v < 0.9 && g.t >= 0.9) ev(W, 'bums', { x: g.x, y: bod });
+        if (g.t > 0.9 && g.t < 1.5 && Math.abs(h.x - g.x) < 30 && h.y > bod - 230) autsch(W, g.x);
+      }
+      W.geysire = W.geysire.filter(g => g.t < 1.7);
+    }
+    for (const d of W.drops) if (d.welle && (d.x < 1.2 * K || d.x > 20.8 * K)) d.weg = true;
+    if (
+      ['sprung', 'rollen', 'sturm', 'regen', 'ruhe', 'warn'].includes(b.phase) &&
+      !(h.tot > 0) &&
+      stoert(h, { x: b.x, y: b.y, w: b.w * 0.72, h: b.h * 0.8 }) &&
+      b.phase != 'ruhe'
+    ) {
+      if (h.vy > 60 && h.y < b.y - b.h * 0.45) {
+        h.vy = -700;
+        h.sprung = 1;
+        ev(W, 'boing', { x: h.x, y: h.y });
+      } else autsch(W, b.x);
+    }
+  }
 
-return {K,H,BODEN,BLOCKU,ABST,RAUM,level,arena,schritt,feld,richtig,falsch,kraefte,tile,FEST,heldNeu,teilBauen,neueWelt,flach,wuerfel,setz}
+  return {
+    samen,
+    stufe,
+    THEMA,
+    STRICH,
+    karteOrt,
+    UEB,
+    EIN,
+    spiegel,
+    nachladen,
+    K,
+    H,
+    BODEN,
+    BLOCKU,
+    ABST,
+    RAUM,
+    level,
+    arena,
+    schritt,
+    feld,
+    richtig,
+    falsch,
+    kraefte,
+    tile,
+    FEST,
+    heldNeu,
+    teilBauen,
+    neueWelt,
+    flach,
+    wuerfel,
+    setz,
+  };
 })();

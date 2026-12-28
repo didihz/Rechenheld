@@ -2,11 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fibo und der Fehlerteufel · Rechenheld</title>
 <meta name="claude:search" content="Mathe-Jump-'n'-Run für Klasse 5 bis 9: Der Fuchs Fibo läuft und springt durch sechs Heftwelten, löst Rechenstationen und besiegt den Fehlerteufel. Das Spiel erkennt den Lernstand, stuft Aufgaben hoch und zurück. Ein Plattformspiel, Hüpfspiel, Lernspiel.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fibo/fibo.css?v=1">
+<link rel="stylesheet" href="fibo/fibo.css?v=2">
 </head>
 <body>
 <div id="buehne">
@@ -18,20 +17,27 @@
   </div>
   <div id="weg" hidden><i></i><b></b></div>
   <section id="frage" hidden aria-live="polite"></section>
-  <div id="ansage"></div>
 </div>
 <div id="tasten" hidden>
-  <div class="lauf" id="lauf"><span data-r="l">◀</span><span data-r="r">▶</span></div>
+  <div class="lauf" id="lauf"><span>◀</span><span>▶</span></div>
   <div class="rechts"><button id="tOeffnen" hidden>Öffnen</button><button id="tStoss" hidden>Stoß</button><button id="tSprung">Sprung</button></div>
 </div>
 <div id="ueber"></div>
+<div id="rechner" hidden></div>
+<div id="ansage" aria-live="polite"></div>
+<div id="nachricht" aria-live="polite"></div>
 <script src="qr-share.js?v=20261221"></script>
 <script src="lib/aufgaben.js?v=20261228"></script>
-<script src="fibo/lernen.js?v=1"></script>
-<script src="fibo/weg.js?v=1"></script>
-<script src="fibo/welt.js?v=1"></script>
-<script src="fibo/grafik.js?v=1"></script>
-<script src="fibo/ton.js?v=1"></script>
-<script src="fibo/spiel.js?v=1"></script>
+<script src="fibo/lernen.js?v=2"></script>
+<script src="fibo/weg.js?v=2"></script>
+<script src="fibo/welt.js?v=2"></script>
+<script src="fibo/grafik.js?v=2"></script>
+<script src="fibo/ton.js?v=2"></script>
+<script src="fibo/texte.js?v=2"></script>
+<script src="fibo/stand.js?v=2"></script>
+<script src="fibo/spiel.js?v=2"></script>
+<script src="fibo/blitz.js?v=2"></script>
+<script src="fibo/seiten.js?v=2"></script>
+<script>FIBO.los();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(FIBO.kulisseNeu);</script>
 </body>
 </html>
