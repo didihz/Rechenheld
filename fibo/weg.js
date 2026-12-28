@@ -1,0 +1,203 @@
+/* Fibo – Lösungswege: zu jeder Aufgabe aus lib/aufgaben.js kurze Schritte und, wo es hilft, ein Bild.
+   schritte(id,t) → Liste kurzer Zeilen; die letzte enthält das Ergebnis. */
+window.FiboWeg=(()=>{
+const {T,f,F,rd,gcd,lcm,fm}=RHA;
+const z=s=>+String(s).replace(/[−–]/g,'-').replace(/ /g,'').replace(',','.');
+const n=x=>f(x,5),kl=x=>x<0?`(${n(x)})`:n(x);
+const NUM='(\\(?[−-]?[\\d]+(?:,\\d+)?\\)?)',zz=s=>z(String(s).replace(/[()]/g,''));
+function text(q){return q.replace(/<svg.*?<\/svg>/gs,' ').replace(/= -(\d)/g,'= −$1').replace(/<span class="box"><\/span>/g,'□').replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,'[$1/$2]').replace(/<small>.*?<\/small>/g,'').replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()}
+const svgT=q=>[...q.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m=>m[1]);
+const erg=s=>`<b>${s}</b>`;
+
+/* Rechnung a op b in kleine Schritte zerlegen */
+function rechne(a,op,b){
+ if(op=='+'||op=='−'){const s=op=='+'?1:-1,r=rd(a+s*b,5);
+  if(a<0||b<0||r<0){
+   if(b<0)return [`${op=='+'?'+ (−)':'− (−)'} wird zu ${op=='+'?'−':'+'}`,`${n(a)} ${op=='+'?'−':'+'} ${n(-b)} = ${erg(n(r))}`];
+   return [`Starte bei ${n(a)}. Geh ${n(b)} Schritte nach ${s>0?'rechts':'links'}.`,`${n(a)} ${op} ${n(b)} = ${erg(n(r))}`]}
+  if(Number.isInteger(a)&&Number.isInteger(b)&&b>9){const t=[],h=Math.floor(b/100)*100,ze=Math.floor(b%100/10)*10,e=b%10;let c=a;for(const x of [h,ze,e])if(x){t.push(`${n(c)} ${op} ${x} = ${n(c+s*x)}`);c+=s*x}t[t.length-1]=t[t.length-1].replace(/= (.*)$/,(m,x)=>`= ${erg(x)}`);return [`Zerlege ${b}: erst die großen Teile.`,...t]}
+  if(!Number.isInteger(a)||!Number.isInteger(b)){const k=Math.max(...[a,b].map(x=>(String(x).split('.')[1]||'').length)),g=x=>x.toFixed(k).replace('.',',');return [`Komma unter Komma: ${g(a)} ${op} ${g(b)}`,`= ${erg(n(r))}`]}
+  if(s>0){const ze=Math.ceil((a+.1)/10)*10,d=ze-a;return d<b?[`Erst bis zum Zehner: ${a} + ${d} = ${ze}`,`${ze} + ${b-d} = ${erg(n(r))}`]:[`Starte bei ${n(a)} und zähl ${n(b)} weiter.`,`${n(a)} + ${n(b)} = ${erg(n(r))}`]}
+  const ze=Math.floor(a/10)*10,d=a-ze;return d&&d<b&&ze?[`Erst bis zum Zehner: ${a} − ${d} = ${ze}`,`${ze} − ${b-d} = ${erg(n(r))}`]:[`Starte bei ${n(a)} und geh ${n(b)} zurück.`,`${n(a)} − ${n(b)} = ${erg(n(r))}`]}
+ if(op=='·'){const r=rd(a*b,5);
+  if(a<0||b<0)return [a<0&&b<0?'Minus mal Minus ist Plus.':'Minus mal Plus ist Minus.',`${n(Math.abs(a))} · ${n(Math.abs(b))} = ${n(Math.abs(r))} → ${erg(n(r))}`];
+  if([10,100,1000].includes(b))return [`Mal ${b}: Komma ${String(b).length-1} Stelle${b>10?'n':''} nach rechts.`,`${n(a)} → ${erg(n(r))}`];
+  if(!Number.isInteger(a)||!Number.isInteger(b)){const k=x=>(String(x).split('.')[1]||'').length,A=Math.round(a*10**k(a)),Bb=Math.round(b*10**k(b)),s=k(a)+k(b);return [`Rechne ohne Komma: ${A} · ${Bb} = ${A*Bb}`,`${s} Stelle${s>1?'n':''} nach dem Komma → ${erg(n(r))}`]}
+  if(a>10||b>10){let [g,k]=a>b||b<=10?[a,b]:[b,a];if(b>10&&a>10){g=b;k=a}const t=Math.floor(g/10)*10,e=g%10;return e?[`Zerlege: ${g} = ${t} + ${e}`,`${t} · ${k} = ${t*k} und ${e} · ${k} = ${e*k}`,`${t*k} + ${e*k} = ${erg(n(r))}`]:[`${g/10} · ${k} = ${g/10*k}, dann mal 10 → ${erg(n(r))}`]}
+  return a==1||b==1?[`Mal 1 ändert nichts: ${erg(n(r))}`]:[b>2?`${a} · ${b-1} = ${a*(b-1)}, dann noch ${a} dazu.`:`${a} · 2 heißt: verdoppeln.`,`${a} · ${b} = ${erg(n(r))}`]}
+ const r=rd(a/b,5);
+ if(a<0||b<0)return [(a<0)!=(b<0)?'Verschiedene Vorzeichen: Ergebnis ist negativ.':'Gleiche Vorzeichen: Ergebnis ist positiv.',`${n(Math.abs(a))} : ${n(Math.abs(b))} = ${n(Math.abs(r))} → ${erg(n(r))}`];
+ if([10,100,1000].includes(b)&&!Number.isInteger(a))return [`Durch ${b}: Komma ${String(b).length-1} Stelle${b>10?'n':''} nach links.`,`${n(a)} → ${erg(n(r))}`];
+ if(Number.isInteger(a)&&r>10&&Number.isInteger(r)){const g=Math.floor(r/10)*10*b;return g==a?[`${b} · ${r} = ${a}`,`Also ${a} : ${b} = ${erg(n(r))}`]:[`Zerlege: ${a} = ${g} + ${a-g}`,`${g} : ${b} = ${g/b} und ${a-g} : ${b} = ${(a-g)/b}`,`${g/b} + ${(a-g)/b} = ${erg(n(r))}`]}
+ return [`Frag umgekehrt: ${n(b)} · ? = ${n(a)}`,`${n(b)} · ${n(r)} = ${n(a)} → ${erg(n(r))}`]}
+
+/* Platzhalter □ über die Umkehrung */
+function luecke(q){let m;
+ if(m=q.match(new RegExp(`^□ ([+·−:]) ${NUM} = ${NUM}$`))){const b=zz(m[2]),c=zz(m[3]),u={'+':'−','−':'+','·':':',':':'·'}[m[1]];return [`Rechne rückwärts: ${n(c)} ${u} ${kl(b)}`,...rechne(c,u,b).slice(-1)]}
+ if(m=q.match(new RegExp(`^${NUM} ([+·−:]) □ = ${NUM}$`))){const a=zz(m[1]),c=zz(m[3]);
+  if(m[2]=='+')return [`Was fehlt von ${n(a)} bis ${n(c)}?`,...rechne(c,'−',a).slice(-1)];
+  if(m[2]=='−')return [`Wie weit ist es von ${n(c)} bis ${n(a)}?`,...rechne(a,'−',c).slice(-1)];
+  if(m[2]=='·')return [`Teile: ${n(c)} : ${kl(a)}`,...rechne(c,':',a).slice(-1)];
+  return [`Teile: ${n(a)} : ${kl(c)}`,...rechne(a,':',c).slice(-1)]}
+ return null}
+const br=s=>s.split('/').map(z);
+const EIN={'m>cm':100,'kg>g':1000,'h>min':60,'€>ct':100,'km>m':1000,'cm>mm':10,'t>kg':1000};
+const W={
+nat(q,t){let m;
+ if(m=q.match(/^Runde (\d+) auf (\w+)\./)){const p={Zehner:10,Hunderter:100,Tausender:1000}[m[2]],x=+m[1],d=Math.floor(x%p/(p/10));return [`Schau rechts daneben: Dort steht die ${d}.`,`${d} ist ${d<5?'kleiner als 5: abrunden':'5 oder mehr: aufrunden'} → ${erg(t.ah)}`]}
+ if(m=q.match(/^(\d+) \+ □ · (\d+) = (\d+)$/)){const r=m[3]-m[1];return [`Nimm zuerst ${m[1]} weg: ${m[3]} − ${m[1]} = ${r}`,`${r} : ${m[2]} = ${erg(t.ah)}`]}
+ if(m=q.match(/^(\d+) \+ (\d+) · (\d+) =/))return ['Punkt vor Strich!',`Zuerst ${m[2]} · ${m[3]} = ${m[2]*m[3]}`,`Dann ${m[1]} + ${m[2]*m[3]} = ${erg(t.ah)}`];
+ if(m=q.match(/^\((\d+) − (\d+)\) · (\d+) =/))return ['Die Klammer zuerst!',`${m[1]} − ${m[2]} = ${m[1]-m[2]}`,`${m[1]-m[2]} · ${m[3]} = ${erg(t.ah)}`]},
+gro(q,t){let m;
+ if(m=q.match(/^□ h (\d+) min = (\d+) min/))return [`Nimm die ${m[1]} min weg: ${m[2]-m[1]} min`,`60 min = 1 h → ${m[2]-m[1]} : 60 = ${erg(t.ah)}`];
+ if(m=q.match(/^(\d+) h (\d+) min = □ min/))return [`1 h = 60 min → ${m[1]} · 60 = ${m[1]*60} min`,`${m[1]*60} + ${m[2]} = ${erg(t.ah)}`];
+ if((m=q.match(/^([\d,]+) (\S+) = □ (\S+)$/))||(m=q.match(/^□ (\S+) = ([\d,]+) (\S+)$/))){let x,a,b;if(q[0]=='□'){[,b,x,a]=m}else [,x,a,b]=m;x=z(x);const k=EIN[a+'>'+b];if(k)return [`1 ${a} = ${k} ${b}. Kleinere Einheit: mal ${k}.`,`${n(x)} · ${k} = ${erg(t.ah)}`];const u=EIN[b+'>'+a];if(u)return [`${u} ${a} = 1 ${b}. Größere Einheit: geteilt durch ${u}.`,`${n(x)} : ${u} = ${erg(t.ah)}`]}
+ if(m=q.match(/wiegt ([\d,]+) kg.*wiegen (\d+) Pakete/))return [`${m[1]} kg = ${n(z(m[1])*1000)} g`,`${n(z(m[1])*1000)} · ${m[2]} = ${erg(t.ah)}`];
+ if(m=q.match(/beginnt um (\d+):(\d+) Uhr und dauert (\d+) min/)){const d=+m[3],h=Math.floor(d/60),r=d%60;return [`1 h = 60 min → ${d} min = ${h} h ${r} min`,`${m[1]}:${m[2]} + ${h} h = ${+m[1]+h}:${m[2]}`,`Dann noch ${r} min → ${erg(t.ah)}`]}},
+bru(q,t){let m;
+ if(m=q.match(/^\[(\d+)\/(\d+)\] von (\d+) =/)){const e=m[3]/m[2];return m[1]==1?[`Teile ${m[3]} in ${m[2]} gleiche Teile.`,`${m[3]} : ${m[2]} = ${erg(t.ah)}`]:[`Ein Teil: ${m[3]} : ${m[2]} = ${e}`,`${m[1]} Teile: ${m[1]} · ${e} = ${erg(t.ah)}`]}
+ if(m=q.match(/^\[(\d+)\/(\d+)\] = \[(\d+)\/□\]/))return [`Von ${m[1]} zu ${m[3]}: mal ${m[3]/m[1]}`,`Unten genauso: ${m[2]} · ${m[3]/m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/^\[(\d+)\/(\d+)\] = \[□\/(\d+)\]/))return [`Von ${m[2]} zu ${m[3]}: mal ${m[3]/m[2]}`,`Oben genauso: ${m[1]} · ${m[3]/m[2]} = ${erg(t.ah)}`];
+ if(m=q.match(/^Kürze vollständig: \[(\d+)\/(\d+)\]/)){const g=gcd(+m[1],+m[2]);return [`Beide Zahlen sind durch ${g} teilbar.`,`${F(m[1]+' : '+g,m[2]+' : '+g)} = ${erg(t.ah)}`]}
+ if(m=q.match(/^\[(\d+)\/(\d+)\] · (\d+) =/)){const r=F(m[1]*m[3],m[2]);return [`Nur der Zähler wird mal ${m[3]} genommen.`,`${F(m[1]+' · '+m[3],m[2])} = ${r}${r==t.ah?'':' = '+erg(t.ah)}`]}
+ if(m=q.match(/^\[(\d+)\/(\d+)\] ([+−]) \[(\d+)\/(\d+)\] =/)){const [a,b,c,d]=[m[1],m[2],m[4],m[5]].map(Number),s=m[3]=='+'?1:-1,k=lcm(b,d),A=a*k/b,C=c*k/d,r=F(A+s*C,k);
+  return b==d?['Gleiche Nenner: nur die Zähler zusammenrechnen.',`${F(a+' '+m[3]+' '+c,b)} = ${r}${r==t.ah?'':' = '+erg(t.ah)}`]:[`Gleicher Nenner für ${b} und ${d}: ${k}`,`${F(A,k)} ${m[3]} ${F(C,k)}`,`= ${r}${r==t.ah?'':' = '+erg(t.ah)}`]}},
+dez(q,t){let m;
+ if(m=q.match(/^\[(\d+)\/(\d+)\] als Dezimalzahl/)){const h=10%m[2]==0?10:100;return [`Erweitere auf ${h==10?'Zehntel':'Hundertstel'}: ${F(m[1],m[2])} = ${F(m[1]*h/m[2],h)}`,`= ${erg(t.ah)}`]}
+ if(m=q.match(/^Runde (\S+) auf Zehntel/)){const d=(m[1].split(',')[1]||'').padEnd(2,'0')[1];return [`Schau auf die 2. Stelle nach dem Komma: ${d}`,`${d<5?'kleiner als 5: abrunden':'5 oder mehr: aufrunden'} → ${erg(t.ah)}`]}
+ if(m=q.match(/^(\S+) als Bruch/)){const k=m[1].split(',')[1].length,h=10**k,a=+m[1].split(',')[1],g=gcd(a,h);return [`${k} Stelle${k>1?'n':''} nach dem Komma: ${F(a,h)}`,`Kürze durch ${g} → ${erg(t.ah)}`]}},
+tei(q,t){let m;
+ if(m=q.match(/^Ist (\d+) durch (\d+) teilbar/)){const x=m[1],d=+m[2],e=+x.at(-1),s=[...x].reduce((a,c)=>a+ +c,0);return d==3?[`Quersumme: ${[...x].join(' + ')} = ${s}`,`${s} ist ${s%3?'nicht ':''}durch 3 teilbar → ${erg(t.ah)}`]:[`Schau auf die letzte Ziffer: ${e}`,`Durch ${d} geht es nur bei ${{2:'0, 2, 4, 6, 8',5:'0 oder 5',10:'0'}[d]} → ${erg(t.ah)}`]}
+ if(m=q.match(/^Das (\d+)\. Vielfache von (\d+)/))return [`${m[1]}. Vielfaches heißt: ${m[1]} mal ${m[2]}`,`${m[1]} · ${m[2]} = ${erg(t.ah)}`];
+ const tl=x=>{const r=[];for(let i=1;i<=x;i++)if(x%i==0)r.push(i);return r};
+ if(m=q.match(/^ggT\((\d+); (\d+)\)/)){const g=t.chk.v,r=x=>{const l=tl(x);return (l.length>8?'… '+l.slice(-7).join(', '):l.join(', ')).replace(new RegExp(`(^|\\s)${g}(?=,|$)`),`$1<u>${g}</u>`)};return [`Teiler von ${m[1]}: ${r(+m[1])}`,`Teiler von ${m[2]}: ${r(+m[2])}`,`Größter gemeinsamer: ${erg(t.ah)}`]}
+ const vf=(a,k)=>{const l=[];for(let x=a;x<=k;x+=a)l.push(x);return (l.length>6?'… '+l.slice(-5).join(', '):l.join(', '))};
+ if(m=q.match(/^kgV\((\d+); (\d+)\)/))return [`Reihe von ${m[1]}: ${vf(+m[1],t.chk.v)}`,`Reihe von ${m[2]}: ${vf(+m[2],t.chk.v)}`,`Erste gemeinsame Zahl: ${erg(t.ah)}`];
+ if(m=q.match(/alle (\d+) min, Bus B alle (\d+) min/))return [`Gesucht ist das kgV von ${m[1]} und ${m[2]}.`,`${m[1]}er-Reihe: ${vf(+m[1],t.chk.v)} · ${m[2]}er-Reihe: ${vf(+m[2],t.chk.v)}`,`Erstes Treffen nach ${erg(t.ah)}`];
+ if(m=q.match(/^Ist (\d+) eine Primzahl/)){const l=tl(+m[1]);return ['Primzahl: nur durch 1 und sich selbst teilbar.',l.length==2?`Durch 2, 3, 5 und 7 geht ${m[1]} nicht → ${erg('ja')}`:`${m[1]} = ${l[1]} · ${m[1]/l[1]} → ${erg('nein')}`]}},
+fla(q,t){let m;const s=svgT(t.q).map(x=>z(x.replace(/[^\d,]/g,'')));
+ if(m=q.match(/^A = (\d+) cm². Wie lang ist b/))return [`A = a · b, also b = A : a`,`${m[1]} : ${s[0]} = ${erg(t.ah)}`];
+ if(/^Quadrat/.test(q))return ['A = Seite · Seite',`${s[0]} · ${s[0]} = ${erg(t.ah)}`];
+ if(/^Berechne den Flächeninhalt A/.test(q))return ['Fläche = Kästchen innen: a · b',`${s[0]} · ${s[1]} = ${erg(t.ah)}`];
+ if(/^Berechne den Umfang u/.test(q))return ['Umfang = einmal außen herum',`${s[0]} + ${s[1]} + ${s[0]} + ${s[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/a = (\d+) cm, b = (\d+) cm, c = (\d+) cm/))return ['V = a · b · c',`${m[1]} · ${m[2]} = ${m[1]*m[2]}`,`${m[1]*m[2]} · ${m[3]} = ${erg(t.ah)}`];
+ if(m=q.match(/u = (\d+) cm, a = (\d+) cm/))return [`Halber Umfang: a + b = ${m[1]} : 2 = ${m[1]/2}`,`b = ${m[1]/2} − ${m[2]} = ${erg(t.ah)}`];
+ if(/^Berechne den Flächeninhalt der Figur/.test(q)){const [w,h,o,r]=s;return ['Ergänze zum großen Rechteck.',`Groß: ${w} · ${h} = ${w*h}, Ecke: ${w-o} · ${h-r} = ${(w-o)*(h-r)}`,`${w*h} − ${(w-o)*(h-r)} = ${erg(t.ah)}`]}
+ if(m=q.match(/ist (\d+) cm lang, (\d+) cm breit und (\d+) cm/))return [`V = ${m[1]} · ${m[2]} · ${m[3]} = ${m[1]*m[2]*m[3]} cm³`,`1000 cm³ = 1 Liter → ${erg(t.ah)}`];
+ if(m=q.match(/ist ([\d,]+) m lang und (\d+) m breit/))return ['Bodenfläche = Länge · Breite',`${m[1]} · ${m[2]} = ${erg(t.ah)}`]},
+rat(q,t){let m;
+ if(m=q.match(/Morgens: (\S+) °C.*?(\d+) Grad/))return [`Starte bei ${m[1]}. Geh ${m[2]} nach oben.`,`${m[1]} + ${m[2]} = ${erg(t.ah)}`];
+ if(m=q.match(/Kontostand: (\S+) €. Es werden (\d+) €/))return [`Starte bei ${m[1]}. Es kommen ${m[2]} dazu.`,`${m[1]} + ${m[2]} = ${erg(t.ah)}`]},
+dre(q,t){let m;
+ if(m=q.match(/^Für (\d+) € bekommt man (\d+) (.+?)\. .* für (\d+) €/)){const p=m[1]/m[2];return [`1 Stück kostet ${m[1]} : ${m[2]} = ${p} €`,`${m[4]} : ${p} = ${erg(t.ah)} Stück`]}
+ if(m=q.match(/^(\d+) (.+?) kosten (\d+) €. Wie viel kosten (\d+)/)){const p=m[3]/m[1];return [`Erst auf 1: ${m[3]} : ${m[1]} = ${p} €`,`Dann mal ${m[4]}: ${p} · ${m[4]} = ${erg(t.ah)}`]}
+ if(m=q.match(/(\d+) kg Äpfel kosten ([\d,]+) €. Wie viel kosten (\d+) kg/)){const p=rd(z(m[2])/m[1],3);return [`1 kg: ${m[2]} : ${m[1]} = ${fm(p)} €`,`${fm(p)} · ${m[3]} = ${erg(t.ah)}`]}
+ if(m=q.match(/auf (\d+) km (\d+) l Benzin. Wie viel auf (\d+) km/)){const c=m[2]/m[1]*100;return [`Auf 100 km: ${m[2]} : ${m[1]/100} = ${n(c)} l`,`${n(c)} · ${n(m[3]/100)} = ${erg(t.ah)}`]}
+ const a=(q.match(/\d+/g)||[]).map(Number);if(a.length==3){const [w1,x,w2]=a,e=/Pumpen/.test(q)?'Pumpe':/Pferde/.test(q)?'Pferd':'Arbeiter';return [`1 ${e} allein: ${w1} · ${x} = ${w1*x} ${t.unit}`,`Auf ${w2} verteilt: ${w1*x} : ${w2} = ${erg(t.ah)}`]}},
+pro(q,t){let m;
+ if(m=q.match(/^(\d+) % von □ € = ([\d,]+) €/)){const k=100/m[1];return Number.isInteger(k)?[`${m[1]} % passen ${k}-mal in 100 %.`,`${m[2]} · ${k} = ${erg(t.ah)}`]:null}
+ if(m=q.match(/^(\d+) % von (\d+) € =/)){const p=+m[1],G=+m[2],k={10:'durch 10',50:'die Hälfte',25:'ein Viertel (durch 4)',100:'alles',20:'ein Fünftel (durch 5)'}[p];return k?[`${p} % ist ${k}.`,`${p} % von ${G} = ${erg(t.ah)}`]:[`1 %: ${G} : 100 = ${n(G/100)} €`,`${p} %: ${n(G/100)} · ${p} = ${erg(t.ah)}`]}
+ if(m=q.match(/^\[(\d+)\/(\d+)\] = □ %/))return [`100 % : ${m[2]} = ${100/m[2]} %`,`mal ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/^([\d,]+) € von (\d+) € sind □ %/))return ['Teil durch Ganzes, dann mal 100',`${m[1]} : ${m[2]} = ${n(z(m[1])/m[2])}`,`${n(z(m[1])/m[2])} · 100 = ${erg(t.ah)}`];
+ if((m=q.match(/^(\d+) % sind ([\d,]+) €/))||(m=q.match(/(\d+) % einer Radtour sind ([\d,]+) km/))){const w=z(m[2]),e=rd(w/m[1],5);return [`1 %: ${m[2]} : ${m[1]} = ${n(e)}`,`100 %: ${n(e)} · 100 = ${erg(t.ah)}`]}
+ if(m=q.match(/kostet (\d+) €. Im Sale gibt es (\d+) % Rabatt/)){const r=rd(m[1]*m[2]/100,2);return [`Rabatt: ${m[2]} % von ${m[1]} € = ${n(r)} €`,`${m[1]} − ${n(r)} = ${erg(t.ah)}`]}
+ if(m=q.match(/ohne MwSt. (\d+) €/))return [`19 % von ${m[1]} € = ${fm(m[1]*.19)} €`,`${m[1]} + ${fm(m[1]*.19)} = ${erg(t.ah)}`];
+ if(m=q.match(/legst (\d+) € .*Zinssatz: (\d+) %/))return [`1 % von ${m[1]} € = ${m[1]/100} €`,`mal ${m[2]} = ${erg(t.ah)}`]},
+dat(q,t){let m;const c=[...t.q.matchAll(/class="chip">([^<]*)</g)].map(x=>z(x[1])),s=[...c].sort((a,b)=>a-b),su=c.reduce((a,x)=>a+x,0);
+ if(/Spannweite/.test(q))return [`Größter Wert ${Math.max(...c)}, kleinster Wert ${Math.min(...c)}`,`${Math.max(...c)} − ${Math.min(...c)} = ${erg(t.ah)}`];
+ if(/Median/.test(q)){const k=s.length;return k%2?[`Sortiere: ${s.join(', ')}`,`In der Mitte steht ${erg(t.ah)}`]:[`Sortiere: ${s.join(', ')}`,`Mitte: zwischen ${s[k/2-1]} und ${s[k/2]} → ${erg(t.ah)}`]}
+ if(/Mittelwert =$/.test(q))return [`Alles zusammen: ${su}`,`${su} : ${c.length} = ${erg(t.ah)}`];
+ if((m=q.match(/^Mittelwert von 4 Zahlen ist (\d+). Drei Zahlen sind (.*?)\. Die/))||(m=q.match(/^Der Mittelwert von 4 Zahlen ist (\d+). Drei davon sind (.*?)\. Wie/))){const l=m[2].split(', ').map(z),r=l.reduce((a,x)=>a+x,0);return [`Alle 4 zusammen: 4 · ${m[1]} = ${4*m[1]}`,`Die drei zusammen: ${r}`,`${4*m[1]} − ${r} = ${erg(t.ah)}`]}
+ if(m=q.match(/Wahrscheinlichkeit für (.*)\?/)){const l={'eine 6':'6','eine gerade Zahl':'2, 4, 6','eine Zahl größer als 4':'5, 6','eine 1 oder 2':'1, 2','eine ungerade Zahl':'1, 3, 5'}[m[1]],g=l.split(',').length;return [`Es passen: ${l}. Das sind ${g} von 6.`,`P = ${F(g,6)}${g>1?' = '+erg(t.ah):''}`]}
+ if(m=q.match(/(\d+) rote, (\d+) blaue, (\d+) grüne/)){const g=+m[1]+ +m[2]+ +m[3];return [`Alle Kugeln: ${m[1]} + ${m[2]} + ${m[3]} = ${g}`,`Rot: ${m[1]} von ${g} → ${erg(t.ah)}`]}},
+dri(q,t){let m;const w=svgT(t.q).filter(x=>/°$/.test(x)).map(z2=>+z2.replace(/\D/g,''));
+ if(m=q.match(/Basiswinkel je (\d+)°/))return [`Alle Winkel zusammen: 180°`,`180 − ${m[1]} − ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/Spitzenwinkel (\d+)°/))return [`180 − ${m[1]} = ${180-m[1]} bleiben übrig.`,`Auf zwei gleiche Winkel: ${180-m[1]} : 2 = ${erg(t.ah)}`];
+ if(/^Rechtwinkliges/.test(q))return ['Alle Winkel zusammen: 180°',`180 − 90 − ${w[1]} = ${erg(t.ah)}`];
+ if(/^Berechne [αγ]/.test(q))return ['Alle Winkel zusammen: 180°',`180 − ${w[0]} − ${w[1]} = ${erg(t.ah)}`];
+ if(/^Berechne den Flächeninhalt A/.test(q)){const s=svgT(t.q).map(x=>+x.replace(/\D/g,''));return ['Das Dreieck ist ein halbes Rechteck: A = g · h : 2',`${s[0]} · ${s[1]} = ${s[0]*s[1]}, die Hälfte: ${erg(t.ah)}`]}
+ if(m=q.match(/A = (\d+) cm² und g = (\d+) cm/))return [`Verdopple zum Rechteck: 2 · ${m[1]} = ${2*m[1]}`,`${2*m[1]} : ${m[2]} = ${erg(t.ah)}`]},
+ter(q,t){let m;
+ if(m=q.match(/^Für welches x gilt (\d+)x \+ (\d+) = (\d+)/))return [`− ${m[2]}: ${m[1]}x = ${m[3]-m[2]}`,`: ${m[1]} → x = ${erg(t.ah)}`];
+ if(m=q.match(/^Berechne (\d+)x ([+−]) (\d+) für x = (\S+)\.$/)){const x=z(m[4]),p=m[1]*x;return [`Setze ${n(x)} für x ein: ${m[1]} · ${kl(x)} = ${n(p)}`,`${n(p)} ${m[2]} ${m[3]} = ${erg(t.ah)}`]}
+ if(m=q.match(/^Fasse zusammen: (\d+)(\w) \+ (\d+)\w =/))return [`Zähle die ${m[2]}: ${m[1]} + ${m[3]}`,`= ${erg(t.ah)}`];
+ if(m=q.match(/^Fasse zusammen: (\d+)(\w) − (\d+)\w \+ (\d+)\w =/))return [`Zähle die ${m[2]}: ${m[1]} − ${m[3]} + ${m[4]} = ${m[1]-m[3]+ +m[4]}`,`→ ${erg(t.ah)}`];
+ if(m=q.match(/^Fasse zusammen: (\d+)(\w) \+ (\d+) \+ (\d+)\w − (\d+) =/))return [`Alle mit ${m[2]}: ${+m[1]+ +m[4]}${m[2]}`,`Alle ohne: ${m[3]} − ${m[5]} = ${m[3]-m[5]}`,`Zusammen: ${erg(t.ah)}`];
+ if(m=q.match(/^Löse die Klammer auf: (−?\d+)\((\w) ([+−]) (\d+)\)/))return [`${m[1]} trifft beide Teile in der Klammer.`,`${m[1]} · ${m[2]} und ${m[1]} · ${m[3]=='−'?'(−'+m[4]+')':m[4]}`,`= ${erg(t.ah)}`];
+ if(m=q.match(/^Vereinfache: (\d+)\((\w) \+ (\d+)\) \+ (\d+)\w/))return [`Klammer auflösen: ${m[1]}${m[2]} + ${m[1]*m[3]} + ${m[4]}${m[2]}`,`${m[2]} zusammenzählen: ${erg(t.ah)}`]},
+gle(q,t){let m;q=q.replace(/ → x =$/,'').trim();
+ if(m=q.match(/^x \+ (\d+) = (\d+)$/))return [`Auf beiden Seiten − ${m[1]}`,`x = ${m[2]} − ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/^x − (\d+) = (\d+)$/))return [`Auf beiden Seiten + ${m[1]}`,`x = ${m[2]} + ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/^(\d+)x = (\d+)$/))return [`Auf beiden Seiten : ${m[1]}`,`x = ${m[2]} : ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/^(\d+)x ([+−]) (\d+) = (−?\d+)$/)){const r=m[2]=='+'?z(m[4])-m[3]:z(m[4])+ +m[3];return [`${m[2]=='+'?'−':'+'} ${m[3]} auf beiden Seiten: ${m[1]}x = ${n(r)}`,`: ${m[1]} → x = ${erg(t.ah)}`]}
+ if(m=q.match(/^(\d+)\(x \+ (\d+)\) = (\S+)$/)){const r=z(m[3])/m[1];return [`: ${m[1]} auf beiden Seiten: x + ${m[2]} = ${n(r)}`,`− ${m[2]} → x = ${erg(t.ah)}`]}
+ if(m=q.match(/^(\d+)x(?: ([+−]) (\d+))? = (\d+)x(?: ([+−]) (\d+))?$/)){const b=(m[2]=='−'?-1:1)*(m[3]||0),d=(m[5]=='−'?-1:1)*(m[6]||0),k=m[1]-m[4];return [`− ${m[4]}x: ${k==1?'':k}x${b?(b<0?' − ':' + ')+Math.abs(b):''} = ${n(d)}`,...(b?[`${b<0?'+':'−'} ${Math.abs(b)}: ${k==1?'':k}x = ${n(d-b)}`]:[]),k==1?`x = ${erg(t.ah)}`:`: ${k} → x = ${erg(t.ah)}`]}},
+zin(q,t){let m;
+ if(m=q.match(/(\d+) € liegen 1 Jahr lang zu (\d+) %/))return [`Zinsen: 1 % ist ${m[1]/100} €, mal ${m[2]} = ${m[1]*m[2]/100} €`,`${m[1]} + ${m[1]*m[2]/100} = ${erg(t.ah)}`];
+ if(m=q.match(/(\d+) € werden 1 Jahr lang zu (\d+) %/))return [`1 % von ${m[1]} € = ${m[1]/100} €`,`mal ${m[2]} = ${erg(t.ah)}`];
+ if(m=q.match(/^Für (\d+) € gibt es nach 1 Jahr (\d+) €/))return [`1 % von ${m[1]} € = ${m[1]/100} €`,`${m[2]} : ${m[1]/100} = ${erg(t.ah)}`];
+ if(m=q.match(/^Bei (\d+) % Zinsen gibt es nach 1 Jahr (\d+) €/))return [`1 % sind ${m[2]} : ${m[1]} = ${m[2]/m[1]} €`,`100 % sind ${erg(t.ah)}`];
+ if(m=q.match(/(\d+) € zu ([\d,]+) % für (\d+) Monate/)){const j=rd(m[1]*z(m[2])/100,2);return [`Ganzes Jahr: ${m[2]} % von ${m[1]} € = ${n(j)} €`,`${m[3]} von 12 Monaten: ${n(j)} · ${m[3]} : 12 = ${erg(t.ah)}`]}},
+lin(q,t){let m;const gl=/y = (−?\d*)x(?: ([+−]) (\d+))?/,lies=()=>{const g=q.match(gl);return g?{m:g[1]==''?1:g[1]=='−'?-1:z(g[1]),n:(g[2]=='−'?-1:1)*(g[3]||0)}:null};
+ if(/^Wie groß ist n/.test(q))return ['y = m · x + n: n steht ohne x.',`n = ${erg(t.ah)}`];
+ if(/^Wie groß ist die Steigung/.test(q))return ['y = m · x + n: m steht vor dem x.',`m = ${erg(t.ah)}`];
+ if(m=q.match(/P\((\S+)\|(\S+)\) und Q\((\S+)\|(\S+)\)/)){const a=m.slice(1,5).map(z),dy=a[3]-a[1],dx=a[2]-a[0];return [`Nach rechts: ${dx} · nach oben: ${n(dy)}`,`m = ${n(dy)} : ${dx} = ${erg(t.ah)}`]}
+ const g=lies();if(!g)return null;const ne=g.n?(g.n<0?' − ':' + ')+Math.abs(g.n):'';
+ if(m=q.match(/Berechne y für x = (\S+)\.$/)){const x=z(m[1]);return [`Setze ein: ${n(g.m)} · ${kl(x)}${ne}`,`= ${n(g.m*x)}${ne} = ${erg(t.ah)}`]}
+ if(m=q.match(/Für welches x ist y = (\S+)\?$/)){const y=z(m[1]);return [`${n(y)} = ${g.m==1?'':g.m==-1?'−':n(g.m)}x${ne}`,`${n(y-g.n)} : ${kl(g.m)} = ${erg(t.ah)}`]}
+ if(m=q.match(/Punkt P\((\S+)\|(\S+)\)/)){const x=z(m[1]),y=g.m*x+g.n;return [`Setze x = ${n(x)} ein: y = ${n(y)}`,`P hat y = ${m[2]} → ${erg(t.ah)}`]}
+ if(/schneidet/.test(q))return ['Auf der x-Achse ist y = 0.',`0 = ${g.m==1?'':n(g.m)}x${ne} → x = ${erg(t.ah)}`]},
+pri(q,t){let m;
+ if(m=q.match(/^Parallelogramm: A = (\d+) cm², g = (\d+)/))return ['A = g · h, also h = A : g',`${m[1]} : ${m[2]} = ${erg(t.ah)}`];
+ if(m=q.match(/^Parallelogramm: g = (\d+) cm, h = (\d+)/))return ['A = g · h (wie beim Rechteck)',`${m[1]} · ${m[2]} = ${erg(t.ah)}`];
+ if(m=q.match(/^Trapez: a = (\d+) cm, c = (\d+) cm, h = (\d+)/)){const k=(+m[1]+ +m[2])/2;return [`Mitte von a und c: (${m[1]} + ${m[2]}) : 2 = ${k}`,`${k} · ${m[3]} = ${erg(t.ah)}`]}
+ if(m=q.match(/g = (\d+) cm, h = (\d+) cm; Körperhöhe (\d+)/))return [`Grundfläche: ${m[1]} · ${m[2]} : 2 = ${m[1]*m[2]/2}`,`mal Körperhöhe: ${m[1]*m[2]/2} · ${m[3]} = ${erg(t.ah)}`];
+ if(m=q.match(/^Quader: a = (\d+) cm, b = (\d+) cm, c = (\d+)/)){const [a,b,c]=m.slice(1).map(Number);return [`Drei Flächen: ${a*b} + ${a*c} + ${b*c} = ${a*b+a*c+b*c}`,`Jede gibt es zweimal: ${erg(t.ah)}`]}
+ if(m=q.match(/ist (\d+) m lang, (\d+) m breit und ([\d,]+) m tief/))return ['V = Länge · Breite · Tiefe',`${m[1]} · ${m[2]} = ${m[1]*m[2]}`,`${m[1]*m[2]} · ${m[3]} = ${erg(t.ah)}`];
+ if(m=q.match(/a = (\d+) dm, c = (\d+) dm, h = (\d+) dm; Länge (\d+)/)){const G=(+m[1]+ +m[2])/2*m[3];return [`Trapez: (${m[1]} + ${m[2]}) : 2 · ${m[3]} = ${G}`,`mal Länge: ${G} · ${m[4]} = ${erg(t.ah)}`]}},
+zuo(q,t){let m;
+ if(m=q.match(/„(.*) → (.*)“/))return [`Doppelt so viel ${m[1].replace(/^Anzahl |bei gleichem Tempo/g,'')}: Was passiert mit „${m[2]}“?`,t.ah=='proportional'?`Es verdoppelt sich → ${erg(t.ah)}`:`Es halbiert sich → ${erg(t.ah)}`];
+ if(m=q.match(/^Proportional: (\d+) → (\d+) · (\d+) →/))return [`Auf 1: ${m[2]} : ${m[1]} = ${m[2]/m[1]}`,`mal ${m[3]}: ${m[2]/m[1]} · ${m[3]} = ${erg(t.ah)}`];
+ if(m=q.match(/^Antiproportional: (\d+) → (\d+) · (\d+) →/))return [`Das Produkt bleibt gleich: ${m[1]} · ${m[2]} = ${m[1]*m[2]}`,`${m[1]*m[2]} : ${m[3]} = ${erg(t.ah)}`];
+ if(m=q.match(/^Erkenne den Typ und ergänze: (\d+) → (\S+) · (\d+) → (\S+) · (\d+) →/)){const p=z(m[4])>z(m[2]);return [`Links verdoppelt sich. Rechts wird es ${p?'auch doppelt':'halb so groß'}: ${p?'':'anti'}proportional.`,`${m[4]} ${p?'· 2':': 2'} = ${erg(t.ah)}`]}},
+pyt(q,t){let m;const s=svgT(t.q).map(x=>z(x.replace(/[^\d,]/g,'')||'0'));
+ if(m=q.match(/([\d,]+) m lange Leiter steht ([\d,]+) m/)){const c=z(m[1]),a=z(m[2]);return [`Leiter = längste Seite: h² = ${n(c)}² − ${n(a)}²`,`= ${n(rd(c*c-a*a,4))}, Wurzel ziehen → ${erg(t.ah)}`]}
+ if(/Kathete/.test(q))return [`a² = c² − b² = ${s[2]**2} − ${s[1]**2} = ${s[2]**2-s[1]**2}`,`Wurzel ziehen → ${erg(t.ah)}`];
+ return [`c² = a² + b² = ${s[0]**2} + ${s[1]**2} = ${s[0]**2+s[1]**2}`,`Wurzel ziehen → ${erg(t.ah)}`]},
+kre(q,t){let m;
+ if(m=q.match(/Radius r = (\d+) cm. Wie groß ist der Durchmesser/))return ['Durchmesser = 2 · Radius',`2 · ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/Durchmesser d = (\d+) cm. Wie groß ist der Radius/))return ['Radius = halber Durchmesser',`${m[1]} : 2 = ${erg(t.ah)}`];
+ if(m=q.match(/1 : 100. .* (\d+) cm lang/))return [`In echt 100-mal so lang: ${m[1]*100} cm`,`100 cm = 1 m → ${erg(t.ah)}`];
+ if(m=q.match(/1 : 10 ist (\d+) cm/))return ['In echt 10-mal so lang.',`${m[1]} · 10 = ${erg(t.ah)}`];
+ if(m=q.match(/25 000.*sind es (\d+) cm/))return ['1 cm = 25 000 cm = 250 m = 0,25 km',`${m[1]} · 0,25 = ${erg(t.ah)}`];
+ if(m=q.match(/Zylinder: r = (\d+) cm, h = (\d+)/))return [`Grundfläche: 3,14 · ${m[1]} · ${m[1]} = ${n(rd(3.14*m[1]**2,2))}`,`mal Höhe ${m[2]} = ${erg(t.ah)}`];
+ if(m=q.match(/r = (\d+) cm. Berechne den Umfang/))return ['u = 2 · π · r',`2 · 3,14 · ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/r = (\d+) cm. Berechne den Flächen/))return ['A = π · r · r',`3,14 · ${m[1]} · ${m[1]} = ${erg(t.ah)}`];
+ if(m=q.match(/Durchmesser d = (\d+) cm. Berechne A/))return [`r ist die Hälfte: ${n(m[1]/2)} cm`,`3,14 · ${n(m[1]/2)} · ${n(m[1]/2)} = ${erg(t.ah)}`]}
+};
+function schritte(id,t){const q=text(t.q);let r=null;
+ try{r=W[id]&&W[id](q,t);
+  if(!r&&['bas','nat','dez','rat'].includes(id)){r=luecke(q);
+   if(!r){const m=q.match(new RegExp(`^${NUM} ([+·−:]) ${NUM} =`));if(m)r=rechne(zz(m[1]),m[2],zz(m[3]))}}}catch(e){r=null}
+ return r}
+
+/* ---- kleine Bilder zum Selbst-Entdecken ---- */
+const S=(w,h,i)=>`<svg class="wb" viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img">${i}</svg>`;
+function strahl(a,b){const e=a+b,lo=Math.min(a,e,0)-1,hi=Math.max(a,e,0)+1,k=(hi-lo)>26?10:(hi-lo)>13?5:1,W=300,x=v=>14+(v-lo)/(hi-lo)*(W-28);let s=`<line x1="6" y1="46" x2="${W-6}" y2="46" stroke="#334" stroke-width="2"/>`;
+ for(let v=Math.ceil(lo/k)*k;v<=hi;v+=k)s+=`<line x1="${x(v)}" y1="41" x2="${x(v)}" y2="51" stroke="#334" stroke-width="${v?1.5:3}"/><text x="${x(v)}" y="66" text-anchor="middle" font-size="12" font-weight="${v?600:900}">${n(v)}</text>`;
+ const m=(x(a)+x(e))/2;s+=`<path d="M${x(a)} 44Q${m} 2 ${x(e)} 44" fill="none" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 4"/><circle cx="${x(a)}" cy="46" r="6" fill="#1971c2"/><text x="${m}" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">${b<0?'−':'+'} ${n(Math.abs(b))}</text><circle cx="${x(e)}" cy="46" r="6" fill="#fff" stroke="#e8590c" stroke-width="3"/>`;return S(W,70,s)}
+function balken(z1,n1,c,y=0,W=220){let s='';for(let i=0;i<n1;i++)s+=`<rect x="${2+i*W/n1}" y="${y+2}" width="${W/n1}" height="22" fill="${i<z1?c:'#fff'}" stroke="#334" stroke-width="1.4"/>`;return s+`<text x="${W+10}" y="${y+18}" font-size="13" font-weight="800">${z1}/${n1}</text>`}
+function streifen(p,a,b){const W=230;return S(270,56,`<rect x="6" y="18" width="${W}" height="20" rx="4" fill="#fff" stroke="#334" stroke-width="1.5"/><rect x="6" y="18" width="${W*p/100}" height="20" rx="4" fill="#ffa94d" stroke="#334" stroke-width="1.5"/><text x="${6+W*p/100}" y="13" text-anchor="middle" font-size="12" font-weight="800">${p} %</text><text x="${6+W}" y="13" text-anchor="middle" font-size="12" font-weight="800">${p>85?'':'100 %'}</text><text x="${Math.max(12,6+W*p/100)}" y="53" text-anchor="middle" font-size="12" font-weight="700">${a}</text><text x="${6+W}" y="53" text-anchor="middle" font-size="12" font-weight="700">${p>85?'':b}</text>`)}
+function bild(id,t){const q=text(t.q);let m;try{
+ if(id=='bas'&&(m=q.match(/^(\d+) ([+−]) (\d+) =/)))return strahl(+m[1],m[2]=='+'?+m[3]:-m[3]);
+ if(id=='rat'){if(m=q.match(/Morgens: (\S+) °C.*?(\d+) Grad/))return strahl(z(m[1]),+m[2]);
+  if((m=q.match(new RegExp(`^${NUM} ([+−]) ${NUM} =`)))){const a=zz(m[1]),b=zz(m[3])*(m[2]=='+'?1:-1);if(Number.isInteger(a)&&Number.isInteger(b))return strahl(a,b)}}
+ if(id=='bru'){if((m=q.match(/^\[(\d+)\/(\d+)\] ([+−]) \[(\d+)\/(\d+)\] =/))){const [a,b,c,d]=[m[1],m[2],m[4],m[5]].map(Number),k=lcm(b,d);return k<=24&&b!=d?S(270,56,balken(a*k/b,k,'#ffa94d')+balken(c*k/d,k,'#74c0fc',28)):b==d?S(270,56,balken(a,b,'#ffa94d')+balken(c,d,'#74c0fc',28)):''}
+  if((m=q.match(/^\[(\d+)\/(\d+)\] von (\d+) =/))){const e=m[3]/m[2];let s=balken(+m[1],+m[2],'#ffa94d');for(let i=0;i<m[2];i++)s+=`<text x="${2+(i+.5)*220/m[2]}" y="18" text-anchor="middle" font-size="12" font-weight="800">?</text>`;return S(270,42,s+`<text x="112" y="40" text-anchor="middle" font-size="13" font-weight="800">zusammen ${m[3]}</text>`)}
+  if((m=q.match(/^\[(\d+)\/(\d+)\] = \[(?:□|(\d+))\/(?:□|(\d+))\]/))){const k=m[3]?m[3]/m[1]:m[4]/m[2];return m[2]*k<=30?S(270,56,balken(+m[1],+m[2],'#ffa94d')+balken(m[1]*k,m[2]*k,'#ffa94d',28).replace(/<text.*<\/text>/,'')):''}}
+ if(id=='pro'){if((m=q.match(/^(\d+) % von (\d+) € =/)))return streifen(+m[1],'?',m[2]+' €');
+  if((m=q.match(/^(\d+) % sind ([\d,]+) €/)))return streifen(+m[1],m[2]+' €','?');
+  if((m=q.match(/kostet (\d+) €. Im Sale gibt es (\d+) %/)))return streifen(100-m[2],'?',m[1]+' €')}
+ }catch(e){}return ''}
+return {schritte,bild,text}
+})();
