@@ -379,6 +379,7 @@
       <p><span class="pill"><i class="mz"></i><b id="emz">+0</b></span> <span class="pill">Rechenkraft +${S.L.kraft - i.kraft0}</span></p>
       ${i.altZeit != null && reihe ? `<p>Laufzeit <b>${zeit(i.zeit)}</b>${i.altZeit && i.zeit < i.altZeit ? ' <b class="gruen">Bestzeit!</b>' : i.altZeit ? ` · Bestzeit ${zeit(i.altZeit)}` : ''}${i.geheim ? ' · <b>Geheimraum ✓</b>' : ' · Geheimraum: ?'}</p>` : ''}
       ${n ? `<p>${i.rg} von ${n} auf Anhieb richtig</p><div class="balk"><i style="width:0"></i></div>` : ''}
+      ${i.tore ? `<p>${i.tore} ${i.tore == 1 ? 'Zahl' : 'Zahlen'} im Lauf richtig</p>` : ''}
       ${auf.length ? `<p class="dick gruen">Aufgestiegen: ${auf.map(a => `${a.name} <span class="goldst">${'★'.repeat(a.l)}</span>`).join(', ')}</p>` : ''}${neueWelt ? `<p class="dick">Neue Welt: ${G.WELTEN[neueWelt].name}</p>` : ''}${ende && !i.o.tinte ? '<p class="dick">Auf der Karte wartet die Tintenwelt!</p>' : ''}${tiere ? `<p class="dick">${tiere} begleitet dich! Schau in die Garderobe.</p>` : ''}${beute ? `<p class="dick">Deine Beute: der Umhang „${beute[1]}“!</p>` : ''}</div>
       <div class="reihe drei"><button class="kn klein" id="ek">Karte</button><button class="kn los" id="en">${reihe ? 'Nächstes Level' : 'Weiter'}</button><button class="kn klein" id="ew">Noch mal</button></div></div>`,
       'dunkel',
@@ -483,7 +484,7 @@
 
   /* ---- Klecksalbum ---- */
   function bildchen(x, art) {
-    if ('khftr'.includes(art) && art.length == 1) {
+    if ('khftrslg'.includes(art) && art.length == 1) {
       x.scale(0.8, 0.8);
       return G.gegner(x, { typ: art, vx: 0, t: 1, ruhe: 1 }, 38, 60, 0);
     }

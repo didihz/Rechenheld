@@ -201,7 +201,7 @@ window.FIBO = window.FIBO || {};
     ['stern', 3, 'Finde 3 Sterne'],
     ['level', 2, 'Schaffe 2 Level'],
     ['blitz', 10, 'Flieg durch 10 richtige Tore'],
-    ['serie3', 2, 'Schaffe 2-mal eine 3er-Serie'],
+    ['serie3', 2, 'Schaffe 2‑mal eine 3er‑Serie'],
     ['ohneTipp', 8, 'Löse 8 Aufgaben ohne Tipp'],
     ['feder', 6, 'Hüpf auf 6 Federn'],
     ['gelernt', 2, 'Knack 2 Aufgaben im zweiten Anlauf'],
@@ -252,7 +252,16 @@ window.FIBO = window.FIBO || {};
     ['dunkel', 'birne', 'Nachtfuchs', 'Ein dunkles Level geschafft', 'dunkel', 1],
     ['geheim', 'muenze', 'Spürnase', '3 Geheimräume gefunden', 'geheim', 3],
     ['kombo', 'k', 'Kleckshüpfer', '15-mal mehrere Kleckse in einem Sprung', 'kombo', 15],
+    ['tor', 'flieger', 'Volltreffer', '20 richtige Zahlen im Lauf oder Flug', 'tor', 20],
+    ['tor2', 'flieger', 'Zahlenmagnet', '100 richtige Zahlen im Lauf oder Flug', 'tor', 100],
+    ['rutscher', 's', 'Eisbahn frei!', '10 Rutscher erwischt', 's', 10],
+    ['lava', 'l', 'Zu heiß gebadet', '5 Lavaspringer erwischt', 'l', 5],
+    ['radierer', 'g', 'Ausradiert!', '10 Radierer erwischt', 'g', 10],
+    ['level', 'fibo', 'Dauerläufer', '60 Level geschafft', 'level', 60],
+    ['geheim2', 'muenze', 'Schatzkarte im Kopf', '15 Geheimräume gefunden', 'geheim', 15],
+    ['gelernt2', 'birne', 'Jetzt erst recht!', '75 Aufgaben im zweiten Anlauf geknackt', 'gelernt', 75],
     ['tage', 'fibo', 'Stammgast', 'An 7 Tagen gerechnet', 'tage', 7],
+    ['tage2', 'fibo', 'Fuchs des Monats', 'An 25 Tagen gerechnet', 'tage', 25],
   ];
   /* etwas zählen; meldet fertige Tagesaufgaben und neue Albumbilder */
   X.zaehl = (was, n = 1) => {
@@ -350,6 +359,7 @@ window.FIBO = window.FIBO || {};
   }
   vorgeben();
   /* Der Browser soll den Spielstand nicht von selbst wegräumen */
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => 0);
+  /* erst wenn es etwas zu behalten gibt */
+  X.behalten = () => navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => 0);
   window.addEventListener('hashchange', () => /^#k[5-9]/.test(location.hash) && location.reload());
 })();

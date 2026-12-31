@@ -365,6 +365,11 @@ window.FiboLernen = (() => {
         const [a, b] = t.q.match(/\d+/g).map(Number);
         if (a > 9 && b > 9 && a % 10 && b % 10 && a * b > 600) continue;
       }
+      /* Auch rückwärts: kein Teilen durch zweistellige Zahlen im Kopf */
+      const ruck =
+          i < 50 && !t.tr && w.id == 'nat' && /□|<span/.test(t.q) && t.q.replace(/<[^>]*>/g, '□').match(/^(?:□+ · (\d+)|(\d+) · □+) = (\d+)/),
+        fk = ruck && +(ruck[1] || ruck[2]);
+      if (fk > 12 && fk % 10 && ruck[3] > 200) continue;
       const schl = t.q.replace(/<svg.*?<\/svg>/g, '') + t.ah;
       if (i < 40 && S.fragen.includes(schl)) continue;
       if (i < 30 && t.tr) continue;
@@ -398,7 +403,9 @@ window.FiboLernen = (() => {
       w = { id: v, l: S.tp[v].l, art: 'grundlage' };
     }
     if (S.einst >= EINSTUFUNG) w = machbar(S, w);
-    return art == 'jagd' ? jagd(S, w) : baue(S, w, art) || aufgabe(S, art);
+    /* Nicht jede Grundlage hat eine Seifenblasen-Jagd: dann wird die Station zum Antwortblock */
+    if (art == 'jagd') return JAGD[w.id] ? jagd(S, w) : { ...(baue(S, w, '') || aufgabe(S, '')), statt: true };
+    return baue(S, w, art) || aufgabe(S, art);
   }
 
   /* ---- Jagd: Welche Karten passen? Mehrere richtige Darstellungen erkennen ---- */
@@ -669,7 +676,7 @@ window.FiboLernen = (() => {
     if (S.einst >= EINSTUFUNG) S.stand[tag] = rd(klasseVon(S), 1);
     S.kraft += erg.ok ? (a.eingabe ? 15 : 10) + a.l * 2 : 4;
     if (a.art == 'einstufung') {
-      const zweimal = !erg.ok && S.einst > 0 && (S.lauf || []).at(-1) === 0;
+      const zweimal = !erg.ok && S.einst > 0 && (S.lauf || []).slice(-1)[0] === 0;
       S.th += erg.ok ? SCHRITT[S.einst] * (erg.tipp ? 0.2 : a.frei ? 1.1 : 0.6) : -SCHRITT[S.einst] * (zweimal ? 1.4 : 1.25);
       S.th = Math.max(-1.6, Math.min(S.k - 5 + 1.6, S.th));
       S.einst++;
@@ -698,8 +705,9 @@ window.FiboLernen = (() => {
     S.th += K * (jung ? 0.55 : 0.25) * hoechstens(pRichtig(S.th, d, g), q);
     S.lauf = [...(S.lauf || []).slice(-7), erg.ok ? 1 : 0];
     /* Überholspur: Wer nach der Einstufung vier am Stück ohne Tipp schafft, stand zu tief */
-    S.glatt = q == 1 ? (S.glatt || 0) + 1 : 0;
-    const vor = S.glatt > 3 && S.zeit < 70 && a.art != 'sicherheit' && a.art != 'wiederholung' && S.th < S.k - 5 + 1.6;
+    const passend = d >= S.th - 0.5;
+    S.glatt = q < 1 ? 0 : (S.glatt || 0) + (passend ? 1 : 0);
+    const vor = passend && S.glatt > 3 && S.zeit < 70 && a.art != 'sicherheit' && a.art != 'wiederholung' && S.th < S.k - 5 + 1.6;
     if (vor) S.th += 0.35;
     if (jung || vor) nachziehen(S, a.id);
     if (a.leicht) t.w = erg.ok ? 0 : t.w;
@@ -726,6 +734,11 @@ window.FiboLernen = (() => {
     if (erg.ok && !S.schlange.some(x => x.id == a.id)) {
       if (a.art == 'nochmal') S.schlange.push({ id: a.id, l: a.l, ab: S.zeit + 5, art: 'wiedersehen' });
       if (a.art == 'wiedersehen') S.schlange.push({ id: a.id, l: a.l, ab: S.zeit + 12, art: 'wiederholung' });
+    }
+    /* Eine schon geschaffte Stufe wird nach zwei Richtigen still übersprungen, ohne noch einmal zu feiern */
+    if (q == 1 && a.l >= t.l && t.ok >= a.l && t.r >= 2 && t.l < MAX) {
+      t.l = Math.min(MAX, a.l + 1);
+      t.r = 0;
     }
     /* hoch */
     if (
@@ -773,7 +786,7 @@ window.FiboLernen = (() => {
       S.schlange = S.schlange.filter(x => x.id != a.id);
       if (a.l > 1) {
         t.l = a.l - 1;
-        t.ok = Math.min(t.ok, t.l - 1);
+        t.ok = Math.min(t.ok, t.l);
         t.v = Math.min(t.v || 0, t.ok);
         S.schlange.push({ id: a.id, l: t.l, ab: S.zeit, art: 'grundlage' });
         t.pause = S.zeit + 14;
@@ -831,18 +844,21 @@ window.FiboLernen = (() => {
       const [x, y] = k.split('x').map(Number);
       return bl(`${x} · ${y}`, x * y, [x * y + x, x * y - y, x * y + y], k);
     }
+    /* Wer noch unten anfängt, bekommt unter Zeitdruck nur, was schon sitzt */
+    const klein = Math.min(S.th, S.tp.bas.th) < 0,
+      eng = S.tp.plu.th < 0;
     const t = P(blitzArten(S)),
       a = R(2, 9),
       b = R(2, 9);
     if (t == 'mal') {
-      const x = R(S.th < 0.3 ? 2 : 3, S.th > 2 ? 12 : 9),
+      const x = klein ? P([2, 5, 10]) : R(S.th < 0.3 ? 2 : 3, S.th > 2 ? 12 : 9),
         k = Math.min(x, b) + 'x' + Math.max(x, b);
       return bl(`${x} · ${b}`, x * b, [x * b + x, x * b - b, x * b + b, x * b + 1], k);
     }
     if (t == 'plus') {
-      const x = R(13, 79),
-        y = R(6, 29);
-      return bl(`${x} + ${y}`, x + y, [x + y + 10, x + y - 10, x + y + 1]);
+      const x = eng ? R(3, 11) : R(13, S.th < 1 ? 49 : 79),
+        y = eng ? R(2, 8) : R(6, S.th < 1 ? 19 : 29);
+      return bl(`${x} + ${y}`, x + y, eng ? [x + y + 1, x + y - 1, x + y + 2] : [x + y + 10, x + y - 10, x + y + 1]);
     }
     if (t == 'durch') return bl(`${a * b} : ${a}`, b, [b + 1, b - 1, b + 2]);
     if (t == 'minus') {

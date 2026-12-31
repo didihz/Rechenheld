@@ -48,12 +48,38 @@ window.FiboWeg = (() => {
             c += s * x;
           }
         t[t.length - 1] = t[t.length - 1].replace(/= (.*)$/, (m, x) => `= ${erg(x)}`);
-        return [`Zerlege ${b}: erst die großen Teile.`, ...t];
+        if (a > 9 && a < 100 && b < 100 && !e)
+          return [
+            `Nur die Zehner ändern sich: ${Math.floor(a / 10)} ${op} ${b / 10} = ${Math.floor(a / 10) + (s * b) / 10}`,
+            a % 10 ? `Die ${a % 10} Einer bleiben: ${erg(n(r))}` : `Also ${n(a)} ${op} ${n(b)} = ${erg(n(r))}`,
+          ];
+        return [t.length > 1 ? `Zerlege ${b} in ${[h, ze, e].filter(x => x).join(' + ')}.` : `Starte bei ${n(a)}.`, ...t];
       }
       if (!Number.isInteger(a) || !Number.isInteger(b)) {
         const k = Math.max(...[a, b].map(x => (String(x).split('.')[1] || '').length)),
           g = x => x.toFixed(k).replace('.', ',');
-        return [`Komma unter Komma: ${g(a)} ${op} ${g(b)}`, `= ${erg(n(r))}`];
+        /* in Schritten: erst die Ganzen, dann Zehntel, dann Hundertstel */
+        const t = [],
+          gz = Math.floor(b),
+          zt = Math.floor(rd((b - gz) * 10, 5)) / 10,
+          ht = rd(b - gz - zt, 5);
+        let c = a;
+        for (const x of [gz, zt, ht])
+          if (x) {
+            const y = rd(c + s * x, 5);
+            t.push(`${n(c)} ${op} ${n(x)} = ${n(y)}`);
+            c = y;
+          }
+        t[t.length - 1] = t[t.length - 1].replace(/= (.*)$/, (m, x) => `= ${erg(x)}`);
+        return [
+          t.length > 1
+            ? `Zerlege ${g(b)}: ${[gz, zt, ht]
+                .filter(x => x)
+                .map(n)
+                .join(' + ')}`
+            : `Komma unter Komma: ${g(a)} ${op} ${g(b)}`,
+          ...t,
+        ];
       }
       if (s > 0) {
         const ze = Math.ceil((a + 0.1) / 10) * 10,
@@ -131,20 +157,23 @@ window.FiboWeg = (() => {
   };
   /* Platzhalter □ über die Umkehrung */
   function luecke(q) {
+    /* leichte Umkehrung kurz, sonst mit Zwischenschritten */
+    const weg = (a, op, b) =>
+      Math.max(Math.abs(a), Math.abs(b)) <= 20 && Number.isInteger(a) && Number.isInteger(b) ? kurz(a, op, b) : rechne(a, op, b);
     let m;
     if ((m = q.match(new RegExp(`^□ ([+·−:]) ${NUM} = ${NUM}$`)))) {
       const b = zz(m[2]),
         c = zz(m[3]),
         u = { '+': '−', '−': '+', '·': ':', ':': '·' }[m[1]];
-      return [`Rechne rückwärts: ${n(c)} ${u} ${kl(b)}`, ...kurz(c, u, b)];
+      return [`Rechne rückwärts: ${n(c)} ${u} ${kl(b)}`, ...weg(c, u, b)];
     }
     if ((m = q.match(new RegExp(`^${NUM} ([+·−:]) □ = ${NUM}$`)))) {
       const a = zz(m[1]),
         c = zz(m[3]);
-      if (m[2] == '+') return [`Was fehlt von ${n(a)} bis ${n(c)}?`, ...kurz(c, '−', a)];
-      if (m[2] == '−') return [`Wie weit ist es von ${n(c)} bis ${n(a)}?`, ...kurz(a, '−', c)];
-      if (m[2] == '·') return [`Teile: ${n(c)} : ${kl(a)}`, ...kurz(c, ':', a)];
-      return [`Teile: ${n(a)} : ${kl(c)}`, ...kurz(a, ':', c)];
+      if (m[2] == '+') return [`Was fehlt von ${n(a)} bis ${n(c)}?`, ...weg(c, '−', a)];
+      if (m[2] == '−') return [`Wie weit ist es von ${n(c)} bis ${n(a)}?`, ...weg(a, '−', c)];
+      if (m[2] == '·') return [`Teile: ${n(c)} : ${kl(a)}`, ...weg(c, ':', a)];
+      return [`Teile: ${n(a)} : ${kl(c)}`, ...weg(a, ':', c)];
     }
     return null;
   }
@@ -252,7 +281,7 @@ window.FiboWeg = (() => {
       if ((m = q.match(/^Ist (\d+) durch (\d+) teilbar/))) {
         const x = m[1],
           d = +m[2],
-          e = +x.at(-1),
+          e = +x[x.length - 1],
           s = [...x].reduce((a, c) => a + +c, 0);
         return d == 3
           ? [`Quersumme: ${[...x].join(' + ')} = ${s}`, `${s} ist ${s % 3 ? 'nicht ' : ''}durch 3 teilbar → ${erg(t.ah)}`]
@@ -721,7 +750,7 @@ window.FiboWeg = (() => {
       [24, la],
       [62, lb],
     ])
-      s += `<line x1="16" y1="${y}" x2="${W - 26}" y2="${y}" stroke="#334" stroke-width="3"/><text x="${W - 22}" y="${y + 5}" font-size="12" font-weight="800">${l}</text>`;
+      s += `<line x1="16" y1="${y}" x2="${W - 26}" y2="${y}" stroke="#334" stroke-width="3"/><text x="${W - 22}" y="${y + 5}" font-size="${l.length > 3 ? 10 : 12}" font-weight="800">${l == 'Stück' ? 'St.' : l}</text>`;
     for (const [v, o, u] of [
       [0, 0, 0],
       [1, 1, '·'],
@@ -1237,6 +1266,7 @@ window.FiboWeg = (() => {
     if ((m = q.match(/^□ ([+−]) ([\d,]+) = ([\d,]+)/))) return `Probe: ${n(c)} ${m[1]} ${m[2]} ist nicht ${m[3]}.`;
     if ((m = q.match(/^(\d+) · (\d+) =/)) && m[1] > 10 && gl(Math.abs(c - v) % 10, 0)) return 'Fast! Die Einer stimmen. Rechne die Zehner nach.';
     const ab = rd(Math.abs(c - v), 5);
+    if (/[Rr]unde/.test(q)) return ab < Math.abs(v) ? 'Schau auf die Ziffer rechts neben der Rundungsstelle.' : null;
     return [1, 0.1, 0.01].includes(ab) ? `Ganz knapp! Nur ${n(ab)} daneben.` : null;
   }
 
@@ -1252,12 +1282,20 @@ window.FiboWeg = (() => {
       const st = [100, 10, 1, 0.1, 0.01].find(k => gl(rd(Math.abs(c - v), 5), k));
       if (st && (a > 20 || id == 'dez')) {
         /* Übertrag nur nennen, wenn an der Stelle daneben wirklich einer entsteht */
-        const zf = x => Math.round(x / (st / 10)) % 10,
+        const zf = x => Math.floor(x / (st / 10) + 1e-6) % 10,
           ue = m[2] == '+' ? zf(a) + zf(b) > 9 : zf(a) < zf(b);
         return ue && st > 0.01
           ? 'Fast! Hast du an den Übertrag gedacht?'
           : `Fast! Schau noch mal auf die ${{ 100: 'Hunderter', 10: 'Zehner', 1: 'Einer', 0.1: 'Zehntel', 0.01: 'Hundertstel' }[st]}.`;
       }
+    }
+    /* Stellenwert verwechselt: 45 + 40 = 49 */
+    if ((m = q.match(/^(\d+) ([+−]) (\d+) =/)) && id != 'rat') {
+      const [a, s, b] = [+m[1], m[2] == '+' ? 1 : -1, +m[3]];
+      if (b > 9 && b % 10 == 0 && b < 100 && gl(c, a + (s * b) / 10)) return `Die ${b / 10} in ${b} sind Zehner, keine Einer.`;
+      if (b < 10 && gl(c, a + s * b * 10)) return `Die ${b} sind Einer, keine Zehner.`;
+      if (b < 10 && a > 9 && gl(c, a + s * (b * 10 + b))) return `Die ${b} nur einmal rechnen, bei den Einern.`;
+      if (a > 9 && b > 9 && gl(c, v + (s > 0 ? -10 : 10)) && a < 100) return 'Fast! Ein Zehner fehlt. Zähl die Zehner nach.';
     }
     if ((id == 'nat' || id == 'dez') && (m = q.match(/^□ \+ ([\d,]+) = ([\d,]+)/)) && gl(c, rd(z(m[1]) + z(m[2]), 5)))
       return `Probe: ${g} + ${m[1]} ist schon mehr als ${m[2]}.`;
@@ -1288,7 +1326,7 @@ window.FiboWeg = (() => {
     if (id == 'lin' && (m = q.match(/^y = (−?\d*)x ([+−]) (\d+). Berechne y für x = (−?\d+)/))) {
       const [a, b, x] = [m[1] == '' ? 1 : m[1] == '−' ? -1 : z(m[1]), (m[2] == '+' ? 1 : -1) * m[3], z(m[4])];
       if (gl(c, a * (x + b))) return `Erst ${n(a)} · ${n(x)}. Dann erst ${m[2]} ${m[3]}.`;
-      if (gl(c, a + x + b)) return `${n(a)}x heißt ${n(a)} mal x, nicht plus.`;
+      if (gl(c, a + x + b)) return `${m[1] == '' ? '' : m[1] == '−' ? '−' : n(a)}x heißt ${n(a)} mal x, nicht plus.`;
       if (gl(c, a * x)) return `${m[2]} ${m[3]} fehlt noch.`;
     }
     if (id == 'kre') {

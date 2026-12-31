@@ -345,6 +345,7 @@ window.FiboGrafik = (() => {
       x.fillStyle = farbe;
       x.fillRect(0, basis + 60, B, Ho);
     }
+    if (i == 1) blickfang(x, w, basis);
     if (i < 2) {
       const n = x.createLinearGradient(0, basis, 0, Ho);
       n.addColorStop(0, p.himmel[2] + '00');
@@ -355,6 +356,187 @@ window.FiboGrafik = (() => {
       x.globalCompositeOperation = 'source-over';
     }
     return c;
+  }
+  /* Je Welt zwei große Dinge aus dem Schulranzen im Hintergrund, daran erkennt man sie sofort */
+  function blickfang(x, w, basis) {
+    const teil = (f, l) => {
+        x.fillStyle = f;
+        x.beginPath();
+        l.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b)));
+        x.closePath();
+        x.fill();
+      },
+      an = (a, q, g, d = 0) => {
+        x.save();
+        x.translate(a, basis + 70);
+        x.scale(q, q);
+        x.rotate(d);
+        g();
+        x.restore();
+      },
+      zirkel = (f, h) => {
+        teil(f, [
+          [-8, -250],
+          [8, -250],
+          [-58, 0],
+          [-70, 10],
+          [-70, -4],
+        ]);
+        teil(h, [
+          [-6, -250],
+          [10, -250],
+          [70, -30],
+          [58, -26],
+        ]);
+        teil('#e9b35f', [
+          [56, -44],
+          [74, -50],
+          [84, -8],
+          [80, 8],
+          [68, -4],
+        ]);
+        teil('#4a3b63', [
+          [74, -8],
+          [84, -10],
+          [81, 10],
+        ]);
+        x.fillStyle = h;
+        rr(x, -7, -296, 14, 40, 6);
+        x.fill();
+        x.fillStyle = f;
+        el(x, 0, -252, 19, 19);
+        x.fill();
+        x.fillStyle = h;
+        el(x, 0, -252, 8, 8);
+        x.fill();
+        x.strokeStyle = h;
+        x.lineWidth = 6;
+        x.beginPath();
+        x.arc(0, -250, 130, 1.18, 1.94);
+        x.stroke();
+      },
+      fass = (glas, tinte, h) => {
+        x.fillStyle = glas;
+        rr(x, -80, -120, 160, 130, 26);
+        x.fill();
+        x.fillStyle = tinte;
+        rr(x, -68, -78, 136, 78, 18);
+        x.fill();
+        x.fillStyle = glas;
+        x.fillRect(-36, -148, 72, 34);
+        x.fillStyle = h;
+        rr(x, -46, -166, 92, 26, 8);
+        x.fill();
+        x.fillStyle = '#ffffff40';
+        rr(x, -62, -106, 16, 88, 8);
+        x.fill();
+      },
+      feder = (f, h) => {
+        x.fillStyle = f;
+        x.beginPath();
+        x.moveTo(0, 0);
+        x.quadraticCurveTo(-46, -110, 34, -250);
+        x.quadraticCurveTo(70, -120, 0, 0);
+        x.fill();
+        x.strokeStyle = h;
+        x.lineWidth = 5;
+        x.beginPath();
+        x.moveTo(-4, 20);
+        x.quadraticCurveTo(6, -110, 32, -240);
+        x.stroke();
+      },
+      dreieck = (f, h, luft) => {
+        x.fillStyle = f;
+        x.beginPath();
+        x.moveTo(-170, 0);
+        x.lineTo(0, -170);
+        x.lineTo(170, 0);
+        x.closePath();
+        x.moveTo(-70, -30);
+        x.lineTo(70, -30);
+        x.lineTo(0, -100);
+        x.closePath();
+        x.fill('evenodd');
+        x.strokeStyle = h;
+        x.lineWidth = 4;
+        x.beginPath();
+        for (let k = -7; k < 8; k++) {
+          x.moveTo(k * 20, 0);
+          x.lineTo(k * 20, k % 5 ? -10 : -18);
+        }
+        x.stroke();
+      },
+      lupe = (f, glas) => {
+        x.strokeStyle = f;
+        x.lineCap = 'round';
+        x.lineWidth = 30;
+        x.beginPath();
+        x.moveTo(0, 10);
+        x.lineTo(0, -90);
+        x.stroke();
+        x.fillStyle = glas;
+        el(x, 0, -170, 72, 72);
+        x.fill();
+        x.lineWidth = 17;
+        x.stroke();
+        x.strokeStyle = '#ffffff66';
+        x.lineWidth = 8;
+        x.beginPath();
+        x.arc(0, -170, 48, 3.5, 4.5);
+        x.stroke();
+      },
+      klammer = (f, q) => {
+        x.strokeStyle = f;
+        x.lineWidth = 13;
+        x.lineCap = 'round';
+        x.beginPath();
+        x.moveTo(-40, 10);
+        x.lineTo(-40, -190);
+        x.arc(0, -190, 40, Math.PI, 0);
+        x.lineTo(40, -50);
+        x.arc(14, -50, 26, 0, Math.PI);
+        x.lineTo(-12, -170);
+        x.stroke();
+      },
+      spitzer = (f, h) => {
+        teil(f, [
+          [-110, 0],
+          [-78, -120],
+          [78, -120],
+          [110, 0],
+        ]);
+        teil(h, [
+          [-50, -34],
+          [-34, -98],
+          [52, -98],
+          [66, -34],
+        ]);
+        x.fillStyle = '#ffffff55';
+        x.fillRect(-36, -74, 92, 9);
+        x.fillStyle = f;
+        el(x, 8, -52, 8, 8);
+        x.fill();
+      };
+    if (w == 1) {
+      an(420, 0.95, () => zirkel('#7fa3b8', '#5d8299'));
+      an(1190, 0.8, () => dreieck('#f3d27acc', '#a97b2c'), -0.12);
+    } else if (w == 2) {
+      an(380, 0.95, () => lupe('#8f6fd6', '#9ff3ff30'), 0.2);
+      an(1180, 0.95, () => fass('#7d8be0', '#33e0d0', '#c77dff'));
+    } else if (w == 3) {
+      an(430, 1, () => klammer('#ff8fab'), 0.18);
+      an(1210, 0.9, () => zirkel('#e8a0b8', '#c97a9a'), -0.08);
+    } else if (w == 4) {
+      an(400, 0.9, () => dreieck('#8fd3f0cc', '#3a86ad'), 0.08);
+      an(1200, 0.95, () => klammer('#5fa8d3'), -0.2);
+    } else if (w == 5) {
+      an(410, 1, () => spitzer('#a14a4a', '#6d262d'));
+      an(1200, 0.95, () => zirkel('#a8574f', '#7c3238'), 0.05);
+    } else {
+      an(400, 1, () => fass('#4a4f9e', '#2438c9', '#8b7ad6'));
+      an(520, 1, () => feder('#8b90d8', '#5a5fb0'), 0.24);
+      an(1210, 0.95, () => lupe('#5b5aa8', '#ffe06626'), -0.18);
+    }
   }
   function stiftbaum(x, a, y, q, k) {
     x.save();
@@ -526,11 +708,16 @@ window.FiboGrafik = (() => {
         c.fillRect(x, rnd(i + 60) * h * 0.6, 2.4, 2.4);
       }
       c.globalAlpha = 1;
-      if (w == 6) {
+      /* Am Handy quer füllen die Türme den Himmel, dort bliebe vom Mond nur ein Splitter */
+      if (w == 6 && h > 580) {
         c.fillStyle = '#fff6d0';
         c.beginPath();
-        c.arc(b * 0.76, h * 0.2, 46, 0.55, 5.25);
-        c.arc(b * 0.76 + 20, h * 0.2 - 10, 38, 4.95, 0.85, true);
+        /* quer sitzt der Mond kleiner und höher, damit ihn kein Turm zerschneidet */
+        const mr = h > b * 1.02 ? 46 : 27,
+          mx = b * (h > b * 1.02 ? 0.7 : 0.63),
+          my = h * (h > b * 1.02 ? 0.2 : 0.095);
+        c.arc(mx, my, mr, 0.55, 5.25);
+        c.arc(mx + mr * 0.43, my - mr * 0.22, mr * 0.83, 4.95, 0.85, true);
         c.closePath();
         c.fill();
       }
@@ -888,7 +1075,7 @@ window.FiboGrafik = (() => {
       ph = lauf ? t * (8 + Math.abs(z.vx) * 0.022) : 0,
       luft = !z.boden,
       b = z.blick || 1;
-    const wip = lauf ? Math.abs(Math.sin(ph)) * 3 : Math.sin(t * 2.6) * 1.1,
+    const wip = lauf ? Math.abs(Math.cos(ph)) * 5 : Math.sin(t * 2.6) * 1.1,
       cp = CAPE[z.cape || 'rot'];
     c.save();
     c.translate(x, y);
@@ -902,7 +1089,7 @@ window.FiboGrafik = (() => {
     } else if (z.aua) c.rotate(-0.35);
     else if (lauf) {
       /* in den Lauf hineinlegen, bei jedem Schritt leicht federn */
-      c.rotate(0.06 + Math.min(0.17, Math.abs(z.vx) * 0.0006));
+      c.rotate(0.08 + Math.min(0.2, Math.abs(z.vx) * 0.0007));
       c.scale(1 + Math.cos(ph * 2) * 0.035, 1 - Math.cos(ph * 2) * 0.045);
     } else if (luft && !z.dreh) {
       /* Strecksprung hoch, Hocke beim Fallen */
@@ -962,8 +1149,8 @@ window.FiboGrafik = (() => {
         fy = 0,
         o = 0;
       if (lauf) {
-        fx = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 14;
-        fy = -Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 11;
+        fx = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 18.5;
+        fy = -Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 13;
       } else if (luft) {
         fx = s > 0 ? 9 : -9;
         fy = vyn < 0 ? (s > 0 ? -9 : -2) : s > 0 ? -3 : -6;
@@ -1026,9 +1213,13 @@ window.FiboGrafik = (() => {
     }
     /* Kopf */
     c.save();
-    c.translate(3, -41 - wip * 1.25);
+    c.translate(3 + (lauf ? Math.sin(ph * 2 + 0.6) * 1.6 : 0), -41 - wip * 1.25 + (lauf ? Math.sin(ph * 2) * 2.2 : 0));
     c.rotate(
-      (lauf ? Math.sin(ph * 2) * 0.04 : 0) + vyn * 0.12 + (z.aua ? -0.3 : 0) + (z.stoss > 0 ? 0.16 : 0) + (z.leer ? Math.sin(t * 2) * 0.12 : 0),
+      (lauf ? Math.sin(ph * 2) * 0.075 - 0.05 : 0) +
+        vyn * 0.12 +
+        (z.aua ? -0.3 : 0) +
+        (z.stoss > 0 ? 0.16 : 0) +
+        (z.leer ? Math.sin(t * 2) * 0.12 : 0),
     );
     for (const s of [-1, 1]) {
       c.save();

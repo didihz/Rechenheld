@@ -61,16 +61,29 @@
   /* Ältere Geräte: Ruckelt es länger als zwei Sekunden, wird das Bild stufenweise gröber gerechnet */
   let schaerfe = 2,
     traege = 0,
-    takte = 0;
+    takte = 0,
+    vorher = null,
+    fest = false;
   const messen = d => {
     if (X.modus != 'spiel' || X.pausiert || document.hidden || d >= 0.1) return;
     traege += d;
     if (++takte < 90) return;
-    if (traege / takte > 1 / 42 && schaerfe > 1) {
+    const jetzt = traege / takte;
+    traege = takte = 0;
+    if (fest) return;
+    /* Hat die gröbere Stufe nichts gebracht (etwa im Stromsparmodus mit festen 30 Bildern), geht es zurück und bleibt so */
+    if (vorher && jetzt > vorher.d * 0.88) {
+      schaerfe = vorher.s;
+      fest = true;
+      X.mass();
+      return;
+    }
+    vorher = null;
+    if (jetzt > 1 / 42 && schaerfe > 1) {
+      vorher = { d: jetzt, s: schaerfe };
       schaerfe = schaerfe > 1.5 ? 1.5 : schaerfe > 1.25 ? 1.25 : 1;
       X.mass();
     }
-    traege = takte = 0;
   };
   X.mass = () => {
     const b = $('buehne').getBoundingClientRect(),
@@ -79,11 +92,12 @@
       d = Math.min(devicePixelRatio || 1, 2);
     const flach = !hochkant() && h < 520 && finger();
     unten = flach ? 122 : 70;
-    if (hochkant()) X.z = Math.min(h / 560, w / (X.W && X.W.boss ? 860 : 600));
+    if (hochkant()) X.z = Math.min(h / 560, w / (X.W && X.W.boss ? X.bossW || 860 : 600));
     else X.z = h > 620 && w > 900 ? Math.min(h / 620, w / 900) : Math.min(h / (flach ? 605 : 560), w / 610);
     X.px = Math.min(d, 2600 / w, schaerfe);
     cv.width = Math.round(w * X.px);
     cv.height = Math.round(h * X.px);
+    X.zb = hochkant() && X.W && X.W.boss ? Math.min(h / 560, w / 860) : X.z;
     X.vw = w / X.z;
     X.vh = h / X.z;
     if (X.BL) X.blitzMass();
@@ -464,6 +478,8 @@
     X.BL = null;
     loslassen();
     X.W = n == 'boss' ? F.arena({ welt: w, kraft: F.kraefte(o.tinte ? 6 : w), hp: o.tinte ? 5 : 0 }) : F.level(bauplan(w, n, o));
+    X.W.ruhig = X.S.blitzRuhig;
+    X.bossW = 0;
     const W = X.W;
     X.lv = { w, n, o, rg: 0, rf: 0, mzr: 0, zeit: 0, geheim: false, kraft0: X.S.L.kraft, meld: [], bezahlt: false };
     begleiten(W);
@@ -550,6 +566,8 @@
 
   /* ---- Fehlerteufelchen: art 'flug' fliegt voraus, 'wand' sitzt auf der Tintenwand, 'boss' spricht für den Endgegner ---- */
   function teufelSagt(text, d, art, s) {
+    /* nicht mitten im Raketenritt oder vor einer Zahlenaufgabe */
+    if (art == 'flug' && X.W && (X.W.h.ritt || X.W.obj.some(o => o.frage && !o.zu))) return;
     teufel = { text, t: 0, d, art, s, x: art == 'flug' ? cam.x + X.vw + 60 : 0 };
   }
 
@@ -611,6 +629,8 @@
       weiter = '<button class="kn klein los2" id="bklar">Verstanden!</button>',
       flach = innerHeight < 520;
     f.innerHTML = `<div class="kopf">${kopf(a)}<span class="wie">${wie ?? TX.WIE[s.a]}</span>${klar ? (flach ? weiter : '') : `${unterhalb ? '' : '<button class="tipp" id="btipp">Tipp</button>'}${a.t.tr ? '<button class="tipp" id="brech">Rechner</button>' : ''}`}</div><div class="innen ${unterhalb ? 'zwei' : ''}"><div class="q">${frageText(a.t.q)}</div>${unterhalb && `<div class="unterh">${unterhalb}</div>`}</div>${klar && !flach ? `<div class="fuss">${weiter}</div>` : ''}`;
+    /* Vorlesegeräte: Die Antworten stehen sonst nur im Spielfeld */
+    if (s.antw && s.a != 'pumpe') f.insertAdjacentHTML('beforeend', `<p class="vor">Antworten: ${s.antw.map(x => x.h || x).join(', ')}</p>`);
     f.hidden = false;
     /* eine Nachricht vom Album wartet, bis die Aufgabe gelöst ist */
     postZurueck();
@@ -807,6 +827,15 @@
   }
   /* Rechenweg gelesen: ähnliche Aufgabe an derselben Station. Nach der zweiten Runde geht die Wand auf jeden Fall auf */
   function verstanden() {
+    /* Geht hier etwas schief, öffnet sich die Wand. Kein Kind bleibt stecken */
+    try {
+      naechste();
+    } catch (e) {
+      console.error(e);
+      retten();
+    }
+  }
+  function naechste() {
     const v = X.aktiv;
     if (!v || !v.klar || v.fertig) return;
     const s = v.s;
@@ -1137,16 +1166,18 @@
     },
     /* Rechnen im Flug und auf dem Wasser: Kopfrechnen aus der Blitzbahn */
     torfrage({ o, wie: n }) {
-      const b = L.blitz(X.S.L),
+      /* Eine verpasste Aufgabe kommt an der nächsten Stelle noch einmal */
+      const b = (n != 2 && X.lv.nochmal) || L.blitz(X.S.L),
         gut = b.o.find(x => x.v === b.v),
-        rest = b.o.filter(x => x.v !== b.v).slice(0, n - 1);
+        rest = b.o.filter(x => x.v !== b.v).slice(0, n == 2 ? 1 : 2);
+      X.lv.nochmal = null;
       o.b = b;
       o.wahlen = [gut, ...rest].map(x => ({ h: x.h, ok: x.v === b.v })).sort(() => Math.random() - 0.5);
       teufel = null;
       $('ansage').innerHTML = '';
       const f = $('frage');
       f.className = 'blitzf';
-      f.innerHTML = `<div class="kopf"><span class="wie mitte">${n == 2 ? 'Oben oder unten?' : 'Fang die richtige Zahl!'}</span></div><div class="q gross">${b.q}</div>`;
+      f.innerHTML = `<div class="kopf"><span class="wie mitte">${n == 2 ? (finger() ? 'Oben oder unten? ◀ bremst' : 'Oben oder unten? ← bremst') : n == 4 ? 'Spring an die richtige Zahl!' : 'Fang die richtige Zahl!'}</span></div><div class="q gross">${b.q}</div>`;
       f.hidden = false;
       Ton.spiel('station');
       return true;
@@ -1158,11 +1189,16 @@
       o.t0 = X.zeit;
       if (!b) return true;
       if (i >= 0) L.blitzWerte(X.S.L, b, ok);
+      else X.lv.nochmal = b;
+      /* Zwei Fehler hintereinander: ab jetzt geht es ruhiger */
+      X.lv.pech = ok ? 0 : (X.lv.pech || 0) + 1;
+      if (X.lv.pech > 1) X.W.ruhig = true;
       f.querySelector('.q').innerHTML = `${b.q} = <b class="gruen">${RHA.f(b.v)}</b>`;
       if (ok) {
         X.lv.tore = (X.lv.tore || 0) + 1;
         X.lv.mzr += 5;
         X.zaehl('blitz');
+        X.zaehl('tor');
         sprueh(x, y, 30, BUNT, { v: 380, a: 'p' });
         schrift(x, y - 60, 'Richtig! +5', '#ffe14d', 28);
         Ton.spiel('richtig', X.lv.tore);
@@ -1351,6 +1387,7 @@
     let bonus = 0,
       neueWelt = 0;
     X.zaehl('level');
+    X.behalten();
     if (W.thema == 'welle') X.zaehl('welle');
     if (W.thema == 'dunkel') X.zaehl('dunkel');
     if (i.o.tag) {
@@ -1399,9 +1436,9 @@
   function kamera(d) {
     const W = X.W,
       h = W.h,
-      { vw, vh } = X,
       [hx, hy] = imSchritt(h),
       a = W.stationen.find(s => s.aktiv && !s.offen);
+    let { vw, vh } = X;
     let x = hx - vw * 0.42 + h.blick * vw * 0.07 + h.vx * 0.18,
       y = BODEN + unten - vh;
     if (a && !a.boss) {
@@ -1411,14 +1448,28 @@
     }
     if (W.boss) {
       const mitte = 11 * K,
-        eng = vw <= 22 * K;
-      x = !eng
-        ? mitte - vw / 2
-        : ['frage', 'benommen', 'muede'].includes(W.boss.phase)
-          ? Math.max(hx - vw + 50, Math.min(hx - 50, 566 - vw / 2))
-          : (W.boss.phase == 'intro' ? 600 : hx * 0.6 + W.boss.x * 0.4) - vw / 2;
+        b = W.boss,
+        nahe = ['frage', 'benommen', 'muede'].includes(b.phase);
+      /* Hochkant zoomt das Bild weich mit: Beide bleiben ganz zu sehen */
+      if (hochkant()) {
+        const soll = nahe ? 760 : Math.max(760, Math.min(960, Math.abs(b.x - hx) + 270)),
+          bw = X.bossW || 960;
+        X.bossW = bw + (soll - bw) * Math.min(1, d * 2.5);
+        const r = $('buehne').clientWidth,
+          rh = $('buehne').clientHeight;
+        X.z = Math.min(rh / 560, r / X.bossW);
+        vw = X.vw = r / X.z;
+        vh = X.vh = rh / X.z;
+        y = BODEN + unten - vh;
+      }
+      const eng = vw <= 22 * K;
+      x = !eng ? mitte - vw / 2 : nahe ? Math.max(hx - vw + 50, Math.min(hx - 50, 566 - vw / 2)) : (hx + b.x) / 2 - vw / 2;
     }
-    if (h.floss && !h.ritt && W.zonen.some(q => q.a == 'floss' && hx > q.x0 && hx < q.x1)) x = hx - vw * 0.3;
+    if (h.floss && !h.ritt && W.zonen.some(q => q.a == 'floss' && hx > q.x0 && hx < q.x1))
+      x = hx - vw * (vw < 700 && W.obj.some(o => o.a == 'zahlen' && o.frage && !o.zu) ? 0.14 : 0.3);
+    /* Rechnen im Lauf: alle drei Zahlen sollen zu sehen sein */
+    const zl = !a && !h.geheim && W.obj.find(o => o.a == 'zahlen' && o.land && o.frage && !o.zu);
+    if (zl) x = Math.min(hx - 70, zl.x + 5.2 * K - vw / 2);
     if (h.ritt) {
       x = hx - vw * 0.27;
       y = Math.min(BODEN + unten - vh, Math.max(-20, hy - vh * 0.5));
@@ -1629,13 +1680,15 @@
       h = W.h,
       t = X.zeit,
       f = z * px,
+      /* feste Schärfe für Zwischengespeichertes, auch wenn der Bosskampf zoomt */
+      fz = X.zb * px,
       hoch = hochkant();
     c.setTransform(f, 0, 0, f, 0, 0);
     const wack = X.wackel > 0 ? () => (Math.random() - 0.5) * X.wackel * 34 : () => 0;
     const x0 = Math.round((cam.x + wack()) * f) / f,
       y0 = Math.round((cam.y + wack()) * f) / f;
     const sicht = (x, r = 80) => x > x0 - r && x < x0 + vw + r;
-    G.hintergrund(c, h.geheim ? [2, 6, 5][(W.welt + (W.nr || 0)) % 3] : W.welt, x0, cam.y - (BODEN + unten - vh), vw, vh, t, f);
+    G.hintergrund(c, h.geheim ? [2, 6, 5][(W.welt + (W.nr || 0)) % 3] : W.welt, x0, cam.y - (BODEN + unten - vh), vw, vh, t, fz);
     if (W.tinte) {
       /* Tintenwelt: alles wie durch blaue Tinte gesehen */
       c.fillStyle = '#2a1f8a5c';
@@ -1657,7 +1710,7 @@
       if (o.a == 'pfeiler' && sicht(o.x)) G.pfeiler(c, o, o.x - x0, y0, t);
       if (o.a == 'tor' && sicht(o.x)) G.tor(c, o, o.x - x0, y0, t, F.TOR);
     }
-    G.boden(c, W, x0, y0, vw, f);
+    G.boden(c, W, x0, y0, vw, fz);
     for (const s of W.stationen)
       if (sicht(s.mx, 400)) {
         if (s.boss && !s.aktiv) continue;
@@ -1809,8 +1862,10 @@
     } else if (X.modus == 'ergebnis' && X.W) {
       X.teilchenSchritt(d);
       malen(d);
-    } else if ((X.modus == 'spiel' || X.modus == 'tresor') && X.W) malen(0);
-    else if (X.modus == 'blitz' && X.BL) {
+    } else if ((X.modus == 'spiel' || X.modus == 'tresor') && X.W) {
+      if (X.modus == 'tresor' && !X.pausiert) X.S.zeit += d;
+      malen(0);
+    } else if (X.modus == 'blitz' && X.BL) {
       if (!X.pausiert) {
         X.S.zeit += d;
         if (X.wackel > 0) X.wackel -= d;
@@ -1829,7 +1884,8 @@
     X.mass();
   };
   let pannen = 0,
-    ruhig10 = 0;
+    ruhig10 = 0,
+    gespart = 0;
   function retten() {
     const W = X.W;
     if (X.modus == 'tresor') X.zu();
@@ -1858,12 +1914,18 @@
     X.titel();
     const takt = n => {
       requestAnimationFrame(takt);
-      const d = Math.min(0.1, (n - alt) / 1000 || 0);
+      let d = Math.min(0.1, (n - alt) / 1000 || 0);
       alt = n;
       if (X.halten) return;
       messen(d);
       /* hinter Pause und Tresor reicht ein Standbild, das ab und zu erneuert wird */
-      if ((X.pausiert || X.modus == 'tresor') && ++ruhig10 % 12) return;
+      if (X.pausiert || X.modus == 'tresor') {
+        gespart += d;
+        if (++ruhig10 % 12) return;
+        /* Die Uhr im Tresor läuft trotzdem richtig weiter */
+        d = gespart;
+      }
+      gespart = 0;
       /* Ein Fehler darf das Spiel nie einfrieren: Nach mehreren hintereinander geht es am letzten Fähnchen weiter */
       try {
         X.bild(d);

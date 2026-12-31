@@ -66,6 +66,7 @@ h3,
 body {
   display: flex;
   flex-direction: column;
+  height: 100vh;
   height: 100dvh;
 }
 #buehne {
@@ -1051,6 +1052,7 @@ textarea {
   }
   .karte {
     padding: 12px 16px;
+    --kp: 16px;
   }
   .karte h2 {
     font-size: 22px;
@@ -1330,8 +1332,8 @@ textarea {
   position: sticky;
   bottom: -14px;
   z-index: 2;
-  margin: 10px -20px 0;
-  padding: 10px 20px 16px;
+  margin: 10px calc(var(--kp, 20px) * -1) 0;
+  padding: 10px var(--kp, 20px) 16px;
   background: var(--papier);
   border-top: 3px solid #e4dcf5;
   border-radius: 0 0 20px 20px;
@@ -1688,7 +1690,7 @@ body:has(#frage.blitzf:not([hidden])) #ansage {
 }
 @media (max-height: 480px) {
   .unten {
-    padding: 5px 20px 15px;
+    padding: 4px var(--kp, 20px) 12px;
     margin-top: 6px;
   }
 }
@@ -1792,5 +1794,59 @@ a.kn {
   .kn.klein,
   .tast .kn {
     font-size: 20px;
+  }
+}
+
+/* nur für Vorlesegeräte */
+.vor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* schmale Handys: Bedienhinweis in eigener Zeile, Ergebnis passt in die Breite */
+@media (max-width: 480px) {
+  #frage:not(.blitzf) .kopf {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  #frage:not(.blitzf) .kopf .wie {
+    order: 9;
+    flex: 1 0 100%;
+    text-align: center;
+    font-size: 13.5px;
+  }
+  #frage .kopf .tipp:first-of-type {
+    margin-left: auto;
+  }
+  .ergebnis > * {
+    min-width: 0;
+  }
+  .reihe.drei {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reihe.drei .los {
+    grid-column: 1/-1;
+    order: -1;
+  }
+  .zielz {
+    grid-template-columns: 1fr 48px;
+    row-gap: 4px;
+  }
+  .zielz .balk {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 480px) {
+  .alb {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 480px) {
+  #frage:has(#bklar) .kopf .wie {
+    display: none;
   }
 }

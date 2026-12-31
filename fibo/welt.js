@@ -1097,18 +1097,19 @@ window.FiboWelt = (() => {
   ];
   const lesen = (w, s, z, i) => {
     let l = z.split('\n').slice(1);
-    const b = Math.max(...l.map(x => x.length), l.at(-1).length);
-    l = l.map(x => x.padEnd(l.at(-1).length).slice(0, l.at(-1).length));
+    const b = Math.max(...l.map(x => x.length), l[l.length - 1].length);
+    const lz = l[l.length - 1].length;
+    l = l.map(x => x.padEnd(lz).slice(0, lz));
     const m = l[0].slice(0, 3).match(/^ ([dag])/);
     if (m) l[0] = '  ' + l[0].slice(2);
     return {
       i,
       w,
       s,
-      fest: l.filter(x => x.at(-1) == '#').length > 3,
+      fest: l.filter(x => x[x.length - 1] == '#').length > 3,
       kann: m ? m[1] : '',
       z: l,
-      b: l.at(-1).length,
+      b: lz,
       stern: l.some(x => x.includes('S')),
     };
   };
@@ -1413,6 +1414,8 @@ window.FiboWelt = (() => {
       station(W, W.arten[W.artNr++ % W.arten.length]);
       if (sonder[s] == 'flug') flugstrecke(W, z);
       if (sonder[s] == 'floss') flossfahrt(W, z);
+      /* in den übrigen Leveln zweimal Rechnen ohne Anhalten */
+      if ([2, 3, 5].includes(o.nr) && s % 2 == 0) zahlenlauf(W);
     }
     for (; j < gesamt; j++) teilBauen(W, folge[j], st.has(j));
     const x = flach(W, 14);
@@ -1464,6 +1467,15 @@ window.FiboWelt = (() => {
       if (i % 3) for (let q = 1; q < 3; q++) W.obj.push({ a: 'muenze', x: x - 3.1 * K + (q - 1.5) * 44, y: (m + alt) / 2 });
       if (W.welt > 2 && i % 3 == 0 && i) W.obj.push(gegner('f', x + 3.1 * K, m < 310 ? 500 : 150));
     }
+  }
+  /* Rechnen im Lauf: drei Zahlen über dem Weg, die richtige anspringen. Ohne Wand und ohne Uhr */
+  function zahlenlauf(W) {
+    const x = flach(W, 21),
+      g = { a: 'zahlen', land: true, x: (x + 5) * K, zu: false, wahl: -1 };
+    W.zonen.push({ a: 'rechnen', x0: (x + 1) * K, x1: (x + 20) * K });
+    W.obj.push(g);
+    for (let k = 0; k < 3; k++) W.obj.push({ a: 'zahl', x: (x + 7 + k * 3.2) * K, y: (BODEN - 4.1) * K, g, k });
+    for (let q = 0; q < 2; q++) W.obj.push({ a: 'muenze', x: (x + 8.6 + q * 3.2) * K, y: (BODEN - 1) * K + 10 });
   }
   /* Floßfahrt über die Tinte: Das Floß fährt von allein, über die Klötze muss Fibo springen */
   function flossfahrt(W, z) {
@@ -1544,7 +1556,7 @@ window.FiboWelt = (() => {
     if (o.typ == 'kristall') {
       if (!o.phase) {
         /* fällt dorthin, wo der Held gleich ist: Wer kurz stehen bleibt, ist sicher */
-        if (Math.abs(h.x + h.vx * 0.95 - o.x) < 60 && trifft(h)) {
+        if (Math.abs(h.x + h.vx * 0.95 - o.x) < 40 && trifft(h)) {
           o.phase = 'warn';
           o.t = 0;
           ev(W, 'knirsch', { x: o.x, y: o.y });
@@ -1635,7 +1647,7 @@ window.FiboWelt = (() => {
     const denkt = W.obj.some(o => o.a == 'tor' && o.frage && !o.zu),
       tinte = h.bremse > 0;
     if (tinte) h.bremse -= dt;
-    const v = (218 + W.welt * 6) * (denkt || tinte ? 0.62 : 1) + (ein.r ? 70 : 0) - (ein.l ? 80 : 0);
+    const v = (218 + W.welt * 6) * (denkt || tinte ? (W.ruhig ? 0.45 : 0.62) : W.ruhig ? 0.85 : 1) + (ein.r ? 70 : 0) - (ein.l ? 80 : 0);
     h.vx += (v - h.vx) * Math.min(1, dt * 5);
     h.vy = Math.max(-340, Math.min(360, h.vy + (ein.j ? -1500 : 1050) * dt));
     h.x += h.vx * dt;
@@ -1656,7 +1668,9 @@ window.FiboWelt = (() => {
     const h = W.h,
       auf = h.stand === o || (h.floss === o && !h.boden);
     let mx = 0;
-    if (auf) mx = Math.min((128 + W.welt * 6) * dt, Math.max(0, o.bis - o.x));
+    /* Solange eine Zahl zu fangen ist, treibt das Floß langsamer */
+    const denkt = W.obj.some(q => q.a == 'zahlen' && !q.land && q.frage && !q.zu);
+    if (auf) mx = Math.min((128 + W.welt * 6) * (denkt ? (W.ruhig ? 0.45 : 0.62) : 1) * dt, Math.max(0, o.bis - o.x));
     else if (h.boden && h.x < o.x0) mx = -Math.min(260 * dt, o.x - o.von);
     o.x += mx;
     if (auf) h.x += mx;
@@ -1756,7 +1770,7 @@ window.FiboWelt = (() => {
         h.geheim = true;
         h.x = W.gstart;
       } else {
-        const s = W.stationen.at(-1);
+        const s = W.stationen[W.stationen.length - 1];
         h.geheim = false;
         h.x = W.zurueck.x;
         if (!s.offen) {
@@ -2364,9 +2378,10 @@ window.FiboWelt = (() => {
     const h = W.h;
     if (o.zu) return;
     if (!o.frage) {
-      if (h.x > o.x - 6 * K) {
+      /* auf dem Floß erst, wenn das Hindernis davor geschafft ist */
+      if (h.x > o.x - (o.land ? 6 : 3.6) * K) {
         o.frage = true;
-        ev(W, 'torfrage', { o, wie: 3 });
+        ev(W, 'torfrage', { o, wie: o.land ? 4 : 3 });
       }
       return;
     }
@@ -2378,7 +2393,7 @@ window.FiboWelt = (() => {
         ev(W, 'tor', { o, i: q.k, x: q.x, y: q.y });
         return;
       }
-    if (h.x > kugeln.at(-1).x + 130) {
+    if (h.x > kugeln[kugeln.length - 1].x + 130) {
       o.zu = true;
       ev(W, 'tor', { o, i: -1, x: h.x, y: h.y - 60 });
     }
