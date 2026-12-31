@@ -600,6 +600,16 @@
       if (s.boss) s.mx = 11 * K;
     }
     s.hoch = !!s.boss && s.a == 'jagd' && hochkant();
+    if (s.hoch) {
+      /* wenig Platz: zwei richtige und zwei falsche Karten */
+      const z = { true: 0, false: 0 };
+      a.karten = a.karten.filter(k => z[!!k.ok]++ < 2);
+      while (a.karten.length > 4) a.karten.pop();
+      a.t.ah = a.karten
+        .filter(k => k.ok)
+        .map(k => `<span class="chip">${k.h}</span>`)
+        .join(' ');
+    }
     $('labels').innerHTML = '';
     X.aktiv = { s, a, t0: X.zeit, tipp: false, fehler: 0, runde: vorher ? 2 : 1, klar: false, fertig: false };
     Object.assign(s, {
@@ -1101,6 +1111,11 @@
       X.zaehl('sturz');
       Ton.spiel('autsch');
     },
+    bruecke(e) {
+      sprueh(e.x, e.y - 10, 16, ['#ffd43b', '#fff3bf'], { v: 260 });
+      Ton.spiel('gabe');
+      ansage('Ein Lineal als Brücke!<small>Jetzt kannst du hinüberlaufen.</small>', 'hin', 2.4);
+    },
     tot(e) {
       getroffen(e);
       if (X.lv.o.endlos) spaeter(0.9, X.endlosEnde);
@@ -1237,7 +1252,7 @@
       hud();
       return true;
     },
-    platsch({ o, i, x, y }) {
+    zahlplatz({ o, i, x, y }) {
       const b = o.b;
       if (!b) return true;
       if (o.fehlt == 1) {
@@ -1467,7 +1482,7 @@
   }
 
   /* ---- Kamera ---- */
-  const OBEN = { block: 222, pumpe: 222, tuer: 208, kanone: 220, jagd: 272, strahl: 118, tresor: 190 };
+  const OBEN = { block: 222, pumpe: 222, tuer: 208, kanone: 220, jagd: 242, strahl: 118, tresor: 190 };
   const imSchritt = o => {
     const p = Math.min(1, rest / DT);
     return o.vorX == null || Math.abs(o.x - o.vorX) > 90 || Math.abs(o.y - o.vorY) > 90
@@ -1517,7 +1532,7 @@
       if (frageU) y = Math.min(y, F.TOR[0][0] - 10 - frageU / X.z);
     } else if (hy - y < vh * 0.38 && !a) y = hy - vh * 0.38;
     /* Antworten nie unter der Aufgabenkarte: Welt so weit nach unten schieben, wie der Boden noch zu sehen bleibt */
-    if (a && frageU) y = Math.max(BODEN + 34 - vh, Math.min(y, BODEN - (a.hoch ? 340 : OBEN[a.a] || 200) - frageU / X.z - 8));
+    if (a && frageU) y = Math.max(BODEN + 34 - vh, Math.min(y, BODEN - (OBEN[a.a] || 200) - frageU / X.z - 8));
     /* dasselbe beim Rechnen im Lauf: hohe Zahlen nie hinter der Karte */
     if (zl && frageU)
       y = Math.max(BODEN + 34 - vh, Math.min(y, Math.min(...W.obj.filter(o => o.a == 'zahl' && o.g === zl).map(o => o.y0)) - 62 - frageU / X.z));

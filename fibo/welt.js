@@ -51,9 +51,9 @@ window.FiboWelt = (() => {
       1,
       1,
       `
-       S            
-      ===    ooo    
                     
+       S     ooo    
+      ===           
   ===      =====    
      ooo            
     k       k   ooo 
@@ -65,8 +65,8 @@ window.FiboWelt = (() => {
       `
               o     
              o o    
-   oo   #         k 
-  oo   ##   ^^^     
+   oo             k 
+  oo    ##   ^^     
 ####################`,
     ],
     [
@@ -474,7 +474,7 @@ window.FiboWelt = (() => {
   ===      o   o    
       ==  o     o   
              k      
-##     ####   ######`,
+##   ######  #######`,
     ],
     [
       2,
@@ -2295,9 +2295,25 @@ window.FiboWelt = (() => {
     h.tode++;
     ev(W, 'tot', { x: h.x, y: h.y });
   }
+  /* Dreimal an derselben Stelle abgestürzt: Ein Lineal legt sich über das Loch. So bleibt niemand stecken */
+  function bruecke(W, wo) {
+    if (W.zonen.some(q => q.a == 'floss' && wo > q.x0 && wo < q.x1)) return;
+    const n = (W.stuerze ??= {}),
+      k = Math.floor(wo / K);
+    let a = k,
+      b = k;
+    while (a > 0 && !FEST(tile(W, a, BODEN))) a--;
+    while (b < W.b && !FEST(tile(W, b, BODEN))) b++;
+    if (b >= W.b || a <= 0 || b - a < 2) return;
+    n[a] = (n[a] || 0) + 1;
+    if (n[a] < 3) return;
+    for (let x = a + 1; x < b; x++) if (!tile(W, x, BODEN)) setz(W, x, BODEN, '=');
+    ev(W, 'bruecke', { x: ((a + b + 1) / 2) * K, y: BODEN * K });
+  }
   function sturz(W) {
     const h = W.h,
       wo = h.x;
+    bruecke(W, wo);
     ev(W, 'sturz', { x: h.x, y: H * K });
     if (h.blase > 0) h.blase--;
     else if (h.schild) h.schild = 0;
@@ -2410,14 +2426,14 @@ window.FiboWelt = (() => {
     }
     const kugeln = W.obj.filter(q => q.a == 'zahl' && q.g === o);
     for (const q of kugeln) {
-      if (o.art == 2) q.y = q.y0 + Math.sin(W.t * 2 + q.k * 2.1) * 46;
+      if (o.art == 2) q.y = q.y0 + Math.sin(W.t * 2 + q.k * 2.1) * 30;
       if (q.platz) continue;
-      if (Math.abs(h.x - q.x) < 44 && Math.abs(h.y - 24 - q.y) < 46) {
+      if (Math.abs(h.x - q.x) < 44 && h.y - q.y > -22 && h.y - q.y < (o.wahlen && !o.wahlen[q.k].ok ? 70 : 85)) {
         /* Falsche Zahl: Nur sie platzt, die anderen bleiben. Weiterdenken lohnt sich */
         if (o.wahlen && !o.wahlen[q.k].ok) {
           q.platz = true;
           o.fehlt = (o.fehlt || 0) + 1;
-          ev(W, 'platsch', { o, i: q.k, x: q.x, y: q.y });
+          ev(W, 'zahlplatz', { o, i: q.k, x: q.x, y: q.y });
           return;
         }
         o.zu = true;
@@ -2713,7 +2729,8 @@ window.FiboWelt = (() => {
         s.karten.forEach((c, i) => {
           if (c.weg || c.zu > 0) return;
           const [x, y] = karteOrt(s, i, W.t);
-          if (Math.abs(h.x - x) < 54 && Math.abs(h.y - 24 - y) < 48) {
+          /* großzügig bei richtigen Blasen (Kopf berührt sie), streng bei falschen: So kommt man an ihnen vorbei */
+          if (Math.abs(h.x - x) < (c.ok ? 60 : 42) && h.y - y > -24 && h.y - y < (c.ok ? 85 : 72)) {
             c.weg = c.ok;
             c.zu = c.ok ? 0 : 1.6;
             ev(W, 'karte', { s, i, ok: c.ok, x, y });
@@ -2738,9 +2755,10 @@ window.FiboWelt = (() => {
   const STRICH = 42,
     karteOrt = (s, i, t) => {
       const y = Math.sin(t * 2 + i * 1.3) * 5;
-      /* hochkant beim Endgegner: drei Reihen zu zwei, damit alle ins Bild passen */
-      if (s.hoch) return [s.mx + ((i % 2) - 0.5) * 210, BODEN * K - [106, 200, 294][i >> 1] + y];
-      return [s.mx + ((i % 3) - 1) * 184 + (i > 2 ? 32 : -32), BODEN * K - (i > 2 ? 226 : 120) + y];
+      /* hochkant beim Endgegner: vier Karten statt sechs, damit alle ins Bild passen */
+      if (s.hoch) return [s.mx + [-130, 50, -50, 130][i], BODEN * K - (i > 1 ? 196 : 108) + y];
+      /* die obere Reihe ist auch mit einem kurzen Sprung zu treffen */
+      return [s.mx + ((i % 3) - 1) * 184 + (i > 2 ? 32 : -32), BODEN * K - (i > 2 ? 196 : 108) + y];
     };
   /* Ergebnis der Rechenfrage in die Welt übertragen */
   function richtig(W, s, i) {
