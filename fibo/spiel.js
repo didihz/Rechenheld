@@ -372,6 +372,12 @@
   const ansage = (X.ansage = (h, art = '', d = 2.4) => einblenden($('ansage'), h, art, d, 2));
   const post = [];
   X.nachricht = h => post.push(h);
+  function postZurueck() {
+    const n = $('nachricht').firstChild;
+    if (!n) return;
+    post.unshift(n.innerHTML);
+    n.remove();
+  }
   function postZeigen() {
     if (!post.length || $('nachricht').children.length || X.modus == 'tresor' || !$('frage').hidden) return;
     einblenden($('nachricht'), post.shift(), '', 3, 1);
@@ -432,6 +438,7 @@
     o = { tinte: X.S.tinte && !o.tag && !o.endlos, tag: false, endlos: false, ...o };
     X.zu();
     warte = [];
+    gleich = [];
     teilchen = [];
     halt = rest = 0;
     X.wackel = 0;
@@ -565,6 +572,7 @@
       bereit: ['tresor', 'strahl', 'jagd'].includes(s.a),
     });
     s.antw = s.a == 'pumpe' ? ['−1', '+1', '+5', '+10'] : s.bereit ? null : a.o;
+    X.aktiv.antwN = s.a != 'pumpe' && s.antw ? s.antw.length : 0;
     Ton.spiel('station');
     if (!s.geheim) $('ansage').innerHTML = '';
     if (s.a == 'tresor') {
@@ -586,11 +594,7 @@
     f.innerHTML = `<div class="kopf">${kopf(a)}<span class="wie">${wie ?? TX.WIE[s.a]}</span>${klar ? (flach ? weiter : '') : `${unterhalb ? '' : '<button class="tipp" id="btipp">Tipp</button>'}${a.t.tr ? '<button class="tipp" id="brech">Rechner</button>' : ''}`}</div><div class="innen ${unterhalb ? 'zwei' : ''}"><div class="q">${frageText(a.t.q)}</div>${unterhalb && `<div class="unterh">${unterhalb}</div>`}</div>${klar && !flach ? `<div class="fuss">${weiter}</div>` : ''}`;
     f.hidden = false;
     /* eine Nachricht vom Album wartet, bis die Aufgabe gelöst ist */
-    const n = $('nachricht').firstChild;
-    if (n) {
-      post.unshift(n.innerHTML);
-      n.remove();
-    }
+    postZurueck();
     const an = (id, fn) => {
       const b = $(id);
       if (b) b.onclick = fn;
@@ -626,7 +630,7 @@
   function labelsLegen() {
     const a = X.aktiv,
       s = a && a.s;
-    if (!s || a.fertig) return;
+    if (!s || (a.fertig && a.gut == null)) return;
     const y0 = { block: F.BLOCKU - 34, tuer: BODEN - 165, kanone: BODEN - 188 }[s.a];
     $('labels').classList.toggle('gesperrt', s.sperre > 0 && s.a != 'jagd');
     [...$('labels').children].forEach((d, i) => {
@@ -635,15 +639,24 @@
         [x, y] = F.karteOrt(s, i, X.W.t);
         d.hidden = !!s.karten[i].weg;
       } else {
-        x = F.feld(X.W, s, i, s.antw.length);
+        x = F.feld(X.W, s, i, a.antwN);
         y = y0 + (s.a == 'block' ? Math.sin(X.zeit * 2.4 + i) * 2.5 - (s.stups == i && s.stupsT > 0 ? 14 : 0) : 0);
       }
-      d.style.transform = `translate(${(x - cam.x) * X.z}px,${(y - cam.y) * X.z}px) translate(-50%,-50%) scale(${X.z})`;
+      d.style.transform = `translate(${(x - cam.x) * X.z}px,${(y - cam.y) * X.z}px) translate(-50%,-50%) scale(${X.z * (a.gut === i ? 1.2 : 1)})`;
       d.classList.toggle('aus', s.fehlt.includes(i));
     });
   }
+  /* Abstieg erst melden, wenn das Kind den Rechenweg gelesen hat: nie zwei Texte gleichzeitig */
+  let gleich = [];
   function melde(m) {
     for (const x of m) {
+      if (x.art == 'ab' || x.art == 'basis') {
+        X.lv.meld.push(x);
+        gleich.push(x);
+        continue;
+      }
+      if (x.art == 'ohneTipp')
+        spaeter(1.6, () => ansage(`Fast geschafft: ${x.name}, Stufe ${x.l}!<small>Schaffst du die nächste ohne Tipp?</small>`, 'auf', 3));
       X.lv.meld.push(x);
       if (x.art == 'auf') {
         ansage(`${x.name}: Stufe ${x.l} geschafft!`, 'auf', 2.8);
@@ -651,8 +664,6 @@
         sprueh(X.W.h.x, X.W.h.y - 40, 40, BUNT, { v: 420, d: 1.1, a: 'p' });
       }
       if (x.art == 'zurueckZu') ansage(`Jetzt wieder: ${x.name}`, 'auf', 2.6);
-      if (x.art == 'ab') spaeter(1, () => ansage(`Kurz zum Üben: ${x.name}, Stufe ${x.l}`, 'hin', 2.6));
-      if (x.art == 'basis') spaeter(1, () => ansage(`Wir holen uns erst: ${x.name}<small>Damit wird ${x.vonName} leichter.</small>`, 'hin', 3));
     }
     if (X.S.L.neueKlasse) {
       ansage(`Neue Themen aus Klasse ${X.S.L.neueKlasse}!`, 'auf', 3);
@@ -722,7 +733,14 @@
     v.fertig = true;
     F.richtig(X.W, s, i);
     halt = 0.05;
-    $('labels').innerHTML = '';
+    /* Das richtige Schild bleibt groß und grün stehen, die anderen verblassen */
+    if (v.antwN && s.a != 'jagd') {
+      v.gut = i;
+      [...$('labels').children].forEach((d, k) => d.classList.add(k == i ? 'richtig' : 'blass'));
+      spaeter(1.1, () => {
+        if (X.aktiv === v || !X.aktiv) $('labels').innerHTML = '';
+      });
+    } else $('labels').innerHTML = '';
     if (!s.boss && Math.random() < 0.7) teufelSagt(zufall(X.serie > 3 ? TX.SERIE : TX.RICHTIG), 2.4, 'flug');
     const f = $('frage');
     f.className = 'gut';
@@ -754,7 +772,7 @@
       zeigFrage(hilfe(a, true), 'So geht’s');
     } else {
       const w = grund || (!hinweis && s.a != 'jagd' && Wg.warum(a.id, a.t, gab));
-      zeigFrage((w ? `<p class="warum">${w}</p>` : '') + hilfe(a, false), hinweis || (w ? 'Fast!' : 'Schau dir den Tipp an'));
+      zeigFrage((w ? `<p class="warum">${w}</p>` : '') + hilfe(a, false), hinweis || (w ? 'Schau mal:' : 'Schau dir den Tipp an'));
       if (!s.boss) teufelSagt(zufall(TX.FALSCH), 2.4, 'wand', s);
     }
     hud();
@@ -775,8 +793,18 @@
       return;
     }
     if (v.runde == 1) {
-      ansage('Jetzt du: eine ähnliche Aufgabe', 'hin', 1.6);
+      const g = gleich.pop();
+      gleich = [];
       fragen(s, v.a);
+      ansage(
+        !g
+          ? 'Jetzt du: eine ähnliche Aufgabe'
+          : g.art == 'ab'
+            ? `Jetzt du: ${g.name}, Stufe ${g.l}`
+            : `Jetzt du!<small>Danach üben wir ${g.name}. Damit wird ${g.vonName} leichter.</small>`,
+        'hin',
+        g ? 2.8 : 1.6,
+      );
       return;
     }
     v.fertig = true;
@@ -839,6 +867,7 @@
     if (!v || v.s !== s || v.fertig) return;
     const a = v.a;
     X.modus = 'tresor';
+    postZurueck();
     loslassen();
     getippt = '';
     v.t0 = X.zeit;
@@ -1061,7 +1090,7 @@
     ritt(e) {
       teufel = null;
       sprueh(e.x, e.y, 20, ['#fff', '#ffe066'], { v: 260, d: 0.6, g: 0 });
-      ansage(`Raketenritt!<small>${finger() ? 'Halte Sprung' : 'Halte die Leertaste'}: hoch. Loslassen: runter.</small>`, 'auf', 3);
+      ansage(`Raketenritt!<small>${finger() ? 'Halte Sprung' : 'Halte die Leertaste'}: hoch. Loslassen: runter.</small>`, 'auf tief', 3);
       Ton.spiel('gabe');
       return true;
     },
@@ -1243,7 +1272,7 @@
         ? mitte - vw / 2
         : ['frage', 'benommen', 'muede'].includes(W.boss.phase)
           ? Math.max(hx - vw + 50, Math.min(hx - 50, 566 - vw / 2))
-          : (W.boss.phase == 'intro' ? 510 : hx * 0.6 + W.boss.x * 0.4) - vw / 2;
+          : (W.boss.phase == 'intro' ? 700 : hx * 0.6 + W.boss.x * 0.4) - vw / 2;
     }
     if (h.ritt) {
       x = hx - vw * 0.27;
@@ -1288,7 +1317,7 @@
         if (!s.offen) G.pumpe(c, W, s, x0, y0, t);
       } else if (s.a != 'strahl') {
         const n = s.antw ? s.antw.length : 3;
-        if (s.antw ? !s.offen || s.t < 0.5 || s.a != 'block' : s.a != 'block') for (let i = 0; i < n; i++) G.antwort(c, W, s, i, n, x0, y0, t);
+        if (s.antw ? !s.offen || s.t < 1 || s.a != 'block' : s.a != 'block') for (let i = 0; i < n; i++) G.antwort(c, W, s, i, n, x0, y0, t);
       }
     }
   }
@@ -1431,7 +1460,7 @@
       y -= 78;
     }
     /* nie über die Aufgabenkarte reden */
-    if (!weg && !(frageU && e.art != 'flug' && (y - 62) * X.z < frageU)) sprechblase(e.text, x, y);
+    if (!weg && !(frageU && (y - 62) * X.z < frageU)) sprechblase(e.text, x, y);
   }
   function tierMalen(d, x, y, blick) {
     if (!X.S.tier) return;
@@ -1454,6 +1483,12 @@
     if (W.tinte) {
       /* Tintenwelt: alles wie durch blaue Tinte gesehen */
       c.fillStyle = '#2a1f8a5c';
+      c.fillRect(0, 0, vw, vh);
+    }
+    /* Jedes Level einer Welt hat sein eigenes Licht: Morgen, Dunst, Abendrot, Nacht */
+    const licht = !W.tinte && !h.geheim && [0, 0, '#fff3bf3d', '#4dabf736', '#ff8a5c40', '#2b176b66'][W.nr];
+    if (licht) {
+      c.fillStyle = licht;
       c.fillRect(0, 0, vw, vh);
     }
     stationenMalen(W, x0, y0, sicht);

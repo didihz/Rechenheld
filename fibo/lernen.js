@@ -205,7 +205,7 @@ window.FiboLernen = (() => {
     /* Erfolgsregler: nach mehreren Fehlern kommen bewusst machbare Aufgaben */
     const la = S.lauf || [],
       quote = la.length > 3 ? la.reduce((a, x) => a + x, 0) / la.length : 1;
-    if (quote < 0.7 && z < 0.75) {
+    if (quote < 0.75 && z < 0.75) {
       const s = [];
       for (const id of IDS)
         if (erlaubt(S, id) || S.tp[id].hilfe || S.tp[id].ok)
@@ -229,8 +229,16 @@ window.FiboLernen = (() => {
       const id = P(S.nur.length ? S.nur : IDS.filter(i => erlaubt(S, i)));
       return { id, l: MAX, art: 'wiederholung' };
     }
-    const id = P(fo);
-    return { id, l: S.tp[id].l, art: 'fokus' };
+    const id = P(fo),
+      t = S.tp[id];
+    /* Ist schon die erste Stufe viel zu schwer, kommt öfter die Grundlage davor */
+    if (t.l == 1 && INFO[id].v.length && !S.nur.length && t.th - D(id, 1) < -0.7 && Math.random() < 0.7) {
+      const v = [...INFO[id].v].sort((a, b) => S.tp[a].th - D(a, S.tp[a].l) - (S.tp[b].th - D(b, S.tp[b].l)))[0];
+      return { id: v, l: S.tp[v].l, art: 'grundlage' };
+    }
+    /* Noch deutlich über dem Können: jede zweite Aufgabe eine Stufe leichter, damit die Hälfte sicher gelingt */
+    if (t.l > 1 && t.th - D(id, t.l) < -0.3 && Math.random() < 0.5) return { id, l: t.l - 1, art: 'sicherheit' };
+    return { id, l: t.l, art: 'fokus' };
   }
 
   /* Eine Aufgabe holen. art: '' = auswählen, 'tippen' = Zahl eintippen, 'strahl' = Stelle am Zahlenstrahl,
@@ -283,10 +291,28 @@ window.FiboLernen = (() => {
       lo = (Math.floor(n / 5) - (R(0, 1) && n % 5 != 0 ? 1 : n % 5 == 0 ? R(0, 2) : 0)) * 5;
     return { lo: rd(lo * s, 5), s, i: n - lo };
   }
+  /* Boden unter der leichtesten Stufe: Plus und Minus bis 10 */
+  function ganzLeicht() {
+    const a = R(1, 6),
+      b = R(1, 10 - a);
+    return Math.random() < 0.6
+      ? Q(`${a} + ${b} =`, a + b, [a + b + 1, a + b - 1, a + b + 2])
+      : Q(
+          `${a + b} − ${b} =`,
+          a,
+          [a + 1, a - 1, a + 2].filter(x => x >= 0),
+        );
+  }
   function baue(S, w, eingabe) {
     for (let i = 0; i < 60; i++) {
-      const t = T[w.id].gen(w.l, w.l > 1 && Math.random() < 0.2);
-      t.q = t.q.replace(/= -(\d)/g, '= −$1');
+      const leicht = w.id == 'bas' && w.l == 1 && S.tp.bas.th < -0.9,
+        t = leicht ? ganzLeicht() : T[w.id].gen(w.l, w.l > 1 && Math.random() < 0.2);
+      t.q = t.q.replace(/= -(\d)/g, '= −$1').replace(/(^|[^\d,])1 Tage\b/g, (_, a) => a + '1 Tag');
+      /* Große Malaufgaben ohne Rechner prüfen das Merken, nicht das Verstehen */
+      if (i < 50 && !t.tr && /^\d*[1-9]\d · \d?[1-9][1-9] =|^\d?[1-9][1-9] · \d{2,}[1-9] =/.test(t.q) && w.id == 'nat') {
+        const [a, b] = t.q.match(/\d+/g).map(Number);
+        if (a > 9 && b > 9 && a % 10 && b % 10 && a * b > 600) continue;
+      }
       const schl = t.q.replace(/<svg.*?<\/svg>/g, '') + t.ah;
       if (i < 40 && S.fragen.includes(schl)) continue;
       if (i < 30 && t.tr) continue;
@@ -297,6 +323,7 @@ window.FiboLernen = (() => {
       if (S.fragen.length > 40) S.fragen.shift();
       return {
         ...w,
+        ...(leicht ? { leicht, d: D('bas', 1) - 0.9 } : {}),
         t,
         o,
         eingabe: eingabe == 'tippen',
@@ -311,7 +338,7 @@ window.FiboLernen = (() => {
   /* Eine ähnliche Aufgabe zum selben Thema, gleiche Stufe */
   function aehnlich(S, a, art) {
     S.schlange = S.schlange.filter(x => x.id != a.id);
-    const w = { id: a.id, l: a.l, art: 'nochmal' };
+    const w = { id: a.id, l: Math.min(a.l, S.tp[a.id].l), art: 'nochmal' };
     return art == 'jagd' ? jagd(S, w) : baue(S, w, art) || aufgabe(S, art);
   }
 
@@ -557,7 +584,7 @@ window.FiboLernen = (() => {
     const t = S.tp[a.id],
       m = [],
       g = a.g ?? (a.eingabe ? 0.03 : 0.33),
-      d = D(a.id, a.l),
+      d = a.d ?? D(a.id, a.l),
       /* Richtig mit Tipp ist ein halber Schritt. Der letzte Schritt zum Aufstieg gelingt ohne Tipp */
       q = erg.ok ? (erg.tipp ? 0.6 : 1) : 0;
     const geraten = !erg.ok && erg.dt < 2;
@@ -573,12 +600,18 @@ window.FiboLernen = (() => {
     S.letzte.push(a.id);
     if (S.letzte.length > 12) S.letzte.shift();
     const tag = heute();
+    /* Neuer Tag: zwei Themen von früher kommen zuerst wieder dran */
+    if (!S.tage[tag] && S.einst >= EINSTUFUNG)
+      for (const i of IDS.filter(i => S.tp[i].ok > (S.tp[i].v || 0) && i != a.id && (!S.nur.length || S.nur.includes(i)))
+        .sort((x, y) => S.tp[x].z - S.tp[y].z)
+        .slice(0, 2))
+        S.schlange.push({ id: i, l: S.tp[i].ok, ab: S.zeit, art: 'wiederholung' });
     S.tage[tag] = (S.tage[tag] || 0) + 1;
     if (S.einst >= EINSTUFUNG) S.stand[tag] = rd(klasseVon(S), 1);
     S.kraft += erg.ok ? (a.eingabe ? 15 : 10) + a.l * 2 : 4;
     if (a.art == 'einstufung') {
       const zweimal = !erg.ok && S.einst > 0 && (S.lauf || []).at(-1) === 0;
-      S.th += erg.ok ? SCHRITT[S.einst] * (erg.tipp ? 0.2 : a.frei ? 1.1 : 0.6) : -SCHRITT[S.einst] * (zweimal ? 1.9 : 1.25);
+      S.th += erg.ok ? SCHRITT[S.einst] * (erg.tipp ? 0.2 : a.frei ? 1.1 : 0.6) : -SCHRITT[S.einst] * (zweimal ? 1.4 : 1.25);
       S.th = Math.max(-1.6, Math.min(S.k - 5 + 1.6, S.th));
       S.einst++;
       S.lauf = [...(S.lauf || []).slice(-7), erg.ok ? 1 : 0];
@@ -604,15 +637,22 @@ window.FiboLernen = (() => {
     t.th += K * dif;
     const jung = S.zeit < EINSTUFUNG + 15;
     S.th += K * (jung ? 0.55 : 0.25) * hoechstens(pRichtig(S.th, d, g), q);
-    if (jung) nachziehen(S, a.id);
     S.lauf = [...(S.lauf || []).slice(-7), erg.ok ? 1 : 0];
-    if (a.l >= t.l || a.art == 'wiederholung') {
+    /* Überholspur: Wer nach der Einstufung vier am Stück ohne Tipp schafft, stand zu tief */
+    S.glatt = q == 1 ? (S.glatt || 0) + 1 : 0;
+    const vor = S.glatt > 3 && S.zeit < 70 && a.art != 'sicherheit' && a.art != 'wiederholung' && S.th < S.k - 5 + 1.6;
+    if (vor) S.th += 0.35;
+    if (jung || vor) nachziehen(S, a.id);
+    if (a.leicht) t.w = erg.ok ? 0 : t.w;
+    else if (a.l >= t.l || a.art == 'wiederholung') {
       if (q == 1) {
         t.r++;
         t.w = 0;
       } else if (q > 0) {
         t.r = Math.min(t.r + 0.5, 2);
         t.w = 0;
+        /* Mit Tipp geht es nicht weiter hoch. Das sagt das Spiel auch */
+        if (t.r == 2 && t.ok < a.l && t.tipp % 2 == 0) m.push({ art: 'ohneTipp', id: a.id, l: a.l, name: T[a.id].name });
       } else {
         t.r = 0;
         t.w += geraten ? 0.5 : 1;

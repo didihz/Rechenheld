@@ -1271,7 +1271,7 @@ window.FiboWelt = (() => {
     s.links = s.x0 + K * 1.2;
     for (let y = 0; y < BODEN; y++) setz(W, x0 + 14, y, 'X');
     W.stationen.push(s);
-    W.obj.push({ a: 'fahne', x: s.x0 + K, y: BODEN * K, s });
+    W.obj.push({ a: 'fahne', x: s.x0 + 6, y: BODEN * K, s });
     return s;
   }
   const feld = (W, s, i, n) => s.mx + (i - (n - 1) / 2) * (n > 3 ? 148 : ABST);

@@ -1654,6 +1654,9 @@ body:has(#frage.blitzf:not([hidden])) #ansage {
   #hud {
     zoom: 1.35;
   }
+  #frage {
+    top: 84px;
+  }
   .punkt {
     width: 110px;
     height: 110px;
@@ -1687,5 +1690,55 @@ body:has(#frage.blitzf:not([hidden])) #ansage {
   .unten {
     padding: 5px 20px 15px;
     margin-top: 6px;
+  }
+}
+#labels .richtig {
+  background: #2fb457;
+  color: #fff;
+  border: 3px solid var(--li);
+  border-radius: 14px;
+  padding: 4px 14px;
+  z-index: 1;
+}
+#labels .richtig::after {
+  content: "✓";
+  margin-left: 8px;
+}
+#labels .blass {
+  opacity: 0.2;
+}
+/* Beim Raketenritt bleibt die Flugbahn frei */
+body:has(#ansage .tief) #ansage {
+  top: auto;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 0);
+}
+@media (orientation: portrait) {
+  body:has(#frage.blitzf:not([hidden])) #ansage {
+    left: 50%;
+    top: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  body.finger:has(#ansage .tief) #ansage {
+    bottom: calc(168px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-height: 700px) and (min-width: 760px) {
+  #ansage div {
+    font-size: 30px;
+    padding: 12px 28px;
+  }
+  #ansage div small {
+    font-size: 21px;
+  }
+  #nachricht div {
+    font-size: 25px;
+  }
+  #nachricht small {
+    font-size: 19px;
+  }
+  .karte:not(.breit) {
+    width: min(720px, 100%);
+    font-size: 19px;
   }
 }
