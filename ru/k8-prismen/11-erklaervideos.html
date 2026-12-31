@@ -43,7 +43,7 @@ a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px
 <script>
 // [Datei, Titel, Denkpausen in Sekunden, Teile: [Sekunde, Titel]]
 const VIDEOS=[
- ["1-prismen","Prismen",[37.9],[[0,"Woran erkennst du ein Prisma?"],[19.3,"Volumen: Schicht für Schicht"],[48,"Oberfläche: Klapp es auf"]]]];
+ ["1-prismen","Prismen",[37.9],[[0,"Woran erkennst du ein Prisma?"],[19.3,"Volumen: Schicht für Schicht"],[48,"Oberfläche: Klapp es auf",61.2]]]];
 const v=document.getElementById('v'),halt=document.getElementById('halt'),wahl=document.getElementById('wahl');
 const chat=new VideoChat(document.getElementById('chat'),v);
 let stopps=[],vorher=0;
@@ -69,6 +69,6 @@ v.addEventListener('timeupdate',()=>{
 v.addEventListener('seeking',()=>{vorher=v.currentTime});
 window.addEventListener('hashchange',zeige);zeige();
 </script>
-<script src="../wege.js"></script><script src="../weg.js"></script>
+<script src="../video-teil.js"></script><script src="../wege.js"></script><script src="../weg.js"></script>
 </body>
 </html>

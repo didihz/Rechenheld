@@ -19,7 +19,7 @@ const kurs=()=>hol('rhKurs','E'),wort=id=>W[id].l[0].m?'Etappe':'Kapitel';
 /* zählt im G-Kurs die E-Kurs-Kapitel nicht mit */
 const pflicht=id=>schritte(id).filter(s=>!s.e||kurs()==='E');
 const naechster=id=>pflicht(id).find(s=>!fertig(id,s));
-const adresse=(id,s)=>{if(!s.f)return'regelunterricht.html#'+id+'/'+s.n;const [d,h]=s.f.split('#'),mehr=schritte(id).filter(x=>x.f===s.f).length>1;
+const adresse=(id,s)=>{if(!s.f)return'regelunterricht.html#'+id+'/'+s.n;const [d,h]=s.f.split('#'),mehr=/#\d+\.\d/.test(s.f)||schritte(id).filter(x=>x.f===s.f).length>1;
   return(d[0]==='/'?d.slice(1):'ru/'+id+'/'+d)+(mehr?'?k='+s.n:'')+(h?'#'+h:'')};
 return{W,wort,hol,merk,schritte,fertig,setze,loesche,kurs,pflicht,naechster,adresse}})();
 
@@ -37,7 +37,7 @@ const css=`#rhweg{all:initial;display:flex;align-items:center;gap:8px;box-sizing
 let leiste;
 function zeige(){
   const S=R.schritte(id),q=new URLSearchParams(location.search).get('k'),datei=m[2]+location.hash;
-  const p=S.filter(s=>s.f===datei),o=S.filter(s=>s.f&&s.f===m[2]),e=S.filter(s=>s.f&&s.f.split('#')[0]===m[2]),l=p.length?p:o.length?o:e,s=l.find(x=>String(x.n)===q)||l[0];
+  const p=S.filter(s=>s.f===datei),o=S.filter(s=>s.f&&s.f===m[2]),nr=(location.hash.match(/^#(\d+)/)||[,1])[1],ganz=S.filter(s=>s.f&&s.f.startsWith(m[2]+'#'+nr+'.')),e=S.filter(s=>s.f&&s.f.split('#')[0]===m[2]),l=p.length?p:o.length?o:ganz.length?ganz:e,s=l.find(x=>String(x.n)===q)||l[0];
   if(!leiste){const st=document.createElement('style');st.textContent=css;document.head.append(st);leiste=document.createElement('div');leiste.id='rhweg';leiste.setAttribute('role','navigation');leiste.setAttribute('aria-label','Lernweg');
     /* Seiten, die genau den Bildschirm füllen, werden um die Leiste kürzer. Rand der Seite ausgleichen */
     const B=document.body,H=innerHeight,voll=[...B.children].flatMap(x=>[x,...x.children]).filter(x=>!/SCRIPT|STYLE/.test(x.tagName)&&Math.abs(x.offsetHeight-H)<2&&getComputedStyle(x).position!=='fixed'),c=getComputedStyle(B);
@@ -58,7 +58,7 @@ function zeige(){
   /* großer Knopf auf der Schlussseite einer Aufgabe */
   const ende=()=>{mal();const f=document.querySelector('main .ende');if(!f||document.getElementById('rhwegend'))return;const a=document.createElement('a');a.id='rhwegend';a.href=ziel;a.textContent=n?'Weiter: '+wort+' →':'🏁 Zurück zum Weg';f.after(a)};
   if(zeige.o)zeige.o.disconnect();const h=document.querySelector('main');if(h){zeige.o=new MutationObserver(ende);zeige.o.observe(h,{childList:true,subtree:true});ende()}
-  const v=document.querySelector('video');if(v)v.onended=()=>{R.setze(id,s,true);mal()};
+  const v=document.querySelector('video');if(v)v.onended=()=>{(p.length?[s]:[s,...ganz]).forEach(x=>R.setze(id,x,true));mal()};
 }
 const los=()=>{zeige();addEventListener('hashchange',zeige)};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',los):los();

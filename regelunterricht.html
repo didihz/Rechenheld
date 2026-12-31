@@ -1280,7 +1280,7 @@ function unitEl(u){
   d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{merk('rhKurs',b.dataset.g);offen=null;neu(u,{q:`[data-g="${b.dataset.g}"]`})});
   d.querySelectorAll('[data-zu]').forEach(b=>b.onclick=x=>{x.preventDefault();zeigKapitel(b.dataset.zu)});
   /* Extra: ohne Reihenfolge */
-  const im=new Set(S.map(s=>s.f)),rest=u.phases.flatMap(p=>p[1]).filter(i=>!im.has(i[0])),nach=i=>/mathe-regeln|\/\d\.\d/.test(i[0]);
+  const im=new Set(S.map(s=>s.f)),rest=u.phases.flatMap(p=>p[1]).filter(i=>!im.has(i[0])),nach=i=>/mathe-regeln|erklaervideos|\/\d\.\d/.test(i[0]);
   const X=(h,ic,t,k,z)=>`<a href="${h}" ${z?'target="_blank" rel="noopener"':''}><i>${ic}</i><span>${t}${k?`<small>${k}</small>`:''}</span></a>`;
   const web=i=>X(i[0][0]==='/'?i[0].slice(1):'ru/'+u.id+'/'+i[0],[...i[3][0]][0],i[1]);
   const lk=u.hefte.filter(h=>/Lehrkraft/.test(h[0])).flatMap(h=>h[1]),mehr=u.hefte.filter(h=>!/Lehrkraft|Stationen|Projekt/.test(h[0])).flatMap(h=>h[1]);
