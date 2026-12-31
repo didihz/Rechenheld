@@ -31,6 +31,17 @@
     const erst = ueb.querySelector('.kn.los') || $('gz') || ueb.querySelector('button:not([disabled])');
     if (erst && !ueb.querySelector('.tresor')) erst.focus({ preventScroll: true });
   };
+  /* Wer beim Zielsprung noch drückt, überspringt das Ergebnis nicht: kurz nimmt das Fenster nichts an */
+  let ruheBis = 0;
+  X.ruhe = () => {
+    ruheBis = performance.now() + 650;
+  };
+  const halt = e => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  ueb.addEventListener('click', e => performance.now() < ruheBis && halt(e), true);
+  ueb.addEventListener('keydown', e => (e.repeat || performance.now() < ruheBis) && (e.key == 'Enter' || e.key == ' ') && halt(e), true);
   /* Escape führt immer einen Schritt zurück */
   X.ueberTaste = e => {
     if (e.key != 'Escape' || !ueb.classList.contains('an') || X.modus == 'tresor' || !$('gz')) return false;
@@ -90,15 +101,35 @@
     Ton.musik(1);
     kw = 1;
     X.zeig(
-      `<div class="titel"><h1>Fibo <span>und der Fehlerteufel</span></h1><button class="kn los" id="los">${X.S.L ? 'Weiterspielen' : 'Spielen'}</button></div>`,
+      `<div class="titel"><h1>Fibo <span>und der Fehlerteufel</span></h1><button class="kn los" id="los">${X.S.L ? 'Weiterspielen' : 'Spielen'}</button><div class="reihe"><button class="kn klein" id="wer">Wer spielt?</button><a class="kn klein" href="index.html">Rechenheld</a></div></div>`,
       'titelan',
     );
     $('los').onclick = () => {
       Ton.start();
       Ton.spiel('gabe');
-      X.S.L ? X.karte() : klasse();
+      X.S.mitte ? X.fortsetzen() : X.S.L ? X.karte() : klasse();
     };
+    $('wer').onclick = plaetze;
   };
+  /* Vier Spielplätze auf einem Gerät. Tier statt Name: Es wird nichts Persönliches gespeichert */
+  function plaetze() {
+    X.zeig(
+      `<div class="karte"><h2>Wer spielt?</h2><div class="plaetze">${X.PLAETZE.map(([n], p) => {
+        const i = X.platzInfo(p);
+        return `<button class="kn ${p == X.platz ? 'an' : ''}" data-p="${p}"><canvas width="180" height="150"></canvas><b>${n}</b><small>${i ? `Klasse ${i.k} · ★ ${i.sterne}` : 'frei'}</small></button>`;
+      }).join('')}</div><div class="unten"><button class="kn" id="gz">Zurück</button></div></div>`,
+      'dunkel',
+    );
+    alle('[data-p]', b => {
+      const p = +b.dataset.p;
+      leinwand(b.firstChild, x => G.fibo(x, 44, 70, { ...ich(), skin: X.PLAETZE[p][1], cape: 'rot', hut: '' }, 0.95));
+      b.onclick = () => {
+        X.platzWahl(p);
+        X.S.L ? X.titel() : klasse();
+      };
+    });
+    $('gz').onclick = X.titel;
+  }
   function klasse() {
     const v = X.vorgabe;
     X.zeig(
@@ -108,7 +139,10 @@
     alle('[data-k]', b => {
       b.onclick = () => {
         X.S.L = L.neu(+b.dataset.k);
-        if (v) X.S.L.nur = v.nur;
+        if (v) {
+          X.S.L.nur = v.nur;
+          X.S.vorgabe = location.hash;
+        }
         X.sichern();
         X.levelStart(1, 1);
       };
@@ -349,6 +383,7 @@
       <div class="reihe drei"><button class="kn klein" id="ek">Karte</button><button class="kn los" id="en">${reihe ? 'Nächstes Level' : 'Weiter'}</button><button class="kn klein" id="ew">Noch mal</button></div></div>`,
       'dunkel',
     );
+    X.ruhe();
     hochzaehlen($('emz'), m);
     jubel();
     setTimeout(
@@ -377,6 +412,7 @@
       'dunkel',
     );
     $('ek').onclick = () => X.karte();
+    X.ruhe();
     $('en').onclick = nochmal;
     $('en').focus({ preventScroll: true });
   };
@@ -648,7 +684,9 @@
           const a = S.L;
           S.L = L.neu(k);
           S.L.kraft = a.kraft;
-          S.L.bl = a.bl;
+          /* Verlauf und Themen der Lehrkraft bleiben */
+          for (const f of ['bl', 'nur', 'tage', 'stand', 'gesamt', 'richtig']) S.L[f] = a[f];
+          S.mitte = null;
           X.sichern();
           einstellungen();
         };
@@ -738,7 +776,9 @@
   const rechnerZu = () => {
     X.rechnerOffen = false;
     X.anknuepfen();
-    if (vorFokus && vorFokus.isConnected) vorFokus.focus({ preventScroll: true });
+    /* im Lauf gehört Enter wieder dem Spiel, nicht dem Rechner-Knopf */
+    if (X.modus == 'spiel') document.activeElement.blur();
+    else if (vorFokus && vorFokus.isConnected) vorFokus.focus({ preventScroll: true });
     $('rechner').hidden = true;
     $('rechner').innerHTML = '';
   };

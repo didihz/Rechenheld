@@ -5,7 +5,23 @@ window.FIBO = window.FIBO || {};
   const X = window.FIBO,
     L = window.FiboLernen,
     T = RHA.T;
-  const SCHLUESSEL = 'rhFibo';
+  /* Bis zu vier Kinder teilen sich ein Gerät: jeder Platz hat ein Tier und einen eigenen Spielstand */
+  const PLATZ = 'rhFibo.platz';
+  X.PLAETZE = [
+    ['Fuchs', 'fibo'],
+    ['Eisfuchs', 'polar'],
+    ['Minzfuchs', 'mint'],
+    ['Nachtfuchs', 'nacht'],
+  ];
+  const lies = k => {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  };
+  X.platz = Math.max(0, Math.min(3, +lies(PLATZ) || 0));
+  const key = (p = X.platz) => 'rhFibo' + (p ? '.' + (p + 1) : '');
   X.LEVEL = 5;
   X.WELTEN = 6;
 
@@ -34,6 +50,8 @@ window.FIBO = window.FIBO || {};
     st: {},
     album: {},
     heute: null,
+    mitte: null,
+    vorgabe: '',
   });
 
   /* Einen (alten, fremden oder kaputten) Stand auf die heutige Form bringen */
@@ -67,6 +85,18 @@ window.FIBO = window.FIBO || {};
       typeof h.d == 'string' && Array.isArray(h.ziele) && h.ziele.length == 3 && h.ziele.every(z => TAGES.some(a => a[0] == z))
         ? { d: h.d, ziele: h.ziele, n: zahlen(h.n), ok: ding(h.ok) }
         : null;
+    s.vorgabe = typeof s.vorgabe == 'string' ? s.vorgabe : '';
+    const q = ding(s.mitte);
+    s.mitte =
+      [1, 2, 3, 4, 5].includes(q.n) && [1, 2, 3, 4, 5, 6].includes(q.w) && Array.isArray(q.offen) && Array.isArray(q.sterne)
+        ? {
+            ...q,
+            o: { tinte: !!ding(q.o).tinte },
+            offen: q.offen.filter(x => x >= 0 && x < 9),
+            sterne: q.sterne.filter(x => [0, 1, 2].includes(x)),
+            ...Object.fromEntries(['cp', 'mz', 'mzr', 'rg', 'rf', 'zeit'].map(k => [k, Math.min(zahl(q[k]), 9999)])),
+          }
+        : null;
     if (s.L) {
       if (!ding(s.L).tp) throw new Error('Lernstand fehlt');
       L.pflege(s.L);
@@ -74,19 +104,14 @@ window.FIBO = window.FIBO || {};
     return s;
   }
   X.laden = () => {
-    let roh = null;
-    try {
-      roh = localStorage.getItem(SCHLUESSEL);
-    } catch (e) {
-      /* privater Modus */
-    }
+    const roh = lies(key());
     try {
       X.S = roh ? pruefe(JSON.parse(roh)) : leer();
     } catch (e) {
       X.S = leer();
       /* Unlesbarer Stand wird beiseitegelegt, nicht einfach überschrieben */
       try {
-        localStorage.setItem(SCHLUESSEL + '.alt', roh);
+        localStorage.setItem(key() + '.alt', roh);
       } catch (z) {
         /* kein Platz */
       }
@@ -94,7 +119,7 @@ window.FIBO = window.FIBO || {};
   };
   X.sichern = () => {
     try {
-      localStorage.setItem(SCHLUESSEL, JSON.stringify(X.S));
+      localStorage.setItem(key(), JSON.stringify(X.S));
     } catch (e) {
       /* privater Modus: Spiel läuft ohne Speichern weiter */
     }
@@ -104,7 +129,7 @@ window.FIBO = window.FIBO || {};
     /* erst prüfen, dann übernehmen: Ein falscher Code lässt den Stand unberührt */
     const neu = pruefe(JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s/g, ''))))));
     try {
-      localStorage.setItem(SCHLUESSEL + '.alt', JSON.stringify(X.S));
+      localStorage.setItem(key() + '.alt', JSON.stringify(X.S));
     } catch (e) {
       /* kein Platz */
     }
@@ -113,7 +138,39 @@ window.FIBO = window.FIBO || {};
   };
   X.loeschen = () => {
     X.S = leer();
+    try {
+      localStorage.removeItem(key());
+      localStorage.removeItem(key() + '.alt');
+    } catch (e) {
+      /* privater Modus */
+    }
+  };
+  X.platzInfo = p => {
+    try {
+      const s = p == X.platz ? X.S : JSON.parse(lies(key(p)));
+      return s && s.L
+        ? {
+            k: s.L.k,
+            skin: X.LADEN.skin.some(x => x[0] == s.skin) ? s.skin : 'fibo',
+            sterne: Object.values(s.lv || {}).reduce((a, x) => a + ((x && x.st) || []).length, 0),
+          }
+        : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  X.platzWahl = p => {
     X.sichern();
+    X.platz = p;
+    try {
+      localStorage.setItem(PLATZ, p);
+    } catch (e) {
+      /* privater Modus */
+    }
+    X.laden();
+    if (!X.S.L) X.S.skin = X.PLAETZE[p][1];
+    if (!X.S.hat.includes(X.S.skin)) X.S.hat.push(X.S.skin);
+    vorgeben();
   };
   /* ---- Fortschritt ---- */
   X.lkey = (w, n, t = X.S.tinte) => (t ? 't' : '') + w + '-' + n;
@@ -280,11 +337,19 @@ window.FIBO = window.FIBO || {};
   /* Klassen-Link: #k7 oder #k7-pro-bru (Klasse, dann Themen) */
   const m = location.hash.match(/^#k([5-9])((?:-[a-z]{3})*)$/);
   X.vorgabe = m ? { k: +m[1], nur: m[2].split('-').filter(x => T[x]) } : null;
-  if (X.vorgabe && X.S.L) {
-    X.S.L.nur = X.vorgabe.nur;
-    X.S.L.k = X.vorgabe.k;
-    X.S.L.fokus = [];
-    X.S.L.schlange = [];
+  /* Nur ein neuer Link ändert etwas. Wer immer über denselben QR-Code kommt, behält seine vorgemerkten Aufgaben */
+  function vorgeben() {
+    const v = X.vorgabe,
+      l = X.S.L;
+    if (!v || !l || X.S.vorgabe == location.hash) return;
+    X.S.vorgabe = location.hash;
+    l.nur = v.nur;
+    l.k = v.k;
+    l.fokus = l.fokus.filter(i => !v.nur.length || v.nur.includes(i));
+    l.schlange = l.schlange.filter(x => !v.nur.length || v.nur.includes(x.id));
   }
+  vorgeben();
+  /* Der Browser soll den Spielstand nicht von selbst wegräumen */
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => 0);
   window.addEventListener('hashchange', () => /^#k[5-9]/.test(location.hash) && location.reload());
 })();

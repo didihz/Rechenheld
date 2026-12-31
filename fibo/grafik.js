@@ -467,6 +467,26 @@ window.FiboGrafik = (() => {
     x.fill();
     x.restore();
   }
+  /* Hochkant ist viel Himmel zu sehen: Dort ziehen Kritzeleien aus dem Matheheft vorbei */
+  const KRITZEL = ['a² + b²', 'π', '3 · 7', '√16', '½', '100 %', 'x = 4', '△', '7 − 9', '0,5', '□ + 3', '∠'];
+  function kritzeln(c, w, camx, b, h, t) {
+    c.save();
+    c.textAlign = 'center';
+    c.fillStyle = w == 1 || w == 4 || w == 3 ? '#ffffff' : '#cfd8ff';
+    for (let i = 0; i < 7; i++) {
+      const B = b + 260,
+        x = ((((i * 197 - camx * (0.05 + (i % 3) * 0.02) - t * (3 + (i % 3) * 2)) % B) + B) % B) - 130,
+        y = h * (0.13 + ((i * 5) % 7) * 0.062) + Math.sin(t * 0.8 + i * 2) * 6;
+      c.save();
+      c.translate(x, y);
+      c.rotate(Math.sin(t * 0.5 + i) * 0.12);
+      c.globalAlpha = 0.34 + (i % 3) * 0.08;
+      c.font = `800 ${30 + (i % 3) * 13}px "Baloo 2",sans-serif`;
+      c.fillText(KRITZEL[(i * 5 + w) % KRITZEL.length], 0, 0);
+      c.restore();
+    }
+    c.restore();
+  }
   function hintergrund(c, w, camx, camy, b, h, t, s) {
     const p = WELTEN[w];
     if (!hg.g || hg.w != w || hg.h != h || hg.s != s) {
@@ -508,13 +528,14 @@ window.FiboGrafik = (() => {
       c.globalAlpha = 1;
       if (w == 6) {
         c.fillStyle = '#fff6d0';
-        el(c, b * 0.76, h * 0.2, 46);
-        c.fill();
-        c.fillStyle = p.himmel[0];
-        el(c, b * 0.76 + 18, h * 0.2 - 8, 40);
+        c.beginPath();
+        c.arc(b * 0.76, h * 0.2, 46, 0.55, 5.25);
+        c.arc(b * 0.76 + 20, h * 0.2 - 10, 38, 4.95, 0.85, true);
+        c.closePath();
         c.fill();
       }
     }
+    if (h > b * 1.02) kritzeln(c, w, camx, b, h, t);
     [0.12, 0.28, 0.5].forEach((f, i) => {
       const B = 1600,
         o = (((camx * f) % B) + B) % B,
@@ -879,13 +900,22 @@ window.FiboGrafik = (() => {
       c.rotate(0.75);
       c.translate(0, 14);
     } else if (z.aua) c.rotate(-0.35);
-    else if (lauf) c.rotate(0.05);
+    else if (lauf) {
+      /* in den Lauf hineinlegen, bei jedem Schritt leicht federn */
+      c.rotate(0.06 + Math.min(0.17, Math.abs(z.vx) * 0.0006));
+      c.scale(1 + Math.cos(ph * 2) * 0.035, 1 - Math.cos(ph * 2) * 0.045);
+    } else if (luft && !z.dreh) {
+      /* Strecksprung hoch, Hocke beim Fallen */
+      const s = Math.max(-0.1, Math.min(0.13, -(z.vy || 0) / 5200));
+      c.rotate(-0.1 * s * 10 * 0.5);
+      c.scale(1 - s * 0.7, 1 + s);
+    }
     if (z.dreh) (c.translate(0, -26), c.rotate(z.dreh), c.translate(0, 26));
     const vyn = Math.max(-1, Math.min(1, (z.vy || 0) / 600));
     /* Schwanz */
     c.save();
     c.translate(-10, -15 - wip);
-    c.rotate(-0.35 + Math.sin(t * (lauf ? 9 : 3)) * 0.16 + vyn * 0.6);
+    c.rotate(-0.35 + (lauf ? 0.18 + Math.sin(ph * 2 - 1.2) * 0.22 : Math.sin(t * 3) * 0.16) + vyn * 0.6);
     c.beginPath();
     c.moveTo(4, 4);
     c.bezierCurveTo(-14, 12, -36, 4, -36, -14);
@@ -932,8 +962,8 @@ window.FiboGrafik = (() => {
         fy = 0,
         o = 0;
       if (lauf) {
-        fx = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 11;
-        fy = -Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 8;
+        fx = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 14;
+        fy = -Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 11;
       } else if (luft) {
         fx = s > 0 ? 9 : -9;
         fy = vyn < 0 ? (s > 0 ? -9 : -2) : s > 0 ? -3 : -6;
@@ -1003,7 +1033,7 @@ window.FiboGrafik = (() => {
     for (const s of [-1, 1]) {
       c.save();
       c.translate(s * 10 - 2, -11);
-      c.rotate(s * 0.25 + vyn * -0.2 * s + (s < 0 ? Math.sin(t * 1.7) * 0.05 : 0));
+      c.rotate(s * 0.25 + vyn * -0.2 * s - (lauf ? 0.2 + Math.sin(ph * 2 - 0.9) * 0.14 : 0) + (s < 0 ? Math.sin(t * 1.7) * 0.05 : 0));
       c.beginPath();
       c.moveTo(-8, 5);
       c.quadraticCurveTo(-7, -15, s * 2, -20);
@@ -1226,6 +1256,9 @@ window.FiboGrafik = (() => {
     h: ['#12b886', '#077a57'],
     f: ['#e64980', '#9c1c50'],
     t: ['#495057', '#212529'],
+    s: ['#d0f4ff', '#5bb8dd'],
+    g: ['#ff8fa3', '#3b6fd6'],
+    l: ['#ff922b', '#c92a2a'],
     r: ['#f03e3e', '#8f1414'],
   };
   /* Augen der Endgegner: jeder schaut anders */
@@ -1324,6 +1357,9 @@ window.FiboGrafik = (() => {
     h: ['#3ee0ab', '#0f9a70'],
     f: ['#ff7eb0', '#c23a78'],
     t: ['#8a94a0', '#4a525a'],
+    s: ['#d0f4ff', '#5bb8dd'],
+    g: ['#ff9db0', '#5a8cf0'],
+    l: ['#ffa94d', '#e03131'],
     r: ['#ff6b6b', '#b92525'],
   };
   function gegner(c, o, x, y, hx, dunkel) {
@@ -1346,7 +1382,101 @@ window.FiboGrafik = (() => {
       c.restore();
       return;
     }
-    if (o.typ == 'k' || o.typ == 'r') {
+    if (o.typ == 's') {
+      /* Rutscher: Klecks im Eiswürfel. Nach dem Treffer saust der Würfel los */
+      const g = o.gleit > 0;
+      if (g) {
+        for (let i = 1; i < 4; i++) {
+          c.beginPath();
+          c.moveTo(-bl * (26 + i * 9), -8 * i);
+          c.lineTo(-bl * (44 + i * 12), -8 * i);
+          c.lineWidth = 3;
+          c.strokeStyle = '#ffffffcc';
+          c.stroke();
+        }
+        c.rotate(Math.sin(t * 30) * 0.05);
+      } else c.rotate(Math.sin(t * 7) * 0.06);
+      rr(c, -21, -37, 42, 37, 8);
+      fs(c, f);
+      el(c, 0, -14, 14, 12);
+      c.fillStyle = '#3b5bdb';
+      c.fill();
+      rr(c, -16, -33, 7, 17, 3);
+      c.fillStyle = '#ffffffcc';
+      c.fill();
+      c.beginPath();
+      c.moveTo(-23, -36);
+      c.quadraticCurveTo(-12, -46, 0, -39);
+      c.quadraticCurveTo(12, -47, 23, -36);
+      c.quadraticCurveTo(12, -29, 4, -33);
+      c.quadraticCurveTo(-8, -28, -23, -36);
+      fs(c, '#fff', 2.6);
+      augen(c, bl * 3, -16, 5.4, bl, g ? 0 : 1);
+    } else if (o.typ == 'g') {
+      /* Radierer: halb rosa, halb blau, nimmt schnaubend Anlauf */
+      const wut = o.wut > 0,
+        matt = o.matt > 0;
+      if (wut) c.translate(o.wut > 1.4 ? Math.sin(t * 60) * 2.5 : 0, 0);
+      c.transform(1, 0, wut && o.wut < 1.4 ? -bl * 0.22 : 0, 1, 0, 0);
+      for (const s of [-1, 1]) {
+        el(c, s * 12, -2 + (matt ? 0 : Math.max(0, Math.sin(t * (wut ? 26 : 9) + s * 1.6)) * -4), 8, 5);
+        fs(c, '#5a3b4a', 2.4);
+      }
+      rr(c, -23, -38, 46, 35, 9);
+      fs(c, f);
+      c.save();
+      rr(c, -23, -38, 46, 35, 9);
+      c.clip();
+      c.fillStyle = d;
+      c.fillRect(bl > 0 ? -23 : 5, -38, 18, 35);
+      c.fillStyle = '#ffffff55';
+      c.fillRect(-23, -36, 46, 6);
+      c.restore();
+      rr(c, -23, -38, 46, 35, 9);
+      fs(c, null, 3);
+      augen(c, bl * 7, -23, 5.6, bl, wut ? 1 : 0, 8);
+      if (matt)
+        for (let i = 0; i < 3; i++) {
+          sternPfad(c, Math.cos(t * 5 + i * 2.1) * 20, -48 + Math.sin(t * 5 + i * 2.1) * 5, 6);
+          fs(c, '#ffe14d', 1.8);
+        }
+      if (wut) {
+        el(c, bl * 32, -14 - ((t * 40) % 12), 4 + ((t * 9) % 3));
+        c.fillStyle = '#ffffffaa';
+        c.fill();
+      }
+      c.beginPath();
+      c.moveTo(bl * 7 - 6, -10);
+      c.quadraticCurveTo(bl * 7, wut ? -15 : -7, bl * 7 + 6, -10);
+      c.lineWidth = 2.6;
+      c.strokeStyle = LI;
+      c.stroke();
+    } else if (o.typ == 'l') {
+      /* Lavaspringer: glühender Tropfen */
+      const st = Math.max(-0.2, Math.min(0.25, -(o.vy || 0) / 2600));
+      c.scale((o.vy > 0 ? 1 : 1) - st, 1 + Math.abs(st));
+      el(c, 0, -20, 30, 30);
+      c.fillStyle = '#ffb34738';
+      c.fill();
+      c.beginPath();
+      if (o.vy > 0) {
+        c.moveTo(0, -56);
+        c.bezierCurveTo(6, -40, 20, -32, 20, -17);
+        c.arc(0, -17, 20, 0, 3.1416);
+        c.bezierCurveTo(-20, -32, -6, -40, 0, -56);
+      } else {
+        c.moveTo(0, 14);
+        c.bezierCurveTo(6, 0, 20, -6, 20, -20);
+        c.arc(0, -20, 20, 0, 3.1416, true);
+        c.bezierCurveTo(-20, -6, -6, 0, 0, 14);
+      }
+      c.closePath();
+      fs(c, f);
+      el(c, 0, -16, 11, 10);
+      c.fillStyle = '#ffd43b';
+      c.fill();
+      augen(c, bl * 2, -21, 5.6, bl);
+    } else if (o.typ == 'k' || o.typ == 'r') {
       const w = Math.sin(t * 9) * 0.07;
       c.scale(1 + w, 1 - w);
       if (o.typ == 'r') {
@@ -2050,7 +2180,38 @@ window.FiboGrafik = (() => {
     c.restore();
   }
   /* Hindernis beim Raketenritt: zwei dicke Stifte mit Lücke */
-  function pfeiler(c, o, x, y0, t) {
+  /* Zahl in einer Blase: im Zahlentor und über dem Wasser */
+  function zahlkugel(c, x, y, h, f, art = 0) {
+    const r = 46;
+    c.globalAlpha = art == 2 ? 0.35 : 1;
+    el(c, x, y, r + 5);
+    c.fillStyle = '#ffffff55';
+    c.fill();
+    el(c, x, y, r);
+    fs(c, art == 1 ? '#b2f2bb' : art == 3 ? '#ffc9c9' : '#fffdf7', 6, f);
+    el(c, x, y, r + 3.5);
+    fs(c, null, 2.6);
+    c.fillStyle = LI;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `800 ${h.length > 5 ? 23 : h.length > 3 ? 29 : 36}px "Baloo 2",sans-serif`;
+    c.fillText(h, x, y + 2);
+    c.textBaseline = 'alphabetic';
+    c.globalAlpha = 1;
+  }
+  function tor(c, o, x, y0, t, TOR) {
+    pfeiler(c, o, x, y0, t, TOR[0][0], TOR[1][1]);
+    /* Radiergummi in der Mitte trennt die beiden Öffnungen */
+    const y = TOR[0][1] - y0,
+      h = TOR[1][0] - TOR[0][1];
+    rr(c, x - 34, y, 68, h, 12);
+    fs(c, '#ff8fa3', 4);
+    c.fillStyle = '#4c6ef5';
+    c.fillRect(x + 8, y + 2, 14, h - 4);
+    c.fillStyle = '#ffffff66';
+    c.fillRect(x - 26, y + 6, 32, 6);
+  }
+  function pfeiler(c, o, x, y0, t, oben = o.m - o.l / 2, unten = o.m + o.l / 2) {
     const f = [
         ['#ff6b6b', '#c92a2a'],
         ['#4dabf7', '#1864ab'],
@@ -2086,8 +2247,8 @@ window.FiboGrafik = (() => {
         c.fill();
         c.restore();
       };
-    stift(1, o.m + o.l / 2 - y0, 900);
-    stift(-1, o.m - o.l / 2 - y0, 900);
+    stift(1, unten - y0, 900);
+    stift(-1, oben - y0, 900);
   }
   /* Gefahr der Welt */
   function falle(c, o, x, y, t, y0, b) {
@@ -2983,6 +3144,8 @@ window.FiboGrafik = (() => {
   return {
     see,
     floss,
+    tor,
+    zahlkugel,
     pfeiler,
     falle,
     strahl,

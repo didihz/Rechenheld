@@ -1112,7 +1112,13 @@ window.FiboWelt = (() => {
       stern: l.some(x => x.includes('S')),
     };
   };
-  const RAUM = TEILE.map(([w, s, z], i) => lesen(w, s, z, i)),
+  /* Schwierigkeit je Raum: zur Hälfte eingeschätzt, zur Hälfte mit einem Testspieler gemessen, der stur im Takt springt */
+  const SCHWER = [
+      1, 1.6, 1.6, 2.1, 1, 1.6, 3.1, 2, 1.5, 3.6, 2.6, 3.6, 2.6, 3.1, 2, 3.6, 3.6, 2, 2.5, 3.6, 3, 2, 3, 3, 3, 2.6, 1.9, 3.6, 3.6, 4, 2.5, 5, 2.4,
+      2.9, 4, 2.9, 3.9, 4.5, 3.4, 1, 1, 3.6, 2.6, 1.6, 2, 2.6, 2.6, 3.1, 2.6, 4.1, 2, 2.5, 4.1, 1.5, 3, 4, 2.5, 3.5, 2.5, 3.5, 3.5, 4, 4.5, 4.5, 4.5,
+      3.5, 1.5, 4.1, 2.9, 3, 4, 3, 2.5, 4, 2.4, 3.4, 2.5, 2.9, 3.5, 3.9, 3.5, 3.4, 1.6, 1, 2.6, 2, 2, 2.6, 3, 4.1, 3.6, 3, 2.5, 3.6,
+    ],
+    RAUM = TEILE.map(([w, , z], i) => lesen(w, SCHWER[i], z, i)),
     UEB = {};
   /* gespiegelt nur mit der Kiste als Stufe zu schaffen, die man zerschlagen kann */
   RAUM[8].fest = true;
@@ -1228,7 +1234,7 @@ window.FiboWelt = (() => {
     });
   }
   function gegner(c, x, y) {
-    const B = { k: [40, 34], h: [40, 36], f: [40, 30], t: [44, 46], r: [44, 34] }[c];
+    const B = { l: [38, 40], k: [40, 34], h: [40, 36], f: [40, 30], t: [44, 46], r: [44, 34] }[c];
     return {
       a: 'gegner',
       typ: c,
@@ -1354,7 +1360,7 @@ window.FiboWelt = (() => {
       k = o.kraft || kraefte(W.welt);
     W.thema = o.thema || '';
     const n = o.stationen ?? 4,
-      sonder = (o.nr == 4 && SONDER[W.welt]) || {},
+      sonder = (o.nr == 4 && SONDER[W.welt]) || (o.tag && { 1: o.seed % 2 ? 'flug' : 'floss' }) || {},
       teile =
         o.nr == 4
           ? [2, 1, 1, 2, 1]
@@ -1386,7 +1392,7 @@ window.FiboWelt = (() => {
     }
     let j = 0;
     const lang = teile.map((t, i) => (t > 1 ? i : -1)).filter(i => i >= 0),
-      geheim = o.nr ? lang[Math.floor(z() * lang.length)] : -1;
+      geheim = o.nr || o.tag ? lang[Math.floor(z() * lang.length)] : -1;
     for (let s = 0; s < n; s++) {
       for (let i = 0; i < teile[s]; i++) {
         teilBauen(W, folge[j], st.has(j));
@@ -1420,34 +1426,50 @@ window.FiboWelt = (() => {
           W.obj.push({ a: 'muenze', x: q * K + 24, y: (BODEN - 1) * K + 20 });
     }
     if (W.thema == 'welle') W.welle = { x: -600, t: -2.5 };
-    if (o.nr) fallen(W, z);
-    if (geheim >= 0) kammer(W, Math.floor(z() * 3));
+    if (o.nr || o.tag) {
+      gegnerWelt(W);
+      fallen(W, z);
+    }
+    if (geheim >= 0) kammer(W, (W.welt + (o.nr || 0)) % 3);
     heldNeu(W, k);
     return W;
   }
   /* Raketenritt: Fibo sitzt auf dem Stift, Sprung halten heißt steigen. Unten ist Boden, abstürzen kann man nicht */
+  /* Oben oder unten? Jedes Zahlentor hat zwei Öffnungen, dazwischen ein Radiergummi */
+  const TOR = [
+    [160, 345],
+    [395, 592],
+  ];
   function flugstrecke(W, z) {
     flach(W, 4);
-    const x0 = flach(W, 64),
+    const x0 = flach(W, 88),
       weit = 262 - W.welt * 9;
-    W.zonen.push({ a: 'flug', x0: x0 * K, x1: (x0 + 59) * K });
-    let m = 330;
-    for (let i = 0; i < 8; i++) {
-      const x = (x0 + 9.5 + i * 6.2) * K,
-        alt = m;
+    W.zonen.push({ a: 'flug', x0: x0 * K, x1: (x0 + 83) * K });
+    let m = 330,
+      ort = x0 + 3.3;
+    for (let i = 0; i < 9; i++) {
+      const tor = i % 3 == 2;
+      ort += tor ? 13.5 : 6.2;
+      const x = ort * K,
+        alt = i % 3 ? m : 330;
+      if (tor) {
+        W.obj.push({ a: 'tor', x, i, zu: false, wahl: -1 });
+        for (const q of [-7.5, -5, -2.5]) W.obj.push({ a: 'muenze', x: x + q * K, y: 370 });
+        continue;
+      }
       m = Math.max(170, Math.min(450, m + (z() < 0.5 ? -1 : 1) * (50 + z() * 100)));
       if (Math.abs(m - alt) < 40) m = alt > 310 ? alt - 110 : alt + 110;
       W.obj.push({ a: 'pfeiler', x, m, l: weit, i });
       for (let q = -1; q < 2; q++) W.obj.push({ a: 'muenze', x: x + q * 40, y: m });
-      if (i) for (let q = 1; q < 3; q++) W.obj.push({ a: 'muenze', x: x - 3.1 * K + (q - 1.5) * 44, y: (m + alt) / 2 });
-      if (W.welt > 2 && i % 3 == 2) W.obj.push(gegner('f', x + 3.1 * K, m < 310 ? 500 : 150));
+      if (i % 3) for (let q = 1; q < 3; q++) W.obj.push({ a: 'muenze', x: x - 3.1 * K + (q - 1.5) * 44, y: (m + alt) / 2 });
+      if (W.welt > 2 && i % 3 == 0 && i) W.obj.push(gegner('f', x + 3.1 * K, m < 310 ? 500 : 150));
     }
   }
   /* Floßfahrt über die Tinte: Das Floß fährt von allein, über die Klötze muss Fibo springen */
   function flossfahrt(W, z) {
     flach(W, 5);
     const x0 = W.b,
-      n = 48;
+      n = 68;
     W.b += n;
     const f = { a: 'faehre', floss: true, x0: x0 * K, y0: BODEN * K, x: x0 * K + 6, y: BODEN * K, w: K * 4, h: 22, vx: 0, vy: 0 };
     f.von = f.x;
@@ -1455,9 +1477,18 @@ window.FiboWelt = (() => {
     W.obj.push(f);
     W.zonen.push({ a: 'floss', x0: x0 * K, x1: (x0 + n) * K, f });
     const art = Math.floor(z() * 4);
-    for (let i = 0; i < 6; i++) {
-      const x = x0 + 8 + i * 6.2,
-        q = Math.floor(x),
+    let x = x0 + 1.8;
+    for (let i = 0; i < 7; i++) {
+      if (i == 2 || i == 5) {
+        /* drei Zahlen über dem Wasser: die richtige fangen */
+        const g = { a: 'zahlen', x: (x + 8) * K, i, zu: false, wahl: -1 };
+        W.obj.push(g);
+        for (let k = 0; k < 3; k++) W.obj.push({ a: 'zahl', x: (x + 11 + k * 3.5) * K, y: (BODEN - 4.1) * K, g, k });
+        x += 19;
+        continue;
+      }
+      x += 6.2;
+      const q = Math.floor(x),
         a = (art + i * (W.welt % 2 ? 1 : 3)) % 4;
       if (a == 0) setz(W, q, BODEN - 1, '#');
       if (a == 1) {
@@ -1475,25 +1506,31 @@ window.FiboWelt = (() => {
   }
   /* Jede Welt hat ihre eigene Gefahr. Sie steht nur auf freier, ebener Strecke, nie an Station, Mauseloch oder Sonderstrecke */
   const FALLE = [0, 0, 'kristall', 'boe', 'schnee', 'geysir', 'stempel'];
-  function fallen(W, z) {
+  function fallen(W, z, von = 18, bis = W.b - 18, soll = 3) {
     const typ = FALLE[W.welt],
       hoch = typ == 'kristall' || typ == 'stempel' ? 0 : BODEN - 6;
     if (!typ) return;
-    const eben = x => {
-      for (let i = -3; i < 4; i++) {
+    const eben = (x, r) => {
+      for (let i = -r; i <= r; i++) {
         if (tile(W, x + i, BODEN) != '#') return false;
         for (let y = Math.abs(i) < 2 ? hoch : BODEN - 4; y < BODEN; y++) if (tile(W, x + i, y)) return false;
       }
       return (
         !W.stationen.some(s => x * K > s.x0 - 4 * K && x * K < s.wx + 5 * K) &&
         !W.zonen.some(s => x * K > s.x0 - 4 * K && x * K < s.x1 + 5 * K) &&
-        !W.obj.some(o => ['feder', 'loch', 'faehre', 'wind'].includes(o.a) && Math.abs(o.x - x * K) < 4 * K)
+        !W.obj.some(o => ['feder', 'loch', 'faehre', 'wind'].includes(o.a) && Math.abs(o.x - x * K) < (o.a == 'loch' ? 6 : 4) * K)
       );
     };
-    let zuletzt = 14;
-    for (let x = 18; x < W.b - 18; x++)
-      if (x - zuletzt > 13 + z() * 9 && eben(x)) {
-        zuletzt = x;
+    const da = [];
+    /* erst großzügig freie Stellen, dann engere, bis es für diese Welt genug sind */
+    for (const [r, weit] of [
+      [3, 13],
+      [2, 11],
+      [1, 9],
+    ])
+      for (let x = von; x < bis && (r == 3 || da.length < soll); x++) {
+        if (da.length > 4 || da.some(q => Math.abs(q - x) < weit + (r == 3 ? z() * 9 : 0)) || !eben(x, r)) continue;
+        da.push(x);
         const oben = typ == 'kristall' ? 235 : typ == 'stempel' ? 330 : BODEN * K;
         W.obj.push({ a: 'falle', typ, x: x * K + 24, y: oben, y0: oben, t: z() * 2, phase: '', vy: 0, ri: z() < 0.8 ? -1 : 1 });
       }
@@ -1506,20 +1543,21 @@ window.FiboWelt = (() => {
     o.t += dt;
     if (o.typ == 'kristall') {
       if (!o.phase) {
-        if (d < 125 && trifft(h)) {
+        /* fällt dorthin, wo der Held gleich ist: Wer kurz stehen bleibt, ist sicher */
+        if (Math.abs(h.x + h.vx * 0.95 - o.x) < 60 && trifft(h)) {
           o.phase = 'warn';
           o.t = 0;
           ev(W, 'knirsch', { x: o.x, y: o.y });
         }
       } else if (o.phase == 'warn') {
-        if (o.t > 0.6) {
+        if (o.t > 0.45) {
           o.phase = 'fall';
           o.vy = 0;
         }
       } else if (o.phase == 'fall') {
-        o.vy += 1500 * dt;
+        o.vy += 2600 * dt;
         o.y += o.vy * dt;
-        if (d < 30 && o.y > h.y - h.h && o.y - 60 < h.y && trifft(h)) autsch(W, o.x);
+        if (d < 34 && o.y > h.y - h.h && o.y - 60 < h.y && trifft(h)) autsch(W, o.x);
         if (o.y >= bod) {
           o.phase = 'weg';
           o.t = 0;
@@ -1539,7 +1577,7 @@ window.FiboWelt = (() => {
         h.stoss <= 0 &&
         !FEST(tile(W, Math.floor((h.x + o.ri * 20) / K), Math.floor((h.y - 10) / K)))
       )
-        h.x += o.ri * 150 * dt;
+        h.x += o.ri * 185 * dt;
     } else if (o.typ == 'schnee') {
       if (d < 620 && d > 110 && o.t > 2.7 && trifft(h)) {
         o.t = 0;
@@ -1593,7 +1631,11 @@ window.FiboWelt = (() => {
       h.cp = { x: q.x0 - 60, y: BODEN * K };
       ev(W, 'ritt', { x: h.x, y: h.y });
     }
-    const v = 218 + W.welt * 6 + (ein.r ? 70 : 0) - (ein.l ? 80 : 0);
+    /* vor einem Zahlentor wird es langsamer: Zeit zum Rechnen */
+    const denkt = W.obj.some(o => o.a == 'tor' && o.frage && !o.zu),
+      tinte = h.bremse > 0;
+    if (tinte) h.bremse -= dt;
+    const v = (218 + W.welt * 6) * (denkt || tinte ? 0.62 : 1) + (ein.r ? 70 : 0) - (ein.l ? 80 : 0);
     h.vx += (v - h.vx) * Math.min(1, dt * 5);
     h.vy = Math.max(-340, Math.min(360, h.vy + (ein.j ? -1500 : 1050) * dt));
     h.x += h.vx * dt;
@@ -1614,7 +1656,7 @@ window.FiboWelt = (() => {
     const h = W.h,
       auf = h.stand === o || (h.floss === o && !h.boden);
     let mx = 0;
-    if (auf) mx = Math.min((122 + W.welt * 5) * dt, Math.max(0, o.bis - o.x));
+    if (auf) mx = Math.min((128 + W.welt * 6) * dt, Math.max(0, o.bis - o.x));
     else if (h.boden && h.x < o.x0) mx = -Math.min(260 * dt, o.x - o.von);
     o.x += mx;
     if (auf) h.x += mx;
@@ -1626,6 +1668,40 @@ window.FiboWelt = (() => {
   }
 
   /* Geheimraum: liegt hinter dem Ziel, erreichbar nur durchs Mauseloch. Eine Tresoraufgabe öffnet die Schatzkammer */
+  /* Eigene Gegner der späten Welten: Rutscher im Eis, Springer aus der Lava, Radierer in der Burg.
+     Die Tintenwelt mischt sie überall hinein */
+  function gegnerWelt(W, ab = 0) {
+    const w = W.tinte ? 7 : W.welt;
+    let n = 0;
+    for (const o of W.obj) {
+      if (o.a != 'gegner' || o.neu || o.x < ab) continue;
+      o.neu = true;
+      if ((o.typ != 'k' && o.typ != 'r') || W.zonen.some(q => o.x > q.x0 && o.x < q.x1)) continue;
+      n++;
+      if ((w == 4 || (w == 7 && n % 3 == 0)) && n % 2 == (w == 7 ? n % 2 : 1)) Object.assign(o, { typ: 's', vx: -74, h: 36, w: 42 });
+      else if ((w == 6 || (w == 7 && n % 3 == 1)) && n % 2 == (w == 7 ? n % 2 : 1)) Object.assign(o, { typ: 'g', vx: -50, h: 38, w: 46 });
+    }
+    if (w != 5 && w != 7) return;
+    /* in jede zweite Lücke ein Springer, dort wo über ihm kein Brett liegt */
+    let l = [],
+      nr = 0;
+    for (let x = Math.max(14, Math.floor(ab / K)); x < W.b - 12; x++) {
+      const zu = tile(W, x, BODEN) || W.zonen.some(q => x * K > q.x0 - 60 && x * K < q.x1 + 60);
+      if (!zu) {
+        l.push(x);
+        continue;
+      }
+      if (l.length > 1 && nr++ % (w == 7 ? 3 : 2) == 0) {
+        const frei = l.filter(
+          q =>
+            [1, 2, 3, 4, 5, 6].every(y => !tile(W, q, BODEN - y)) &&
+            !W.obj.some(o => (o.a == 'faehre' || o.a == 'stern') && Math.abs(o.x - q * K) < 4 * K),
+        );
+        if (frei.length) W.obj.push({ ...gegner('l', (frei[Math.floor(frei.length / 2)] + 0.5) * K, (BODEN + 1.6) * K), neu: true });
+      }
+      l = [];
+    }
+  }
   function kammer(W, art) {
     W.ende = W.b;
     W.b += 30;
@@ -1652,6 +1728,8 @@ window.FiboWelt = (() => {
       for (let e = 0; e < 3; e++) {
         for (let i = 0; i < 3; i++) {
           setz(W, y + [1, 5, 1][e] + i, BODEN - 3 * (e + 1), '=');
+          if (e == 2 && i == 1)
+            W.obj.push({ a: 'gabe', g: ['schild', 'magnet', 'turbo'][W.welt % 3], x: (y + 2) * K + 24, y: (BODEN - 11) * K, vy: 0, t: 0 });
           for (let k = 1; k < 3 + e; k++) mz([1, 5, 1][e] + i, 3 * (e + 1) + k);
         }
       }
@@ -1698,7 +1776,8 @@ window.FiboWelt = (() => {
   /* Endloslauf: vor dem Helden immer neue Räume anhängen, hinten aufräumen */
   function nachladen(W) {
     while (W.b * K - W.h.x < 60 * K) {
-      const soll = Math.min(5, 1 + W.stnr * 0.28),
+      const von = W.b,
+        soll = Math.min(5, 1 + W.stnr * 0.28),
         k = W.kraft,
         p = RAUM.filter(r => r.kann == '' || (r.kann == 'd' && k.doppel) || (r.kann == 'a' && k.stoss) || (r.kann == 'g' && k.gleiten));
       for (let i = 0; i < 2; i++) {
@@ -1713,10 +1792,19 @@ window.FiboWelt = (() => {
       }
       station(W, W.arten[W.artNr++ % W.arten.length]);
       W.stnr++;
+      /* unterwegs alles, was es in den Welten gibt: Ritt, Floß, Gefahren und ab Station 5 die Tintenwelle */
+      if (W.stnr % 4 == 2) (W.stnr % 8 == 2 ? flugstrecke : flossfahrt)(W, W.z);
+      gegnerWelt(W, von * K);
+      fallen(W, W.z, von + 4, W.b - 20, 1);
+      if (W.stnr == 6 && !W.welle) {
+        W.welle = { x: W.h.x - 900, t: -8 };
+        ev(W, 'wellekommt', {});
+      }
     }
     const alt = W.h.x - 1600;
     W.obj = W.obj.filter(o => o.x > alt || (o.a == 'faehre' && o.x0 > alt - 400));
     W.stationen = W.stationen.filter(s => s.wx > alt);
+    W.zonen = W.zonen.filter(q => q.x1 > alt);
   }
 
   function arena(o) {
@@ -2111,7 +2199,7 @@ window.FiboWelt = (() => {
       h = W.h;
     w.t += dt;
     if (w.t < 0 || h.flug || h.verdeckt > 0 || h.geheim) return;
-    const s = W.stationen.find(s => s.aktiv && !s.offen);
+    const s = W.stationen.find(s => s.aktiv && !s.offen) || W.zonen.find(q => h.x > q.x0 - 200 && h.x < q.x1);
     if (s) {
       w.x = Math.min(w.x, s.x0 - 260);
       w.t = -1.5;
@@ -2219,8 +2307,9 @@ window.FiboWelt = (() => {
       if (o.a == 'gegner' && !o.tot) {
         o.x = o.x0;
         o.y = o.y0;
-        o.vy = 0;
-      }
+        o.vy = o.wut = o.matt = o.gleit = o.fall = 0;
+        if (o.typ == 's') o.vx = -74;
+      } else if (o.a == 'tor' || o.a == 'zahlen') Object.assign(o, { zu: false, wahl: -1, frage: null });
     /* zerschlagene Kisten hinter dem Neustart stehen wieder */
     for (const [x, y, c] of W.zer || []) if (x * K > h.x + 60) setz(W, x, y, c == 'U' ? 'B' : c);
     W.zer = [];
@@ -2252,6 +2341,48 @@ window.FiboWelt = (() => {
     ev(W, 'besiegt', { x: o.x, y: o.y - o.h / 2, typ: o.typ, wie, kette: h.kette, mz, herz });
   }
 
+  /* Zahlentor im Raketenritt: Die Aufgabe steht früh da. Falsch kostet Tempo, kein Herz */
+  function tor(W, o) {
+    const h = W.h;
+    if (o.zu || !h.ritt) return;
+    if (!o.frage) {
+      if (h.x > o.x - 12.5 * K) {
+        o.frage = true;
+        ev(W, 'torfrage', { o, wie: 2 });
+      }
+      return;
+    }
+    const oben = h.y - 20 < (TOR[0][1] + TOR[1][0]) / 2 ? 0 : 1;
+    if (Math.abs(h.x - o.x) < 36 && (h.y - 40 < TOR[oben][0] || h.y > TOR[oben][1]) && trifft(h)) autsch(W, o.x);
+    if (h.x < o.x) return;
+    o.zu = true;
+    o.wahl = oben;
+    ev(W, 'tor', { o, i: oben, x: h.x, y: h.y - 20 });
+  }
+  /* Auf dem Floß: die richtige der drei Zahlen fangen */
+  function zahlen(W, o) {
+    const h = W.h;
+    if (o.zu) return;
+    if (!o.frage) {
+      if (h.x > o.x - 6 * K) {
+        o.frage = true;
+        ev(W, 'torfrage', { o, wie: 3 });
+      }
+      return;
+    }
+    const kugeln = W.obj.filter(q => q.a == 'zahl' && q.g === o);
+    for (const q of kugeln)
+      if (Math.abs(h.x - q.x) < 44 && Math.abs(h.y - 24 - q.y) < 46) {
+        o.zu = true;
+        o.wahl = q.k;
+        ev(W, 'tor', { o, i: q.k, x: q.x, y: q.y });
+        return;
+      }
+    if (h.x > kugeln.at(-1).x + 130) {
+      o.zu = true;
+      ev(W, 'tor', { o, i: -1, x: h.x, y: h.y - 60 });
+    }
+  }
   function umgebung(W, dt) {
     const h = W.h;
     for (const id in W.br || {}) {
@@ -2275,6 +2406,8 @@ window.FiboWelt = (() => {
     for (const o of W.obj) {
       if (o.weg || o.a == 'loch' || (Math.abs(o.x - h.x) > nah && o.a != 'faehre')) continue;
       if (o.a == 'falle') falle(W, o, dt);
+      if (o.a == 'tor') tor(W, o);
+      if (o.a == 'zahlen') zahlen(W, o);
       if (o.a == 'pfeiler' && Math.abs(h.x - o.x) < 36 && (h.y - 40 < o.m - o.l / 2 || h.y > o.m + o.l / 2) && trifft(h)) autsch(W, o.x);
       if (o.a == 'muenze' || o.a == 'stern') {
         const dx = h.x - o.x,
@@ -2383,6 +2516,63 @@ window.FiboWelt = (() => {
       if (FEST(wc) || wc == '^' || !boden(vorn) || Math.abs(nx - o.x0) > K * 5 || W.stationen.some(s => nx > s.x0 - 10 && nx < s.x0 + 18 * K))
         o.vx *= -1;
       else o.x = nx;
+    } else if (o.typ == 's' || o.typ == 'g') {
+      if (o.gleit > 0) {
+        /* der Rutscher nach dem ersten Treffer: fegt alles weg, was im Weg steht */
+        o.gleit -= dt;
+        o.x += o.vx * dt;
+        const c = tile(W, Math.floor((o.x + Math.sign(o.vx) * 20) / K), Math.floor((o.y - 10) / K));
+        if (FEST(c) || c == '^' || W.stationen.some(s => o.x > s.x0 - 10 && o.x < s.x0 + 18 * K)) {
+          o.vx *= -1;
+          o.x += o.vx * dt * 2;
+        }
+        if (!boden(o.x)) {
+          o.fall = (o.fall || 0) + 1800 * dt;
+          o.y += o.fall * dt;
+          if (o.y > H * K + 60) o.weg = true;
+        } else if (o.fall) {
+          o.y = Math.floor((o.y + 4) / K) * K;
+          o.fall = 0;
+        }
+        for (const q of W.obj) if (q.a == 'gegner' && q !== o && !q.tot && stoert(q, o)) besiege(W, q, 'stoss');
+        if (o.gleit <= 0) besiege(W, o, 'stoss');
+      } else {
+        /* der Radierer nimmt Anlauf, sobald er den Helden auf gleicher Höhe sieht, danach ist ihm schwindlig */
+        const sieht = o.typ == 'g' && Math.abs(h.y - o.y) < 60 && Math.abs(h.x - o.x) < 340 && Math.abs(h.x - o.x) > 40;
+        o.wut = Math.max(0, (o.wut || 0) - dt);
+        if (sieht && !o.wut && !(o.matt > 0)) {
+          o.wut = 1.9;
+          o.vx = Math.sign(h.x - o.x) * 50;
+          ev(W, 'knirsch', { x: o.x, y: o.y });
+        }
+        if (o.matt > 0) o.matt -= dt;
+        const v = o.matt > 0 ? 0 : o.wut > 1.4 ? 0 : o.wut > 0 ? 5.6 : 1,
+          nx = o.x + o.vx * v * dt,
+          vorn = nx + (Math.sign(o.vx) * o.w) / 2,
+          c = tile(W, Math.floor(vorn / K), Math.floor((o.y - 10) / K));
+        if (o.wut > 0 && o.wut - dt <= 0) o.matt = 1.3;
+        if (FEST(c) || c == '^' || !boden(vorn) || Math.abs(nx - o.x0) > K * 7 || W.stationen.some(s => nx > s.x0 - 10 && nx < s.x0 + 18 * K)) {
+          o.vx *= -1;
+          if (o.wut > 0) {
+            o.wut = 0;
+            o.matt = 1.3;
+          }
+        } else o.x = nx;
+      }
+    } else if (o.typ == 'l') {
+      o.ruhe = (o.ruhe || 0) - dt;
+      if (o.vy || o.y < o.y0) {
+        o.vy += 1500 * dt;
+        o.y += o.vy * dt;
+        if (o.y >= o.y0 && o.vy > 0) {
+          o.y = o.y0;
+          o.vy = 0;
+          o.ruhe = 1.5;
+        }
+      } else if (o.ruhe <= 0) {
+        o.vy = -1010;
+        ev(W, 'blubb', { x: o.x, y: BODEN * K });
+      }
     } else if (o.typ == 'h') {
       if (o.vy || !o.ruhe) {
         o.vy += 1500 * dt;
@@ -2415,6 +2605,16 @@ window.FiboWelt = (() => {
     if (stoert(h, o)) {
       if (h.stoss > 0 || h.turbo > 0) {
         besiege(W, o, 'stoss');
+        return;
+      }
+      if (o.gleit > 2.7) return;
+      if (h.vy > 40 && h.y < o.y - o.h * 0.35 && o.typ == 's' && !(o.gleit > 0)) {
+        o.gleit = 3.2;
+        o.vx = (h.x > o.x ? -1 : 1) * 470;
+        h.vy = -560;
+        h.sprung = 1;
+        h.steig = false;
+        ev(W, 'rutsch', { x: o.x, y: o.y });
         return;
       }
       if (h.vy > 40 && h.y < o.y - o.h * 0.35 && o.typ != 'r') {
@@ -2793,6 +2993,7 @@ window.FiboWelt = (() => {
     H,
     BODEN,
     BLOCKU,
+    TOR,
     ABST,
     RAUM,
     level,

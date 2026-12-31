@@ -112,12 +112,12 @@ window.FiboTexte = {
     'Fuchsig!',
   ],
   WIE: {
-    block: 'Spring von unten dagegen',
-    tuer: 'Öffne die richtige Tür',
-    kanone: 'Spring von oben hinein',
-    strahl: 'Stell dich richtig hin',
-    pumpe: 'Spring die Zahl zusammen',
-    jagd: 'Fang alle richtigen Blasen',
+    block: '↑ Von unten stoßen',
+    tuer: 'Tür öffnen',
+    kanone: '↓ Hineinspringen',
+    strahl: 'Stell dich hin',
+    pumpe: '↑ Zahl bauen',
+    jagd: 'Alle fangen',
   },
   THEMA: {
     welle: ['Lauf! Die Tinte kommt!', 'An den Rechenstationen wartet sie auf dich.'],

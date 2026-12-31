@@ -228,6 +228,7 @@
       <div class="reihe"><button class="kn klein" id="ek">Karte</button><button class="kn los" id="en">Noch mal</button><button class="kn klein" id="er">Tempo: ${S.blitzRuhig ? 'ruhig' : 'flott'}</button></div></div>`,
       'dunkel',
     );
+    X.ruhe();
     $('ek').onclick = () => X.karte(b.w);
     $('en').onclick = () => X.blitzStart(b.w);
     $('en').focus({ preventScroll: true });

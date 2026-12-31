@@ -31,10 +31,48 @@ window.FiboLernen = (() => {
       return Math.random() < 0.6 ? Q(`${a} · ${b} =`, a * b, [a * b + a, a * b - b, a * b + 1]) : Q(`${a * b} : ${a} =`, b, [b + 1, b - 1]);
     },
   };
+  /* Brücke zwischen Zahlen bis 20 und den großen Zahlen aus dem Fundus */
+  T.plu = {
+    name: 'Plus und Minus bis 100',
+    sym: '±',
+    col: '#c2255c',
+    grp: '57',
+    ex: '<b>Zehner zuerst:</b> 34 + 28 → 34 + 20 = 54, dann + 8 → <b>62</b>',
+    gen(l) {
+      const plus = Math.random() < 0.55,
+        fertig = (a, b, d) => Q(`${a} ${plus ? '+' : '−'} ${b} =`, plus ? a + b : a - b, d);
+      let z = R(2, 8),
+        e = R(1, 8);
+      if (l == 1) {
+        /* 34 + 5, 34 + 20: nur eine Stelle ändert sich */
+        const a = 10 * z + e;
+        if (Math.random() < 0.5) {
+          const b = plus ? R(1, 9 - e) : R(1, e);
+          return fertig(a, b, plus ? [a + b + 10, a + b - 1, a + 10 * b].filter(x => x < 100) : [a - b - 10, a - b + 1]);
+        }
+        const b = 10 * (plus ? R(1, Math.max(1, 9 - z)) : R(1, z - 1));
+        return fertig(a, b, plus ? [a + b / 10, a + b + 10, a + b - 10] : [a - b / 10, a - b + 10, a - b - 10]);
+      }
+      if (l == 2) {
+        /* 34 + 8, 52 − 7: über den Zehner */
+        e = plus ? R(3, 9) : R(1, 7);
+        const a = 10 * z + e,
+          b = plus ? R(11 - e, 9) : R(e + 1, 9);
+        return fertig(a, b, plus ? [a + b - 10, a + b + 1, a + b - 1] : [a - b + 10, a - b - 1, a - b + 1]);
+      }
+      const y = plus ? R(1, Math.max(1, 8 - z)) : R(1, z - 1);
+      e = R(1, 9);
+      const b = 10 * y + R(1, 9),
+        a = 10 * z + e;
+      if (!plus && a - b < 2) return this.gen(3);
+      return fertig(a, b, plus ? [a + b - 10, a + b + 10, a + b - 1] : [a - b + 10, a - b - 10, 10 * (z - y) + Math.abs((b % 10) - e)]);
+    },
+  };
   /* Klasse, Schwierigkeit (0 = Anfang Klasse 5) und Grundlagen je Thema */
   const INFO = {
     bas: { k: 5, d: -1.3, v: [] },
-    nat: { k: 5, d: 0, v: ['bas'] },
+    plu: { k: 5, d: -1, v: ['bas'] },
+    nat: { k: 5, d: 0, v: ['plu', 'bas'] },
     gro: { k: 5, d: 0.4, v: ['nat'] },
     fla: { k: 5, d: 0.6, v: ['nat'] },
     tei: { k: 6, d: 1, v: ['nat'] },
@@ -77,6 +115,8 @@ window.FiboLernen = (() => {
     fehler: [],
   });
   /* alte oder fremde Spielstände: fehlende Themen und Felder ergänzen */
+  /* Aus fremden Codes nur schlichte Auszeichnung ohne Attribute außer class zulassen */
+  const harmlos = y => typeof y == 'string' && !/</.test(y.replace(/<\/?(span|b|small|br|sup|sub|u)( class="[\w -]*")?>/g, ''));
   function pflege(S) {
     const zahl = (x, a, b, sonst) => (typeof x == 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : sonst),
       liste = x => (Array.isArray(x) ? x : []),
@@ -105,9 +145,7 @@ window.FiboLernen = (() => {
     S.fragen = liste(S.fragen).filter(x => typeof x == 'string');
     S.lauf = liste(S.lauf).filter(x => x === 0 || x === 1);
     S.schlange = liste(S.schlange).filter(x => x && INFO[x.id] && x.l >= 1 && x.l <= MAX && isFinite(x.ab));
-    S.fehler = liste(S.fehler).filter(
-      x => x && INFO[x.id] && [x.q, x.r, x.a].every(y => typeof y == 'string' && !/<(?!\/?(span|b|small|br|sup|sub|u)\b)|on\w+=/i.test(y)),
-    );
+    S.fehler = liste(S.fehler).filter(x => x && INFO[x.id] && [x.q, x.r, x.a].every(harmlos));
     for (const f of ['tage', 'stand', 'bl'])
       S[f] = Object.fromEntries(Object.entries(ding(S[f])).filter(([a, b]) => /^[\dx-]+$/.test(a) && typeof b == 'number'));
     return S;
@@ -179,6 +217,19 @@ window.FiboLernen = (() => {
     return Math.abs(t.th - D(id, t.l) - 0.7) + (t.pause > S.zeit ? 3 : 0) + (S.k - INFO[id].k) * 0.12 + Math.random() * 0.25;
   }
 
+  /* Nichts Aussichtsloses stellen: erst die Stufe senken, dann über die Grundlagen nach unten gehen, bis es passt */
+  function machbar(S, w) {
+    for (let i = 0; i < 6 && S.tp[w.id].th - D(w.id, w.l) < 0; i++) {
+      if (w.l > 1) w = { ...w, l: w.l - 1 };
+      else {
+        const v = INFO[w.id].v;
+        if (!v.length || S.nur.length) break;
+        const id = [...v].sort((a, b) => S.tp[b].th - D(b, 1) - S.tp[a].th + D(a, 1))[i % 2 && v.length > 1 ? 1 : 0];
+        w = { ...w, id, l: Math.min(MAX, Math.max(S.tp[id].l, 1)), art: 'grundlage' };
+      }
+    }
+    return w;
+  }
   /* ---- nächste Fertigkeit wählen ---- */
   function waehle(S) {
     if (S.einst < EINSTUFUNG) {
@@ -205,13 +256,13 @@ window.FiboLernen = (() => {
     /* Erfolgsregler: nach mehreren Fehlern kommen bewusst machbare Aufgaben */
     const la = S.lauf || [],
       quote = la.length > 3 ? la.reduce((a, x) => a + x, 0) / la.length : 1;
-    if (quote < 0.75 && z < 0.75) {
+    if (quote < 0.8 && z < 0.85) {
       const s = [];
       for (const id of IDS)
         if (erlaubt(S, id) || S.tp[id].hilfe || S.tp[id].ok)
           for (let l = 1; l <= Math.min(MAX, S.tp[id].l); l++) {
             const x = S.tp[id].th - D(id, l);
-            if (x > 0.7 && !letzt.includes(id) && !S.tp[id].sperre) s.push([id, l, Math.abs(x - 1.1)]);
+            if (x > 0.9 && !letzt.includes(id) && !S.tp[id].sperre) s.push([id, l, Math.abs(x - 1.3)]);
           }
       s.sort((a, b) => a[2] - b[2]);
       if (s.length) {
@@ -246,6 +297,7 @@ window.FiboLernen = (() => {
   function aufgabe(S, art) {
     for (let v = 0; v < 14; v++) {
       let w = waehle(S);
+      if (S.einst >= EINSTUFUNG) w = machbar(S, w);
       if (v < 6 && S.letzte.slice(-3).filter(i => i == w.id).length == 3) continue;
       if (art == 'jagd') {
         if (S.einst < EINSTUFUNG && !JAGD[w.id]) continue;
@@ -338,7 +390,14 @@ window.FiboLernen = (() => {
   /* Eine ähnliche Aufgabe zum selben Thema, gleiche Stufe */
   function aehnlich(S, a, art) {
     S.schlange = S.schlange.filter(x => x.id != a.id);
-    const w = { id: a.id, l: Math.min(a.l, S.tp[a.id].l), art: 'nochmal' };
+    let w = { id: a.id, l: Math.min(a.l, S.tp[a.id].l), art: 'nochmal' };
+    /* Wird erst eine Grundlage geholt, kommt sie sofort dran, nicht noch einmal das zu schwere Thema */
+    const v = S.tp[a.id].sperre;
+    if (v) {
+      S.schlange = S.schlange.filter(x => x.id != v);
+      w = { id: v, l: S.tp[v].l, art: 'grundlage' };
+    }
+    if (S.einst >= EINSTUFUNG) w = machbar(S, w);
     return art == 'jagd' ? jagd(S, w) : baue(S, w, art) || aufgabe(S, art);
   }
 

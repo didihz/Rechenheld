@@ -630,7 +630,7 @@ window.FiboWeg = (() => {
     let r = vielfaches(id, q, t);
     try {
       r = r || (W[id] && W[id](q, t));
-      if (!r && ['bas', 'nat', 'dez', 'rat'].includes(id)) {
+      if (!r && ['bas', 'plu', 'nat', 'dez', 'rat'].includes(id)) {
         r = luecke(q);
         if (!r) {
           const m = q.match(new RegExp(`^${NUM} ([+·−:]) ${NUM} =`));
@@ -674,6 +674,28 @@ window.FiboWeg = (() => {
         `<circle cx="${x(a)}" cy="46" r="6" fill="#1971c2"/><path d="M${x(a)} 32H${p}m${-7 * r} -6l${7 * r} 6l${-7 * r} 6" fill="none" stroke="#e8590c" stroke-width="3.5"/><text x="${Math.max(60, Math.min(W - 60, x(a) + r * 20))}" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">${n(Math.abs(b))} ${Math.abs(b) == 1 ? 'Schritt' : 'Schritte'}</text>`;
     }
     return S(W, 70, s);
+  }
+  /* Zahlenstrahl mit Zehnersprüngen: große Bögen für Zehner, ein kleiner für die Einer */
+  function spruenge(a, r, b, voll) {
+    const W = 300,
+      e = a + r * b,
+      lo = Math.floor(Math.min(a, e) / 10) * 10,
+      hi = Math.max(lo + 10, Math.ceil(Math.max(a, e) / 10) * 10),
+      x = v => 16 + ((v - lo) / (hi - lo)) * (W - 32);
+    let s = `<line x1="6" y1="50" x2="${W - 6}" y2="50" stroke="#334" stroke-width="2"/>`,
+      p = a;
+    for (let v = lo; v <= hi; v += 10)
+      s += `<line x1="${x(v)}" y1="44" x2="${x(v)}" y2="56" stroke="#334" stroke-width="2"/><text x="${x(v)}" y="70" text-anchor="middle" font-size="12" font-weight="700">${v}</text>`;
+    const w = [...Array(Math.floor(b / 10)).fill(10), ...(b % 10 ? [b % 10] : [])];
+    for (const k of w) {
+      const q = p + r * k,
+        h = k == 10 ? 6 : 24;
+      s += `<path d="M${x(p)} 48Q${(x(p) + x(q)) / 2} ${h} ${x(q)} 48" fill="none" stroke="${k == 10 ? '#e8590c' : '#1971c2'}" stroke-width="3"/><text x="${(x(p) + x(q)) / 2}" y="${k == 10 ? 18 : 28}" text-anchor="middle" font-size="12" font-weight="800">${r > 0 ? '+' : '−'}${k}</text>`;
+      p = q;
+    }
+    s += `<circle cx="${x(a)}" cy="50" r="6" fill="#1971c2"/><circle cx="${x(e)}" cy="50" r="7" fill="#fff" stroke="#e8590c" stroke-width="3"/>`;
+    s += `<text x="${x(a)}" y="84" text-anchor="middle" font-size="13" font-weight="900" fill="#1971c2">${a}</text><text x="${x(e)}" y="84" text-anchor="middle" font-size="13" font-weight="900" fill="#c2410c">${voll ? e : '?'}</text>`;
+    return S(W, 88, s);
   }
   function balken(z1, n1, c, y = 0, W = 220) {
     let s = '';
@@ -800,6 +822,7 @@ window.FiboWeg = (() => {
           ).join(''),
         );
       if (id == 'bas' && (m = q.match(/^(\d+) ([+−]) (\d+) =/))) return strahl(+m[1], m[2] == '+' ? +m[3] : -m[3], voll);
+      if (id == 'plu' && (m = q.match(/^(\d+) ([+−]) (\d+) =/))) return spruenge(+m[1], m[2] == '+' ? 1 : -1, +m[3], voll);
       if (id == 'rat') {
         if ((m = q.match(/Morgens: (\S+) °C.*?(\d+) Grad/))) return strahl(z(m[1]), +m[2], voll);
         if ((m = q.match(new RegExp(`^${NUM} ([+−]) ${NUM} =`)))) {
@@ -835,7 +858,7 @@ window.FiboWeg = (() => {
       if (id == 'pro') {
         if ((m = q.match(/^(\d+) % von (\d+) € =/))) return streifen(+m[1], '?', m[2] + ' €');
         if ((m = q.match(/^(\d+) % sind ([\d,]+) €/))) return streifen(+m[1], m[2] + ' €', '?');
-        if ((m = q.match(/kostet (\d+) €. Im Sale gibt es (\d+) %/))) return streifen(100 - m[2], '?', m[1] + ' €');
+        if ((m = q.match(/kostet (\d+) €. Im Sale gibt es (\d+) %/))) return streifen(+m[2], 'Rabatt', m[1] + ' €');
       }
     } catch (e) {}
     return '';
@@ -861,6 +884,7 @@ window.FiboWeg = (() => {
     /* Das Ergebnis selbst wird zum Fragezeichen. Nur am Ende einer Rechnung, nie eine gleiche Zahl mittendrin */
     const weg = new RegExp(`((?:[=→]|[^ ]:) ?)${e}(?![\\d,a-z·])(?=\\D{0,8}$| = [a-z]$)`, 'g');
     return aus.map(x => {
+      x = x.replace(/<\/?b>/g, '');
       if (!/Reihe|Teiler von/.test(x)) return x.replace(weg, '$1?');
       /* Zahlenreihen: nur der Anfang, die gesuchte Zahl findet das Kind selbst */
       const [kopf, ...rest] = x.replace(/<\/?u>/g, '').split(':'),
@@ -872,6 +896,9 @@ window.FiboWeg = (() => {
 
   /* Rückmeldung zur gewählten falschen Antwort: benennt den typischen Denkfehler. null = nichts Sicheres zu sagen */
   function warum(id, t, gewaehlt) {
+    return deutlich(id, t, gewaehlt) || weiter(id, t, gewaehlt);
+  }
+  function deutlich(id, t, gewaehlt) {
     const q = text(t.q),
       g = text(String(gewaehlt)),
       c = zz(g.replace(/[^\d,−-]/g, '')),
@@ -982,17 +1009,255 @@ window.FiboWeg = (() => {
     return null;
   }
 
+  /* Zweite Runde: weitere erkennbare Rechnungen, Regeln bei Ja/Nein, zuletzt "nur 1 daneben" */
+  function weiter(id, t, gewaehlt) {
+    const q = text(t.q),
+      g = text(String(gewaehlt)),
+      ist = t.chk.t == 'num',
+      c = zz(g.replace(/[^\d,−-]/g, '')),
+      v = ist ? t.chk.v : NaN,
+      gl = (a, b) => Math.abs(a - b) < 0.006,
+      bg = g.match(/^\[(−?\d+)\/(−?\d+)\]$/);
+    let m;
+    if (id == 'tei') {
+      if ((m = q.match(/^Ist (\d+) durch (\d+) teilbar/))) {
+        const k = +m[2],
+          qs = [...m[1]].reduce((a, x) => a + +x, 0);
+        return k == 2
+          ? `Schau auf die letzte Ziffer: ${m[1].slice(-1)}. Gerade?`
+          : k == 5 || k == 10
+            ? `Schau auf die letzte Ziffer: ${m[1].slice(-1)}.`
+            : k == 3 || k == 9
+              ? `Quersumme: ${[...m[1]].join(' + ')} = ${qs}. Geht ${qs} durch ${k}?`
+              : k == 4
+                ? `Schau auf die letzten zwei Ziffern: ${m[1].slice(-2)}.`
+                : null;
+      }
+      if ((m = q.match(/^Ist (\d+) eine Primzahl/))) {
+        for (let i = 2; i * i <= m[1]; i++) if (m[1] % i == 0) return `${m[1]} = ${i} · ${m[1] / i}. Darf eine Primzahl das?`;
+        return `Such eine Zahl, die ${m[1]} teilt: 2, 3, 5, 7? Findest du eine?`;
+      }
+      if ((m = q.match(/^Das (\d+)\. Vielfache von (\d+)/))) {
+        if (gl(c, +m[1] + +m[2])) return `Das ist ${m[1]} plus ${m[2]}. Hier steht mal.`;
+        if (c % m[2] == 0) return `${g} ist das ${c / m[2]}. Vielfache. Gesucht ist das ${m[1]}.`;
+      }
+    }
+    if (id == 'lin') {
+      if ((m = q.match(/^Liegt der Punkt P\((\S+)\|(\S+)\) auf/))) return `Setz x = ${m[1]} ein. Kommt ${m[2]} heraus?`;
+      if (/^Wie groß ist n/.test(q)) return 'n steht ganz hinten, ohne x.';
+      if ((m = q.match(/P\((\S+)\|(\S+)\) und Q\((\S+)\|(\S+)\)/))) {
+        const [a, b, x, y] = m.slice(1, 5).map(z);
+        if (x - a != 1 && gl(c, y - b)) return `${n(y - b)} ist nur die Höhe. Teile noch durch ${n(x - a)} nach rechts.`;
+        if (gl(c, x - a)) return 'Das ist nur der Schritt nach rechts. Wie weit geht es hoch?';
+        if (gl(c, -v)) return y > b ? 'Es geht bergauf: Die Steigung ist positiv.' : 'Es geht bergab: Die Steigung ist negativ.';
+        return `Probe: ${n(x - a)} · ${n(c)} = ${n((x - a) * c)}. Es geht aber um ${n(y - b)} ${y < b ? 'nach unten' : 'hoch'}.`;
+      }
+      if ((m = q.match(/^y = (−?\d*)x(?: ([+−]) (\d+))?\. Für welches x ist y = (−?\d+)/))) {
+        const a = m[1] == '' ? 1 : m[1] == '−' ? -1 : z(m[1]),
+          b = m[3] ? (m[2] == '+' ? 1 : -1) * m[3] : 0;
+        return `Probe mit x = ${g}: y wird ${n(a * c + b)}, nicht ${m[4]}.`;
+      }
+    }
+    if (id == 'bru') {
+      if ((m = q.match(/^\[(\d+)\/(\d+)\] von (\d+) =/))) {
+        const [a, b, G] = [+m[1], +m[2], +m[3]];
+        if (gl(c, G - b)) return 'Hier wird geteilt, nicht abgezogen.';
+        if (gl(c, G * b)) return `Teile durch ${b}, nicht mal ${b}.`;
+        if (gl(c, G * a)) return `Teile ${G} erst noch in ${b} gleiche Teile.`;
+        if (c > G) return `Ein Teil von ${G} kann nicht mehr sein als ${G}.`;
+        return `Teile ${G} in ${b} gleiche Teile. Nimm ${a} davon.`;
+      }
+      if ((m = q.match(/^\[(\d+)\/(\d+)\] ([+−]) \[(\d+)\/(\d+)\] =/)) && bg) {
+        const [a, b, d, e] = [+m[1], +m[2], +m[4], +m[5]],
+          w = bg[1] / bg[2],
+          s = m[3] == '+';
+        if (s && w <= Math.max(a / b, d / e) + 1e-9) return 'Zusammen muss es mehr sein als jeder Teil allein.';
+        if (!s && w >= a / b - 1e-9) return `Du nimmst etwas weg. Es muss weniger sein als ${F ? `${a}/${b}` : ''}.`;
+        if (bg[2] == b && b == e) return `Der Nenner stimmt. Rechne oben: ${a} ${m[3]} ${d}.`;
+        const k = lcm(b, e);
+        if (k % bg[2] == 0 || bg[2] % k == 0) return `Nenner ${k} passt. Rechne oben: ${(a * k) / b} ${m[3]} ${(d * k) / e}.`;
+        return `Mach beide Nenner zu ${k}.`;
+      }
+      if ((m = q.match(/^\[(\d+)\/(\d+)\] · (\d+) =/)) && bg && bg[1] == +m[1] + +m[3]) return `Oben steht mal: ${m[1]} · ${m[3]}, nicht plus.`;
+    }
+    if (id == 'dez') {
+      if ((m = q.match(/^\[(\d+)\/(\d+)\] als Dezimalzahl/))) {
+        if (gl(c, z(`${m[1]},${m[2]}`))) return 'Der Bruchstrich ist kein Komma. Er heißt: geteilt.';
+        if (gl(c, z(`0,${m[2]}`))) return `${m[2]} steht unten. Wie viele Zehntel sind ${m[1]}/${m[2]}?`;
+        return `Mach unten eine 10 oder 100. Oder teile ${m[1]} : ${m[2]}.`;
+      }
+      if ((m = q.match(/^([\d,]+) als Bruch/)) && bg) {
+        const x = z(m[1]);
+        if (gl(bg[1] / bg[2], x)) return 'Der Wert stimmt. Jetzt noch weiter kürzen.';
+        return `${m[1]} sind ${n(rd(x * 10 ** (m[1].length - 2)))} ${m[1].length == 3 ? 'Zehntel' : m[1].length == 4 ? 'Hundertstel' : 'Tausendstel'}. Kürze das.`;
+      }
+      if ((m = q.match(/^([\d,]+) ([+−]) ([\d,]+) =/)) && (m[1].split(',')[1] || '').length != (m[3].split(',')[1] || '').length)
+        return 'Komma unter Komma! Zehntel zu Zehntel.';
+    }
+    if (id == 'dat') {
+      if ((m = q.match(/Mittelwert von 4 Zahlen ist (\d+)\. Drei (?:davon |Zahlen )sind (\d+), (\d+), (\d+)/))) {
+        const M = +m[1],
+          s = +m[2] + +m[3] + +m[4];
+        if (gl(c, 4 * M)) return `${g} ist die Summe aller vier. Zieh die drei ab.`;
+        if (gl(c, s)) return `${g} ist die Summe der drei. Alle vier ergeben ${4 * M}.`;
+        return `Probe: ${m[2]} + ${m[3]} + ${m[4]} + ${g} = ${s + c}. Es sollen ${4 * M} sein.`;
+      }
+      if (/Wahrscheinlichkeit|P\(rot\)/.test(q) && bg) {
+        if (bg[1] / bg[2] > 1) return 'Umgekehrt: Oben stehen die passenden, unten alle.';
+        if (/würfelst/.test(q)) return bg[2] == 6 ? 'Zähle die passenden Seiten noch einmal.' : 'Ein Würfel hat 6 Seiten. Wie viele passen?';
+        if ((m = q.match(/(\d+) rote, (\d+) blaue, (\d+) grüne/)))
+          return bg[2] == +m[2] + +m[3]
+            ? 'Unten stehen alle Kugeln, auch die roten.'
+            : bg[1] != m[1] && bg[2] == +m[1] + +m[2] + +m[3]
+              ? `Es gibt ${m[1]} rote Kugeln. Alle zählen mit.`
+              : 'Zähle alle Kugeln im Beutel.';
+      }
+      if (/Mittelwert =/.test(q)) return 'Alles zusammenzählen, dann durch die Anzahl teilen.';
+      if (/Median/.test(q)) return 'Sortiere die Zahlen. Welche steht genau in der Mitte?';
+    }
+    if (id == 'rat') {
+      if ((m = q.match(/Morgens: (\S+) °C.*?(\d+) Grad/)))
+        return c < z(m[1])
+          ? 'Wärmer heißt: nach oben zählen.'
+          : gl(c, Math.abs(z(m[1])) + +m[2])
+            ? `Achtung, du startest unter null, bei ${m[1]}.`
+            : `Geh von ${m[1]} erst bis 0. Wie viele Grad bleiben?`;
+      if ((m = q.match(/Kontostand: (−\d+) €. Es werden (\d+)/)))
+        return c < z(m[1]) ? 'Einzahlen: Es wird mehr Geld.' : `Du startest mit ${m[1].slice(1)} € Schulden. Die gehen zuerst weg.`;
+      if ((m = q.match(new RegExp(`^${NUM} ([+·−:]) ${NUM} =`)))) {
+        const [a, o, b] = [zz(m[1]), m[2], zz(m[3])];
+        if (o == '·' || o == ':') {
+          if (gl(Math.abs(c), Math.abs(a + b)) || gl(Math.abs(c), Math.abs(a - b)))
+            return `Hier steht ${o == '·' ? 'mal' : 'geteilt'}, nicht plus oder minus.`;
+        } else {
+          const w = o == '+' ? b : -b;
+          if (w > 0 ? c < a : c > a) return `Falsche Richtung. Von ${n(a)} geht es nach ${w > 0 ? 'rechts' : 'links'}.`;
+          return `Starte bei ${n(a)} und geh ${n(Math.abs(w))} nach ${w > 0 ? 'rechts' : 'links'}. Achte auf die Null.`;
+        }
+      }
+    }
+    if (id == 'zuo' && ist && (m = q.match(/(\d+) → (\d+) · (\d+) → (\d+|□)(?: · (\d+))?/))) {
+      const [a, b, x, y] = [+m[1], +m[2], +m[3], +m[4]];
+      if (/^Prop/.test(q)) {
+        if (gl(c, b + x - a)) return `Nicht ${x - a} dazu, sondern mal rechnen. Was gehört zu 1?`;
+        return `Zu 1 gehört ${n(b / a)}. Und zu ${x}?`;
+      }
+      if (/^Anti/.test(q)) return `${a} · ${b} = ${a * b}. Auch ${x} mal deine Zahl muss ${a * b} ergeben.`;
+      return a * b == x * y
+        ? `Schau genau: ${a} · ${b} und ${x} · ${y} sind gleich.`
+        : `Schau genau: Links mal ${n(x / a)}, rechts auch mal ${n(y / b)}.`;
+    }
+    if (id == 'dre' && (m = q.match(/(\d+) (?:Hefte|Brötchen|Stifte|Kugeln Eis|kg Äpfel) kosten ([\d,]+) €. Wie viel kosten (\d+)/)))
+      return `Eins kostet ${eu(rd(z(m[2]) / m[1], 2))} €. ${m[3]} kosten dann …?`;
+    if (id == 'dre' && (m = q.match(/auf (\d+) km (\d+) l Benzin. Wie viel auf (\d+)/)))
+      return (c - m[2]) * (m[3] - m[1]) <= 0
+        ? `${+m[3] < +m[1] ? 'Weniger' : 'Mehr'} km heißt ${+m[3] < +m[1] ? 'weniger' : 'mehr'} Benzin.`
+        : `Auf 100 km sind es ${n(rd((m[2] / m[1]) * 100, 2))} l.`;
+    if (id == 'pri' || id == 'dri') {
+      if ((m = q.match(/^Trapez: a = (\d+) cm, c = (\d+) cm, h = (\d+)/))) {
+        const [a, d, h] = [+m[1], +m[2], +m[3]];
+        if (gl(c, a + d + h)) return 'Hier wird nicht nur addiert. Mitte aus a und c, dann mal h.';
+        if (gl(c, a * h) || gl(c, d * h)) return `Nimm die Mitte zwischen ${a} und ${d}, dann mal ${h}.`;
+        return `Erst a + c = ${a + d}. Dann halbieren, dann mal h.`;
+      }
+      if ((m = q.match(/^Parallelogramm: g = (\d+) cm, h = (\d+)/)))
+        return gl(c, 2 * (+m[1] + +m[2]))
+          ? 'Das wäre ein Umfang. Fläche: g mal h.'
+          : gl(c, (m[1] * m[2]) / 2)
+            ? 'Halbiert wird nur beim Dreieck.'
+            : gl(c, +m[1] + +m[2])
+              ? 'g mal h, nicht plus.'
+              : null;
+      if ((m = q.match(/^Parallelogramm: A = (\d+) cm², g = (\d+)/))) return `Probe: ${m[2]} · ${n(c)} = ${n(m[2] * c)}. Es sollen ${m[1]} sein.`;
+      if ((m = q.match(/a = (\d+) cm, b = (\d+) cm, c = (\d+) cm\. Oberfläche/))) {
+        if (gl(c, m[1] * m[2] * m[3])) return 'Das ist das Volumen. Gesucht sind alle sechs Flächen.';
+        return 'Sechs Flächen: je zwei gleiche. Hast du alle?';
+      }
+      if ((m = q.match(/g = (\d+) cm, h = (\d+) cm; Körperhöhe (\d+)/)))
+        return gl(c, (m[1] * m[2]) / 2)
+          ? 'Das ist erst das Dreieck. Jetzt mal Körperhöhe.'
+          : `Erst das Dreieck: ${m[1]} · ${m[2]} : 2. Dann mal ${m[3]}.`;
+      if ((m = q.match(/(\d+) m lang, (\d+) m breit und ([\d,]+) m tief/)))
+        return c > 50 * v ? 'So viele Liter wären es. Gefragt sind m³.' : 'Länge mal Breite mal Tiefe.';
+      if (/Graben/.test(q)) return gl(c, 2 * v) ? 'Beim Trapez fehlt noch: durch 2.' : 'Erst die Fläche vom Trapez, dann mal Länge.';
+      if ((m = q.match(/Dreieck hat A = (\d+) cm² und g = (\d+)/)))
+        return `Probe: ${m[2]} · ${n(c)} : 2 = ${n((m[2] * c) / 2)}. Es sollen ${m[1]} sein.`;
+      if ((m = q.match(/Basiswinkel je (\d+)/))) return `Probe: ${m[1]} + ${m[1]} + ${n(c)} ergibt nicht 180.`;
+      if ((m = q.match(/Spitzenwinkel (\d+)/))) return `Probe: ${m[1]} + ${n(c)} + ${n(c)} ergibt nicht 180.`;
+      if (id == 'dri' && /Flächeninhalt A/.test(q)) return 'Grundseite mal Höhe, dann halbieren.';
+      if (id == 'dri' && t.unit == '°') return 'Alle drei Winkel zusammen: 180°.';
+    }
+    if (id == 'fla' && /Figur/.test(q))
+      return c < v ? 'Da fehlt ein Stück. Zerlege die Figur in zwei Rechtecke.' : 'Das ist zu viel. Ein Stück der Figur fehlt.';
+    if (id == 'ter') {
+      if ((m = q.match(/^Fasse zusammen: (.*?) =/)) && /^−?\d*[a-z]$/.test(g) && !/ \d+(?![\da-z])/.test(m[1]))
+        return `Rechne nur die Zahlen vor dem ${g.slice(-1)}: ${m[1].replace(/[a-z]/g, '')}.`;
+      if (/^Fasse zusammen: .* [+−] \d+(?![\da-z])/.test(q)) return 'Erst alle mit Buchstabe, dann die Zahlen. Achte auf Minus.';
+      if ((m = q.match(/^Löse die Klammer auf: (−?\d+)\((\w) ([+−]) (\d+)\)/)))
+        return z(m[1]) < 0 ? `Minus vor der Klammer dreht beide Zeichen um.` : `${m[1]} · ${m[2]} und ${m[1]} · ${m[4]}. Beides ausrechnen.`;
+      if ((m = q.match(/^Vereinfache: (\d+)\((\w) ([+−]) (\d+)\)/)))
+        return `Erst die Klammer: ${m[1]}${m[2]} ${m[3]} ${m[1] * m[4]}. Dann alle ${m[2]} zusammen.`;
+      if ((m = q.match(/^Berechne (\d+)x .* für x = (−?\d+)/))) return `Erst ${m[1]} · ${z(m[2]) < 0 ? `(${m[2]})` : m[2]}. Dann den Rest.`;
+    }
+    if (id == 'pro' && (m = q.match(/(\d+) % (?:von □|sind).*?(\d+) €/))) return `Probe: ${m[1]} % von ${n(c)} € sind nicht ${m[2]} €.`;
+    if (id == 'zin') {
+      if ((m = q.match(/^Bei ([\d,]+) % .* (\d+) € Zinsen/)))
+        return c < m[2] ? 'Das Kapital muss viel größer sein als die Zinsen.' : `Probe: ${m[1]} % von ${n(c)} € sind nicht ${m[2]} €.`;
+      if ((m = q.match(/^Für (\d+) € .* (\d+) € Zinsen/))) return `1 % von ${m[1]} € sind ${eu(m[1] / 100)} €. Wie oft passt das in ${m[2]} €?`;
+    }
+    if (id == 'pyt') {
+      if ((m = q.match(/Eine ([\d,]+) m lange Leiter steht ([\d,]+)/)))
+        return c > z(m[1])
+          ? 'Höher als die Leiter lang ist? Hier wird abgezogen.'
+          : gl(c, z(m[1]) - z(m[2]))
+            ? 'Erst quadrieren, dann abziehen.'
+            : 'Leiter² minus Abstand², dann die Wurzel.';
+      if (/Nachkommastelle/.test(q))
+        return gl(Math.abs(c - v), 0.1) ? 'Fast! Schau auf die zweite Stelle nach dem Komma.' : 'Quadrieren, zusammenzählen, Wurzel ziehen.';
+      const s = svgT(t.q).map(x => z(x.replace(/[^\d,]/g, '') || '0'));
+      if (/Hypotenuse/.test(q)) return `Probe: ${n(c)}² = ${n(c * c)}. Es sollen ${n(s[0] * s[0] + s[1] * s[1])} sein.`;
+      if (/Kathete/.test(q) && isFinite(c)) return `Probe: ${n(c)}² = ${n(c * c)}. Das passt noch nicht.`;
+    }
+    if (id == 'kre') {
+      if ((m = q.match(/Maßstab 1 : (\d+)/))) return `1 cm im Modell sind ${m[1]} cm in echt. Also mal ${m[1]}.`;
+      if (/Flächeninhalt|Berechne A/.test(q)) return 'Fläche: 3,14 · r · r. Ist π dabei? Ist r richtig?';
+      if (/Umfang/.test(q)) return 'π ist etwas mehr als 3: rechne mit 3,14.';
+    }
+    if (id == 'gro') {
+      if (/kg.*Gramm/.test(q)) return c < 1000 ? 'So wenig? 1 kg sind schon 1000 g.' : 'Erst kg in g: mal 1000.';
+      if ((m = q.match(/um (\d+):(\d+) Uhr und dauert (\d+) min/)))
+        return m[3] >= 60 ? `${m[3]} min sind ${Math.floor(m[3] / 60)} h und ${m[3] % 60} min.` : 'Zähl erst bis zur vollen Stunde.';
+      if (/h \d+ min = □ min/.test(q)) return 'Eine Stunde zu viel oder zu wenig. Zähl die Stunden nach.';
+    }
+    if (id == 'nat' && (m = q.match(/^(\d+) \+ (\d+) · (\d+) =/))) return `Erst nur ${m[2]} · ${m[3]}. Dann plus ${m[1]}.`;
+    if (id == 'nat' && (m = q.match(/^\((\d+) ([+−]) (\d+)\) · (\d+) =/))) return `Erst die Klammer: ${m[1]} ${m[2]} ${m[3]}. Dann mal ${m[4]}.`;
+    if (!ist || !isFinite(c)) return null;
+    if ((m = q.match(/^(\d+) : (\d+) =/))) return `Probe: ${n(c)} · ${m[2]} = ${n(c * m[2])}, nicht ${m[1]}.`;
+    if ((m = q.match(/^([\d,]+) ([+−]) □ = ([\d,]+)/))) return `Probe: ${m[1]} ${m[2]} ${n(c)} ist nicht ${m[3]}.`;
+    if ((m = q.match(/^□ ([+−]) ([\d,]+) = ([\d,]+)/))) return `Probe: ${n(c)} ${m[1]} ${m[2]} ist nicht ${m[3]}.`;
+    if ((m = q.match(/^(\d+) · (\d+) =/)) && m[1] > 10 && gl(Math.abs(c - v) % 10, 0)) return 'Fast! Die Einer stimmen. Rechne die Zehner nach.';
+    const ab = rd(Math.abs(c - v), 5);
+    return [1, 0.1, 0.01].includes(ab) ? `Ganz knapp! Nur ${n(ab)} daneben.` : null;
+  }
+
   /* Themen mit eigenen typischen Fehlern. Jede Meldung hängt an einer Rechnung, die genau zu dieser falschen Zahl führt */
   function genauer(id, q, t, c, v, g, gl) {
     let m;
     const eur = x => eu(rd(x, 2)) + ' €',
       nah = (a, b) => Math.abs(a - b) < 0.011;
-    if ((id == 'nat' || id == 'dez' || id == 'bas') && (m = q.match(/^([\d,]+) ([+−]) ([\d,]+) =/))) {
+    if ((id == 'nat' || id == 'dez' || id == 'bas' || id == 'plu') && (m = q.match(/^([\d,]+) ([+−]) ([\d,]+) =/))) {
       const [a, b] = [z(m[1]), z(m[3])];
       if (gl(c, rd(m[2] == '+' ? Math.abs(a - b) : a + b, 5)))
         return m[2] == '+' ? 'Hier steht Plus. Du hast abgezogen.' : 'Hier steht Minus. Du hast dazugezählt.';
-      if ([0.1, 1, 10, 100].some(k => gl(rd(Math.abs(c - v), 5), k)) && (a > 20 || id == 'dez'))
-        return 'Fast! Eine Stelle stimmt nicht. Hast du an den Übertrag gedacht?';
+      const st = [100, 10, 1, 0.1, 0.01].find(k => gl(rd(Math.abs(c - v), 5), k));
+      if (st && (a > 20 || id == 'dez')) {
+        /* Übertrag nur nennen, wenn an der Stelle daneben wirklich einer entsteht */
+        const zf = x => Math.round(x / (st / 10)) % 10,
+          ue = m[2] == '+' ? zf(a) + zf(b) > 9 : zf(a) < zf(b);
+        return ue && st > 0.01
+          ? 'Fast! Hast du an den Übertrag gedacht?'
+          : `Fast! Schau noch mal auf die ${{ 100: 'Hunderter', 10: 'Zehner', 1: 'Einer', 0.1: 'Zehntel', 0.01: 'Hundertstel' }[st]}.`;
+      }
     }
     if ((id == 'nat' || id == 'dez') && (m = q.match(/^□ \+ ([\d,]+) = ([\d,]+)/)) && gl(c, rd(z(m[1]) + z(m[2]), 5)))
       return `Probe: ${g} + ${m[1]} ist schon mehr als ${m[2]}.`;
@@ -1009,11 +1274,16 @@ window.FiboWeg = (() => {
     }
     if (id == 'dre' && (m = q.match(/(\d+) (?:Hefte|Brötchen|Stifte|Kugeln Eis|kg Äpfel) kosten ([\d,]+) €. Wie viel kosten (\d+)/))) {
       const [a, p, b] = [+m[1], z(m[2]), +m[3]];
+      if (b < a) {
+        if (c >= p) return 'Weniger davon muss weniger kosten.';
+        if (nah(c, p - (a - b))) return `${a - b} weniger heißt nicht ${a - b} € weniger. Was kostet eins?`;
+        return null;
+      }
       if (nah(c, p + b - a)) return `${b - a} mehr heißt nicht ${b - a} € mehr. Was kostet eins?`;
       if (nah(c, p * b)) return `${eur(p)} kosten schon ${a}, nicht eins.`;
       if (nah(c, a * b)) return `${g}? Da steckt der Preis ${eur(p)} nicht drin.`;
       if (nah(c, p / a)) return 'Das ist der Preis für eins.';
-      if (c <= p) return 'Mehr Stück müssen mehr kosten.';
+      if (c <= p) return 'Mehr davon muss mehr kosten.';
     }
     if (id == 'lin' && (m = q.match(/^y = (−?\d*)x ([+−]) (\d+). Berechne y für x = (−?\d+)/))) {
       const [a, b, x] = [m[1] == '' ? 1 : m[1] == '−' ? -1 : z(m[1]), (m[2] == '+' ? 1 : -1) * m[3], z(m[4])];
