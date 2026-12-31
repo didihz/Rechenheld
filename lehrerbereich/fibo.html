@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Fibo und der Fehlerteufel – Lehrerbereich</title>
+<style id="torstil">
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font:17px/1.5 Nunito,system-ui,sans-serif;color:#1e293b;background:linear-gradient(135deg,#6b3fa0,#4a2a74)}
+form{background:#fff;border-radius:18px;padding:24px;width:min(400px,100%)}
+h1{font-size:1.7rem;line-height:1.15;margin:0 0 16px}
+label{font-weight:800}
+input,button{font:inherit;font-weight:800;width:100%;min-height:48px;border-radius:12px;border:2px solid #8493a8;padding:8px 16px}
+input{margin:4px 0 14px}
+button{background:#6b3fa0;border-color:#6b3fa0;color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #ffc94d;outline-offset:3px}
+p{margin:12px 0 0;min-height:26px}
+a{color:#6b3fa0;font-weight:800}
+</style>
+</head>
+<body>
+<form id="tor">
+  <h1>🦊 Fibo und der Fehlerteufel</h1>
+  <input type="text" name="username" value="lehrkraft" autocomplete="username" hidden>
+  <label for="pw">Passwort</label>
+  <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <button id="auf" disabled>Öffnen</button>
+  <p id="tm" role="status">Lädt …</p>
+  <a href="lehrerbereich.html">← Lehrerbereich</a>
+</form>
+<script>{
+/* Das Spiel liegt nur verschlüsselt in fibo.bin (AES-256-GCM, Schlüssel aus dem Passwort mit PBKDF2).
+   Der Schlüssel gilt nur für dieses Spiel und bleibt bis zum Schließen des Tabs, damit Neuladen klappt. */
+const SZ='3t64r1SUWttVkS9aH8wnbQ==',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),$=i=>document.getElementById(i),tm=t=>{$('tm').textContent=t};
+const bin=fetch('lehrerbereich/fibo.bin?v='+encodeURIComponent(SZ.slice(0,8))).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Uint8Array(a));
+const lade=src=>new Promise((ok,nein)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=nein;document.head.append(s)});
+async function start(roh){
+  const k=await crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']),d=await bin,
+    klar=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12));
+  return async()=>{
+    const P=JSON.parse(await new Response(new Blob([klar]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    await lade('lib/aufgaben.js?v=30261228');await lade('qr-share.js?v=30261221');
+    const st=document.createElement('style');st.textContent=P.css;$('torstil').replaceWith(st);document.body.innerHTML=P.html;
+    for(const j of P.js){const s=document.createElement('script');s.textContent=j;document.body.append(s)}
+  }}
+const merk=()=>{try{return sessionStorage.getItem('fibo-tor'+SZ)}catch{return null}};
+$('tor').addEventListener('submit',async e=>{
+  e.preventDefault();if($('auf').disabled)return;$('auf').disabled=true;tm('Wird geöffnet …');
+  let los,roh;
+  try{
+    const g=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']);
+    roh=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(SZ),iterations:1000000},g,256);los=await start(roh);
+  }catch{tm('Das Passwort stimmt nicht.');$('auf').disabled=false;$('pw').select();return}
+  try{sessionStorage.setItem('fibo-tor'+SZ,btoa(String.fromCharCode(...new Uint8Array(roh))))}catch{}
+  los().catch(()=>tm('Das Laden hat nicht geklappt. Bitte neu laden.'));
+});
+bin.then(async()=>{
+  if(!self.crypto?.subtle||!self.DecompressionStream)return tm('Bitte das Gerät aktualisieren oder ein anderes nehmen.');
+  const m=merk();if(m)try{return await (await start(b64(m)))()}catch{}
+  $('auf').disabled=false;tm('');
+},()=>tm('Die Seite konnte nicht geladen werden. Bitte neu laden.'));
+}</script>
+</body>
+</html>
