@@ -58,19 +58,70 @@ main{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 50px}
 .gen{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#e9f5f6;border:2px solid #0f6b75;border-radius:14px;padding:12px 14px;margin:0 0 12px}.gen b{display:block;font-size:1.1rem;line-height:1.25}.gen span{flex:1 1 230px}.gen small{color:var(--mut);font-weight:700}
 .gen input{width:5em;font:800 1.3rem Nunito,system-ui,sans-serif;text-align:center;padding:7px;border:2px solid #0f6b75;border-radius:10px}.gen button{border:0;border-radius:10px;background:#0f6b75;color:#fff;font:900 1.05rem Nunito,system-ui,sans-serif;padding:11px 16px;cursor:pointer}
 .soon{border:2px dashed var(--line);border-radius:16px;padding:16px;color:var(--mut);text-align:center;font-weight:700}
+/* ---- Lernweg ---- */
+:root{--e:#b45309;--e-bg:#fef3c7;--v:#6d28d9;--v-bg:#ede9fe;--u:#0f766e;--u-bg:#ccfbf1;--h:#c2410c;--h-bg:#ffedd5;--t:#1d4ed8;--t-bg:#dbeafe}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.tcard{position:relative}.tcard .th{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--kc);color:#fff;font:800 1.2rem "Baloo 2",sans-serif}
+.bar{height:10px;border-radius:9px;background:#e2e8f0;overflow:hidden}.bar i{display:block;height:100%;background:#16a34a;border-radius:9px}
+.tcard .bar{margin-top:8px}
+.kopf{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 4px 18px #1a5fa81a;border-top:6px solid var(--kc);margin-bottom:14px;flex-wrap:wrap}
+.kopf .ic{font-size:2.4rem}.kopf h2{font-size:1.7rem}.kopf .mitte{flex:1 1 240px}.kopf .bar{margin:8px 0 3px;max-width:420px}.kopf small{color:var(--mut);font-weight:800}
+.los{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px 20px;border-radius:14px;background:#ffd84d;color:#1e293b;font-weight:900;text-decoration:none;font-size:1.05rem;line-height:1.2}
+.los:hover{background:#ffcf24}
+.lay{display:grid;gap:14px 20px;grid-template-areas:"heft" "weg" "extra" "dl" "lehr";align-items:start}
+.weg{grid-area:weg}.meinheft{grid-area:heft}.extra{grid-area:extra}.lehr{grid-area:lehr}.hefte{grid-area:dl;scroll-margin-top:12px}
+.allh{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;font-weight:800;color:#9a3412}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin-bottom:12px}.dz{position:relative;border:2px solid #fed7aa;border-radius:14px;padding:10px 12px;display:grid;gap:2px}.dz b{line-height:1.25}.dz small{color:var(--mut);font-weight:700}.dk{display:flex;gap:8px;margin-top:6px}.dk a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:11px;background:var(--h-bg);color:#7c2d12;font-weight:900;text-decoration:none}.dk a+a{background:#f1f5f9;color:#1e293b}.dz .rhqr-btn{position:absolute;top:8px;right:8px}
+@media(min-width:900px){main{max-width:1120px}.lay{grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"weg heft" "weg extra" "dl dl" "lehr lehr";grid-template-rows:auto 1fr auto auto}}
+.box{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 4px 18px #1a5fa81a}.box h3{font-size:1.2rem;margin-bottom:8px}.box p{margin:0 0 8px;font-size:.95rem;color:#475569}
+.st5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:relative;margin-bottom:8px}
+.st5 button{border:0;background:none;font:800 .8rem/1.15 Nunito,sans-serif;color:#475569;cursor:pointer;padding:2px 0;min-height:66px;border-radius:12px}.st5 button i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 4px;border-radius:50%;border:3px solid #cbd5e1;background:#fff;font-style:normal;font-size:1.35rem}
+.st5 button[aria-pressed=true]{color:#7c2d12}.st5 button[aria-pressed=true] i{border-color:var(--h);background:var(--h-bg)}
+.pdf{display:flex;gap:8px;align-items:stretch}.pdf a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:6px 12px;font-weight:900;text-decoration:none;border:2px solid var(--h);color:#9a3412;background:#fff}.pdf a:first-child{flex:1;background:var(--h);color:#fff;text-align:center}
+.weg ol{list-style:none;margin:0;padding:0}.takt{margin:0 0 10px;font-weight:800;font-size:.9rem;color:#475569;display:flex;flex-wrap:wrap;gap:4px 8px}.takt span+span::before{content:'→ ';color:#94a3b8}
+.kap{position:relative;padding:0 0 14px 58px}
+.kap::before{content:"";position:absolute;left:20px;top:22px;bottom:-22px;width:6px;background:#cbd5e1;border-radius:4px}.kap.ok::before{background:#16a34a}.kap:last-child::before{display:none}
+.kap>.kn{position:absolute;left:0;top:8px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;border:4px solid var(--kc);color:var(--kc);font:800 1.3rem/1 "Baloo 2",sans-serif;z-index:1}
+.kap.ok>.kn{background:#16a34a;border-color:#16a34a;color:#fff}.kap.jetzt>.kn{background:var(--kc);color:#fff;box-shadow:0 0 0 5px #ffd84d}
+.kap details{background:#fff;border-radius:18px;box-shadow:0 4px 18px #1a5fa81a;border:2px solid transparent}.kap.jetzt details{border-color:var(--kc)}
+.kap summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 16px;min-height:62px;border-radius:16px}.kap summary::-webkit-details-marker{display:none}
+.kap summary h3{font-size:1.2rem;flex:1 1 180px}.kap summary h3 small{display:block;font:800 .8rem/1.3 Nunito,sans-serif;color:var(--mut)}
+.kap summary .pf{transition:transform .15s;font-weight:900;color:var(--mut)}.kap details[open] .pf{transform:rotate(90deg)}
+.pk{display:flex;gap:4px}.pk i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:.85rem}.pk i.ok{background:#16a34a!important;color:#fff;font-weight:900}
+.ek{display:inline-block;background:#1e293b;color:#fff;border-radius:7px;font:800 .75rem/1.5 Nunito,sans-serif;padding:0 7px;vertical-align:middle}
+.weg .sl{padding:0 12px 12px}
+.s{position:relative;display:flex;align-items:center;gap:6px}.s+.s{margin-top:16px}.s+.s::before{content:"";position:absolute;left:33px;top:-16px;height:16px;border-left:4px dotted #94a3b8}
+.s .in{flex:1;display:flex;align-items:center;gap:12px;min-height:60px;border-radius:14px;padding:8px 10px;border:2px solid var(--a-bg);background:#fff}.s a.in{text-decoration:none}.s a.in:hover{border-color:var(--a)}
+.s .ai{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:1.4rem;background:var(--a-bg)}
+.s .tx{flex:1}.s .tx b{display:block;line-height:1.2;font-size:1.05rem}.s .tx small{color:var(--a);font-weight:900;font-size:.85rem;display:block}
+.s.dran .in{border-color:var(--a);background:var(--a-bg)}.s.dran .in .ai{background:#fff}
+.s .hk{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid #94a3b8;background:#fff;color:transparent;font:900 1.2rem/1 Nunito,sans-serif;cursor:pointer;padding:0}.s .hk[aria-pressed=true]{background:#16a34a;border-color:#16a34a;color:#fff}
+.ae{--a:var(--e);--a-bg:var(--e-bg)}.av{--a:var(--v);--a-bg:var(--v-bg)}.au{--a:var(--u);--a-bg:var(--u-bg)}.ah{--a:var(--h);--a-bg:var(--h-bg)}.at,.af,.ap{--a:var(--t);--a-bg:var(--t-bg)}
+.hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.hs a{display:inline-flex;align-items:center;min-height:44px;border-radius:11px;padding:4px 12px;background:var(--h-bg);color:#7c2d12;font-weight:800;text-decoration:none;font-size:.95rem;line-height:1.2}.hs a:hover{background:#fed7aa}.s.dran .hs a{background:#fff}
+.xl{display:grid;gap:6px;margin-bottom:12px}.xl a{display:flex;gap:10px;align-items:center;min-height:48px;text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:800;line-height:1.2}.xl a:hover{border-color:var(--ru)}.xl a>i{font-style:normal;font-size:1.25rem}.xl a>span:not(.rhqr-btn){flex:1}.xl small{display:block;color:var(--mut);font-weight:700}
+.box h4{margin:4px 0 6px;font-size:.95rem}
+.lehr{border:2px dashed #94a3b8;border-radius:18px;background:#f8fafc}.lehr>summary{cursor:pointer;font-weight:900;padding:14px 16px}.lehr .li{padding:0 16px 14px}.lehr .kn2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.kn2 button,.kn2 a{font:800 .95rem Nunito,sans-serif;min-height:44px;border-radius:12px;border:2px solid #94a3b8;background:#fff;color:var(--ink);padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}.kn2 button[aria-pressed=true]{background:#1e293b;color:#fff;border-color:#1e293b}
+body:not(.mitqr) .lay .rhqr-btn{display:none}
+.gek{display:flex;gap:6px;align-items:center;font-weight:800}.gek button{font:800 .95rem Nunito,sans-serif;min-height:44px;padding:4px 14px;border-radius:12px;border:2px solid #94a3b8;background:#fff;cursor:pointer}.gek button[aria-pressed=true]{background:#1e293b;color:#fff;border-color:#1e293b}
+@media(max-width:560px){main{padding-inline:12px}.kap{padding-left:0}.kap::before{left:28px}.kap>.kn{left:8px;top:10px}.kap summary{padding-left:64px}.kap summary .pk{order:3;flex-basis:100%}.los{width:100%}.weg .sl{padding:0 8px 10px}.ks button{flex:1 1 28%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="index.html">← Rechenheld</a>
   <h1>🏫 Regelunterricht</h1>
-  <p>Digitale Einheiten für den normalen Mathe-Unterricht – zum Zeigen am Board und zum Arbeiten auf dem Tablet.</p>
+  <p>Wähle deine Klasse und dein Thema. Dann geh den Weg Schritt für Schritt.</p>
 </header>
 <main>
   <div class="ks" id="ks"></div>
   <div id="units"></div>
   
 </main>
+<script src="ru/wege.js"></script>
+<script src="ru/weg.js"></script>
 <script>
 const UNITS=[
  {k:5,id:'k5-zahlen-daten',ic:'🔢',t:'Zahlen und Daten',sub:'Klasse 5 · 8 digitale Bausteine · 2 Erklärvideos · 8 Hefte & Blätter · passende Rechenheld-Bausteine',
@@ -950,6 +1001,42 @@ const UNITS=[
   gen:'aufgabengenerator.html',
   zip:'prismen-kl8-komplett.zip',zipTxt:'⬇️ Alles als ZIP: Hefte und Unterstützung farbig + S/W <small>(ca. 16 MB)</small>',
   tipp:'💡 <b>Vorschlag für den Ablauf:</b> Einstufung nach dem Stufenplan ➜ jedes Kapitel gemeinsam mit „Entdecke“ und „Besprecht“ starten, am besten mit echten Schachteln und Steckwürfeln ➜ dann arbeitet jedes Kind in seinem Heft. Die digitalen Aufgaben passen zu den Kapiteln der Hefte. Das Erklärvideo (mit Computerstimme) am besten erst <b>nach</b> dem Entdecken zeigen. Die Rechenheld-Bausteine passen zum Nachschlagen und Wiederholen. <b>Unterstützung:</b> Bitte mit 100 % drucken, dann stimmen die Maße. <b>S/W</b> = Schwarz-Weiß-Fassung zum Kopieren.'},
+ {k:9,id:'k9-potenzen-wurzeln',ic:'√',t:'Potenzen und Wurzeln',sub:'Klasse 9 · 8 digitale Bausteine · 1 Erklärvideo · 5 Hefte (G-Kurs mit E-Kurs-Aufgaben) und Unterstützung · passende Rechenheld-Bausteine',
+  phases:[
+   ['Potenzen',[
+    ['1-papier-falten.html','Papier falten','Immer doppelt so viel.',['🔎 Entdecken','Tablet']]]],
+   ['Zehnerpotenzen',[
+    ['2-nullen-zaehlen.html','Riesige Zahlen kurz schreiben','Zehnerpotenzen.',['⭐ Üben','Tablet']]]],
+   ['Quadratwurzeln',[
+    ['3-seite-gesucht.html','Seite gesucht','Die Quadratwurzel entdecken.',['🔎 Entdecken','Tablet']],
+    ['4-zwischen-nachbarn.html','Zwischen zwei Nachbarn','Wurzeln schätzen und runden.',['⭐ Üben','Tablet']]]],
+   ['Kubikwurzeln',[
+    ['5-wuerfelkante.html','Der Würfel und seine Kante','Die Kubikwurzel entdecken.',['⭐ Üben','Tablet']]]],
+   ['E-Kurs: Potenzgesetze',[
+    ['6-potenzgesetze.html','Hochzahlen im Spiel','Potenzgesetze entdecken.',['⭐ Üben','Tablet']]]],
+   ['E-Kurs: Rechnen mit Wurzeln',[
+    ['7-rechnen-mit-wurzeln.html','Darf man das?','Rechnen mit Wurzeln.',['⭐ Üben','Tablet']]]],
+   ['E-Kurs: Reelle Zahlen',[
+    ['8-rational-irrational.html','Bruch oder nicht?','Rationale und irrationale Zahlen.',['⭐ Üben','Tablet']]]],
+   ['🎬 Erklärvideo mit Sprecher',[
+    ['9-erklaervideos.html','Potenzen und Wurzeln','Papier falten: Wie viele Schichten sind es? Ca. 1½ Minuten. Danach fragt der Chat nach.',['🎬 Video','💬 Chat','Tablet/Board']]]],
+   ['Passend aus dem Rechenheld',[
+    ['/mathe-fehler.html#k9-potenzen-wurzeln','Finde den Fehler','Zwei Fälle: Fehler antippen, verbessern, verstehen.',['🔴 Fehlersuche','Tablet/Board']],
+    ['/9.1_pythagoras.html','Lernmodul 9.1: Satz des Pythagoras','Hier brauchst du Quadratzahlen und Wurzeln.',['📚 Lernmodul','Tablet']]]]],
+  hefte:[
+   ['👩‍🏫 Für die Lehrkraft',[['/lehrerbereich/loesungen.html#k9-potenzen-wurzeln','🔒 Lösungen & Stufenplan','Im Lehrerbereich, mit Passwort']]],
+   ['🧭 Fünf Stationen zum Gipfel',[
+    ['starterheft.pdf','⛺ Basislager: Starterheft','40 S. · Schritt für Schritt mit Bildern, Kapitel 1–4',1],
+    ['brueckenheft.pdf','🌉 Brücke: Brückenheft','26 S. · Taschenrechner, Komma, Wurzeln runden, Quadrat oder Würfel (B1–B4)',1],
+    ['arbeitsheft.pdf','🏠 Hütte: Arbeitsheft Potenzen und Wurzeln','52 S. · Potenzen, Zehnerpotenzen, Quadrat- und Kubikwurzeln · E-Kurs: Potenzgesetze, Wurzelregeln, reelle Zahlen',1],
+    ['aufbauheft.pdf','🧗 Grat: Aufbauheft','16 S. · ★★ und ★★★ zusätzlich zum Arbeitsheft',1],
+    ['expertenkarten.pdf','🏔 Gipfel: Expertenkarten','8 S. · 12 Karten für schnelle, sichere Kinder',1]]],
+   ['🧰 Unterstützung',[
+    ['blitzrechnen.pdf','⚡ Blitzrechnen','28 S. · 96 Faltkarten in 12 Sets, 5 Minuten am Tag',1],
+    ['material-zum-anfassen.pdf','✂️ Material zum Anfassen','13 S. · Wurzel-Lineal, Quadrat-Winkel, zwei Würfel',1]]]],
+  gen:'aufgabengenerator.html',
+  zip:'potenzen-wurzeln-kl9-komplett.zip',zipTxt:'⬇️ Alles als ZIP: Hefte und Unterstützung farbig + S/W <small>(ca. 12 MB)</small>',
+  tipp:'💡 <b>So sind die Hefte gedacht:</b> Das Starterheft beginnt ganz von vorn, das Brückenheft führt zum Arbeitsheft. Im Arbeitsheft gilt: Aufgaben mit dem Kästchen „E-Kurs“ sind für den E-Kurs, im G-Kurs sind sie freiwillig. Die digitalen Aufgaben passen zu den Kapiteln im Arbeitsheft. Die Lösungen stehen im Lehrerbereich. Bitte mit 100 % drucken („Tatsächliche Größe“). Das Erklärvideo (mit Computerstimme) am besten erst <b>nach</b> dem Entdecken zeigen. <b>Unterstützung:</b> Auch hier mit 100 % drucken, dann stimmen die Maße. <b>S/W</b> = Schwarz-Weiß-Fassung zum Kopieren.'},
  {k:9,id:'k9-pythagoras',ic:'📐',t:'Satz des Pythagoras',sub:'Klasse 9 · 8 digitale Bausteine · 1 Erklärvideo · 5 Hefte (G-Kurs mit E-Kurs-Aufgaben) und Unterstützung · passende Rechenheld-Bausteine',
   phases:[
    ['Das rechtwinklige Dreieck',[
@@ -989,42 +1076,6 @@ const UNITS=[
   gen:'aufgabengenerator.html',
   zip:'pythagoras-kl9-komplett.zip',zipTxt:'⬇️ Alles als ZIP: Hefte und Unterstützung farbig + S/W <small>(ca. 11 MB)</small>',
   tipp:'💡 <b>So sind die Hefte gedacht:</b> Das Starterheft beginnt ganz von vorn, das Brückenheft führt zum Arbeitsheft. Im Arbeitsheft gilt: Aufgaben mit dem Kästchen „E-Kurs“ sind für den E-Kurs, im G-Kurs sind sie freiwillig. Die digitalen Aufgaben passen zu den Kapiteln im Arbeitsheft. Die Lösungen stehen im Lehrerbereich. Bitte mit 100 % drucken („Tatsächliche Größe“), denn im Arbeitsheft wird in Aufgabe 1.3 gemessen. Das Erklärvideo (mit Computerstimme) am besten erst <b>nach</b> dem Entdecken zeigen. <b>Unterstützung:</b> Auch hier mit 100 % drucken, dann stimmen die Maße. <b>S/W</b> = Schwarz-Weiß-Fassung zum Kopieren.'},
- {k:9,id:'k9-potenzen-wurzeln',ic:'√',t:'Potenzen und Wurzeln',sub:'Klasse 9 · 8 digitale Bausteine · 1 Erklärvideo · 5 Hefte (G-Kurs mit E-Kurs-Aufgaben) und Unterstützung · passende Rechenheld-Bausteine',
-  phases:[
-   ['Potenzen',[
-    ['1-papier-falten.html','Papier falten','Immer doppelt so viel.',['🔎 Entdecken','Tablet']]]],
-   ['Zehnerpotenzen',[
-    ['2-nullen-zaehlen.html','Riesige Zahlen kurz schreiben','Zehnerpotenzen.',['⭐ Üben','Tablet']]]],
-   ['Quadratwurzeln',[
-    ['3-seite-gesucht.html','Seite gesucht','Die Quadratwurzel entdecken.',['🔎 Entdecken','Tablet']],
-    ['4-zwischen-nachbarn.html','Zwischen zwei Nachbarn','Wurzeln schätzen und runden.',['⭐ Üben','Tablet']]]],
-   ['Kubikwurzeln',[
-    ['5-wuerfelkante.html','Der Würfel und seine Kante','Die Kubikwurzel entdecken.',['⭐ Üben','Tablet']]]],
-   ['E-Kurs: Potenzgesetze',[
-    ['6-potenzgesetze.html','Hochzahlen im Spiel','Potenzgesetze entdecken.',['⭐ Üben','Tablet']]]],
-   ['E-Kurs: Rechnen mit Wurzeln',[
-    ['7-rechnen-mit-wurzeln.html','Darf man das?','Rechnen mit Wurzeln.',['⭐ Üben','Tablet']]]],
-   ['E-Kurs: Reelle Zahlen',[
-    ['8-rational-irrational.html','Bruch oder nicht?','Rationale und irrationale Zahlen.',['⭐ Üben','Tablet']]]],
-   ['🎬 Erklärvideo mit Sprecher',[
-    ['9-erklaervideos.html','Potenzen und Wurzeln','Papier falten: Wie viele Schichten sind es? Ca. 1½ Minuten. Danach fragt der Chat nach.',['🎬 Video','💬 Chat','Tablet/Board']]]],
-   ['Passend aus dem Rechenheld',[
-    ['/mathe-fehler.html#k9-potenzen-wurzeln','Finde den Fehler','Zwei Fälle: Fehler antippen, verbessern, verstehen.',['🔴 Fehlersuche','Tablet/Board']],
-    ['/9.1_pythagoras.html','Lernmodul 9.1: Satz des Pythagoras','Hier brauchst du Quadratzahlen und Wurzeln.',['📚 Lernmodul','Tablet']]]]],
-  hefte:[
-   ['👩‍🏫 Für die Lehrkraft',[['/lehrerbereich/loesungen.html#k9-potenzen-wurzeln','🔒 Lösungen & Stufenplan','Im Lehrerbereich, mit Passwort']]],
-   ['🧭 Fünf Stationen zum Gipfel',[
-    ['starterheft.pdf','⛺ Basislager: Starterheft','40 S. · Schritt für Schritt mit Bildern, Kapitel 1–4',1],
-    ['brueckenheft.pdf','🌉 Brücke: Brückenheft','26 S. · Taschenrechner, Komma, Wurzeln runden, Quadrat oder Würfel (B1–B4)',1],
-    ['arbeitsheft.pdf','🏠 Hütte: Arbeitsheft Potenzen und Wurzeln','52 S. · Potenzen, Zehnerpotenzen, Quadrat- und Kubikwurzeln · E-Kurs: Potenzgesetze, Wurzelregeln, reelle Zahlen',1],
-    ['aufbauheft.pdf','🧗 Grat: Aufbauheft','16 S. · ★★ und ★★★ zusätzlich zum Arbeitsheft',1],
-    ['expertenkarten.pdf','🏔 Gipfel: Expertenkarten','8 S. · 12 Karten für schnelle, sichere Kinder',1]]],
-   ['🧰 Unterstützung',[
-    ['blitzrechnen.pdf','⚡ Blitzrechnen','28 S. · 96 Faltkarten in 12 Sets, 5 Minuten am Tag',1],
-    ['material-zum-anfassen.pdf','✂️ Material zum Anfassen','13 S. · Wurzel-Lineal, Quadrat-Winkel, zwei Würfel',1]]]],
-  gen:'aufgabengenerator.html',
-  zip:'potenzen-wurzeln-kl9-komplett.zip',zipTxt:'⬇️ Alles als ZIP: Hefte und Unterstützung farbig + S/W <small>(ca. 12 MB)</small>',
-  tipp:'💡 <b>So sind die Hefte gedacht:</b> Das Starterheft beginnt ganz von vorn, das Brückenheft führt zum Arbeitsheft. Im Arbeitsheft gilt: Aufgaben mit dem Kästchen „E-Kurs“ sind für den E-Kurs, im G-Kurs sind sie freiwillig. Die digitalen Aufgaben passen zu den Kapiteln im Arbeitsheft. Die Lösungen stehen im Lehrerbereich. Bitte mit 100 % drucken („Tatsächliche Größe“). Das Erklärvideo (mit Computerstimme) am besten erst <b>nach</b> dem Entdecken zeigen. <b>Unterstützung:</b> Auch hier mit 100 % drucken, dann stimmen die Maße. <b>S/W</b> = Schwarz-Weiß-Fassung zum Kopieren.'},
  {k:9,id:'k9-kreis-zylinder',ic:'🥫',t:'Kreis und Zylinder',sub:'Klasse 9 · 8 digitale Bausteine · 1 Erklärvideo · 5 Hefte (G-Kurs mit E-Kurs-Aufgaben) und Unterstützung · passende Rechenheld-Bausteine',
   phases:[
    ['Umfang vom Kreis',[
@@ -1177,33 +1228,102 @@ const has=new Set(UNITS.map(u=>u.k));
 const box=document.getElementById('units'),ks=document.getElementById('ks');
 ks.innerHTML=[5,6,7,8,9,10].map(k=>`<button data-k="${k}" ${has.has(k)?'':'disabled'} style="--kc:${KC[k]}">Kl. ${k}${has.has(k)?'':'<small>bald</small>'}</button>`).join('');
 ks.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)location.hash='k'+b.dataset.k});
+const R=RHWEG,HZ={e:['🔎','Entdecken'],v:['🎬','Video'],u:['⭐','Üben'],h:['📘','Heft'],t:['📝','Teste dich'],f:['🔴','Fehler finden'],p:['🛠️','Projekt']};
+const ST=[['starterheft','⛺','Starter','Von Anfang an, in Ruhe.'],['brueckenheft','🌉','Brücke','Schließt Lücken vor dem Pflichtheft.'],['pflichtheft','🏠','Pflicht','Das Heft für alle.'],['aufbauheft','🧗','Aufbau','Nach dem Pflichtheft.'],['expertenkarten','🏔️','Experte','Knobeln für Schnelle.']];
+const hol=R.hol,merk=R.merk,pfad=(u,f)=>f[0]==='/'?f.slice(1):'ru/'+u.id+'/hefte/'+f;
+const prozent=id=>{const p=R.pflicht(id),n=p.filter(s=>R.fertig(id,s)).length;return[n,p.length]};
+const balken=(n,v)=>`<div class="bar" role="img" aria-label="${n} von ${v} Schritten geschafft"><i style="width:${100*n/v}%"></i></div>`;
+/* Welche Seiten im Kapitel: je nach gewähltem Heft */
+function heftLinks(u,k){const d=u.hefte.flatMap(h=>h[1]).map(x=>x[0]),L=(f,t,s)=>d.includes(f+'.pdf')?`<a href="ru/${u.id}/hefte/${f}.pdf${s?'#page='+s:''}" target="_blank" rel="noopener">${t}</a>`:'';
+  if(!k.h)return L('projektmappe','📂 Projektmappe, '+k.m,k.ms);
+  const h=k.h,m=k.e?2:+hol('rhHeft',2),arb=d.includes('pflichtheft.pdf')?'pflichtheft':d.find(f=>/^arbeitsheft/.test(f)||/pflicht|arbeits/.test(f)).replace('.pdf',''),von=(a,b)=>a===b?'Aufgabe '+a:'Aufgaben '+a+' bis '+b;
+  const P=L(arb,'🏠 '+von(h.ex[0],h.ex[1]),h.ex[2]);
+  return[h.st&&L('starterheft',`⛺ Starterheft, Seite ${h.st[0]} bis ${h.st[1]}`,h.st[0]),h.br&&L('brueckenheft','🌉 Brückenheft, Teil '+h.br)+P,P,P+(h.auf?L('aufbauheft','🧗 Dann '+von(h.auf[0],h.auf[1]),h.auf[2]):''),P+(h.ka?L('expertenkarten','🏔️ Dann Karte '+h.ka.map(x=>x.replace(/^E/,'')).join(', ')):L('expertenkarten','🏔️ Dann eine Expertenkarte'))][m]||P}
+function schritt(u,w,s,dran){const an=R.fertig(u.id,s),[ic,wort]=HZ[s.art],k=w.l.find(x=>x.n===s.n);
+  const li=document.createElement('li');li.className='s a'+s.art+(dran?' dran':'');
+  const inh=s.art==='h'?`<div class="in"><span class="ai">${ic}</span><span class="tx"><small>${k.m?'Projektmappe':'Im Heft üben'}</small><span class="hs">${heftLinks(u,k)}</span></span></div>`
+   :s.heft?`<a class="in" target="_blank" rel="noopener" href="${pfad(u,u.hefte.flatMap(h=>h[1]).find(x=>/Pflichtheft|Arbeitsheft/.test(x[1]))[0])}#page=${k.h.en[0]}"><span class="ai">${ic}</span><span class="tx"><small>Zusammen entdecken</small><b>${/Pflicht/.test(u.hefte.flatMap(h=>h[1]).find(x=>/Hütte/.test(x[1]))[1])?'Pflichtheft':'Arbeitsheft'}, Seite ${k.h.en[0]} ${k.h.en[1]-k.h.en[0]>1?'bis':'und'} ${k.h.en[1]}</b></span></a>`
+   :`<a class="in" href="${R.adresse(u.id,s)}"><span class="ai">${ic}</span><span class="tx"><small>${wort}</small><b>${s.t}</b></span></a>`;
+  li.innerHTML=inh+`<button type="button" class="hk" aria-pressed="${an}" aria-label="Geschafft: ${s.t}, Kapitel ${s.n}">✓</button>`;
+  li.querySelector('.hk').onclick=()=>{R.setze(u.id,s,!R.fertig(u.id,s));neu(u,{s:s.id})};
+  if(window.RHQR&&s.f)li.querySelector('.in').append(RHQR.button(s.t,R.adresse(u.id,s),u.t+' · Klasse '+u.k));
+  return li}
+if(R.hol('rhQR',false))document.body.classList.add('mitqr');
+let offen=null;/* welche Kapitel aufgeklappt sind */
+function neu(u,o){const y=scrollY,alt=document.getElementById(u.id),el=unitEl(u);alt.replaceWith(el);scrollTo(0,y);if(o&&o.s){const i=R.schritte(u.id).findIndex(x=>x.id===o.s);const b=el.querySelectorAll('.hk')[i];b&&b.focus({preventScroll:true})}if(o&&o.q){const b=el.querySelector(o.q);b&&b.focus({preventScroll:true})}}
 function unitEl(u){
-    const d=document.createElement('section');d.className='unit';d.id=u.id;let n=0;
-    d.innerHTML=`<div class="uh"><span class="ic">${u.ic}</span><div><h3>${u.t}</h3><small>${u.sub}</small></div></div>`+
-      u.phases.map(([ph,its])=>`<div class="phase"><h4>${ph}</h4><div class="items">${its.map(([f,t,ds,tg])=>`<a class="it" href="${f[0]==='/'?f.slice(1):'ru/'+u.id+'/'+f}"><span class="nr">${++n}</span><span><b>${t}</b><span class="d">${ds}</span><span class="tags">${tg.map((x,i)=>`<span class="tag ${i?'':'t'}">${x}</span>`).join('')}</span></span></a>`).join('')}</div></div>`).join('')+
-      (u.hefte?`<div class="phase hf"><h4>📘 Hefte & Blätter zum Ausdrucken (PDF)</h4>${u.hefte.map(([g,l])=>`<div class="hg"><b>${g}</b><div class="hl">${l.map(([f,t,d,sw])=>`<a class="hi" href="${f[0]==='/'?f.slice(1):'ru/'+u.id+'/hefte/'+f}" target="_blank" rel="noopener"><span><b>${t}</b><small>${d}</small></span>${sw?`<span class="sw" role="link" data-h="ru/${u.id}/hefte/${f.replace('.pdf','-sw.pdf')}" title="Schwarz-Weiß-Fassung">S/W</span>`:''}</a>`).join('')}</div></div>`).join('')}
-      ${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>${u.zipTxt}</a>`:''}${u.gen?`<form class="gen" data-g="ru/${u.id}/${u.gen}"><span><b>🎲 Mehr Aufgaben zum Heft</b><small>Nummer eingeben, neue Zahlen bekommen</small></span><input aria-label="Nummer aus dem Heft" placeholder="B3" maxlength="9" autocomplete="off"><button>Los</button></form>`:''}</div>`:'')+
-      `<div class="tipp">${u.tipp}</div>`;
-    if(window.RHQR){d.querySelectorAll('.hi').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Heft zum Ausdrucken')));d.querySelector('.uh').append(RHQR.button(u.t,'regelunterricht.html#'+u.id,'Einheit im Regelunterricht'));
-      d.querySelectorAll('.it').forEach(a=>a.append(RHQR.button(a.querySelector('b').textContent,a.getAttribute('href'),u.t+' · Klasse '+u.k)))}
-    return d}
+  const w=R.W[u.id],S=R.schritte(u.id),jetzt=R.naechster(u.id),[fn,fv]=prozent(u.id),d=document.createElement('section');d.id=u.id;d.style.setProperty('--kc',KC[u.k]);
+  if(!offen)offen=new Set([jetzt?jetzt.n:'Z']);
+  const mitE=w.l.some(k=>k.e),alleH=u.hefte.flatMap(h=>h[1]);
+  const nd=jetzt?(jetzt.f?jetzt.t:jetzt.art==='h'?(w.l[0].m?'Projektmappe':'Im Heft üben'):'Im Heft entdecken'):'';
+  d.innerHTML=`<div class="kopf"><span class="ic">${u.ic}</span><div class="mitte"><h2>${u.t}</h2>${balken(fn,fv)}<small>${fn} von ${fv} Schritten geschafft</small></div>
+    ${mitE?`<div class="gek" role="group" aria-label="Mein Kurs"><button type="button" data-g="G" aria-pressed="${R.kurs()==='G'}">G-Kurs</button><button type="button" data-g="E" aria-pressed="${R.kurs()==='E'}">E-Kurs</button></div>`:''}
+    ${window.RHQR?`<div class="gek"><button type="button" data-qr aria-pressed="${document.body.classList.contains('mitqr')}">📱 QR-Codes</button></div>`:''}
+    ${jetzt?`<a class="los" href="${jetzt.f?R.adresse(u.id,jetzt):'#'+u.id+'/'+jetzt.n}" ${jetzt.f?'':'data-zu="'+jetzt.n+'"'}>▶ ${fn?'Weiter':'Los geht’s'}: ${nd}</a>`:'<span class="los">🎉 Alles geschafft!</span>'}</div><div class="lay"><div class="weg"><p class="takt">So läuft jedes Kapitel: <span>🔎 Entdecken</span> <span>🎬 Video</span> <span>⭐ Üben</span> <span>📘 Heft</span></p><ol aria-label="Dein Weg"></ol></div></div>`;
+  if(u.id==='k7-daten-zufall')d.querySelector('.takt').remove();
+  const lay=d.querySelector('.lay'),ol=d.querySelector('.weg ol');
+  const kap=(n,t,l,e)=>{const li=document.createElement('li'),ok=l.every(s=>R.fertig(u.id,s)),j=jetzt&&jetzt.n===n;li.className='kap'+(ok?' ok':'')+(j?' jetzt':'');li.dataset.n=n;
+    li.innerHTML=`<span class="kn" aria-hidden="true">${ok?'✓':n==='Z'?'🏁':n}</span><details ${offen.has(n)?'open':''}><summary><h3><small>${n==='Z'?'Zum Schluss':R.wort(u.id)+' '+n}${ok?' · geschafft':j?' · hier bist du':''}</small>${t} ${e?`<span class="ek">E-Kurs${R.kurs()==='G'?' · freiwillig':''}</span>`:''}</h3><span class="pk" aria-hidden="true">${l.map(s=>`<i class="${R.fertig(u.id,s)?'ok':''}" style="background:var(--${{f:'t',p:'t'}[s.art]||s.art}-bg)">${R.fertig(u.id,s)?'✓':HZ[s.art][0]}</i>`).join('')}</span><span class="pf" aria-hidden="true">❯</span></summary><ol class="sl"></ol></details>`;
+    const sl=li.querySelector('.sl');l.forEach(s=>sl.append(schritt(u,w,s,jetzt&&jetzt.id===s.id)));
+    li.querySelector('details').ontoggle=x=>{x.target.open?offen.add(n):offen.delete(n)};
+    if(window.RHQR){const q=RHQR.button((n==='Z'?'Zum Schluss':R.wort(u.id)+' '+n)+': '+t,'regelunterricht.html#'+u.id+'/'+n,u.t+' · Klasse '+u.k);q.addEventListener('click',x=>x.preventDefault());li.querySelector('.pf').before(q)}ol.append(li)};
+  w.l.forEach(k=>kap(k.n,k.t,S.filter(s=>s.n===k.n),k.e));if(w.z.length)kap('Z','Kannst du es?',S.filter(s=>s.n==='Z'));
+  /* Mein Heft */
+  const stn=ST.map(x=>alleH.find(h=>x[0]==='pflichtheft'?/Hütte/.test(h[1]):h[0]===x[0]+'.pdf'));
+  const PDF=(h,t)=>`<div class="pdf"><a href="${pfad(u,h[0])}" target="_blank" rel="noopener">${t}</a>${h[3]?`<a href="${pfad(u,h[0]).replace('.pdf','-sw.pdf')}" target="_blank" rel="noopener" aria-label="${t}, schwarz-weiß">S/W</a>`:''}</div>`;
+  const mh=document.createElement('section');mh.className='box meinheft';
+  if(stn[2]){const m=+hol('rhHeft',2);mh.innerHTML=`<h3>📘 Mein Heft</h3><div class="st5" role="group" aria-label="Mein Heft wählen">${ST.map((x,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===m}" ${stn[i]?'':'disabled'}><i>${x[1]}</i>${x[2]}</button>`).join('')}</div><p>${ST[m][3]} Deine Lehrkraft sagt dir, wo du startest.</p>${stn[m]?PDF(stn[m],(m===4?'Karten':'Heft')+' öffnen'):''}<a class="allh" href="#${u.id}-hefte">⬇️ Alle Hefte herunterladen</a>`}
+  else mh.innerHTML=`<h3>📂 Unsere Mappe</h3><p>Eine Mappe pro Team.</p>${alleH.filter(h=>/projektmappe|erklaerkarten/.test(h[0])).map(h=>PDF(h,h[1])).join('<div style="height:6px"></div>')}`;
+  lay.prepend(mh);
+  const ah=mh.querySelector('.allh');if(ah)ah.onclick=x=>{x.preventDefault();x.stopPropagation();lay.querySelector('.hefte').scrollIntoView({block:'start'})};
+  mh.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{merk('rhHeft',+b.dataset.h);neu(u,{q:`[data-h="${b.dataset.h}"]`})});
+  d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{merk('rhKurs',b.dataset.g);offen=null;neu(u,{q:`[data-g="${b.dataset.g}"]`})});
+  d.querySelectorAll('[data-zu]').forEach(b=>b.onclick=x=>{x.preventDefault();zeigKapitel(b.dataset.zu)});
+  /* Extra: ohne Reihenfolge */
+  const im=new Set(S.map(s=>s.f)),rest=u.phases.flatMap(p=>p[1]).filter(i=>!im.has(i[0])),nach=i=>/mathe-regeln|\/\d\.\d/.test(i[0]);
+  const X=(h,ic,t,k,z)=>`<a href="${h}" ${z?'target="_blank" rel="noopener"':''}><i>${ic}</i><span>${t}${k?`<small>${k}</small>`:''}</span></a>`;
+  const web=i=>X(i[0][0]==='/'?i[0].slice(1):'ru/'+u.id+'/'+i[0],[...i[3][0]][0],i[1]);
+  const lk=u.hefte.filter(h=>/Lehrkraft/.test(h[0])).flatMap(h=>h[1]),mehr=u.hefte.filter(h=>!/Lehrkraft|Stationen|Projekt/.test(h[0])).flatMap(h=>h[1]);
+  const ex=document.createElement('section');ex.className='box extra';
+  const hf=rest.filter(nach),ub=rest.filter(i=>!nach(i)&&!/alles-auf-einer/.test(i[0]));
+  ex.innerHTML=`<h3>🧰 Extra</h3><p>Nimm dir, was du brauchst. Ohne Reihenfolge.</p>${hf.length?`<h4>Ich brauche Hilfe</h4><div class="xl">${hf.map(web).join('')}</div>`:''}${ub.length||mehr.length?`<h4>Ich will mehr üben</h4><div class="xl">${ub.map(web).join('')}${mehr.map(h=>X(pfad(u,h[0]),[...h[1]][0],h[1].replace(/^\S+ /,''),'Zum Ausdrucken',1)).join('')}</div>`:''}${u.gen?`<form class="gen" data-g="ru/${u.id}/${u.gen}"><span><b>🎲 Neue Zahlen</b><small>Nummer aus dem Heft eingeben</small></span><input aria-label="Nummer aus dem Heft" placeholder="B3" maxlength="9" autocomplete="off"><button>Los</button></form>`:''}`;
+  lay.append(ex);
+  if(window.RHQR)ex.querySelectorAll('.xl a').forEach(a=>a.append(RHQR.button(a.querySelector('span').firstChild.textContent,a.getAttribute('href'),u.t+' · Klasse '+u.k)));
+  /* Alle Hefte: frei zum Herunterladen, ohne Passwort */
+  const dl=document.createElement('section');dl.className='box hefte';dl.id=u.id+'-hefte';
+  const hl=u.hefte.filter(h=>!/Lehrkraft/.test(h[0])).flatMap(h=>h[1]).filter(h=>h[0][0]!=='/'),datei=(h,sw)=>u.t.replace(/[^\wäöüÄÖÜß]+/g,'-')+'-'+h[0].replace('.pdf',sw?'-sw.pdf':'.pdf');
+  dl.innerHTML=`<h3>⬇️ Alle Hefte herunterladen</h3><div class="dl">${hl.map(h=>{const t=h[1].replace(/^(\S+) (Basislager|Brücke|Hütte|Grat|Gipfel): /,'$1 ');return`<div class="dz"><b>${t}</b><small>${h[2].split(' · ')[0]}</small><span class="dk"><a href="${pfad(u,h[0])}" download="${datei(h)}" aria-label="${t}, farbig herunterladen">⬇ Farbig</a>${h[3]?`<a href="${pfad(u,h[0]).replace('.pdf','-sw.pdf')}" download="${datei(h,1)}" aria-label="${t}, schwarz-weiß herunterladen">⬇ S/W</a>`:''}</span></div>`}).join('')}</div>${u.zip?`<a class="zip" href="ru/${u.id}/hefte/${u.zip}" download>${u.zipTxt}</a>`:''}`;
+  if(window.RHQR)dl.querySelectorAll('.dz').forEach((z,i)=>z.append(RHQR.button(z.querySelector('b').textContent,pfad(u,hl[i][0]),u.t+' · Heft zum Ausdrucken')));
+  lay.append(dl);
+  /* Für Lehrkräfte */
+  const le=document.createElement('details');le.className='lehr';le.open=!!offen.lehr;le.ontoggle=()=>{offen.lehr=le.open};
+  const as=rest.find(i=>/alles-auf-einer/.test(i[0]));
+  le.innerHTML=`<summary>👩‍🏫 Für Lehrkräfte: Lösungen, Ablauf, Häkchen löschen</summary><div class="li"><div class="kn2"><button type="button" data-auf>↕️ Alle Kapitel aufklappen</button><button type="button" data-weg>↺ Häkchen auf diesem Gerät löschen</button></div>
+   <div class="xl">${lk.map(h=>X(pfad(u,h[0]),[...h[1]][0].match(/\p{Extended_Pictographic}/u)?[...h[1]][0]:'📄',h[1].replace(/^\p{Extended_Pictographic}\S* /u,''),h[2],1)).join('')}${as?web(as):''}</div>
+   <div class="tipp" style="margin:0">${u.tipp}</div></div>`;
+  const qb=d.querySelector('[data-qr]');if(qb)qb.onclick=()=>{const an=document.body.classList.toggle('mitqr');qb.setAttribute('aria-pressed',an);merk('rhQR',an)};
+  le.querySelector('[data-auf]').onclick=()=>ol.querySelectorAll('details').forEach(x=>x.open=true);
+  le.querySelector('[data-weg]').onclick=x=>{const b=x.target;if(!b.dataset.sicher){b.dataset.sicher=1;b.textContent='Wirklich löschen? Nochmal tippen';return}R.loesche(u.id);offen=null;neu(u)};
+  lay.append(le);
+  return d}
+function zeigKapitel(n){const li=box.querySelector(`.kap[data-n="${n}"]`);if(!li)return;li.querySelector('details').open=true;li.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function render(){
-  const h=location.hash.slice(1);let u=UNITS.find(x=>x.id===h),k=u?u.k:(+(h.match(/^k(\d+)$/)||[])[1]||0);
+  const [h,kn]=location.hash.slice(1).split('/');let u=UNITS.find(x=>x.id===h),k=u?u.k:(+(h.match(/^k(\d+)$/)||[])[1]||0);
   if(!has.has(k)){try{k=+localStorage.getItem('rhRuK')||0}catch(e){}if(!has.has(k))k=0}
   if(k)try{localStorage.setItem('rhRuK',k)}catch(e){}
   ks.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
-  box.innerHTML='';
+  box.innerHTML='';offen=null;
   if(!k){box.innerHTML='<div class="pick">👆 Wähle oben eine Klasse.</div>';return}
-  const head=document.createElement('div');head.className='klasse';head.innerHTML=`<div class="badge" style="background:${KC[k]}">${k}</div><h2>Klasse ${k}${u?' · '+u.t:''}</h2>`;box.append(head);
-  if(u){const bk=document.createElement('a');bk.className='bk';bk.href='#k'+k;bk.textContent='← Alle Themen Klasse '+k;box.append(bk,unitEl(u));window.scrollTo(0,0);return}
+  if(u){const bk=document.createElement('a');bk.className='bk';bk.href='#k'+k;bk.textContent='← Alle Themen Klasse '+k;if(kn)offen=new Set([kn==='Z'?'Z':+kn]);box.append(bk,unitEl(u));kn?zeigKapitel(kn):scrollTo(0,0);return}
+  const head=document.createElement('div');head.className='klasse';head.innerHTML=`<div class="badge" style="background:${KC[k]}">${k}</div><h2>Klasse ${k}</h2>`;box.append(head);
   const g=document.createElement('div');g.className='tgrid';
-  UNITS.filter(x=>x.k===k).forEach(x=>{const nd=x.phases.reduce((a,p)=>a+p[1].length,0),nh=(x.hefte||[]).reduce((a,p)=>a+p[1].length,0);
-    g.insertAdjacentHTML('beforeend',`<a class="tcard" href="#${x.id}" style="--kc:${KC[k]}"><span class="ic">${x.ic}</span><b>${x.t}</b><small>💻 ${nd} ${nd===1?'digitaler Baustein':'digitale Bausteine'}${nh?' · 📘 '+(nh===1?'1 Arbeitsheft':nh+' Hefte & Blätter'):''}</small><span class="go">Öffnen →</span></a>`)});
+  UNITS.filter(x=>x.k===k).forEach((x,i)=>{const w=R.W[x.id],[n,v]=prozent(x.id);
+    g.insertAdjacentHTML('beforeend',`<a class="tcard" href="#${x.id}" style="--kc:${KC[k]}"><span class="th" aria-label="Thema ${i+1}">${i+1}</span><span class="ic">${x.ic}</span><b>${x.t}</b><small>${w.l.length} ${w.l[0].m?'Etappen':'Kapitel'}${n?` · ${n} von ${v} Schritten`:''}</small>${balken(n,v)}<span class="go">${n===v?'Geschafft ✓':n?'Weiter →':'Start →'}</span></a>`)});
   box.append(g);
 }
+window.addEventListener('pageshow',e=>{if(e.persisted)render()});
 window.addEventListener('hashchange',render);render();
 document.addEventListener('submit',e=>{const f=e.target.closest('.gen');if(!f)return;e.preventDefault();const n=f.querySelector('input').value.trim();location.href=f.dataset.g+(n?'#'+encodeURIComponent(n.replace(/\s/g,'').replace(/[.,]/g,'-').toLowerCase()):'')});
-document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w){e.preventDefault();e.stopPropagation();window.open(w.dataset.h,'_blank','noopener')}},true);
 </script>
 </body>
 </html>

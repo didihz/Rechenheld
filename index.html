@@ -55,17 +55,6 @@
     font-size: 0.95rem; opacity: 0.88;
     margin-top: 6px; position: relative; z-index: 1;
   }
-  .header-badges {
-    display: flex; gap: 8px; justify-content: center;
-    margin-top: 14px; flex-wrap: wrap; position: relative; z-index: 1;
-  }
-  .badge {
-    background: rgba(255,255,255,0.18);
-    border: 1.5px solid rgba(255,255,255,0.35);
-    border-radius: 50px; padding: 4px 14px;
-    font-size: 0.8rem; font-weight: 700;
-    backdrop-filter: blur(4px);
-  }
 
   /* ── MAIN ── */
   main {
@@ -77,23 +66,31 @@
   .qr-pos { position:absolute; top:8px; right:8px; z-index:2; }
   .game .qr-pos { background:#ffffff33; box-shadow:none; }
 
-  /* ── TRAININGS-WERKSTATT ── */
-  .train-banner {
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    background: var(--primary); color: #fff; text-decoration: none;
-    border-radius: var(--radius); padding: 18px 20px; margin: 0 0 22px;
-    box-shadow: var(--shadow); transition: transform .15s;
+  /* ── GRUPPEN: gleiche Farbe = gehört zusammen ── */
+  .gruppe { margin: 0 0 34px; }
+  .gruppe h2 { font-size: 1.35rem; font-weight: 900; margin: 0 0 12px; }
+  .gruppe h3 { font-size: 1rem; font-weight: 800; color: #475569; margin: 0 0 8px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+  .ru { background: linear-gradient(135deg,#0f766e,#115e59); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); color: #fff; }
+  .ru-t { display: block; color: #fff; text-decoration: none; margin-bottom: 14px; }
+  .ru-t strong { display: block; font-size: 1.6rem; font-weight: 900; line-height: 1.2; }
+  .ru-k { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+  .ru-k a { background: #fff; color: var(--kc); text-decoration: none; text-align: center; border-radius: 16px; padding: 10px 4px 12px; font: 800 2.2rem/1 "Baloo 2", sans-serif; transition: transform .15s; }
+  .ru-k small { display: block; font: 800 .85rem/1.4 Nunito, sans-serif; color: #475569; }
+  .ru-k a:hover, .k2:hover { transform: translateY(-3px); }
+  .drei { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 12px; }
+  .k2 { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; background: #fff; border: 2px solid #c4b5fd; border-left: 10px solid #7c3aed; border-radius: 16px; padding: 14px; text-decoration: none; color: inherit; transition: transform .15s; }
+  .k2 i { font-style: normal; font-size: 1.9rem; grid-row: span 2; }
+  .k2 strong { font-weight: 900; font-size: 1.08rem; line-height: 1.25; align-self: end; }
+  .k2 span { font-size: .9rem; color: #475569; align-self: start; line-height: 1.3; }
+  .game.solo { background: #0b5394; }
+  .game.team { background: #9f1d4e; }
+  @media (max-width: 560px) {
+    .ru { padding: 16px 12px; } .ru-k { gap: 6px; } .ru-k a { font-size: 1.8rem; border-radius: 13px; } .ru-k small { font-size: .72rem; }
+    .games { grid-template-columns: repeat(2,1fr) !important; }
+    .game .g-ic { font-size: 1.5rem !important; }
+    .game { padding: 12px !important; overflow-wrap: anywhere; hyphens: auto; }
   }
-  .train-banner:hover { transform: translateY(-3px); }
-  .train-banner .tb-icon { font-size: 2.2rem; flex: none; }
-  .train-banner .tb-text { flex: 1; min-width: 200px; }
-  .train-banner strong { display: block; font-size: 1.25rem; font-weight: 900; }
-  .train-banner span { font-size: .95rem; opacity: .95; }
-  .train-banner .tb-go {
-    background: #ffd84d; color: #1e293b; font-weight: 900;
-    border-radius: 999px; padding: 10px 18px; white-space: nowrap;
-  }
-
 
   .games-title { font-weight: 900; font-size: 1.2rem; margin: 6px 0 10px; }
   .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0 0 28px; }
@@ -135,72 +132,48 @@
 
 <header>
   <h1>📐 Mathe 5–9</h1>
-  <p>Interaktive Lernmaterialien · Klasse 5 bis 9</p>
-  <div class="header-badges">
-    <span class="badge">🎯 33 Lernmodule</span>
-    <span class="badge">✏️ Interaktive Übungen</span>
-    <span class="badge">📊 Quiz & Selbsttest</span>
-  </div>
+  <p>Entdecken, üben, spielen · Klasse 5 bis 9</p>
 </header>
 
 <main>
-  <a class="train-banner" href="regelunterricht.html?v=20261227y" style="background:linear-gradient(135deg,#0f766e,#115e59)">
-    <div class="tb-icon">🏫</div>
-    <div class="tb-text">
-      <strong>Regelunterricht</strong>
-      <span>Digitale Einheiten &amp; Hefte · Kl. 5 und 6 alle sechs Themen · Kl. 7 alle fünf Themen mit Umfrageprojekt · Kl. 8 alle fünf Themen · Kl. 9 alle sechs Themen für G- und E-Kurs</span>
+  <section class="gruppe" aria-labelledby="g1">
+    <h2 id="g1">🏫 Lernen</h2>
+    <div class="ru">
+      <a class="ru-t" href="regelunterricht.html"><strong>Regelunterricht</strong><span>Dein Weg durch jedes Thema: entdecken, üben, prüfen</span></a>
+      <nav class="ru-k" aria-label="Regelunterricht: Klasse wählen"><a href="regelunterricht.html#k5" style="--kc:#1a5fa8"><small>Klasse</small>5</a><a href="regelunterricht.html#k6" style="--kc:#7c3aed"><small>Klasse</small>6</a><a href="regelunterricht.html#k7" style="--kc:#0e7490"><small>Klasse</small>7</a><a href="regelunterricht.html#k8" style="--kc:#15803d"><small>Klasse</small>8</a><a href="regelunterricht.html#k9" style="--kc:#dc2626"><small>Klasse</small>9</a></nav>
     </div>
-    <div class="tb-go">Öffnen →</div>
-  </a>
-  <a class="train-banner" href="verstaerkung.html" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
-    <div class="tb-icon">💪</div>
-    <div class="tb-text">
-      <strong>Rechenheld/Verstärkung</strong>
-      <span>32 Lernmodule für Kl. 5 bis 9 und 15 Wiederholungshefte zum Ausdrucken · nach Klassen oder Themen</span>
-    </div>
-    <div class="tb-go">Öffnen →</div>
-  </a>
-  <a class="train-banner" href="trainings-werkstatt.html?v=20261227">
-    <div class="tb-icon">🎯</div>
-    <div class="tb-text">
-      <strong>Trainings-Werkstatt ZP 10</strong>
-      <span>Verstärkung Kl. 7/8: Themen wählen, Arbeitsblatt drucken oder online trainieren</span>
-    </div>
-    <div class="tb-go">Los geht's →</div>
-  </a>
-  <a class="train-banner" href="mathe-regeln.html?v=20261221b" style="background:#18233a">
-    <div class="tb-icon">📌</div>
-    <div class="tb-text">
-      <strong>Regel-Spicker</strong>
-      <span>Die wichtigsten Matheregeln auf einen Blick – nachschlagen, Lernkarten, als Spickzettel drucken</span>
-    </div>
-    <div class="tb-go">Öffnen →</div>
-  </a>
+  </section>
 
-  <a class="train-banner" href="warum-mathe.html" style="background:linear-gradient(135deg,#c2410c,#9a3412)">
-    <div class="tb-icon">🤔</div>
-    <div class="tb-text">
-      <strong>Warum brauche ich Mathe?</strong>
-      <span>Tippen, ausprobieren, staunen: 5 Rätsel aus dem Alltag und 8 Berufe · Kl. 5 bis 9</span>
+  <section class="gruppe" aria-labelledby="g2">
+    <h2 id="g2">💪 Wiederholen und nachschlagen</h2>
+    <div class="drei">
+      <a class="k2" href="verstaerkung.html"><i>💪</i><strong>Rechenheld/Verstärkung</strong><span>32 Lernmodule und 15 Hefte</span></a>
+      <a class="k2" href="trainings-werkstatt.html?v=20261227"><i>🎯</i><strong>Trainings-Werkstatt ZP&nbsp;10</strong><span>Themen wählen, drucken oder online üben</span></a>
+      <a class="k2" href="mathe-regeln.html?v=20261221b"><i>📌</i><strong>Regel-Spicker</strong><span>Alle Regeln auf einen Blick</span></a>
     </div>
-    <div class="tb-go">Entdecken →</div>
-  </a>
+  </section>
 
-  <div class="games-title">🎲 Mathe-Spiele für die Klasse</div>
-  <div class="games">
-    <a class="game" href="mathe-fehler.html" style="background:#b3182a"><span class="g-ic">🔴</span><strong>Finde den Fehler</strong><span>Kl. 5 bis 9 · 40 Fälle · oder Themen wählen, immer neue Aufgaben</span></a>
-    <a class="game" href="mathe-jeopardy.html?v=20261221" style="background:#0b2f7a"><span class="g-ic">🏆</span><strong>Mathe-Jeopardy</strong><span>Gruppen · 5 Themen × 5 Punktestufen</span></a>
-    <a class="game" href="mathe-tauziehen.html?v=20261221" style="background:#2f9e44"><span class="g-ic">🪢</span><strong>Mathe-Tauziehen</strong><span>2 Teams rechnen gleichzeitig am Board</span></a>
-    <a class="game" href="mathe-memory.html?v=20261221" style="background:#0b7285"><span class="g-ic">🃏</span><strong>Mathe-Memory</strong><span>Paare finden: ¾ = 0,75 = 75 %</span></a>
-    <a class="game" href="mathe-millionaer.html?v=20261221" style="background:#06223a"><span class="g-ic">💰</span><strong>Mathe-Millionär</strong><span>15 Fragen, Joker, Staffel für Gruppen</span></a>
-    <a class="game" href="mathe-escape.html?v=20261221" style="background:#c92a2a"><span class="g-ic">🔑</span><strong>Escape-Room: Kiosk-Schlüssel</strong><span>5 Räume, digital oder mit Druckkarten</span></a>
-    <a class="game" href="mathe-bingo.html?v=20261221" style="background:#c2255c"><span class="g-ic">🎱</span><strong>Mathe-Bingo</strong><span>Ganze Klasse · Karten drucken, Aufgaben am Board</span></a>
-    <a class="game" href="mathe-wer-rechnet.html?v=20261221" style="background:#0b1e3f"><span class="g-ic">🤔</span><strong>Wer rechnet denn sowas?</strong><span>Board-Quiz · 2 Teams · überraschende Fragen</span></a>
-    <a class="game" href="mathe-snacks.html?v=20261221" style="background:#075e54"><span class="g-ic">💬</span><strong>Mathe-Snacks</strong><span>Chat-Häppchen · jeder für sich · mit QR-Code</span></a>
-    <a class="game" href="mathe-passwort.html?v=20261221" style="background:#2e2552"><span class="g-ic">🔐</span><strong>Passwort-Klau</strong><span>Tablets · jeder für sich · Passwörter knacken</span></a>
-    <a class="game" href="mathe-flaggen.html?v=20261225" style="background:#6f3a1a"><span class="g-ic">🕵️</span><strong>Flaggen-Detektiv</strong><span>Klasse 6 · allein oder 2–4 Teams · Aufgabe lösen, Flagge aufdecken</span></a>
-  </div>
-
+  <section class="gruppe" aria-labelledby="g3">
+    <h2 id="g3">🎲 Spielen und staunen</h2>
+    <h3>Allein oder zu zweit</h3>
+    <div class="games">
+    <a class="game solo" href="mathe-fehler.html"><span class="g-ic">🔴</span><strong>Finde den Fehler</strong><span>Kl. 5 bis 9 · 40 Fälle · oder Themen wählen, immer neue Aufgaben</span></a>
+    <a class="game solo" href="mathe-snacks.html?v=20261221"><span class="g-ic">💬</span><strong>Mathe-Snacks</strong><span>Chat-Häppchen · jeder für sich · mit QR-Code</span></a>
+    <a class="game solo" href="mathe-passwort.html?v=20261221"><span class="g-ic">🔐</span><strong>Passwort-Klau</strong><span>Tablets · jeder für sich · Passwörter knacken</span></a>
+    <a class="game solo" href="mathe-memory.html?v=20261221"><span class="g-ic">🃏</span><strong>Mathe-Memory</strong><span>Paare finden: ¾ = 0,75 = 75&nbsp;%</span></a>
+    <a class="game solo" href="mathe-flaggen.html?v=20261225"><span class="g-ic">🕵️</span><strong>Flaggen-Detektiv</strong><span>Klasse 6 · allein oder 2–4 Teams · Aufgabe lösen, Flagge aufdecken</span></a>
+    <a class="game solo" href="warum-mathe.html"><span class="g-ic">🤔</span><strong>Warum brauche ich Mathe?</strong><span>5 Rätsel aus dem Alltag und 8 Berufe</span></a>
+    </div>
+    <h3>Mit der Klasse oder im Team</h3>
+    <div class="games">
+    <a class="game team" href="mathe-jeopardy.html?v=20261221"><span class="g-ic">🏆</span><strong>Mathe-Jeopardy</strong><span>Gruppen · 5 Themen × 5 Punktestufen</span></a>
+    <a class="game team" href="mathe-tauziehen.html?v=20261221"><span class="g-ic">🪢</span><strong>Mathe-Tauziehen</strong><span>2 Teams rechnen gleichzeitig am Board</span></a>
+    <a class="game team" href="mathe-bingo.html?v=20261221"><span class="g-ic">🎱</span><strong>Mathe-Bingo</strong><span>Ganze Klasse · Karten drucken, Aufgaben am Board</span></a>
+    <a class="game team" href="mathe-wer-rechnet.html?v=20261221"><span class="g-ic">🤔</span><strong>Wer rechnet denn sowas?</strong><span>Board-Quiz · 2 Teams · überraschende Fragen</span></a>
+    <a class="game team" href="mathe-millionaer.html?v=20261221"><span class="g-ic">💰</span><strong>Mathe-Millionär</strong><span>15 Fragen, Joker, Staffel für Gruppen</span></a>
+    <a class="game team" href="mathe-escape.html?v=20261221"><span class="g-ic">🔑</span><strong>Escape-Room: Kiosk-Schlüssel</strong><span>5 Räume, digital oder mit Druckkarten</span></a>
+    </div>
+  </section>
 
   <div style="margin-top:34px">
   <div class="games-title">🌐 Externe Seiten <span class="ext-note">öffnen in neuem Tab</span></div>

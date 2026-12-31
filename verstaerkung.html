@@ -268,6 +268,16 @@
     .topic-grid { grid-template-columns: 1fr 1fr; }
     header h1 { font-size: 1.5rem; }
   }
+  /* Reihe: gehört zusammen, Nummern zeigen die Reihenfolge */
+  .reihe { grid-column: 1 / -1; background: #e0f2fe; border: 2px solid #7dd3fc; border-radius: 18px; padding: 12px; }
+  .reihe:not(:has(.topic-card:not([style*="none"]))) { display: none; }
+  .r-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 2px 10px; }
+  .r-k h3 { font-size: 1.15rem; font-weight: 900; } .r-k span { color: #475569; font-weight: 700; font-size: .9rem; }
+  .r-h { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 4px 14px; border-radius: 12px; background: #ffedd5; color: #7c2d12; font-weight: 800; text-decoration: none; }
+  .r-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .r-n { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 8px; border-radius: 50%; background: #0e7490; color: #fff; font: 800 1.1rem "Baloo 2", sans-serif; vertical-align: middle; }
+  @media (min-width: 700px) { .reihe.zwei { grid-column: span 2; } }
+  @media (max-width: 480px) { .r-g { grid-template-columns: 1fr 1fr; } }
 </style>
 <script src="qr-share.js?v=20261221"></script>
 </head>
@@ -607,6 +617,11 @@
     document.querySelectorAll('.topic-card').forEach(c=>{const sub=c.querySelector('.topic-sub');if(!sub)return;const mm=sub.textContent.match(/[\d.]+$/);const h=mm&&HM[mm[0]];if(!h)return;
       const b=document.createElement('span');b.className='heft-btn';b.textContent='📘 Heft '+h[0];b.title='Wiederholungsheft '+h[0]+' (PDF)';b.setAttribute('role','link');
       b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.open('hefte/heft-'+h[0]+'.pdf','_blank','noopener')});c.append(b)});
+    /* Module mit demselben Heft, die aufeinander aufbauen, stehen in einem Rahmen und sind nummeriert */
+    [['Rationale Zahlen','11',['7.1.1','7.1.2']],['Prozentrechnung','13',['7.3.1','7.3.2','7.3.3','7.3.4','7.3.5','7.3.6']]].forEach(([t,h,m])=>{
+      const cs=m.map(x=>[...document.querySelectorAll('.topic-card')].find(c=>c.querySelector('.topic-sub').textContent.endsWith(' '+x)));if(cs.some(c=>!c))return;
+      const g=document.createElement('section');g.className='reihe'+(m.length<3?' zwei':'');g.innerHTML='<div class="r-k"><h3>'+t+'</h3><span>der Reihe nach</span><a class="r-h" href="hefte/heft-'+h+'.pdf" target="_blank" rel="noopener">📘 Heft '+h+'</a></div><div class="r-g"></div>';
+      cs[0].before(g);cs.forEach((c,i)=>{const b=c.querySelector('.heft-btn');if(b)b.remove();const n=document.createElement('span');n.className='r-n';n.textContent=i+1;c.querySelector('.topic-icon').prepend(n);g.lastChild.append(c)})});
     if(window.RHQR){
       document.querySelectorAll('.topic-card').forEach(c=>{const b=RHQR.button(()=>c.querySelector('.topic-name').textContent,c.getAttribute('href'),'Lernmodul öffnen');b.classList.add('qr-pos');c.prepend(b)});}
     const TH=[
