@@ -151,7 +151,8 @@ window.VideoChat = function (el, video) {
     if (t < von - 1 || t > bis + 2) clip = null;             // selbst weitergesprungen
     else if (t >= bis) { clip = null; video.pause(); zumChat(); }
   });
-  video.addEventListener('ended', () => { if (!el.hidden) { clip = null; zumChat(); } });
+  // Bei einem Teil (video-teil.js) kommt ein Schlussbild, dann nicht von selbst wegspringen
+  video.addEventListener('ended', () => { if (!el.hidden) { const gezeigt = clip; clip = null; if (gezeigt || !video.dataset.teil) zumChat(); } });
 
   /* ---------- Eine Frage: 2 = allein geschafft, 1 = mit Hilfe, 0 = noch offen ---------- */
   function werkzeug(f) {
