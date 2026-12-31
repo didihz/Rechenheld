@@ -32,15 +32,19 @@ a{color:#6b3fa0;font-weight:800}
   <a href="lehrerbereich.html">← Lehrerbereich</a>
 </form>
 <script>{
-/* Das Spiel liegt nur verschlüsselt in fibo.bin (AES-256-GCM, Schlüssel aus dem Passwort mit PBKDF2).
-   Der Schlüssel gilt nur für dieses Spiel und bleibt bis zum Schließen des Tabs, damit Neuladen klappt. */
-const SZ='3t64r1SUWttVkS9aH8wnbQ==',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),$=i=>document.getElementById(i),tm=t=>{$('tm').textContent=t};
+/* Das Spiel liegt nur verschlüsselt in fibo.bin (AES-256-GCM, Passwort mit PBKDF2).
+   Der Spielschlüssel steckt im QR-Code der Klasse (#….Schlüssel) oder kommt mit dem Passwort aus HU.
+   Er gilt nur für dieses Spiel, das Passwort und die Lösungen lassen sich daraus nicht gewinnen. */
+const SZ='6Vy5DUYqAZOCZBl4SfGc3A==',HU='v3rLCUWNFtfBtD9lcDFxSJ6ZuhiTgZR067hdGsmQdiYc6lYfeyQYAfIaztk=',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),$=i=>document.getElementById(i),tm=t=>{$('tm').textContent=t};
 const bin=fetch('lehrerbereich/fibo.bin?v='+encodeURIComponent(SZ.slice(0,8))).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Uint8Array(a));
 const lade=src=>new Promise((ok,nein)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=nein;document.head.append(s)});
-async function start(roh){
+const url64=r=>btoa(String.fromCharCode(...new Uint8Array(r))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),von64=s=>b64(s.replace(/-/g,'+').replace(/_/g,'/'));
+const code=()=>(location.hash.match(/\.([\w-]{22})$/)||[])[1];
+async function start(roh,schueler){
   const k=await crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']),d=await bin,
     klar=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12));
   return async()=>{
+    window.FIBOTOR={schluessel:url64(roh),schueler};
     const P=JSON.parse(await new Response(new Blob([klar]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     await lade('lib/aufgaben.js?v=30261228');await lade('qr-share.js?v=30261221');
     const st=document.createElement('style');st.textContent=P.css;$('torstil').replaceWith(st);document.body.innerHTML=P.html;
@@ -51,16 +55,19 @@ $('tor').addEventListener('submit',async e=>{
   e.preventDefault();if($('auf').disabled)return;$('auf').disabled=true;tm('Wird geöffnet …');
   let los,roh;
   try{
-    const g=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']);
-    roh=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(SZ),iterations:1000000},g,256);los=await start(roh);
+    const g=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().normalize('NFC')),'PBKDF2',false,['deriveKey']),h=b64(HU);
+    const w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(SZ),iterations:1000000},g,{name:'AES-GCM',length:256},false,['decrypt']);
+    roh=await crypto.subtle.decrypt({name:'AES-GCM',iv:h.slice(0,12)},w,h.slice(12));los=await start(roh,false);
   }catch{tm('Das Passwort stimmt nicht.');$('auf').disabled=false;$('pw').select();return}
-  try{sessionStorage.setItem('fibo-tor'+SZ,btoa(String.fromCharCode(...new Uint8Array(roh))))}catch{}
+  try{sessionStorage.setItem('fibo-tor'+SZ,url64(roh))}catch{}
   los().catch(()=>tm('Das Laden hat nicht geklappt. Bitte neu laden.'));
 });
 bin.then(async()=>{
   if(!self.crypto?.subtle||!self.DecompressionStream)return tm('Bitte das Gerät aktualisieren oder ein anderes nehmen.');
-  const m=merk();if(m)try{return await (await start(b64(m)))()}catch{}
-  $('auf').disabled=false;tm('');
+  const c=code(),m=merk();
+  if(c)try{return await (await start(von64(c),true))()}catch{}
+  if(m)try{return await (await start(von64(m),false))()}catch{}
+  $('auf').disabled=false;tm(c?'Der QR-Code gilt nicht mehr. Frag deine Lehrkraft.':'');
 },()=>tm('Die Seite konnte nicht geladen werden. Bitte neu laden.'));
 }</script>
 </body>
