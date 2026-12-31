@@ -259,7 +259,7 @@ window.VideoChat = function (el, video) {
     const fuelle = p => { $('.vc-balken i').style.width = p * 100 + '%'; };
     fuelle(0);
     await bot(D.hallo);
-    let i = await waehle([['Alles der Reihe nach', -1], ...D.teile.map((t, k) => [t.t, k])]);
+    let i = await waehle(D.teile.length < 2 ? [['Los geht’s!', -1]] : [['Alles der Reihe nach', -1], ...D.teile.map((t, k) => [t.t, k])]);
     let plan = i < 0 ? D.teile.map((_, k) => k) : [i];
     for (;;) {
       const gesamt = plan.reduce((s, k) => s + D.teile[k].fragen.length, 0); let da = 0;
@@ -289,9 +289,12 @@ window.VideoChat = function (el, video) {
   }
 
   // Beim Wechsel des Videos aufrufen. Ohne Chat zu diesem Video bleibt der Kasten verborgen.
-  this.zeige = datei => {
+  // nur = [von, bis] in Sekunden: nur die Fragen zu diesem Stück
+  this.zeige = (datei, nur) => {
     lauf++; warte = null; clip = null; if (stimme) stimme.cancel();
-    daten = (window.VIDEO_CHATS || {})[datei]; el.hidden = !daten;
+    daten = (window.VIDEO_CHATS || {})[datei];
+    if (daten && nur) { const teile = daten.teile.filter(t => Math.min(t.video[1], nur[1]) - Math.max(t.video[0], nur[0]) > 5); daten = teile.length ? { ...daten, teile, hallo: 'Hey! 👋 Schau dir erst das Video an. Dann zeig mir, was du verstanden hast.' } : null; }
+    el.hidden = !daten;
     log.replaceChildren(); wahl.replaceChildren(); hilfe.hidden = true; feld.value = '';
     if (daten) chat().catch(e => { if (!(e instanceof Stopp)) throw e; });
   };
