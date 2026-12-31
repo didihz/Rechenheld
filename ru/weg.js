@@ -3,14 +3,14 @@
 window.RHWEG=(()=>{
 const W=window.WEGE||{};
 const hol=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}},merk=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-/* alle Schritte eines Themas in Reihenfolge: {n Kapitel, i Nummer im Kapitel, von, id, art, f Datei, t Titel} */
+/* alle Schritte eines Themas in Reihenfolge: {n Kapitel, i Nummer im Kapitel, nr sichtbare Nummer wie 1.2 (Ziel zählt als nächstes Kapitel), von, id, art, f Datei, t Titel} */
 function schritte(id){const w=W[id],r=[];if(!w)return r;
   w.l.forEach(k=>{const l=[];
     if(k.h&&!k.s.some(s=>s[2]==='e'))l.push({id:k.n+':HE',art:'e',heft:1,t:'Entdecke im Heft'});
     k.s.forEach(s=>l.push({id:k.n+':'+s[0],art:s[2],f:s[0],t:s[1],k:s[3]}));
     if(k.h||k.m)l.push({id:k.n+':H',art:'h',t:k.m?'Projektmappe':'Im Heft üben'});
-    l.forEach((s,i)=>r.push(Object.assign(s,{n:k.n,kt:k.t,e:k.e,i:i+1,von:l.length})))});
-  w.z.forEach((s,i)=>r.push({id:'Z:'+s[0],art:s[2],f:s[0],t:s[1],k:s[3],n:'Z',kt:'Ziel',i:i+1,von:w.z.length}));
+    l.forEach((s,i)=>r.push(Object.assign(s,{n:k.n,kt:k.t,e:k.e,i:i+1,nr:k.n+'.'+(i+1),von:l.length})))});
+  w.z.forEach((s,i)=>r.push({id:'Z:'+s[0],art:s[2],f:s[0],t:s[1],k:s[3],n:'Z',kt:'Ziel',i:i+1,nr:(w.l.length+1)+'.'+(i+1),von:w.z.length}));
   return r}
 function fertig(id,s){const a=(hol('rhWeg',{})[id]||{})[s.id];if(a!==undefined)return !!a;return !!(s.k&&hol(s.k,0))}
 function setze(id,s,an){const a=hol('rhWeg',{});(a[id]=a[id]||{})[s.id]=an?1:0;merk('rhWeg',a)}
@@ -30,7 +30,7 @@ const R=RHWEG,id=m[1],w=R.W[id];
 const css=`#rhweg{all:initial;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;align-self:stretch;flex:none;padding:7px max(12px,env(safe-area-inset-left,0px));background:#0f4f4a;color:#fff;font:800 15px/1.25 Nunito,"Fira Sans",system-ui,sans-serif}
 #rhweg *{box-sizing:border-box;font:inherit;margin:0;letter-spacing:0;text-transform:none;box-shadow:none}#rhweg a,#rhweg button{flex:none;width:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;border:2px solid #ffffff55;background:none;color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap}
 #rhweg a:focus-visible,#rhweg button:focus-visible,#rhwegend:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
-#rhweg .wo{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis}#rhweg .wo small{display:block;font-size:13px;font-weight:700;color:#c9f0ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rhweg .wo{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis}#rhweg .wo .ti{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rhweg .wo small{display:block;font-size:13px;font-weight:700;color:#c9f0ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rhweg button.an{background:#fff;color:#0f5b2e;border-color:#fff}#rhweg .we{background:#ffd84d;border-color:#ffd84d;color:#1e293b}
 #rhwegend{display:flex;align-items:center;justify-content:center;min-height:52px;margin:12px 0;padding:8px 18px;border-radius:14px;background:#ffd84d;color:#1e293b;font:900 18px/1.25 Nunito,"Fira Sans",system-ui,sans-serif;text-decoration:none;text-align:center}
 @media(max-width:560px){#rhweg .lang{display:none}#rhweg a,#rhweg button{padding:4px 11px}}@media print{#rhweg,#rhwegend{display:none!important}}`;
@@ -48,12 +48,12 @@ function zeige(){
   const neu=(tag,k,t)=>{const x=document.createElement(tag);if(k)x.className=k;x.innerHTML=t;leiste.append(x);return x};
   const z=neu('a','','←<span class="lang">&nbsp;Zum Weg</span>');z.href='../../regelunterricht.html#'+id+(s?'/'+s.n:'');z.setAttribute('aria-label','Zurück zum Weg');
   if(!s){neu('span','wo',w.t);return}
-  neu('span','wo',(s.n==='Z'?'🏁 Ziel':R.wort(id)+' '+s.n)+' · Schritt '+s.i+' von '+s.von+'<small>'+(s.n==='Z'?w.t:s.kt)+'</small>');
+  neu('span','wo','<span class="ti">'+s.nr+' '+s.t+'</span><small>'+(s.n==='Z'?'🏁 Ziel':R.wort(id)+' '+s.n)+' · Schritt '+s.i+' von '+s.von+'</small>');
   const b=neu('button','','');b.type='button';
   const mal=()=>{const an=R.fertig(id,s);b.className=an?'an':'';b.innerHTML=an?'✓<span class="lang">&nbsp;Geschafft</span>':'○<span class="lang">&nbsp;Geschafft?</span>';b.setAttribute('aria-pressed',an);b.setAttribute('aria-label','Geschafft')};
   b.onclick=()=>{R.setze(id,s,!R.fertig(id,s));mal()};mal();
   const P=R.pflicht(id),i=P.findIndex(x=>x.id===s.id),n=i<0?R.naechster(id):P[i+1];
-  const ziel='../../'+(n?R.adresse(id,n):'regelunterricht.html#'+id),wort=!n?'Zum Weg':n.f?n.t:n.art==='h'&&w.l[0].m?'Projektmappe':n.art==='h'?'Heft, Kapitel '+n.n:'Kapitel '+n.n+' im Heft entdecken';
+  const ziel='../../'+(n?R.adresse(id,n):'regelunterricht.html#'+id),wort=!n?'Zum Weg':n.nr+' '+n.t;
   const we=neu('a','we',n?'<span class="lang">Weiter&nbsp;</span>→':'🏁');we.href=ziel;we.setAttribute('aria-label',n?'Weiter: '+wort:'Zum Weg');we.title=wort;
   /* großer Knopf auf der Schlussseite einer Aufgabe */
   const ende=()=>{mal();const f=document.querySelector('main .ende');if(!f||document.getElementById('rhwegend'))return;const a=document.createElement('a');a.id='rhwegend';a.href=ziel;a.textContent=n?'Weiter: '+wort+' →':'🏁 Zurück zum Weg';f.after(a)};

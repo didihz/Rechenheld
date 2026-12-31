@@ -1236,17 +1236,17 @@ const balken=(n,v)=>`<div class="bar" role="img" aria-label="${n} von ${v} Schri
 /* Welche Seiten im Kapitel: je nach gewähltem Heft */
 function heftLinks(u,k){const d=u.hefte.flatMap(h=>h[1]).map(x=>x[0]),L=(f,t,s)=>d.includes(f+'.pdf')?`<a href="ru/${u.id}/hefte/${f}.pdf${s?'#page='+s:''}" target="_blank" rel="noopener">${t}</a>`:'';
   if(!k.h)return L('projektmappe','📂 Projektmappe, '+k.m,k.ms);
-  const h=k.h,m=k.e?2:+hol('rhHeft',2),arb=d.includes('pflichtheft.pdf')?'pflichtheft':d.find(f=>/^arbeitsheft/.test(f)||/pflicht|arbeits/.test(f)).replace('.pdf',''),von=(a,b)=>a===b?'Aufgabe '+a:'Aufgaben '+a+' bis '+b;
+  const h=k.h,m=k.e?2:+hol('rhHeft',2),arb=d.includes('pflichtheft.pdf')?'pflichtheft':d.find(f=>/^arbeitsheft/.test(f)||/pflicht|arbeits/.test(f)).replace('.pdf',''),von=(a,b)=>a===b?'Heft: Nr. '+a:'Heft: Nr. '+a+' bis '+b;
   const P=L(arb,'🏠 '+von(h.ex[0],h.ex[1]),h.ex[2]);
   return[h.st&&L('starterheft',`⛺ Starterheft, Seite ${h.st[0]} bis ${h.st[1]}`,h.st[0]),h.br&&L('brueckenheft','🌉 Brückenheft, Teil '+h.br)+P,P,P+(h.auf?L('aufbauheft','🧗 Dann '+von(h.auf[0],h.auf[1]),h.auf[2]):''),P+(h.ka?L('expertenkarten','🏔️ Dann Karte '+h.ka.map(x=>x.replace(/^E/,'')).join(', ')):L('expertenkarten','🏔️ Dann eine Expertenkarte'))][m]||P}
 function schritt(u,w,s,dran){const an=R.fertig(u.id,s),[ic,wort]=HZ[s.art],k=w.l.find(x=>x.n===s.n);
   const li=document.createElement('li');li.className='s a'+s.art+(dran?' dran':'');
-  const inh=s.art==='h'?`<div class="in"><span class="ai">${ic}</span><span class="tx"><small>${k.m?'Projektmappe':'Im Heft üben'}</small><span class="hs">${heftLinks(u,k)}</span></span></div>`
-   :s.heft?`<a class="in" target="_blank" rel="noopener" href="${pfad(u,u.hefte.flatMap(h=>h[1]).find(x=>/Pflichtheft|Arbeitsheft/.test(x[1]))[0])}#page=${k.h.en[0]}"><span class="ai">${ic}</span><span class="tx"><small>Zusammen entdecken</small><b>${/Pflicht/.test(u.hefte.flatMap(h=>h[1]).find(x=>/Hütte/.test(x[1]))[1])?'Pflichtheft':'Arbeitsheft'}, Seite ${k.h.en[0]} ${k.h.en[1]-k.h.en[0]>1?'bis':'und'} ${k.h.en[1]}</b></span></a>`
-   :`<a class="in" href="${R.adresse(u.id,s)}"><span class="ai">${ic}</span><span class="tx"><small>${wort}</small><b>${s.t}</b></span></a>`;
-  li.innerHTML=inh+`<button type="button" class="hk" aria-pressed="${an}" aria-label="Geschafft: ${s.t}, Kapitel ${s.n}">✓</button>`;
+  const inh=s.art==='h'?`<div class="in"><span class="ai">${ic}</span><span class="tx"><small>${wort}</small><b>${s.nr} ${s.t}</b><span class="hs">${heftLinks(u,k)}</span></span></div>`
+   :s.heft?`<a class="in" target="_blank" rel="noopener" href="${pfad(u,u.hefte.flatMap(h=>h[1]).find(x=>/Pflichtheft|Arbeitsheft/.test(x[1]))[0])}#page=${k.h.en[0]}"><span class="ai">${ic}</span><span class="tx"><small>Zusammen entdecken</small><b>${s.nr} ${/Pflicht/.test(u.hefte.flatMap(h=>h[1]).find(x=>/Hütte/.test(x[1]))[1])?'Pflichtheft':'Arbeitsheft'}, Seite ${k.h.en[0]} ${k.h.en[1]-k.h.en[0]>1?'bis':'und'} ${k.h.en[1]}</b></span></a>`
+   :`<a class="in" href="${R.adresse(u.id,s)}"><span class="ai">${ic}</span><span class="tx"><small>${wort}</small><b>${s.nr} ${s.t}</b></span></a>`;
+  li.innerHTML=inh+`<button type="button" class="hk" aria-pressed="${an}" aria-label="Geschafft: ${s.nr} ${s.t}">✓</button>`;
   li.querySelector('.hk').onclick=()=>{R.setze(u.id,s,!R.fertig(u.id,s));neu(u,{s:s.id})};
-  if(window.RHQR&&s.f)li.querySelector('.in').append(RHQR.button(s.t,R.adresse(u.id,s),u.t+' · Klasse '+u.k));
+  if(window.RHQR&&s.f)li.querySelector('.in').append(RHQR.button(s.nr+' '+s.t,R.adresse(u.id,s),u.t+' · Klasse '+u.k));
   return li}
 if(R.hol('rhQR',false))document.body.classList.add('mitqr');
 let offen=null;/* welche Kapitel aufgeklappt sind */
@@ -1255,7 +1255,7 @@ function unitEl(u){
   const w=R.W[u.id],S=R.schritte(u.id),jetzt=R.naechster(u.id),[fn,fv]=prozent(u.id),d=document.createElement('section');d.id=u.id;d.style.setProperty('--kc',KC[u.k]);
   if(!offen)offen=new Set([jetzt?jetzt.n:'Z']);
   const mitE=w.l.some(k=>k.e),alleH=u.hefte.flatMap(h=>h[1]);
-  const nd=jetzt?(jetzt.f?jetzt.t:jetzt.art==='h'?(w.l[0].m?'Projektmappe':'Im Heft üben'):'Im Heft entdecken'):'';
+  const nd=jetzt?jetzt.nr+' '+jetzt.t:'';
   d.innerHTML=`<div class="kopf"><span class="ic">${u.ic}</span><div class="mitte"><h2>${u.t}</h2>${balken(fn,fv)}<small>${fn} von ${fv} Schritten geschafft</small></div>
     ${mitE?`<div class="gek" role="group" aria-label="Mein Kurs"><button type="button" data-g="G" aria-pressed="${R.kurs()==='G'}">G-Kurs</button><button type="button" data-g="E" aria-pressed="${R.kurs()==='E'}">E-Kurs</button></div>`:''}
     ${window.RHQR?`<div class="gek"><button type="button" data-qr aria-pressed="${document.body.classList.contains('mitqr')}">📱 QR-Codes</button></div>`:''}
@@ -1263,7 +1263,7 @@ function unitEl(u){
   if(u.id==='k7-daten-zufall')d.querySelector('.takt').remove();
   const lay=d.querySelector('.lay'),ol=d.querySelector('.weg ol');
   const kap=(n,t,l,e)=>{const li=document.createElement('li'),ok=l.every(s=>R.fertig(u.id,s)),j=jetzt&&jetzt.n===n;li.className='kap'+(ok?' ok':'')+(j?' jetzt':'');li.dataset.n=n;
-    li.innerHTML=`<span class="kn" aria-hidden="true">${ok?'✓':n==='Z'?'🏁':n}</span><details ${offen.has(n)?'open':''}><summary><h3><small>${n==='Z'?'Zum Schluss':R.wort(u.id)+' '+n}${ok?' · geschafft':j?' · hier bist du':''}</small>${t} ${e?`<span class="ek">E-Kurs${R.kurs()==='G'?' · freiwillig':''}</span>`:''}</h3><span class="pk" aria-hidden="true">${l.map(s=>`<i class="${R.fertig(u.id,s)?'ok':''}" style="background:var(--${{f:'t',p:'t'}[s.art]||s.art}-bg)">${R.fertig(u.id,s)?'✓':HZ[s.art][0]}</i>`).join('')}</span><span class="pf" aria-hidden="true">❯</span></summary><ol class="sl"></ol></details>`;
+    li.innerHTML=`<span class="kn" aria-hidden="true">${ok?'✓':n==='Z'?w.l.length+1:n}</span><details ${offen.has(n)?'open':''}><summary><h3><small>${n==='Z'?'🏁 Zum Schluss':R.wort(u.id)+' '+n}${ok?' · geschafft':j?' · hier bist du':''}</small>${t} ${e?`<span class="ek">E-Kurs${R.kurs()==='G'?' · freiwillig':''}</span>`:''}</h3><span class="pk" aria-hidden="true">${l.map(s=>`<i class="${R.fertig(u.id,s)?'ok':''}" style="background:var(--${{f:'t',p:'t'}[s.art]||s.art}-bg)">${R.fertig(u.id,s)?'✓':HZ[s.art][0]}</i>`).join('')}</span><span class="pf" aria-hidden="true">❯</span></summary><ol class="sl"></ol></details>`;
     const sl=li.querySelector('.sl');l.forEach(s=>sl.append(schritt(u,w,s,jetzt&&jetzt.id===s.id)));
     li.querySelector('details').ontoggle=x=>{x.target.open?offen.add(n):offen.delete(n)};
     if(window.RHQR){const q=RHQR.button((n==='Z'?'Zum Schluss':R.wort(u.id)+' '+n)+': '+t,'regelunterricht.html#'+u.id+'/'+n,u.t+' · Klasse '+u.k);q.addEventListener('click',x=>x.preventDefault());li.querySelector('.pf').before(q)}ol.append(li)};
