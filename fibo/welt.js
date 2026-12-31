@@ -1265,7 +1265,8 @@ window.FiboWelt = (() => {
     const x0 = flach(W, 18),
       s = {
         a: art,
-        nr: W.stationen.length,
+        /* fortlaufend, auch wenn der Endloslauf alte Stationen wegwirft */
+        nr: (W.stZahl = (W.stZahl ?? -1) + 1),
         x0: x0 * K,
         mx: (x0 + 7) * K,
         wx: (x0 + 14) * K,
@@ -1415,7 +1416,10 @@ window.FiboWelt = (() => {
       if (sonder[s] == 'flug') flugstrecke(W, z);
       if (sonder[s] == 'floss') flossfahrt(W, z);
       /* in den übrigen Leveln zweimal Rechnen ohne Anhalten */
-      if ([2, 3, 5].includes(o.nr) && s % 2 == 0) zahlenlauf(W);
+      if ([2, 3, 5].includes(o.nr) && (s == 0 || s == 2)) {
+        const c = Math.min(5, W.welt);
+        zahlenlauf(W, (2 * c - 1 - s / 2 - { 2: 0, 3: 2, 5: 1 }[o.nr]) % c);
+      }
     }
     for (; j < gesamt; j++) teilBauen(W, folge[j], st.has(j));
     const x = flach(W, 14);
@@ -1468,14 +1472,32 @@ window.FiboWelt = (() => {
       if (W.welt > 2 && i % 3 == 0 && i) W.obj.push(gegner('f', x + 3.1 * K, m < 310 ? 500 : 150));
     }
   }
-  /* Rechnen im Lauf: drei Zahlen über dem Weg, die richtige anspringen. Ohne Wand und ohne Uhr */
-  function zahlenlauf(W) {
+  /* Rechnen im Lauf: drei Zahlen, die richtige anspringen. Ohne Wand und ohne Uhr.
+     Jede Welt bringt eine neue Spielart dazu: frei, Linealstufen, schwebend, Federn, über Lücken */
+  function zahlenlauf(W, art) {
+    flach(W, 5);
     const x = flach(W, 21),
-      g = { a: 'zahlen', land: true, x: (x + 5) * K, zu: false, wahl: -1 };
+      g = { a: 'zahlen', land: true, art, x: (x + 5) * K, zu: false, wahl: -1 };
     W.zonen.push({ a: 'rechnen', x0: (x + 1) * K, x1: (x + 20) * K });
     W.obj.push(g);
-    for (let k = 0; k < 3; k++) W.obj.push({ a: 'zahl', x: (x + 7 + k * 3.2) * K, y: (BODEN - 4.1) * K, g, k });
-    for (let q = 0; q < 2; q++) W.obj.push({ a: 'muenze', x: (x + 8.6 + q * 3.2) * K, y: (BODEN - 1) * K + 10 });
+    for (let k = 0; k < 3; k++) {
+      const q = x + 6.2 + k * 3.2,
+        l = Math.floor(q);
+      let hoch = 4.1;
+      if (art == 1) {
+        /* drei Linealstufen, jede etwas höher */
+        const st = 2 + k;
+        for (let i = -1; i < 1; i++) setz(W, l + i, BODEN - st, '=');
+        hoch = st + 2.7;
+      }
+      if (art == 3) {
+        W.obj.push({ a: 'feder', x: q * K, y: BODEN * K, t: 0 });
+        hoch = 7.2;
+      }
+      if (art == 4 && k < 2) for (let y = BODEN; y < H; y++) for (let i = 1; i < 3; i++) setz(W, l + i, y, 0);
+      W.obj.push({ a: 'zahl', x: q * K, y: (BODEN - hoch) * K, y0: (BODEN - hoch) * K, g, k });
+      if (art != 3 && art != 4 && k < 2) W.obj.push({ a: 'muenze', x: (q + 1.6) * K, y: (BODEN - 1) * K + 10 });
+    }
   }
   /* Floßfahrt über die Tinte: Das Floß fährt von allein, über die Klötze muss Fibo springen */
   function flossfahrt(W, z) {
@@ -2323,7 +2345,8 @@ window.FiboWelt = (() => {
         o.y = o.y0;
         o.vy = o.wut = o.matt = o.gleit = o.fall = 0;
         if (o.typ == 's') o.vx = -74;
-      } else if (o.a == 'tor' || o.a == 'zahlen') Object.assign(o, { zu: false, wahl: -1, frage: null });
+      } else if (o.a == 'tor' || o.a == 'zahlen') Object.assign(o, { zu: false, wahl: -1, frage: null, fehlt: 0, wahlen: null });
+      else if (o.a == 'zahl') o.platz = false;
     /* zerschlagene Kisten hinter dem Neustart stehen wieder */
     for (const [x, y, c] of W.zer || []) if (x * K > h.x + 60) setz(W, x, y, c == 'U' ? 'B' : c);
     W.zer = [];
@@ -2386,13 +2409,23 @@ window.FiboWelt = (() => {
       return;
     }
     const kugeln = W.obj.filter(q => q.a == 'zahl' && q.g === o);
-    for (const q of kugeln)
+    for (const q of kugeln) {
+      if (o.art == 2) q.y = q.y0 + Math.sin(W.t * 2 + q.k * 2.1) * 46;
+      if (q.platz) continue;
       if (Math.abs(h.x - q.x) < 44 && Math.abs(h.y - 24 - q.y) < 46) {
+        /* Falsche Zahl: Nur sie platzt, die anderen bleiben. Weiterdenken lohnt sich */
+        if (o.wahlen && !o.wahlen[q.k].ok) {
+          q.platz = true;
+          o.fehlt = (o.fehlt || 0) + 1;
+          ev(W, 'platsch', { o, i: q.k, x: q.x, y: q.y });
+          return;
+        }
         o.zu = true;
         o.wahl = q.k;
         ev(W, 'tor', { o, i: q.k, x: q.x, y: q.y });
         return;
       }
+    }
     if (h.x > kugeln[kugeln.length - 1].x + 130) {
       o.zu = true;
       ev(W, 'tor', { o, i: -1, x: h.x, y: h.y - 60 });

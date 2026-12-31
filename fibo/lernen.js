@@ -68,9 +68,124 @@ window.FiboLernen = (() => {
       return fertig(a, b, plus ? [a + b - 10, a + b + 10, a + b - 1] : [a - b + 10, a - b - 10, 10 * (z - y) + Math.abs((b % 10) - e)]);
     },
   };
+  /* Drei leichte Themen mit eigenem Gesicht, damit der Anfang nicht nur aus Plusaufgaben besteht */
+  T.hal = {
+    name: 'Doppelt und halb',
+    sym: '×2',
+    col: '#0b7285',
+    grp: '57',
+    ex: '<b>Hälfte von 36:</b> 30 → 15, 6 → 3, zusammen <b>18</b>',
+    gen(l) {
+      if (Math.random() < 0.5) {
+        const a =
+          l == 1
+            ? R(3, 10)
+            : l == 2
+              ? P([12, 13, 14, 15, 20, 21, 23, 24, 30, 32, 34, 40, 41, 42, 43, 44])
+              : P([16, 17, 18, 19, 25, 26, 27, 28, 29, 35, 36, 37, 38, 45, 46, 47, 48]);
+        return Q(
+          `Das Doppelte von ${a} =`,
+          2 * a,
+          [a + 2, 2 * a + 10, 2 * a - 10, 2 * a + 2, 2 * a - 1].filter(x => x > 0),
+        );
+      }
+      const h =
+        l == 1
+          ? R(2, 10)
+          : l == 2
+            ? P([11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 40, 41])
+            : P([15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 35, 36, 37, 38, 45, 46]);
+      return Q(
+        `Die Hälfte von ${2 * h} =`,
+        h,
+        [2 * h - 2, h + 5, h - 5, h + 1, h - 1, 4 * h].filter(x => x > 0),
+      );
+    },
+  };
+  T.mus = {
+    name: 'Zahlenfolgen',
+    sym: '…',
+    col: '#5f3dc4',
+    grp: '57',
+    ex: '<b>4, 7, 10, ?</b> Es geht immer + 3 → <b>13</b>',
+    gen(l) {
+      const s = l == 1 ? P([2, 5, 10]) : l == 2 ? P([3, 4, 6, 20]) : P([7, 8, 9, 11, 15, 25]),
+        ab = l > 1 && Math.random() < 0.4;
+      if (l == 3 && Math.random() < 0.35) {
+        const a = R(1, 6);
+        return Q(`${a}, ${2 * a}, ${4 * a}, ${8 * a}, □`, 16 * a, [12 * a, 10 * a, 8 * a + 4, 14 * a, 20 * a]);
+      }
+      const a = ab ? 5 * s + R(0, 9) : R(1, l == 1 ? 9 : 20),
+        d = ab ? -s : s,
+        v = a + 4 * d;
+      return Q(
+        `${a}, ${a + d}, ${a + 2 * d}, ${a + 3 * d}, □`,
+        v,
+        [v + d, v - 1, v + 1, v - 2, v + 2].filter(x => x >= 0),
+      );
+    },
+  };
+  T.gel = {
+    name: 'Geld',
+    sym: '€',
+    col: '#a1500a',
+    grp: '57',
+    ex: '<b>Rückgeld:</b> von 13 € bis 20 € sind es <b>7 €</b>',
+    gen(l) {
+      if (l == 1 || (l == 2 && Math.random() < 0.5)) {
+        const m = [];
+        for (const [w, n] of l == 1
+          ? [
+              [10, R(0, 1)],
+              [5, R(0, 1)],
+              [2, R(1, 3)],
+              [1, R(1, 2)],
+            ]
+          : [
+              [50, R(0, 1)],
+              [20, R(1, 2)],
+              [10, R(0, 1)],
+              [5, 1],
+              [2, R(1, 2)],
+            ])
+          for (let i = 0; i < n; i++) m.push(w);
+        const v = m.reduce((a, b) => a + b, 0);
+        return Q(
+          `${geldbild(m)}Wie viel Euro sind das?`,
+          v,
+          [m.length, v + 5, v - 5, v + 1, v - 2, v + 10].filter(x => x > 0),
+        );
+      }
+      const g = l == 2 ? P([10, 20]) : P([50, 100]),
+        p = l == 2 ? R(2, g - 1) : R(11, g - 2),
+        r = g - p;
+      return Q(
+        `Es kostet ${p} €. Du zahlst mit ${g} €. Rückgeld in Euro =`,
+        r,
+        [r + 10, r - 10, r + 1, r - 1, p, g + p].filter(x => x > 0),
+      );
+    },
+  };
+  function geldbild(m) {
+    let x = 4,
+      s = '';
+    for (const w of m) {
+      const b = w > 4 ? 44 : 32;
+      s +=
+        w > 4
+          ? `<rect x="${x}" y="6" width="${b}" height="28" rx="3" fill="${{ 5: '#ced4da', 10: '#ffb3a7', 20: '#a5d8ff', 50: '#ffd8a8' }[w]}" stroke="#2a1d3f" stroke-width="2"/>`
+          : `<circle cx="${x + 16}" cy="20" r="15" fill="${w == 2 ? '#dee2e6' : '#ffd43b'}" stroke="#2a1d3f" stroke-width="2"/><circle cx="${x + 16}" cy="20" r="10" fill="${w == 2 ? '#ffd43b' : '#dee2e6'}"/>`;
+      s += `<text x="${x + b / 2}" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="#2a1d3f">${w}</text>`;
+      x += b + 5;
+    }
+    return `<svg class="fig" viewBox="0 0 ${x} 40" width="${x * 1.1}" style="max-width:100%" role="img" aria-label="${m.map(w => w + ' Euro').join(', ')}">${s}</svg>`;
+  }
   /* Klasse, Schwierigkeit (0 = Anfang Klasse 5) und Grundlagen je Thema */
   const INFO = {
     bas: { k: 5, d: -1.3, v: [] },
+    hal: { k: 5, d: -1.25, v: [] },
+    mus: { k: 5, d: -1.2, v: [] },
+    gel: { k: 5, d: -1.1, v: [] },
     plu: { k: 5, d: -1, v: ['bas'] },
     nat: { k: 5, d: 0, v: ['plu', 'bas'] },
     gro: { k: 5, d: 0.4, v: ['nat'] },
@@ -155,18 +270,32 @@ window.FiboLernen = (() => {
   const EINSTUFUNG = 10,
     SCHRITT = [0.9, 0.75, 0.6, 0.5, 0.4, 0.35, 0.3, 0.28, 0.25, 0.22];
 
+  /* Die richtige Zahl soll mal die kleinste, mal die mittlere, mal die größte sein. Sonst verrät die Lage die Lösung.
+     Zuerst wird die Zahl der kleineren Antworten ausgelost, dann kommen typische Fehler, erst danach Nachbarzahlen */
+  function streuen(v, typisch, schritte, gut, n) {
+    const einmal = l => l.filter((x, i) => Math.abs(x - v) > 1e-9 && l.findIndex(y => Math.abs(y - x) < 1e-9) == i),
+      kl = einmal([...typisch.filter(x => x < v), ...sh(schritte.map(s => v - s)).filter(gut)]),
+      gr = einmal([...typisch.filter(x => x > v), ...sh(schritte.map(s => v + s)).filter(gut)]);
+    let k = Math.min(R(0, n), kl.length);
+    if (gr.length < n - k) k = Math.min(kl.length, n - gr.length);
+    return [...kl.slice(0, k), ...gr.slice(0, n - k)];
+  }
   /* ---- Antwortmöglichkeiten: typische Fehler als falsche Antworten ---- */
   function auswahl(t, n = 3) {
     const o = [t.ah];
     if (t.chk.t == 'num') {
       const v = t.chk.v,
         st = Number.isInteger(v) ? (Math.abs(v) >= 100 ? 10 : 1) : Math.abs(rd(v * 10) - v * 10) > 1e-9 ? 0.01 : 0.1;
-      for (const x of [...sh((t.distV || []).slice(0, 4)), v + st, v - st, v + 2 * st, v - 2 * st, v + 5 * st]) {
-        if (o.length >= n) break;
-        if (!isFinite(x) || (t.unit == 'Tage' && !Number.isInteger(x))) continue;
-        const xr = rd(x, 5);
-        if (v >= 0 && xr < 0 && !/−/.test(t.q)) continue;
-        const h = t.money ? fm(xr) + ' €' : f(xr, 5) + (t.unit ? ' ' + t.unit : '');
+      const gut = x => isFinite(x) && !(t.unit == 'Tage' && !Number.isInteger(x)) && !(v >= 0 && rd(x, 5) < 0 && !/−/.test(t.q)) && (x != 0 || v < 3);
+      for (const x of streuen(
+        v,
+        sh((t.distV || []).slice(0, 4)).filter(gut),
+        [1, 2, 3, 5].map(k => k * st),
+        gut,
+        n - 1,
+      )) {
+        const xr = rd(x, 5),
+          h = t.money ? fm(xr) + ' €' : f(xr, 5) + (t.unit ? ' ' + t.unit : '');
         if (!o.includes(h)) o.push(h);
       }
     } else {
@@ -214,7 +343,13 @@ window.FiboLernen = (() => {
   }
   function wert(S, id) {
     const t = S.tp[id];
-    return Math.abs(t.th - D(id, t.l) - 0.7) + (t.pause > S.zeit ? 3 : 0) + (S.k - INFO[id].k) * 0.12 + Math.random() * 0.25;
+    return (
+      Math.abs(t.th - D(id, t.l) - 0.7) +
+      (t.pause > S.zeit ? 3 : 0) +
+      (S.k - INFO[id].k) * 0.12 +
+      (S.k > 5 && /hal|mus|gel/.test(id) ? 0.6 : 0) +
+      Math.random() * 0.25
+    );
   }
 
   /* Nichts Aussichtsloses stellen: erst die Stufe senken, dann über die Grundlagen nach unten gehen, bis es passt */
@@ -250,7 +385,9 @@ window.FiboLernen = (() => {
     fokusFuellen(S);
     const letzt = S.letzte.slice(-2),
       z = Math.random();
-    const alt = IDS.filter(id => S.tp[id].ok > 0 && !letzt.includes(id) && (!S.nur.length || S.nur.includes(id))).sort(
+    /* wiederholt wird, was noch etwas bringt, nicht was längst viel zu leicht ist */
+    const lohnt = id => S.nur.length || S.tp[id].th - D(id, S.tp[id].ok) < 2.8;
+    const alt = IDS.filter(id => S.tp[id].ok > 0 && lohnt(id) && !letzt.includes(id) && (!S.nur.length || S.nur.includes(id))).sort(
       (a, b) => S.tp[a].z - S.tp[b].z,
     );
     /* Erfolgsregler: nach mehreren Fehlern kommen bewusst machbare Aufgaben */
@@ -298,7 +435,17 @@ window.FiboLernen = (() => {
     for (let v = 0; v < 14; v++) {
       let w = waehle(S);
       if (S.einst >= EINSTUFUNG) w = machbar(S, w);
-      if (v < 6 && S.letzte.slice(-3).filter(i => i == w.id).length == 3) continue;
+      /* höchstens zweimal hintereinander dasselbe Thema. Hilft nichts, kommt ein anderes, das gerade passt */
+      if (S.letzte.length > 1 && !S.nur.length && S.letzte.slice(-2).every(i => i == w.id)) {
+        if (v < 5) continue;
+        const an = IDS.filter(i => i != w.id && erlaubt(S, i) && !S.tp[i].sperre && S.tp[i].th - D(i, 1) > -0.2).sort(
+          (x, y) => S.tp[x].z - S.tp[y].z,
+        );
+        if (an.length) {
+          const id = an[R(0, Math.min(2, an.length - 1))];
+          w = machbar(S, { id, l: S.tp[id].l, art: 'fokus' });
+        }
+      }
       if (art == 'jagd') {
         if (S.einst < EINSTUFUNG && !JAGD[w.id]) continue;
         if (!JAGD[w.id]) {
@@ -876,9 +1023,31 @@ window.FiboLernen = (() => {
     return bl(`${p} % von ${G}`, (G * p) / 100, [(G * p) / 10, G - p, (G * p) / 100 + 2]);
   }
   function bl(q, v, d, k) {
-    const o = [v];
-    for (const x of sh([...d, v + 2, v + 3])) if (o.length < 3 && !o.includes(x) && (x > 0 || v < 0 || /^−|−/.test(q))) o.push(x);
+    const gz = Number.isInteger(v) ? 1 : 0.5,
+      o = [v, ...streuen(v, sh(d), Math.abs(v) > 20 ? [1, 2, 10] : [gz, 2 * gz, 3 * gz], x => x > 0 || v < 0 || /−/.test(q), 2)];
     return { q, v, k, o: sh(o).map(x => ({ v: x, h: f(x) })) };
+  }
+  /* Für den Zahlenlauf: eine Aufgabe aus dem aktuellen Thema, wenn Frage und Antworten kurz sind */
+  function lauf(S) {
+    if (S.einst < EINSTUFUNG) return null;
+    const da = [...S.fokus, ...IDS.filter(i => S.tp[i].ok > 0 && erlaubt(S, i) && S.tp[i].th - D(i, S.tp[i].ok) < 2.2)];
+    for (let i = 0; i < 25 && da.length; i++) {
+      const id = P(da),
+        w = machbar(S, { id, l: Math.random() < 0.6 && S.tp[id].ok ? S.tp[id].ok : S.tp[id].l, art: 'fokus' });
+      if (['bas', 'plu'].includes(w.id)) continue;
+      const a = baue(S, w, '');
+      if (
+        !a ||
+        a.t.tr ||
+        a.o.length != 3 ||
+        /<svg/.test(a.t.q) ||
+        a.t.q.replace(/<[^>]*>/g, '').length > 24 ||
+        a.o.some(x => /</.test(x) || x.length > 7)
+      )
+        continue;
+      return { q: a.t.q.replace(/ =$/, ''), a, o: a.o.map(h => ({ h, v: h === a.t.ah ? 1 : 0 })), v: 1, h: a.t.ah };
+    }
+    return null;
   }
   function blitzWerte(S, b, ok) {
     S.bl = S.bl || {};
@@ -896,6 +1065,7 @@ window.FiboLernen = (() => {
     neu,
     pflege,
     aehnlich,
+    lauf,
     JAGD,
     skala,
     waehle,

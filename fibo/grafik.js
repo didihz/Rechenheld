@@ -658,7 +658,7 @@ window.FiboGrafik = (() => {
     for (let i = 0; i < 7; i++) {
       const B = b + 260,
         x = ((((i * 197 - camx * (0.05 + (i % 3) * 0.02) - t * (3 + (i % 3) * 2)) % B) + B) % B) - 130,
-        y = h * (0.13 + ((i * 5) % 7) * 0.062) + Math.sin(t * 0.8 + i * 2) * 6;
+        y = h * (0.22 + ((i * 5) % 7) * 0.052) + Math.sin(t * 0.8 + i * 2) * 6;
       c.save();
       c.translate(x, y);
       c.rotate(Math.sin(t * 0.5 + i) * 0.12);
@@ -714,8 +714,8 @@ window.FiboGrafik = (() => {
         c.beginPath();
         /* quer sitzt der Mond kleiner und höher, damit ihn kein Turm zerschneidet */
         const mr = h > b * 1.02 ? 46 : 27,
-          mx = b * (h > b * 1.02 ? 0.7 : 0.63),
-          my = h * (h > b * 1.02 ? 0.2 : 0.095);
+          mx = b * (h > 900 ? 0.24 : h > b * 1.02 ? 0.42 : 0.63),
+          my = h > b * 1.02 ? Math.max(66, Math.min(h * 0.3, h - 770)) : h * 0.095;
         c.arc(mx, my, mr, 0.55, 5.25);
         c.arc(mx + mr * 0.43, my - mr * 0.22, mr * 0.83, 4.95, 0.85, true);
         c.closePath();
@@ -1151,6 +1151,8 @@ window.FiboGrafik = (() => {
       if (lauf) {
         fx = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 18.5;
         fy = -Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 13;
+        /* Die Figur lehnt sich nach vorn: Der vordere Fuß muss trotzdem auf dem Boden bleiben */
+        fy -= fx * Math.tan(0.08 + Math.min(0.2, Math.abs(z.vx) * 0.0007));
       } else if (luft) {
         fx = s > 0 ? 9 : -9;
         fy = vyn < 0 ? (s > 0 ? -9 : -2) : s > 0 ? -3 : -6;

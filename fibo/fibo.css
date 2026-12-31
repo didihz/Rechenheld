@@ -1324,7 +1324,9 @@ textarea {
     sans-serif;
 }
 /* Zurück-Taste bleibt beim Rollen sichtbar, als durchgehende Leiste */
-.karte.breit,
+.karte.breit {
+  padding-bottom: 0;
+}
 .karte:has(> .unten) {
   padding-bottom: 0;
 }
@@ -1848,5 +1850,69 @@ a.kn {
 @media (max-width: 480px) {
   #frage:has(#bklar) .kopf .wie {
     display: none;
+  }
+}
+
+.kurz {
+  margin: 2px 0 0;
+  text-align: center;
+  font-weight: 700;
+  color: #8a4b00;
+}
+/* kurze Aufgaben groß und kräftig, nur lange Texte klein */
+#frage .q.k {
+  font:
+    800 27px/1.25 "Baloo 2",
+    sans-serif;
+}
+@media (min-width: 760px) and (min-height: 600px) {
+  #frage .q.k {
+    font-size: 38px;
+  }
+  #frage:not(.blitzf) {
+    max-width: 640px;
+  }
+}
+/* Level auf der Karte: Sterne auf eigener Leiste unter der Zahl */
+.punkt small {
+  bottom: -13px;
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  padding: 1px 7px 2px;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #6d6383;
+  background: #2a1d3f;
+  border-radius: 99px;
+}
+.punkt small em {
+  color: #ffd43b;
+  -webkit-text-stroke: 0;
+}
+/* Tablet: Fenster nutzen den Platz */
+@media (min-width: 760px) and (min-height: 760px) {
+  .karte {
+    width: min(720px, 100%);
+    font-size: 21px;
+  }
+  .karte h2 {
+    font-size: 36px;
+  }
+  .ergebnis canvas {
+    width: 210px;
+    height: 182px;
+  }
+  .ergebnis {
+    grid-template-columns: 220px 1fr;
+  }
+  .ergebnis .dick {
+    font-size: 23px;
+  }
+}
+@media (min-width: 760px) and (min-height: 600px) {
+  #frage.blitzf .q.gross {
+    font-size: 44px;
   }
 }

@@ -85,7 +85,7 @@
         x = vw * (hoch ? 0.27 : 0.34);
       G.fibo(c, x, y, { ...ich(), vx: 260, t: zeit }, 2.1);
       for (let i = 0; i < 3; i++) G.muenze(c, x + 110 + i * 48, y - 46 - Math.sin(i + 1) * 12, zeit + i * 0.3);
-      G.teufel(c, vw * (hoch ? 0.74 : 0.68), y - 66 + Math.sin(zeit * 1.7) * 14, zeit, hoch ? 2.4 : 2.9, true);
+      G.teufel(c, vw * (hoch ? 0.74 : 0.76), y - 66 + Math.sin(zeit * 1.7) * 14, zeit, hoch ? 2.4 : 2.9, true);
     } else if (!X.ruhig) G.vorne(c, kw, vw, vh, kx, zeit);
     X.teilchenSchritt(d);
     X.teilchenMalen(0, 0);
@@ -356,7 +356,7 @@
       f = n => {
         if (!el.isConnected) return;
         const t = (n - t0) / 1000;
-        leinwand(el, x => G.fibo(x, 82, 122 - Math.abs(Math.sin(t * 5)) * 12, ich({ t, jubel: true }), 1.7));
+        leinwand(el, x => G.fibo(x, 86, 123 - Math.abs(Math.sin(t * 5)) * 11, ich({ t, jubel: true }), 1.42));
         requestAnimationFrame(f);
       };
     requestAnimationFrame(f);

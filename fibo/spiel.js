@@ -63,22 +63,25 @@
     traege = 0,
     takte = 0,
     vorher = null,
-    fest = false;
+    fest = 0;
   const messen = d => {
-    if (X.modus != 'spiel' || X.pausiert || document.hidden || d >= 0.1) return;
+    if (X.modus != 'spiel' || X.pausiert || document.hidden || d >= 0.5) return;
+    d = Math.min(d, 0.1);
     traege += d;
     if (++takte < 90) return;
     const jetzt = traege / takte;
     traege = takte = 0;
-    if (fest) return;
+    if (fest > 1) return;
     /* Hat die gröbere Stufe nichts gebracht (etwa im Stromsparmodus mit festen 30 Bildern), geht es zurück und bleibt so */
     if (vorher && jetzt > vorher.d * 0.88) {
       schaerfe = vorher.s;
-      fest = true;
+      fest++;
       X.mass();
       return;
     }
     vorher = null;
+    /* mit der Schärfe anfangen, die der Bildschirm wirklich hat */
+    schaerfe = Math.max(1, Math.min(schaerfe, X.px));
     if (jetzt > 1 / 42 && schaerfe > 1) {
       vorher = { d: jetzt, s: schaerfe };
       schaerfe = schaerfe > 1.5 ? 1.5 : schaerfe > 1.25 ? 1.25 : 1;
@@ -619,6 +622,7 @@
     } else zeigFrage();
     if (!vorher && !s.boss && !s.geheim) teufelSagt(zufall(TX.STATION), 3.4, 'wand', s);
   }
+  const kurzeFrage = q => !/<svg|<br/.test(q) && q.replace(/<[^>]*>/g, '').length < 27;
   X.zeigFrage = zeigFrage;
   function zeigFrage(unterhalb = '', wie) {
     const { a, s } = X.aktiv,
@@ -628,7 +632,7 @@
     const klar = X.aktiv.klar,
       weiter = '<button class="kn klein los2" id="bklar">Verstanden!</button>',
       flach = innerHeight < 520;
-    f.innerHTML = `<div class="kopf">${kopf(a)}<span class="wie">${wie ?? TX.WIE[s.a]}</span>${klar ? (flach ? weiter : '') : `${unterhalb ? '' : '<button class="tipp" id="btipp">Tipp</button>'}${a.t.tr ? '<button class="tipp" id="brech">Rechner</button>' : ''}`}</div><div class="innen ${unterhalb ? 'zwei' : ''}"><div class="q">${frageText(a.t.q)}</div>${unterhalb && `<div class="unterh">${unterhalb}</div>`}</div>${klar && !flach ? `<div class="fuss">${weiter}</div>` : ''}`;
+    f.innerHTML = `<div class="kopf">${kopf(a)}<span class="wie">${wie ?? TX.WIE[s.a]}</span>${klar ? (flach ? weiter : '') : `${unterhalb ? '' : '<button class="tipp" id="btipp">Tipp</button>'}${a.t.tr ? '<button class="tipp" id="brech">Rechner</button>' : ''}`}</div><div class="innen ${unterhalb ? 'zwei' : ''}"><div class="q ${kurzeFrage(a.t.q) ? 'k' : ''}">${frageText(a.t.q)}</div>${unterhalb && `<div class="unterh">${unterhalb}</div>`}</div>${klar && !flach ? `<div class="fuss">${weiter}</div>` : ''}`;
     /* Vorlesegeräte: Die Antworten stehen sonst nur im Spielfeld */
     if (s.antw && s.a != 'pumpe') f.insertAdjacentHTML('beforeend', `<p class="vor">Antworten: ${s.antw.map(x => x.h || x).join(', ')}</p>`);
     f.hidden = false;
@@ -1026,6 +1030,17 @@
   }
 
   /* ---- Ereignisse der Welt ---- */
+  /* Zahlenlauf, Floß und Ritt werten: Themenaufgaben zählen für den Lernstand, Kopfrechnen für die Blitzreihen */
+  function laufWerten(b, ok, gab) {
+    if (!b.a) return L.blitzWerte(X.S.L, b, ok);
+    melde(L.werte(X.S.L, b.a, { ok, tipp: false, dt: 6, gab: gab || '' }));
+    X[ok ? 'zaehl' : 'sichern'](ok ? 'richtig' : undefined);
+  }
+  /* Zwei Fehler hintereinander: ab jetzt geht es ruhiger */
+  function pech(ok) {
+    X.lv.pech = ok ? 0 : (X.lv.pech || 0) + 1;
+    if (X.lv.pech > 1) X.W.ruhig = true;
+  }
   const EREIGNIS = {
     sprung(e, staub) {
       sprueh(e.x, e.y, 5, staub, { v: 90, d: 0.35, g: 0 });
@@ -1167,9 +1182,14 @@
     /* Rechnen im Flug und auf dem Wasser: Kopfrechnen aus der Blitzbahn */
     torfrage({ o, wie: n }) {
       /* Eine verpasste Aufgabe kommt an der nächsten Stelle noch einmal */
-      const b = (n != 2 && X.lv.nochmal) || L.blitz(X.S.L),
+      /* Im Lauf ist jede zweite Aufgabe aus dem aktuellen Thema, sonst Kopfrechnen */
+      X.lv.laufNr = (X.lv.laufNr || 0) + (n == 4);
+      const b = (n != 2 && X.lv.nochmal) || (n == 4 && X.lv.laufNr % 2 && L.lauf(X.S.L)) || L.blitz(X.S.L),
         gut = b.o.find(x => x.v === b.v),
         rest = b.o.filter(x => x.v !== b.v).slice(0, n == 2 ? 1 : 2);
+      /* Die Karte gehört ab jetzt dieser Aufgabe, eine gelöste Station räumt sie nicht mehr weg */
+      if (X.aktiv && X.aktiv.fertig) X.aktiv = null;
+      $('labels').innerHTML = '';
       X.lv.nochmal = null;
       o.b = b;
       o.wahlen = [gut, ...rest].map(x => ({ h: x.h, ok: x.v === b.v })).sort(() => Math.random() - 0.5);
@@ -1177,7 +1197,7 @@
       $('ansage').innerHTML = '';
       const f = $('frage');
       f.className = 'blitzf';
-      f.innerHTML = `<div class="kopf"><span class="wie mitte">${n == 2 ? (finger() ? 'Oben oder unten? ◀ bremst' : 'Oben oder unten? ← bremst') : n == 4 ? 'Spring an die richtige Zahl!' : 'Fang die richtige Zahl!'}</span></div><div class="q gross">${b.q}</div>`;
+      f.innerHTML = `<div class="kopf"><span class="wie mitte">${n == 2 ? (finger() ? 'Oben oder unten? ◀ bremst' : 'Oben oder unten? ← bremst') : n == 4 ? 'Spring an die richtige Zahl!' : 'Fang die richtige Zahl!'}</span></div><div class="q gross">${b.q}</div><p class="vor">Antworten: ${o.wahlen.map(x => x.h).join(', ')}</p>`;
       f.hidden = false;
       Ton.spiel('station');
       return true;
@@ -1188,19 +1208,22 @@
         ok = !!b && i >= 0 && o.wahlen[i].ok;
       o.t0 = X.zeit;
       if (!b) return true;
-      if (i >= 0) L.blitzWerte(X.S.L, b, ok);
-      else X.lv.nochmal = b;
+      const erst = !o.fehlt;
+      if (i >= 0 && erst) laufWerten(b, ok);
+      else if (i < 0) X.lv.nochmal = b;
       /* Zwei Fehler hintereinander: ab jetzt geht es ruhiger */
-      X.lv.pech = ok ? 0 : (X.lv.pech || 0) + 1;
-      if (X.lv.pech > 1) X.W.ruhig = true;
-      f.querySelector('.q').innerHTML = `${b.q} = <b class="gruen">${RHA.f(b.v)}</b>`;
+      pech(ok);
+      f.querySelector('.q').innerHTML =
+        `${/□/.test(b.q) ? b.q.replace('□', `<b class="gruen">${b.h}</b>`) : `${b.q} = <b class="gruen">${b.h || RHA.f(b.v)}</b>`}`;
+      const tp = f.querySelector('.kurz');
+      if (tp) tp.remove();
       if (ok) {
         X.lv.tore = (X.lv.tore || 0) + 1;
-        X.lv.mzr += 5;
+        X.lv.mzr += erst ? 5 : 2;
         X.zaehl('blitz');
         X.zaehl('tor');
         sprueh(x, y, 30, BUNT, { v: 380, a: 'p' });
-        schrift(x, y - 60, 'Richtig! +5', '#ffe14d', 28);
+        schrift(x, y - 60, erst ? 'Richtig! +5' : 'Drangeblieben! +2', '#ffe14d', 28);
         Ton.spiel('richtig', X.lv.tore);
       } else if (i >= 0) {
         X.W.h.bremse = 1.6;
@@ -1212,6 +1235,24 @@
         if (f.className == 'blitzf' && !X.W.obj.some(q => q !== o && q.frage && !q.zu)) f.hidden = true;
       });
       hud();
+      return true;
+    },
+    platsch({ o, i, x, y }) {
+      const b = o.b;
+      if (!b) return true;
+      if (o.fehlt == 1) {
+        laufWerten(b, false, o.wahlen[i].h);
+        pech(false);
+      }
+      sprueh(x, y, 34, ['#3b3fb5', '#2f2a8c', '#5c60d6'], { v: 320, r: 8 });
+      schrift(x, y - 60, 'Platsch!', '#fff', 26);
+      Ton.spiel('falsch');
+      /* kleiner Anstoß statt Lösung, dann weiter versuchen */
+      const t = b.a ? b.a.t : { q: b.q + ' =', ah: RHA.f(b.v), chk: { t: 'num', v: b.v } },
+        z = Wg.tipp(b.a ? b.a.id : 'nat', t),
+        f = $('frage');
+      if (f.className == 'blitzf' && z && z.length && !f.querySelector('.kurz'))
+        f.insertAdjacentHTML('beforeend', `<p class="kurz">${z[z.length - 1]}</p>`);
       return true;
     },
     rutsch(e) {
@@ -1469,7 +1510,7 @@
       x = hx - vw * (vw < 700 && W.obj.some(o => o.a == 'zahlen' && o.frage && !o.zu) ? 0.14 : 0.3);
     /* Rechnen im Lauf: alle drei Zahlen sollen zu sehen sein */
     const zl = !a && !h.geheim && W.obj.find(o => o.a == 'zahlen' && o.land && o.frage && !o.zu);
-    if (zl) x = Math.min(hx - 70, zl.x + 5.2 * K - vw / 2);
+    if (zl) x = Math.min(hx - 60, zl.x + 4.4 * K - vw / 2);
     if (h.ritt) {
       x = hx - vw * 0.27;
       y = Math.min(BODEN + unten - vh, Math.max(-20, hy - vh * 0.5));
@@ -1477,6 +1518,9 @@
     } else if (hy - y < vh * 0.38 && !a) y = hy - vh * 0.38;
     /* Antworten nie unter der Aufgabenkarte: Welt so weit nach unten schieben, wie der Boden noch zu sehen bleibt */
     if (a && frageU) y = Math.max(BODEN + 34 - vh, Math.min(y, BODEN - (a.hoch ? 340 : OBEN[a.a] || 200) - frageU / X.z - 8));
+    /* dasselbe beim Rechnen im Lauf: hohe Zahlen nie hinter der Karte */
+    if (zl && frageU)
+      y = Math.max(BODEN + 34 - vh, Math.min(y, Math.min(...W.obj.filter(o => o.a == 'zahl' && o.g === zl).map(o => o.y0)) - 62 - frageU / X.z));
     const [lo, hi] = F.grenzen(W),
       l = (hi - lo) * 1 - vw;
     x = l < 0 ? lo + l / 2 : Math.max(lo, Math.min(lo + l, x));
@@ -1518,8 +1562,9 @@
       }
     }
   }
-  function kugel(o, i, x, y) {
+  function kugel(o, i, x, y, platz) {
     const w = o.wahlen;
+    if (platz && !o.zu) return G.zahlkugel(c, x, y, w ? w[i].h : '?', G.AF[i], 2);
     G.zahlkugel(c, x, y, w ? w[i].h : '?', G.AF[i], !o.zu ? 0 : w && w[i].ok ? 1 : o.wahl == i ? 3 : 2);
   }
   function objekt(o, x0, y0) {
@@ -1536,7 +1581,7 @@
         for (const i of [0, 1]) kugel(o, i, x, (F.TOR[i][0] + F.TOR[i][1]) / 2 - y0 + Math.sin(t * 3 + i) * 3);
         return;
       case 'zahl':
-        if (!o.g.zu || t - o.g.t0 < 1.3) kugel(o.g, o.k, x, y + Math.sin(t * 2.4 + o.k) * 6);
+        if (!o.g.zu || t - o.g.t0 < 1.3) kugel(o.g, o.k, x, y + Math.sin(t * 2.4 + o.k) * 6, o.platz);
         return;
       case 'stern':
         return G.stern(c, x, y, t, o.hatte ? 14 : 21);
@@ -1765,7 +1810,8 @@
     }
     if (W.thema == 'dunkel' && !W.fertig && !h.geheim) {
       const s = W.stationen.find(q => q.aktiv && !q.offen);
-      if (!s) G.dunkelheit(c, hx - x0, hy - 30 - y0, vw, vh, t, W.hell);
+      /* Beim Rechnen im Lauf geht das Licht an, sonst sieht man die Zahlen nicht */
+      if (!s && !W.obj.some(o => o.a == 'zahlen' && o.frage && !o.zu)) G.dunkelheit(c, hx - x0, hy - 30 - y0, vw, vh, t, W.hell);
     }
     teufelMalen(d, x0, y0);
     const wort = $('tOeffnen').dataset.wort;
@@ -1908,16 +1954,19 @@
   }
   X.schritt = schritt;
   X.los = () => {
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', 'Spielfeld: Fibo läuft durch die Heftwelt');
     Ton.ton(X.S.ton);
     Ton.musikAn(X.S.musik);
     X.mass();
     X.titel();
     const takt = n => {
       requestAnimationFrame(takt);
-      let d = Math.min(0.1, (n - alt) / 1000 || 0);
+      const echt = (n - alt) / 1000 || 0;
+      let d = Math.min(0.1, echt);
       alt = n;
       if (X.halten) return;
-      messen(d);
+      messen(echt);
       /* hinter Pause und Tresor reicht ein Standbild, das ab und zu erneuert wird */
       if (X.pausiert || X.modus == 'tresor') {
         gespart += d;
