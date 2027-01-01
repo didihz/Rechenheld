@@ -309,7 +309,7 @@ const waage=([l,r],nr,max)=>{const g=max>3?43:max>2?56:66,seite=(s,cx)=>{const a
 const $=i=>document.getElementById(i);
 let K=5,N=0,S,tip,fertig,hand,wahl,uhr;
 /* Knobelzeit in Sekunden: vor jedem Tipp und vor der Lösung. Die Lösung braucht außerdem alle Tipps und einen eigenen Versuch. */
-let ZEIT_TIPP=30,ZEIT_LOESUNG=60;
+let ZEIT_TIPP=60,ZEIT_LOESUNG=60;
 const Z={},z=()=>Z[id()]||(Z[id()]={tip:0,seit:Date.now(),v:0});
 let stand={};try{stand=JSON.parse(localStorage.getItem('rh-knobeln')||'{}')}catch(e){}
 const jetzt=()=>R[K][N],id=()=>K+'-'+(N+1);
