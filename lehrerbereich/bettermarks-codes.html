@@ -109,7 +109,11 @@ hauptnenner : gleichnamig
 auflosen : ausmultiplizieren
 distributivgesetz : ausklammern ausmultiplizieren
 kommutativgesetz assoziativgesetz vertauschungsgesetz : rechengesetz
-vorrang : vorrangregel strichrechnung`.split('\n').forEach(z=>{const [l,r]=z.split(' : ');l.split(' ').forEach(w=>SYN[w]=r.split(' ').map(stamm))});
+vorrang : vorrangregel strichrechnung
+lgs gleichungssystem gleichungssysteme : gleichungssystem
+rabatt mehrwertsteuer preisnachlass : prozentual prozentualer
+prozentrechnung : prozentwert prozentsatz grundwert
+umgekehrt : antiproportional antiproportionale antiproportionaler`.split('\n').forEach(z=>{const [l,r]=z.split(' : ');l.split(' ').forEach(w=>SYN[w]=r.split(' ').map(stamm))});
 const ALLE=[];
 BM_DATEN.forEach((t,ti)=>t.a.forEach(([a,l],ai)=>l.forEach(([c,n,m,titel])=>ALLE.push({c,n,m,titel,ti,ai,a,t,
   w1:worte(titel),w2:worte(a),w3:worte(t.t),i:ALLE.length}))));
@@ -126,7 +130,7 @@ function guete(x,liste,tipp){ /* 0 = kein Treffer */
   return g}
 function suche(text){
   const roh=text.trim().toUpperCase();
-  if(/^[A-Z0-9]{4}$/.test(roh)){const t=ALLE.filter(u=>u.c===roh);if(t.length)return t}
+  if(/^[A-Z0-9]{4,5}$/.test(roh)){const t=ALLE.filter(u=>u.c===roh);if(t.length)return t}
   let q=worte(text);const k=q.filter(w=>!FUELL.has(w));if(k.length)q=k;if(!q.length)return [];
   const x=q.map(w=>({w,s:stamm(w),syn:SYN[w]||[]}));
   for(const [tipp,weit] of [[false,false],[false,true],[true,false],[true,true]]){
@@ -143,13 +147,13 @@ function suche(text){
   return []}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const info=u=>`${u.n} ${u.n===1?'Aufgabe':'Aufgaben'} · ca. ${u.m} Min.`;
-function karte(u,mitThema){const b=el('button','ue');b.type='button';const r=el('span');r.append(el('b','',u.titel),el('small','',info(u)+(mitThema&&DOPPELT.has(u.titel)?' · '+u.a:'')));
+function karte(u,mitThema){const b=el('button','ue');b.type='button';const r=el('span');r.append(el('b','',u.titel),el('small','',(mitThema?'Kl. '+u.t.k.replace('-','–')+' · ':'')+info(u)+(mitThema&&DOPPELT.has(u.titel)?' · '+u.a:'')));
   b.append(el('span','c',u.c),r);b.onclick=()=>gross(u);return b}
 function zeig(liste,thema){const aus=$('aus');aus.textContent='';
   if(thema!=null){const t=BM_DATEN[thema];let letzt=-1;for(const u of ALLE)if(u.ti===thema){if(u.ai!==letzt){aus.append(el('div','gr',u.a));letzt=u.ai}aus.append(karte(u))}
     $('anz').textContent=`${t.t}: ${aus.querySelectorAll('.ue').length} Übungen`;return}
   let n=0;const weiter=()=>{liste.slice(n,n+=25).forEach(u=>aus.append(karte(u,true)));if(n<liste.length){const m=el('button','mehr',`Weitere ${liste.length-n} zeigen`);m.type='button';m.onclick=()=>{const v=aus.children.length-1;m.remove();weiter();aus.children[v].focus()};aus.append(m)}};weiter()}
-function start(){const aus=$('aus');aus.textContent='';$('anz').textContent=`${ALLE.length} Übungen, Klasse 3 bis 6`;
+function start(){const aus=$('aus');aus.textContent='';$('anz').textContent=`${ALLE.length} Übungen, Klasse 3 bis 8`;
   const b=el('div','bsp');['Brüche erweitern','Runden','Flächeninhalt','Kommazahlen','Zahlenstrahl','Kreisdiagramm'].forEach(s=>{const k=el('button','',s);k.type='button';k.onclick=()=>{$('q').value=s;neu();scrollTo(0,0)};b.append(k)});
   aus.append(b,el('h2','','Nach Thema'));
   BM_DATEN.forEach((t,i)=>{const k=el('button','th',t.t);k.type='button';k.append(el('small','',`Klasse ${t.k} · ${ALLE.filter(u=>u.ti===i).length} Übungen`));k.onclick=()=>{location.hash='thema='+(i+1)};aus.append(k)})}
