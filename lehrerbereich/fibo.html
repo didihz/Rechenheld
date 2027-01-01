@@ -5,7 +5,7 @@
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Fibo und der Fehlerteufel – Lehrerbereich</title>
+<title>Rocky und der Fehlerteufel – Lehrerbereich</title>
 <style id="torstil">
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font:17px/1.5 Nunito,system-ui,sans-serif;color:#1e293b;background:linear-gradient(135deg,#6b3fa0,#4a2a74)}
@@ -23,7 +23,7 @@ a{color:#6b3fa0;font-weight:800}
 </head>
 <body>
 <form id="tor">
-  <h1>🦊 Fibo und der Fehlerteufel</h1>
+  <h1>🐲 Rocky und der Fehlerteufel</h1>
   <input type="text" name="username" value="lehrkraft" autocomplete="username" hidden>
   <label for="pw">Passwort</label>
   <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
@@ -35,7 +35,7 @@ a{color:#6b3fa0;font-weight:800}
 /* Das Spiel liegt nur verschlüsselt in fibo.bin (AES-256-GCM, Passwort mit PBKDF2).
    Der Spielschlüssel steckt im QR-Code der Klasse (#….Schlüssel) oder kommt mit dem Passwort aus HU.
    Er gilt nur für dieses Spiel, das Passwort und die Lösungen lassen sich daraus nicht gewinnen. */
-const SZ='6Vy5DUYqAZOCZBl4SfGc3A==',HU='v3rLCUWNFtfBtD9lcDFxSJ6ZuhiTgZR067hdGsmQdiYc6lYfeyQYAfIaztk=',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),$=i=>document.getElementById(i),tm=t=>{$('tm').textContent=t};
+const SZ='OnhdOMrgT7BxyinQG5kRyg==',HU='S3G8HgDvuJVxv/shtBPQWC1LpTNYdO0M0vtLFKae0asDdn0w8tjTbsdWXMU=',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),$=i=>document.getElementById(i),tm=t=>{$('tm').textContent=t};
 const bin=fetch('lehrerbereich/fibo.bin?v='+encodeURIComponent(SZ.slice(0,8))).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Uint8Array(a));
 const lade=src=>new Promise((ok,nein)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=nein;document.head.append(s)});
 const url64=r=>btoa(String.fromCharCode(...new Uint8Array(r))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),von64=s=>b64(s.replace(/-/g,'+').replace(/_/g,'/'));
