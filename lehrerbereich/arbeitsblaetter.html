@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Arbeitsblatt-Generator – Rechenheld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f6fb;--ink:#1e293b;--mut:#64748b;--l:#6b3fa0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#6b3fa0,#4a2a74);color:#fff;padding:14px max(4vw,16px) 20px}
+header .home{display:inline-block;padding:6px 0;color:#eadcfb;text-decoration:none;font-weight:800;font-size:.92rem}
+h1{font:800 2.1rem/1.1 "Baloo 2",Nunito,sans-serif;margin:4px 0 0}
+header p{margin:4px 0 0;color:#eadcfb}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,14px) 50px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.karte{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #1a5fa81a}
+h2{font:800 1.25rem/1.2 "Baloo 2",Nunito,sans-serif;margin:0 0 8px}
+.karte h2:not(:first-child){margin-top:20px}
+.gr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 8px;align-items:start;margin:0 0 8px}
+.gr>b{color:var(--mut);font-size:.9rem;padding-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+button{font:800 1rem/1.2 Nunito,sans-serif;color:inherit;cursor:pointer}
+.chips button{border:2px solid #d9cdea;background:#fff;border-radius:12px;min-height:44px;padding:6px 12px}
+.chips button[aria-pressed=true]{background:var(--l);border-color:var(--l);color:#fff}
+.chips .farbe{display:flex;align-items:center;gap:7px}.farbe i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #64748b}
+label.feld{display:block;font-weight:800;margin-top:16px}
+input[type=text],input[type=number]{display:block;width:100%;margin-top:4px;font:700 1rem Nunito,sans-serif;color:inherit;border:2px solid #d9cdea;border-radius:12px;min-height:46px;padding:6px 12px;background:#fff}
+.ja{display:flex;align-items:center;gap:10px;font-weight:800;min-height:44px;margin-top:12px}.ja input{width:24px;height:24px;accent-color:var(--l)}
+.tun{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tun button{border:0;border-radius:14px;min-height:50px;padding:8px 18px;background:#fff;box-shadow:inset 0 0 0 2px var(--l);color:var(--l)}
+.tun .haupt{background:var(--l);color:#fff}.tun button:disabled{opacity:.6}
+.klein{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;padding:0;margin-top:6px}
+#blatt svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 4px 18px #1a5fa82e;border-radius:6px;margin-bottom:16px}
+#meld{font-weight:800;color:#b91c1c;margin:0 0 10px}#meld:empty{display:none}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:860px){main{grid-template-columns:1fr}.gr{grid-template-columns:1fr}.gr>b{padding-top:4px}.chips button{padding:6px 10px}}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}header,.steuer,.tun,#meld{display:none!important}main{display:block;max-width:none;padding:0;margin:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #blatt svg{width:210mm;height:296.5mm;box-shadow:none;border-radius:0;margin:0;break-inside:avoid;break-after:page}#blatt svg:last-child{break-after:auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../lehrerbereich.html">← Lehrerbereich</a>
+  <h1>🖨️ Arbeitsblatt-Generator</h1>
+  <p>19 Aufgabenarten, immer neue Blätter, Lösung dazu</p>
+</header>
+<main>
+  <section class="karte steuer" aria-label="Einstellungen">
+    <h2>1. Was üben?</h2>
+    <div id="arten"></div>
+    <h2>2. Wie schwer?</h2>
+    <div class="chips" id="stufen"></div>
+    <h2>3. Anpassen</h2>
+    <div class="chips" id="farben" role="group" aria-label="Farbe"></div>
+    <label class="feld">Überschrift<input type="text" id="titel" maxlength="60"></label>
+    <label class="feld">Blattnummer (gleiche Nummer, gleiches Blatt)<input type="number" id="nr" min="1" max="99999" inputmode="numeric"></label>
+    <label class="ja"><input type="checkbox" id="loes"> Lösungsblatt dazu</label>
+    <button class="klein" id="leer">Alles zurücksetzen</button>
+  </section>
+  <section aria-label="Vorschau">
+    <div class="tun"><button id="neu">🎲 Neue Aufgaben</button><button class="haupt" id="druck">🖨️ Drucken</button><button id="pdf">PDF</button><button id="png">Bild</button></div>
+    <p id="meld" role="status"></p>
+    <div id="blatt"></div>
+  </section>
+</main>
+<script src="arbeitsblaetter.js?v=20270101"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{ARTEN,STUFEN,FARBEN,seiten,pdf,png}=Arbeitsblatt,KEY='rhArbeitsblatt';
+const START={art:'multiplikation',stufe:0,nr:1,farbe:'blau',titel:'',loes:true};
+let st={...START};
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&ARTEN.some(a=>a.id===g.art)&&STUFEN[g.stufe]&&FARBEN[g.farbe]&&g.nr>0)st={...START,...g}}catch(e){}
+const art=()=>ARTEN.find(a=>a.id===st.art);
+function chip(box,innen,an,tu,klasse){const b=document.createElement('button');b.type='button';b.innerHTML=innen;b.className=klasse||'';b.wert=an;b.onclick=()=>{tu();zeige()};box.append(b);return b}
+const gruppen={},knoepfe=[];
+ARTEN.forEach(a=>{if(!gruppen[a.gr]){const d=document.createElement('div');d.className='gr';d.innerHTML=`<b>${a.gr}</b><div class="chips" role="group" aria-label="${a.gr}"></div>`;$('arten').append(d);gruppen[a.gr]=d.lastChild}
+ knoepfe.push(chip(gruppen[a.gr],a.name,()=>st.art===a.id,()=>{st.art=a.id;st.titel=''}))});
+STUFEN.forEach((s,i)=>knoepfe.push(chip($('stufen'),'⭐'.repeat(i+1)+' '+s,()=>st.stufe===i,()=>st.stufe=i)));
+Object.entries(FARBEN).forEach(([k,f])=>knoepfe.push(chip($('farben'),`<i style="background:${f[1]}"></i>${f[0]}`,()=>st.farbe===k,()=>st.farbe=k,'farbe')));
+function zeige(felder=true){knoepfe.forEach(b=>b.setAttribute('aria-pressed',b.wert()));
+ if(felder){$('titel').value=st.titel||art().titel;$('nr').value=st.nr;$('loes').checked=st.loes}
+ $('blatt').innerHTML=seiten(st).join('');$('meld').textContent='';document.title=name()+' – Rechenheld';
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const name=()=>`${art().name.replace(/[^\wäöüÄÖÜß]+/g,'-').replace(/-$/,'')}-${STUFEN[st.stufe]}-${st.nr}`;
+function laden(blob,datei){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=datei;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function hole(b,tu){b.disabled=true;$('meld').textContent='';try{await tu()}catch(e){$('meld').textContent='Das hat nicht geklappt. Bitte nimm „Drucken“.'}b.disabled=false}
+$('titel').oninput=e=>{st.titel=e.target.value.trim();zeige(false)};
+$('nr').oninput=e=>{const n=Math.floor(+e.target.value);if(n>0&&n<=99999){st.nr=n;zeige(false)}};
+$('nr').onblur=()=>$('nr').value=st.nr;
+$('loes').onchange=e=>{st.loes=e.target.checked;zeige(false)};
+$('neu').onclick=()=>{st.nr=st.nr%99999+1;zeige()};
+$('leer').onclick=()=>{st={...START};zeige()};
+$('druck').onclick=()=>print();
+$('pdf').onclick=e=>hole(e.currentTarget,async()=>laden(await pdf(seiten(st)),name()+'.pdf'));
+$('png').onclick=e=>hole(e.currentTarget,async()=>{const s=seiten(st);for(let i=0;i<s.length;i++){laden(await png(s[i]),name()+(i?'-Loesung':'')+'.png');await new Promise(r=>setTimeout(r,400))}});
+zeige();
+}
+</script>
+</body>
+</html>
