@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knobelecke</title>
-<meta name="claude:search" content="Knobelecke für Klasse 5 bis 9: 40 kurze Rätsel zur Auflockerung, je Klasse 8. Bilderrätsel, Hölzchen umlegen, Waagen, Geheimregeln, Zählfallen und Was passt nicht. Mit Tipps in Stufen und Lösung per Klick.">
+<meta name="claude:search" content="Knobelecke für Klasse 5 bis 9: 40 kurze Rätsel zur Auflockerung, je Klasse 8. Bilderrätsel, Hölzchen umlegen, Waagen, Geheimregeln, Zählfallen und Was passt nicht. Tipps und Lösung öffnen sich erst nach eigener Knobelzeit.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--tinte:#1f2140;--gelb:#ffd23f;--hell:#fff3c4;--gut:#12733c;--rot:#c2203a;--blau:#1f5fbf}
@@ -71,7 +71,9 @@ svg text{font-family:Nunito,system-ui,sans-serif;font-weight:900}
 .k.h{background:var(--tinte);color:#fff}
 .k.pm{width:54px;padding:0;font-size:24px}
 .k:disabled{opacity:.45;cursor:default}
-.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lad{position:relative;overflow:hidden;isolation:isolate}
+.lad::before{content:"";position:absolute;inset:0;z-index:-1;background:#c9dcf7;transform-origin:left;transform:scaleX(var(--voll,0))}
+.lad:disabled{opacity:1;background:var(--hell)}
 .sag{border-radius:14px;padding:12px 14px;background:#fff;font-weight:800;font-size:20px;line-height:1.3}
 .sag.gut{background:var(--gut);color:#fff}.sag.nein{background:#fff;color:var(--rot)}
 .tipps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
@@ -105,7 +107,7 @@ svg text{font-family:Nunito,system-ui,sans-serif;font-weight:900}
       <div class="sag mini" id="sag" role="status" hidden></div>
       <ol class="tipps mini" id="tipps"></ol>
       <div class="loes mini" id="loes" hidden></div>
-      <div class="zwei"><button class="k" id="tipp"></button><button class="k" id="loe">Lösung</button></div>
+      <button class="k lad" id="hilf"></button>
       <button class="k h" id="weiter">Nächstes Rätsel →</button>
     </section>
   </main>
@@ -297,7 +299,10 @@ const waage=([l,r],nr,max)=>{const g=max>3?43:max>2?56:66,seite=(s,cx)=>{const a
  return svg(400,138,'<g transform="translate(0 -58)">'+P('M200 150 V186 M150 190 H250','none','stroke-width="8"')+P('M90 150 H310','none','stroke-width="8"')+C(200,150,8,'#ffd23f')+P('M90 150 V132 M310 150 V132','none','stroke-width="6"')+Q(6,128,176,8,4,'#c9cbe0')+Q(218,128,176,8,4,'#c9cbe0')+seite(l,94)+seite(r,306)+(nr?T(200,112,nr,30,'#676c8e'):'')+'</g>','Waage im Gleichgewicht')};
 
 const $=i=>document.getElementById(i);
-let K=5,N=0,S,tip,fertig,hand,wahl;
+let K=5,N=0,S,tip,fertig,hand,wahl,uhr;
+/* Knobelzeit in Sekunden: vor jedem Tipp und vor der Lösung. Die Lösung braucht außerdem alle Tipps und einen eigenen Versuch. */
+let ZEIT_TIPP=30,ZEIT_LOESUNG=60;
+const Z={},z=()=>Z[id()]||(Z[id()]={tip:0,seit:Date.now(),v:0});
 let stand={};try{stand=JSON.parse(localStorage.getItem('rh-knobeln')||'{}')}catch(e){}
 const jetzt=()=>R[K][N],id=()=>K+'-'+(N+1);
 function nav(){
@@ -312,18 +317,23 @@ function malen(){const r=jetzt();let h='';
  if(r.t=='holz')h=`<div class="${fertig?'zu fertig':''}">${holzBild(r.g,S,hand,fertig)}</div>`;
  $('bild').innerHTML=h}
 function sag(t,k=''){const s=$('sag');s.hidden=!t;s.className='sag mini '+k;s.innerHTML=mitBild(t||'');if(k=='nein'){void s.offsetWidth;s.classList.add('wackel')}}
-function tipps(){const r=jetzt();$('tipps').innerHTML=r.h.slice(0,tip).map(t=>`<li>💡 ${mitBild(t)}</li>`).join('');
- $('tipp').textContent=tip<r.h.length?`Tipp ${tip+1} von ${r.h.length}`:'Alle Tipps da';$('tipp').disabled=fertig||tip>=r.h.length}
-function zeig(){const r=jetzt();tip=0;fertig=false;hand=null;wahl=null;S=r.t=='holz'?start(r.g):null;
+function tipps(){const r=jetzt();$('tipps').innerHTML=r.h.slice(0,tip).map(t=>`<li>💡 ${mitBild(t)}</li>`).join('');hilfe()}
+function hilfe(){const r=jetzt(),b=$('hilf'),t=z(),mehr=tip<r.h.length,dauer=mehr?ZEIT_TIPP:ZEIT_LOESUNG,rest=Math.ceil(dauer-(Date.now()-t.seit)/1000);
+ clearTimeout(uhr);b.hidden=fertig;if(fertig)return;
+ const was=mehr?`Tipp ${tip+1} von ${r.h.length}`:r.t=='passt'?'Gründe zeigen':'Lösung zeigen';
+ b.style.setProperty('--voll',rest>0?1-rest/dauer:0);b.disabled=rest>0||(!mehr&&!t.v);
+ b.textContent=rest>0?`${was} in ${rest} s`:!mehr&&!t.v?(r.t=='passt'?'Erst selbst eine Karte wählen':'Erst selbst etwas probieren'):was;
+ if(rest>0)uhr=setTimeout(hilfe,1000)}
+function zeig(){const r=jetzt();tip=z().tip;fertig=false;hand=null;wahl=null;S=r.t=='holz'?start(r.g):null;
  nav();
  $('frage').innerHTML=mitBild(r.q&&typeof r.q=='string'?r.q:r.t=='holz'?`Lege ${r.n==1?'1 Hölzchen':r.n+' Hölzchen'} um, damit es stimmt.`:ART[r.t][0]);
- malen();sag('');tipps();$('loes').hidden=true;$('loe').disabled=false;$('loe').textContent=r.t=='passt'?'Gründe zeigen':'Lösung';
+ malen();sag('');tipps();$('loes').hidden=true;
  const ein=$('ein');ein.hidden=r.t=='passt'||r.t=='holz';
  ein.innerHTML=ein.hidden?'':(K>6&&!r.e?'<button type="button" class="k pm" id="pm" aria-label="Vorzeichen wechseln">±</button>':'')+`<input id="ant" inputmode="decimal" autocomplete="off" aria-label="Deine Antwort" placeholder="?">${r.e?`<span>${mitBild(r.e)}</span>`:''}<button class="k h">Prüfen</button>`;
  if(r.t=='holz')sag('Tippe ein Hölzchen an.');
  try{history.replaceState(null,'','#k'+K+'-'+(N+1))}catch(e){}}
 function ende(gut,t){const r=jetzt();fertig=true;if(gut){stand[id()]=1;try{localStorage.setItem('rh-knobeln',JSON.stringify(stand))}catch(e){}}
- nav();malen();tipps();$('loe').disabled=true;$('ein').hidden=true;
+ nav();malen();tipps();$('ein').hidden=true;
  const alle=gut&&R[K].every((_,i)=>stand[K+'-'+(i+1)]);
  sag(alle?'Alle 8 geknackt! Zeichne jetzt selbst ein Rätsel für deine Klasse.':t,gut?'gut':'');if(!gut&&!t)sag('');
  const l=$('loes');if(r.t=='passt'||r.t=='holz'){l.hidden=true;return}
@@ -333,10 +343,11 @@ const LOB=['Geknackt!','Stimmt!','Richtig!','Sauber gelöst!'];
 $('ein').onsubmit=e=>{e.preventDefault();const r=jetzt(),t=$('ant').value.trim().replace(/[−–]/g,'-').replace(',','.').replace(/\s/g,'');
  if(!t||isNaN(t)){sag('Tippe eine Zahl ein.');$('ant').focus();return}
  if(Math.abs(t-r.a)<1e-9){$('ant').blur();return ende(true,LOB[N%4])}
- sag((r.f&&r.f[+t])||(tip<r.h.length?'Noch nicht. Probier weiter oder nimm einen Tipp.':'Noch nicht. Schau dir die Tipps noch mal an.'),'nein')};
+ z().v++;hilfe();
+ sag((r.f&&r.f[+t])||(tip<r.h.length?'Noch nicht. Probier etwas anderes.':'Noch nicht. Schau dir die Tipps noch mal an.'),'nein')};
 $('ein').onclick=e=>{if(e.target.id=='pm'){const a=$('ant');a.value=/^[-−]/.test(a.value)?a.value.slice(1):'−'+a.value;a.focus()}};
-$('tipp').onclick=()=>{tip++;tipps()};
-$('loe').onclick=()=>{const r=jetzt();if(r.t=='passt')return ende(true,'Jede Antwort zählt, wenn du sie begründen kannst!');
+$('hilf').onclick=()=>{const r=jetzt(),t=z();if(tip<r.h.length){t.tip=++tip;t.seit=Date.now();return tipps()}
+ if(r.t=='passt')return ende(true,'Jede Antwort zählt, wenn du sie begründen kannst!');
  if(r.t=='holz'){S=ziel(r);hand=null}ende(false,'')};
 /* Lösung eines Hölzchenrätsels: jeder Ziffer die Schreibweise geben, die mit r.n Hölzchen klappt */
 function ziel(r){const a=[...r.l].map(c=>SEG[c]||[c]);let g=[new Set];const neg=r.g.includes('_');
@@ -347,11 +358,11 @@ function holzTipp(h){const r=jetzt();if(r.t!='holz'||fertig)return;const s0=star
   if(weg()>=r.n&&s0.has(h)){sag(`Du darfst nur ${r.n==1?'1 Hölzchen':r.n+' Hölzchen'} bewegen. Lege erst eins zurück.`,'nein');return}
   S.delete(h);hand=h;malen();sag('Und wohin damit? Tippe auf einen blauen Platz.');return}
  if(S.has(h)){sag('Erst ablegen: Tippe auf einen blauen Platz.');return}
- S.add(h);hand=null;
+ S.add(h);hand=null;if(!s0.has(h)){z().v++;hilfe()}
  if(wahr(lies(r.g,S))&&weg()<=r.n)return ende(true,LOB[N%4]);
  malen();const w=weg();sag(!w?'Tippe ein Hölzchen an.':w<r.n?'Gut. Jetzt das zweite Hölzchen.':'Stimmt noch nicht. Nimm es wieder und probier weiter.',w==r.n?'nein':'')}
 $('bild').onclick=e=>{const h=e.target.closest('[data-h]'),p=e.target.closest('[data-p]');if(h)holzTipp(h.dataset.h);
- if(p&&!fertig){wahl=+p.dataset.p;malen();sag('Warum? Sag deinen Grund laut. Findest du auch für die anderen einen?')}};
+ if(p&&!fertig){wahl=+p.dataset.p;z().v++;hilfe();malen();sag('Warum? Sag deinen Grund laut. Findest du auch für die anderen einen?')}};
 $('bild').onkeydown=e=>{const h=e.target.closest&&e.target.closest('[data-h]');if(h&&(e.key=='Enter'||e.key==' ')){e.preventDefault();const n=h.dataset.h;holzTipp(n);const z=document.querySelector(`[data-h="${n}"]`);z&&z.focus()}};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){K=+b.dataset.k;N=0;zeig()}};
 $('nrn').onclick=e=>{const b=e.target.closest('button');if(b){N=+b.dataset.n;zeig()}};
