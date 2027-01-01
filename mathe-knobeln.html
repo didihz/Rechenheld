@@ -32,6 +32,7 @@ h1{font-size:clamp(32px,5vw,46px);margin:0 0 10px}
 .feld{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:start}
 .blatt{background:#fff;border-radius:22px;padding:18px 20px 24px}
 .blatt h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+#denk{margin:-8px 0 14px;font-size:clamp(17px,2vw,21px);color:#4a4e78}
 #bild{container-type:inline-size}
 svg text{font-family:Nunito,system-ui,sans-serif;font-weight:900}
 .zl{display:flex;align-items:center;justify-content:center;gap:1.6cqw;font:800 8.6cqw/1 "Baloo 2",Nunito,sans-serif;padding:1.3cqw 0;white-space:nowrap}
@@ -101,7 +102,7 @@ svg text{font-family:Nunito,system-ui,sans-serif;font-weight:900}
   <div class="tabs" id="tabs" role="group" aria-label="Klasse wählen"></div>
   <nav class="nrn" id="nrn" aria-label="Rätsel wählen"></nav>
   <main class="feld">
-    <section class="blatt"><h2 id="frage" class="mini"></h2><div id="bild"></div></section>
+    <section class="blatt"><h2 id="frage" class="mini"></h2><p id="denk"></p><div id="bild"></div></section>
     <section class="neben">
       <form class="ein" id="ein"></form>
       <div class="sag mini" id="sag" role="status" hidden></div>
@@ -262,6 +263,13 @@ const R={
  {t:'holz',g:'4×6=59',n:2,l:'9×6=54',h:['Die 6 bleibt.','Sechserreihe: etwas mit 50.']},
  {t:'passt',k:[[koerper.w,'als Einziger ohne runde Fläche'],[koerper.z,'als Einziger mit zwei Kreisflächen'],[koerper.k,'als Einziger mit einer Spitze auf einem Kreis'],[koerper.o,'als Einzige ohne Kante']],h:['Zähle Flächen, Kanten und Ecken.','Welcher rollt? Welcher steht?']}
 ]};
+/* Kurze Denkhilfe oben in der Aufgabe, in der Reihenfolge der Rätsel */
+const DENK={
+5:['Denk an Punkt vor Strich.','Plus oder minus?','Fang bei Waage 1 an.','Denk an das Einmaleins.','Schau ganz genau hin.','Denk an kleine und große Quadrate.','Denk an den Zehnerübergang.','Denk an die Teilbarkeitsregeln.'],
+6:['Denk an Brüche: ganz, halb, viertel.','Das Ergebnis bleibt einstellig.','Denk an Dezimalzahlen.','Denk an die Teilbarkeitsregeln.','Schau ganz genau hin.','Dreiecke dürfen sich überlappen.','Denk an das Einmaleins.','Denk an Kürzen und Erweitern.'],
+7:['Denk an die Vorzeichenregeln.','Denk an negative Zahlen.','Auf beiden Seiten darfst du dasselbe wegnehmen.','Denk an negative Zahlen.','Schau ganz genau hin.','Denk an einen Term: Was kommt immer dazu?','Denk an negative Zahlen.','Denk an Vorzeichen und Betrag.'],
+8:['Wie oft kommt jedes Tier vor?','Denk an das Einmaleins.','Denk an eine Gleichung mit x.','Denk an die binomischen Formeln.','Schau ganz genau hin.','Denk an Ecken, Kanten und Flächen.','Denk an negative Zahlen.','Denk an Steigung und Achsenabschnitt.'],
+9:['Denk an Quadratzahlen und Wurzeln.','Denk an das Einmaleins.','Denk an das Einsetzen bei Gleichungen.','Denk an rechtwinklige Dreiecke.','Denk an Potenzen.','Denk an den Satz des Pythagoras.','Denk an das Einmaleins.','Denk an die Eigenschaften der Körper.']};
 const ART={
  bild:['Welche Zahl gehört ans Ende?',()=>B.apfel()],
  holz:['',()=>P('M20 50 H80 M50 20 V80','none','stroke="#b9762f" stroke-width="12"')+C(80,50,8,'#c2203a','stroke="none"')+C(50,20,8,'#c2203a','stroke="none"')],
@@ -327,6 +335,7 @@ function hilfe(){const r=jetzt(),b=$('hilf'),t=z(),mehr=tip<r.h.length,dauer=meh
 function zeig(){const r=jetzt();tip=z().tip;fertig=false;hand=null;wahl=null;S=r.t=='holz'?start(r.g):null;
  nav();
  $('frage').innerHTML=mitBild(r.q&&typeof r.q=='string'?r.q:r.t=='holz'?`Lege ${r.n==1?'1 Hölzchen':r.n+' Hölzchen'} um, damit es stimmt.`:ART[r.t][0]);
+ $('denk').textContent='💭 '+DENK[K][N];
  malen();sag('');tipps();$('loes').hidden=true;
  const ein=$('ein');ein.hidden=r.t=='passt'||r.t=='holz';
  ein.innerHTML=ein.hidden?'':(K>6&&!r.e?'<button type="button" class="k pm" id="pm" aria-label="Vorzeichen wechseln">±</button>':'')+`<input id="ant" inputmode="decimal" autocomplete="off" aria-label="Deine Antwort" placeholder="?">${r.e?`<span>${mitBild(r.e)}</span>`:''}<button class="k h">Prüfen</button>`;
