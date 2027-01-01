@@ -111,6 +111,7 @@ distributivgesetz : ausklammern ausmultiplizieren
 kommutativgesetz assoziativgesetz vertauschungsgesetz : rechengesetz
 vorrang : vorrangregel strichrechnung
 lgs gleichungssystem gleichungssysteme : gleichungssystem
+pi : kreisumfang kreis
 rabatt mehrwertsteuer preisnachlass : prozentual prozentualer
 prozentrechnung : prozentwert prozentsatz grundwert
 umgekehrt : antiproportional antiproportionale antiproportionaler`.split('\n').forEach(z=>{const [l,r]=z.split(' : ');l.split(' ').forEach(w=>SYN[w]=r.split(' ').map(stamm))});
@@ -153,7 +154,7 @@ function zeig(liste,thema){const aus=$('aus');aus.textContent='';
   if(thema!=null){const t=BM_DATEN[thema];let letzt=-1;for(const u of ALLE)if(u.ti===thema){if(u.ai!==letzt){aus.append(el('div','gr',u.a));letzt=u.ai}aus.append(karte(u))}
     $('anz').textContent=`${t.t}: ${aus.querySelectorAll('.ue').length} Übungen`;return}
   let n=0;const weiter=()=>{liste.slice(n,n+=25).forEach(u=>aus.append(karte(u,true)));if(n<liste.length){const m=el('button','mehr',`Weitere ${liste.length-n} zeigen`);m.type='button';m.onclick=()=>{const v=aus.children.length-1;m.remove();weiter();aus.children[v].focus()};aus.append(m)}};weiter()}
-function start(){const aus=$('aus');aus.textContent='';$('anz').textContent=`${ALLE.length} Übungen, Klasse 3 bis 8`;
+function start(){const aus=$('aus');aus.textContent='';$('anz').textContent=`${ALLE.length} Übungen, Klasse 3 bis 10`;
   const b=el('div','bsp');['Brüche erweitern','Runden','Flächeninhalt','Kommazahlen','Zahlenstrahl','Kreisdiagramm'].forEach(s=>{const k=el('button','',s);k.type='button';k.onclick=()=>{$('q').value=s;neu();scrollTo(0,0)};b.append(k)});
   aus.append(b,el('h2','','Nach Thema'));
   BM_DATEN.forEach((t,i)=>{const k=el('button','th',t.t);k.type='button';k.append(el('small','',`Klasse ${t.k} · ${ALLE.filter(u=>u.ti===i).length} Übungen`));k.onclick=()=>{location.hash='thema='+(i+1)};aus.append(k)})}
