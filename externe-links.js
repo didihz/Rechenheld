@@ -31,4 +31,10 @@ window.EXTERNE_LINKS = [
     text: "Interaktive Aufgaben Kl. 5–10 mit sofortigem Feedback",
     art:  "Übung"
   },
+  {
+    name: "Transum",
+    url:  "https://www.transum.org/Software/",
+    text: "Mathe-Spiele, Rätsel und kurze Starter-Aufgaben (englisch)",
+    art:  "Spiel"
+  },
 ];
