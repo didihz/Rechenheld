@@ -7,7 +7,7 @@ const hol=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch(e){ret
 function schritte(id){const w=W[id],r=[];if(!w)return r;
   w.l.forEach(k=>{const l=[];
     if(k.h&&!k.s.some(s=>s[2]==='e'))l.push({id:k.n+':HE',art:'e',heft:1,t:'Entdecke im Heft'});
-    k.s.forEach(s=>l.push({id:k.n+':'+s[0],art:s[2],f:s[0],t:s[1],k:s[3]}));
+    k.s.forEach(s=>l.push({id:k.n+':'+s[0],art:s[2],f:s[0],t:s[1],k:s[3],hn:s[4]}));
     if(k.h||k.m)l.push({id:k.n+':H',art:'h',t:k.m?'Projektmappe':'Im Heft üben'});
     l.forEach((s,i)=>r.push(Object.assign(s,{n:k.n,kt:k.t,e:k.e,i:i+1,nr:k.n+'.'+(i+1),von:l.length})))});
   w.z.forEach((s,i)=>r.push({id:'Z:'+s[0],art:s[2],f:s[0],t:s[1],k:s[3],n:'Z',kt:'Ziel',i:i+1,nr:(w.l.length+1)+'.'+(i+1),von:w.z.length}));
