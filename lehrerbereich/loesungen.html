@@ -54,30 +54,48 @@ button[aria-pressed=true],.pr{background:var(--v);border-color:var(--v);color:#f
 /* Alle Lösungen liegen nur verschlüsselt im Ordner loesungen/ (AES-256-GCM, Schlüssel aus dem Passwort mit PBKDF2).
    Jede .bin-Datei: 12 Byte IV, danach der Inhalt; der Dateiname ist mit abgesichert. */
 const $=i=>document.getElementById(i),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let T,K,I,lauf=0;const urls=new Map();
+/* Klasse 10 hat einen eigenen Schlüssel K10. Er entsteht einmal hier im Browser (einrichten) und liegt danach in tresor-k10.json,
+   verschlüsselt mit dem Passwort-Schlüssel (w). pub: Der Code zum Einrichten ist nur für den Inhaber des privaten Gegenstücks lesbar. */
+let T,K,I,T10,K10,lauf=0;const urls=new Map(),AD10=new TextEncoder().encode('k10-schluessel');
 fetch('loesungen/tresor.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{T=t;if(!self.crypto?.subtle)throw 0;$('auf').disabled=false;$('tm').textContent=''}).catch(()=>$('tm').textContent='Die Seite konnte nicht geladen werden. Bitte neu laden.');
 $('tor').addEventListener('submit',async e=>{
   e.preventDefault();if(!T||$('auf').disabled)return;$('auf').disabled=true;$('tm').textContent='Wird geöffnet …';
   try{
     const g=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().normalize('NFC')),'PBKDF2',false,['deriveKey']);
-    K=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(T.salz),iterations:T.runden},g,{name:'AES-GCM',length:256},false,['decrypt']);
-    I=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(T.iv)},K,b64(T.daten))));
+    K=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(T.salz),iterations:T.runden},g,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    I=null;const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(T.iv)},K,b64(T.daten))));
+    T10=await fetch('loesungen/tresor-k10.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(T10&&T10.w)try{const w=b64(T10.w);
+      K10=await crypto.subtle.importKey('raw',await crypto.subtle.decrypt({name:'AES-GCM',iv:w.slice(0,12),additionalData:AD10},K,w.slice(12)),'AES-GCM',false,['decrypt']);
+      J.push(...JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(T10.iv)},K10,b64(T10.daten)))))}catch{T10=null}
+    I=J;
   }catch{$('tm').textContent='Das Passwort stimmt nicht.';$('auf').disabled=false;$('pw').select();return}
   $('tor').hidden=true;$('inhalt').hidden=false;zeige();
 });
 function datei(n,typ){
   if(!urls.has(n)){const p=(async()=>{const r=await fetch('loesungen/'+n+'.bin?v='+encodeURIComponent(T.salz.slice(0,8)));if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());
-    return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:new TextEncoder().encode(n)},K,d.slice(12))],{type:typ}))})();
+    return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:new TextEncoder().encode(n)},/^k10/.test(n)?K10:K,d.slice(12))],{type:typ}))})();
     p.catch(()=>urls.delete(n));urls.set(n,p)}
   return urls.get(n)}
 /* Adresse: #k7 = Klasse, #k7-prozente = Thema, #k7-prozente/3 = Heft */
 function zeige(){
   if(!I)return;const [id,nr]=decodeURIComponent(location.hash.slice(1)).split('/'),t=I.find(x=>x.id===id);
-  t?thema(t,Math.min(t.h.length,Math.max(1,+nr||1))-1):liste(+(id.match(/^k(\d)$/)||[,I[0].k])[1])}
+  t?thema(t,Math.min(t.h.length,Math.max(1,+nr||1))-1):liste(/^k10/.test(id)&&T10?10:+(id.match(/^k(\d)$/)||[,I[0].k])[1])}
 function liste(k){
-  const ks=[...new Set(I.map(t=>t.k))].filter(Boolean),w=I.find(t=>!t.k);
+  const neu=T10&&!T10.w,ks=[...new Set(I.map(t=>t.k).concat(neu?10:[]))].filter(Boolean),w=I.find(t=>!t.k);
   $('inhalt').innerHTML=`<div class="reihe">${ks.map(x=>`<button aria-pressed="${x===k}" data-z="k${x}">Kl. ${x}</button>`).join('')}<button data-z="${w.id}">${w.ic} Hefte 01–15</button></div>
-  <div class="tgrid">${I.filter(t=>t.k===k).map(t=>`<button class="tk" data-z="${t.id}"><span>${esc(t.ic)}</span>${esc(t.t)}</button>`).join('')}</div>`}
+  <div class="tgrid">${I.filter(t=>t.k===k).map(t=>`<button class="tk" data-z="${t.id}"><span>${esc(t.ic)}</span>${esc(t.t)}</button>`).join('')}</div>${neu&&k===10?`<div class="tor" style="margin:0;max-width:560px"><h2>Klasse 10 einrichten</h2>
+  <p>Die Lösungen für Klasse 10 kommen noch. Nur für die Person, die die Webseite pflegt: einmal auf den Knopf tippen und Claude den Code im Chat schicken. Das Passwort steht nicht darin.</p>
+  <p><button class="pr" id="einr">Code erstellen und kopieren</button></p><p id="em" role="status"></p><textarea id="ec" readonly hidden rows="6" aria-label="Code für Claude" style="width:100%;font:14px/1.4 monospace;word-break:break-all"></textarea></div>`:''}`;
+  if($('einr'))$('einr').onclick=einrichten}
+async function einrichten(){
+  const z=u=>btoa(String.fromCharCode(...new Uint8Array(u))),m=$('em'),c=$('ec');
+  try{
+    const roh=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12)),w=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:AD10},K,roh));
+    const p=await crypto.subtle.importKey('spki',b64(T10.pub),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+    c.value='K10:'+z([...iv,...w])+':'+z(await crypto.subtle.encrypt({name:'RSA-OAEP'},p,roh));c.hidden=false;
+  }catch{m.textContent='Das hat nicht geklappt. Bitte neu laden.';return}
+  try{await navigator.clipboard.writeText(c.value);m.textContent='Kopiert. Jetzt im Chat einfügen.'}catch{c.select();m.textContent='Bitte den Code markieren und kopieren.'}}
 function thema(t,n){
   const L=++lauf,[name,s]=t.h[n],plan=t.plan&&/^Stufenplan/.test(name),pdf=plan?t.plan:[t.id+'-pdf'];
   $('inhalt').innerHTML=`<a class="home" style="color:var(--v)" href="#k${t.k||5}">← Alle Themen</a>
@@ -88,7 +106,7 @@ function thema(t,n){
   const fehler=()=>{if(L===lauf&&!$('fehl'))$('blaetter').insertAdjacentHTML('beforebegin','<p id="fehl" role="alert">Das Laden hat nicht geklappt. Bitte neu laden.</p>')};
   $('inhalt').querySelectorAll('.blatt').forEach((im,i)=>datei(s[i],'image/webp').then(u=>im.src=u,fehler));
   $('inhalt').querySelectorAll('[data-p]').forEach(a=>datei(a.dataset.p,'application/pdf').then(u=>a.href=u,fehler))}
-$('inhalt').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){const z='#'+b.dataset.z;/\/|^#k\d$/.test(z)?(history.replaceState(null,'',z),zeige(),$('inhalt').querySelector(`[data-z="${b.dataset.z}"]`)?.focus()):location.hash=z}});
+$('inhalt').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){const z='#'+b.dataset.z;/\/|^#k\d+$/.test(z)?(history.replaceState(null,'',z),zeige(),$('inhalt').querySelector(`[data-z="${b.dataset.z}"]`)?.focus()):location.hash=z}});
 addEventListener('hashchange',()=>{zeige();scrollTo(0,0)});
 </script>
 </body>
